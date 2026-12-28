@@ -1,7 +1,7 @@
 import { readdir, rm, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { absent, aside, changed, flush, flushFile, makeFolder, readBytes } from './disk'
-import { HttpError, notFound } from './errors'
+import { HttpError, inWriting, notFound } from './errors'
 import { tryLock, waitLock, type FileLock } from './file-lock'
 import { move } from './trash'
 
@@ -77,7 +77,7 @@ export const readBuilt = async (dir: string, name: string) => {
   return (await readBytes(join(dir, 'build.prev', name))) ?? read()
 }
 
-const clear = async (dir: string) => { for (const f of await readdir(dir)) if (f.startsWith('build.next')) await rm(join(dir, f), { recursive: true, force: true }) }
+const clear = async (dir: string) => { for (const f of await readdir(dir)) if (f.startsWith('build.next')) await rm(join(dir, f), { recursive: true, force: true }).catch(inWriting(join(dir, f), dir)) }
 /** What a cut release left goes, unless one is being made now, here or in another server. */
 export const settleBuild = async (dir: string) => {
   if (!(await readdir(dir)).some((f) => f.startsWith('build.'))) return

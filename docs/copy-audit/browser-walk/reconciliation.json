@@ -4556,7 +4556,7 @@
   {
    "key": "server:errors.ts:f8eecf8e",
    "text": "el disco está lleno. Libera espacio y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:52",
+   "at": "apps/server/src/errors.ts:66",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4565,7 +4565,7 @@
   {
    "key": "server:errors.ts:8a0b5657",
    "text": "se acabó el espacio que tu usuario tiene asignado en el disco. Borra archivos tuyos o pide más espacio, y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:53",
+   "at": "apps/server/src/errors.ts:67",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4574,7 +4574,7 @@
   {
    "key": "server:errors.ts:bfb5c2bb",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta de proyectos: su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpeta a otro, y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:54",
+   "at": "apps/server/src/errors.ts:68",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4583,7 +4583,7 @@
   {
    "key": "server:errors.ts:fac216e5",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos): su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpeta de proyectos a otro, y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:55",
+   "at": "apps/server/src/errors.ts:69",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4592,7 +4592,7 @@
   {
    "key": "server:errors.ts:b5cb17da",
    "text": "el sistema dice que el laboratorio no tiene permiso para escribir en {0}, y no dice qué lo impide. Revisa los permisos de ese lugar y que ningún otro programa lo tenga abierto, y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:59",
+   "at": "apps/server/src/errors.ts:73",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4601,7 +4601,7 @@
   {
    "key": "server:errors.ts:9af3172a",
    "text": "«{name}», dentro de la carpeta de proyectos",
-   "at": "apps/server/src/errors.ts:59",
+   "at": "apps/server/src/errors.ts:73",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4610,7 +4610,7 @@
   {
    "key": "server:errors.ts:a6bfbe90",
    "text": "la carpeta de proyectos",
-   "at": "apps/server/src/errors.ts:59",
+   "at": "apps/server/src/errors.ts:73",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4619,7 +4619,7 @@
   {
    "key": "server:errors.ts:3e27fca4",
    "text": "el laboratorio no tiene permiso para cambiar el archivo «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a ese archivo y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:60",
+   "at": "apps/server/src/errors.ts:74",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4628,7 +4628,7 @@
   {
    "key": "server:errors.ts:a9b15869",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:61",
+   "at": "apps/server/src/errors.ts:75",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4637,7 +4637,7 @@
   {
    "key": "server:errors.ts:1f4decb2",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:63",
+   "at": "apps/server/src/errors.ts:77",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4646,7 +4646,7 @@
   {
    "key": "server:errors.ts:6a6296d1",
    "text": "Se guardó solo una parte: {cause} Antes de repetirlo, mira lo que ya quedó.",
-   "at": "apps/server/src/errors.ts:71",
+   "at": "apps/server/src/errors.ts:85",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4655,7 +4655,7 @@
   {
    "key": "server:errors.ts:668dd088",
    "text": "No se guardó: {cause}",
-   "at": "apps/server/src/errors.ts:71",
+   "at": "apps/server/src/errors.ts:85",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4664,7 +4664,7 @@
   {
    "key": "server:errors.ts:8e3cf754",
    "text": "La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces.",
-   "at": "apps/server/src/errors.ts:76",
+   "at": "apps/server/src/errors.ts:90",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -5465,7 +5465,7 @@
   {
    "key": "server:store.ts:17f95d61",
    "text": "{unsaved} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».",
-   "at": "apps/server/src/store.ts:139",
+   "at": "apps/server/src/store.ts:147",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5474,7 +5474,7 @@
   {
    "key": "server:store.ts:2531c822",
    "text": "No se guardó.",
-   "at": "apps/server/src/store.ts:139",
+   "at": "apps/server/src/store.ts:147",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5483,7 +5483,7 @@
   {
    "key": "server:store.ts:2f542f80",
    "text": "invalid project id \"{base}\"",
-   "at": "apps/server/src/store.ts:159",
+   "at": "apps/server/src/store.ts:167",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5492,7 +5492,7 @@
   {
    "key": "server:store.ts:86d3f365",
    "text": "invalid project id \"{id}\"",
-   "at": "apps/server/src/store.ts:163",
+   "at": "apps/server/src/store.ts:171",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5501,7 +5501,7 @@
   {
    "key": "server:store.ts:3a52738a",
    "text": "Una familia no puede ser su propia pareja.",
-   "at": "apps/server/src/store.ts:196",
+   "at": "apps/server/src/store.ts:204",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5510,7 +5510,7 @@
   {
    "key": "server:store.ts:53019bde",
    "text": "Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no.",
-   "at": "apps/server/src/store.ts:198",
+   "at": "apps/server/src/store.ts:206",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5519,7 +5519,7 @@
   {
    "key": "server:store.ts:d4ae3fbb",
    "text": "changes what is drawn",
-   "at": "apps/server/src/store.ts:320",
+   "at": "apps/server/src/store.ts:328",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5528,7 +5528,7 @@
   {
    "key": "server:store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:331",
+   "at": "apps/server/src/store.ts:339",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5537,7 +5537,7 @@
   {
    "key": "server:store.ts:1cdb66a3~1",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:347",
+   "at": "apps/server/src/store.ts:355",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -32955,7 +32955,7 @@
   {
    "key": "server:errors.ts:b2b93b4e",
    "text": "{what} not found",
-   "at": "apps/server/src/errors.ts:79",
+   "at": "apps/server/src/errors.ts:93",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32966,7 +32966,7 @@
   {
    "key": "server:errors.ts:99f86c88",
    "text": "Solo lectura — demo pública: este servidor no acepta cambios.",
-   "at": "apps/server/src/errors.ts:81",
+   "at": "apps/server/src/errors.ts:95",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -33788,7 +33788,7 @@
   {
    "key": "server:store.ts:d9a0f704",
    "text": "«{f}»",
-   "at": "apps/server/src/store.ts:139",
+   "at": "apps/server/src/store.ts:147",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33799,7 +33799,7 @@
   {
    "key": "server:store.ts:95cb0bfd",
    "text": " y ",
-   "at": "apps/server/src/store.ts:139",
+   "at": "apps/server/src/store.ts:147",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -33814,7 +33814,7 @@
   {
    "key": "server:store.ts:accf40c8",
    "text": "Created",
-   "at": "apps/server/src/store.ts:156",
+   "at": "apps/server/src/store.ts:164",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -33825,7 +33825,7 @@
   {
    "key": "server:store.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/store.ts:156",
+   "at": "apps/server/src/store.ts:164",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -33840,7 +33840,7 @@
   {
    "key": "server:store.ts:325ff846",
    "text": "{id}-italica",
-   "at": "apps/server/src/store.ts:192",
+   "at": "apps/server/src/store.ts:200",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -33854,7 +33854,7 @@
   {
    "key": "server:store.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/store.ts:192",
+   "at": "apps/server/src/store.ts:200",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -33869,7 +33869,7 @@
   {
    "key": "server:store.ts:a889144d",
    "text": "Cursiva de «{family}» (rev {rev})",
-   "at": "apps/server/src/store.ts:192",
+   "at": "apps/server/src/store.ts:200",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -33884,7 +33884,7 @@
   {
    "key": "server:store.ts:4eab06da~3",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:245",
+   "at": "apps/server/src/store.ts:253",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33895,7 +33895,7 @@
   {
    "key": "server:store.ts:ca10da2e",
    "text": "rev {rev} of \"{id}\"",
-   "at": "apps/server/src/store.ts:265",
+   "at": "apps/server/src/store.ts:273",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33910,7 +33910,7 @@
   {
    "key": "server:store.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/server/src/store.ts:269",
+   "at": "apps/server/src/store.ts:277",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -33925,7 +33925,7 @@
   {
    "key": "server:store.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/store.ts:271",
+   "at": "apps/server/src/store.ts:279",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -33936,7 +33936,7 @@
   {
    "key": "server:store.ts:4f11db2a",
    "text": "proposal \"{pid}\"",
-   "at": "apps/server/src/store.ts:301",
+   "at": "apps/server/src/store.ts:309",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33947,7 +33947,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:337",
+   "at": "apps/server/src/store.ts:345",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",

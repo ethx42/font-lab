@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 36955,
+    "literals": 37006,
     "text": 3784,
     "rows": 3742,
     "skipped": {
@@ -35,9 +35,9 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 15804,
+      "test-file": 15853,
       "type-position": 1033,
-      "url/path": 208
+      "url/path": 210
     }
   },
   "inventory": {
@@ -1528,7 +1528,7 @@
       }
     },
     "server": {
-      "literals": 9376,
+      "literals": 9427,
       "text": 610,
       "rows": 617,
       "skipped": {
@@ -1553,9 +1553,9 @@
         "storage-key": 10,
         "string-operation": 28,
         "svg-path-data": 4,
-        "test-file": 7174,
+        "test-file": 7223,
         "type-position": 110,
-        "url/path": 149
+        "url/path": 151
       },
       "files": {
         "apps/server/src/agent-chat.test.ts": {
@@ -1848,11 +1848,11 @@
           }
         },
         "apps/server/src/full-disk.test.ts": {
-          "literals": 294,
+          "literals": 343,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 294
+            "test-file": 343
           }
         },
         "apps/server/src/gate.ts": {
@@ -2267,7 +2267,7 @@
           }
         },
         "apps/server/src/store.ts": {
-          "literals": 97,
+          "literals": 99,
           "text": 30,
           "rows": 30,
           "skipped": {
@@ -2281,7 +2281,7 @@
             "storage-key": 8,
             "string-operation": 4,
             "type-position": 5,
-            "url/path": 9
+            "url/path": 11
           }
         },
         "apps/server/src/tools.ts": {
@@ -4934,7 +4934,7 @@
     {
       "rule": "url/path",
       "reason": "a route, URL, file name or folder",
-      "count": 208,
+      "count": 210,
       "samples": [
         ".env",
         "http://127.0.0.1:{PORT}",
@@ -5120,7 +5120,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 15804,
+      "count": 15853,
       "samples": [
         "node:fs",
         "{line}",

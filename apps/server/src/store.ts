@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { isItalic, isStatic, italicOf, italicProblem, newProject, type Project } from '@lab/engine'
 import type { Bus } from './events'
 import { mending, putAway } from './builds'
-import { HttpError, Unopenable, notFound, refusing, unnoted, unsaved } from './errors'
+import { HttpError, Unopenable, behind, notFound, refusing, unnoted, unsaved } from './errors'
 import { answerFor, aside, changed, readBytes, readJson, setAside, writeJson, writeWhole } from './disk'
 import { checkProject } from './gate'
 import { Replaced, appliedIn, readHistory, readSave, replace, type Basis, type HistoryEntry } from './history'
@@ -133,7 +133,15 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     const done = async () => { for (const h of halves) await rm(join(dir(h.id), h.kept), { force: true }).catch(() => {}) }
     const undo = async (why: unknown) => {
       const lost: string[] = []
-      await aside(async () => { for (const h of halves) await (h.was ? setAside(join(dir(h.id), h.kept), h.path) : rm(h.path, { force: true })).catch(() => { if (h.was) lost.push(`${h.id}/${h.kept}`) }) })
+      await aside(async () => {
+        for (const h of halves) {
+          const { was } = h, kept = join(dir(h.id), h.kept)
+          if (!was) await rm(h.path, { force: true }).catch(() => {})
+          // it may not have come to change
+          else if (await readBytes(h.path).then((now) => !!now && Bun.deepEquals([...now], [...was]), () => false)) await rm(kept, { force: true }).catch(() => {})
+          else await setAside(kept, h.path).catch(() => lost.push(`${h.id}/${h.kept}`))
+        }
+      })
       if (!lost.length) return why
       changed()
       return new HttpError(500, `${unsaved(why, root) ?? 'No se guardó.'} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en ${lost.map((f) => `«${f}»`).join(' y ')}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».`)
@@ -267,7 +275,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   }
 
   const restore = async (id: string, rev: number, author = 'designer', mark?: string) => {
-    const snap = await snapshot(id, rev)
+    const snap = await snapshot(id, rev).catch(behind(join(dir(id), 'history')))
     return update(id, () => snap.project, { author, message: `Restore rev ${rev}` }, madeOn(mark))
   }
 
@@ -304,7 +312,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
 
   /** Apply a proposal patch onto the latest project as a new rev authored by the proposing agent. */
   const applyProposalPatch = async (id: string, patch: ProposalPatch, meta: SaveMeta, basedOn?: Basis, check?: (from: Project, to: Project) => void) => {
-    const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore)).project
+    const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore).catch(behind(join(dir(id), 'history')))).project
     return update(id, (p) => {
       // the notices the designer wants as they are belong to no revision: an agent's restore leaves them
       const next = back ? { ...back, accepted: p.accepted } : applyPatch(p, patch)

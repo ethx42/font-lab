@@ -117,7 +117,7 @@ export const flush = async (folder: string) => {
 
 /** What another program wrote, down to the disk. */
 export const flushFile = async (path: string) => {
-  const f = await disk.open(path, 'r+')
+  const f = await disk.open(path, 'r+').catch(inWriting(path))
   await f.sync().finally(() => f.close())
 }
 

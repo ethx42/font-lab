@@ -428,7 +428,7 @@ Data rules:
 | --- | --- |
 | Otro laboratorio abierto sobre esta misma carpeta está recuperando un archivo de esta tipografía. Espera a que termine y vuelve a mirarlo. | apps/server/src/builds.ts:112 |
 | el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpet… | apps/server/src/errors.ts:45 |
-| el disco está lleno. Libera espacio y vuelve a intentarlo. | apps/server/src/errors.ts:52 |
+| el disco está lleno. Libera espacio y vuelve a intentarlo. | apps/server/src/errors.ts:66 |
 | El archivo dañado cambió después de que lo miraras. Vuelve a mirarlo antes de recuperarlo. No se cambió nada. | apps/server/src/history.ts:116 |
 | usa las letras {shown}, que este laboratorio no tiene | apps/server/src/repair.ts:30 |
 | lleva la piel {shown}, que este laboratorio no tiene | apps/server/src/repair.ts:31 |
@@ -551,21 +551,21 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| se acabó el espacio que tu usuario tiene asignado en el disco. Borra archivos tuyos o pide más espacio, y vuelve a intentarlo. | apps/server/src/errors.ts:53 |
-| el laboratorio no tiene permiso para escribir en la carpeta de proyectos: su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpet… | apps/server/src/errors.ts:54 |
-| el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos): su disco es de solo lectura. Haz que… | apps/server/src/errors.ts:55 |
-| el sistema dice que el laboratorio no tiene permiso para escribir en {0}, y no dice qué lo impide. Revisa los permisos de ese lugar y que ningún otro programa l… | apps/server/src/errors.ts:59 |
-| «{name}», dentro de la carpeta de proyectos | apps/server/src/errors.ts:59 |
-| la carpeta de proyectos | apps/server/src/errors.ts:59 |
-| el laboratorio no tiene permiso para cambiar el archivo «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a ese archivo y vuelve a intentarlo… | apps/server/src/errors.ts:60 |
-| el laboratorio no tiene permiso para escribir en la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo. | apps/server/src/errors.ts:61 |
-| el laboratorio no tiene permiso para escribir en la carpeta «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intent… | apps/server/src/errors.ts:63 |
-| Se guardó solo una parte: {cause} Antes de repetirlo, mira lo que ya quedó. | apps/server/src/errors.ts:71 |
-| No se guardó: {cause} | apps/server/src/errors.ts:71 |
-| La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces. | apps/server/src/errors.ts:76 |
+| se acabó el espacio que tu usuario tiene asignado en el disco. Borra archivos tuyos o pide más espacio, y vuelve a intentarlo. | apps/server/src/errors.ts:67 |
+| el laboratorio no tiene permiso para escribir en la carpeta de proyectos: su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpet… | apps/server/src/errors.ts:68 |
+| el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos): su disco es de solo lectura. Haz que… | apps/server/src/errors.ts:69 |
+| el sistema dice que el laboratorio no tiene permiso para escribir en {0}, y no dice qué lo impide. Revisa los permisos de ese lugar y que ningún otro programa l… | apps/server/src/errors.ts:73 |
+| «{name}», dentro de la carpeta de proyectos | apps/server/src/errors.ts:73 |
+| la carpeta de proyectos | apps/server/src/errors.ts:73 |
+| el laboratorio no tiene permiso para cambiar el archivo «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a ese archivo y vuelve a intentarlo… | apps/server/src/errors.ts:74 |
+| el laboratorio no tiene permiso para escribir en la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo. | apps/server/src/errors.ts:75 |
+| el laboratorio no tiene permiso para escribir en la carpeta «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intent… | apps/server/src/errors.ts:77 |
+| Se guardó solo una parte: {cause} Antes de repetirlo, mira lo que ya quedó. | apps/server/src/errors.ts:85 |
+| No se guardó: {cause} | apps/server/src/errors.ts:85 |
+| La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces. | apps/server/src/errors.ts:90 |
 | El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:373 |
-| {unsaved} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:139 |
-| No se guardó. | apps/server/src/store.ts:139 |
+| {unsaved} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:147 |
+| No se guardó. | apps/server/src/store.ts:147 |
 
 #### needs-external-failure: a compile or drawing process that dies, hangs or is abandoned (14)
 
@@ -665,7 +665,7 @@ Data rules:
 | with: a project id | apps/server/src/app.ts:193 |
 | trash entry "{entry}" | apps/server/src/app.ts:213 |
 | basedOn: {z} | apps/server/src/mark.ts:13 |
-| invalid project id "{base}" | apps/server/src/store.ts:159 |
+| invalid project id "{base}" | apps/server/src/store.ts:167 |
 | trash entry "{entry}" | apps/server/src/trash.ts:110 |
 | trash entry "{entry}" | apps/server/src/trash.ts:127 |
 | no control characters | packages/lettering/src/liquid/style.ts:9 |
@@ -1386,37 +1386,37 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| invalid project id "{id}" | apps/server/src/store.ts:163 |
+| invalid project id "{id}" | apps/server/src/store.ts:171 |
 
 #### agent-only-path: POST /pair with the same family twice; the dashboard offers only other families (1)
 
 | Text | Source |
 | --- | --- |
-| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:196 |
+| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:204 |
 
 #### agent-only-path: POST /pair with two uprights or two italics; the dashboard offers only the right half (1)
 
 | Text | Source |
 | --- | --- |
-| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:198 |
+| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:206 |
 
 #### agent-only-path: kept inside the server: the auto mode of the agents catches it (1)
 
 | Text | Source |
 | --- | --- |
-| changes what is drawn | apps/server/src/store.ts:320 |
+| changes what is drawn | apps/server/src/store.ts:328 |
 
 #### not-reached: needs a proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:331 |
+| proposal already {status} | apps/server/src/store.ts:339 |
 
 #### needs-external-failure: rejecting a proposal that was applied when the lab stopped before noting it (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:347 |
+| proposal already {status} | apps/server/src/store.ts:355 |
 
 #### needs-external-failure: a folder another program holds open (Windows) (1)
 

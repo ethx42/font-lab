@@ -8,6 +8,7 @@ import { disk } from './disk'
 import { createLab } from './lab'
 import { oneWeight } from './one-weight.fixture'
 import { createReleaser } from './release'
+import { WorkerError } from './worker'
 
 /** What the designer and the agents are told when the disk does not take a change, and what is left there. */
 
@@ -252,3 +253,33 @@ test('an italic that cannot be made leaves the link its upright had, or says whe
   await real.rename(at('madre', file!), at('madre', 'pair.json'))
   expect([await kept(), (await call('POST', `/api/trash/${entry}/restore`)).status, (await lab.store.companion('madre'))?.project.id]).toEqual([was, 200, id])
 }, 60_000)
+
+test('a link that had not changed when its undo was refused is not told as lost', async () => {
+  await lab.store.create('Abuela', 'abuela')
+  const { id } = (await call('POST', '/api/projects/abuela/italic')).body
+  await call('DELETE', `/api/projects/${id}`)
+  const was = await readFile(at('abuela', 'pair.json'), 'utf8')
+  // room for the copy of the old link, and not for the new one
+  full('ENOSPC', 1)
+  disk.rename = (async (from: string, to: string) => { if (from.endsWith('.antes')) throw refusal('EIO'); return real.rename(from, to) }) as typeof disk.rename
+  expect(await call('POST', '/api/projects/abuela/italic')).toEqual({ status: 500, body: { error: FULL } })
+  expect([await readFile(at('abuela', 'pair.json'), 'utf8'), (await readdir(at('abuela'))).filter((f) => f.startsWith('pair'))]).toEqual([was, ['pair.json']])
+})
+
+test('what the compiler or the lab may not read is not told as a folder that may not be written', async () => {
+  await lab.store.create('Leída', 'leida', oneWeight)
+  const there = at('leida', 'project.json'), said = async (e: unknown) => (await call('POST', '/api/projects/leida/release', {}, createApp({ ...lab, releaser: createReleaser(lab.store, { request: async () => { throw e } } as never) }, { readOnly: false }))).body.error
+  const again = 'Vuelve a intentarlo; si se repite, deshaz el último cambio.'
+  expect(await said(new WorkerError(`metrics: PermissionError: [Errno 13] Permission denied: '${there}'`))).toBe(`El release no se terminó: el compilador falló. ${again}`)
+  expect(await said(new WorkerError('metrics: PermissionError: [Errno 13] Permission denied'))).toBe(`El release no se terminó: el compilador falló. ${again}`)
+  expect(await said(refusal('EACCES'))).toBe(`El release no se terminó: el laboratorio falló. ${again}`)
+})
+
+test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('a history that may not even be looked into is named by whatever change needs it', async () => {
+  const all = await ways('ciega'), named = (name: string) => ({ status: 500, body: { error: `${inside('escribir en la carpeta', name)}esa carpeta y vuelve a intentarlo.` } })
+  for (const [folder, changes] of [['ciega/history', ['saves the typeface', 'accepts', 'restores']], ['ciega/lettering/history/logo', ['saves the piece', 'accepts the piece']]] as const) {
+    await chmod(at(folder), 0)
+    try { for (const way of changes) expect([way, await all[way]()]).toEqual([way, named(folder)]) } finally { await chmod(at(folder), 0o755) }
+  }
+  expect((await all['saves the typeface']()).status).toBe(200)
+})

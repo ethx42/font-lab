@@ -1,4 +1,4 @@
-import { constants, existsSync } from 'node:fs'
+import { constants, existsSync, statSync } from 'node:fs'
 import { access, stat } from 'node:fs/promises'
 import { dirname, join, relative, sep } from 'node:path'
 
@@ -43,6 +43,20 @@ export const inWriting = (path: string, ...suspects: string[]) => async (e: unkn
 }
 
 const ofTypeface = (id: string) => `el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («${id}», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpeta y vuelve a intentarlo.`
+/** For what a change has to look at before it writes: when the folder is shut, it is one of writing there. Any other failure stays one of reading. */
+export const behind = (folder: string) => async (e: unknown): Promise<never> => {
+  if (!denied(codeOf(e)) || !(await shutOf([folder]))) throw e
+  return inWriting(folder)(e)
+}
+/** The compiler says of a file that it may not have it, and not what for. One that is not there it was making. */
+const making = (e: unknown) => {
+  const path = /\[Errno 13\][^'"]*(['"])(.+?)\1/.exec(String(e))?.[2]
+  try {
+    return !!path && !statSync(path, { throwIfNoEntry: false })
+  } catch {
+    return false
+  }
+}
 /**
  * Why the disk did not take what was written, and the way out: in the folder of the typeface `id`, or in `root`, the projects folder. Undefined for any other failure.
  * The compiler tells the system's errors by their number, and a quota has one on each system.
@@ -53,7 +67,7 @@ export const diskCause = (e: unknown, root: string, id?: string) => {
   if (code === 'EDQUOT') return 'se acabó el espacio que tu usuario tiene asignado en el disco. Borra archivos tuyos o pide más espacio, y vuelve a intentarlo.'
   if (code === 'EROFS') return id === undefined ? 'el laboratorio no tiene permiso para escribir en la carpeta de proyectos: su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpeta a otro, y vuelve a intentarlo.'
     : `el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («${id}», dentro de la carpeta de proyectos): su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpeta de proyectos a otro, y vuelve a intentarlo.`
-  if (!denied(code)) return
+  if (!denied(code) || (!writing && !making(e))) return
   // as it is seen from the projects folder; '' is that folder
   const at = relative(root, shut?.path ?? writing ?? join(root, id ?? '')).split(sep).join('/'), name = at.startsWith('..') ? '' : at
   if (!shut || name !== at) return `el sistema dice que el laboratorio no tiene permiso para escribir en ${name ? `«${name}», dentro de la carpeta de proyectos` : 'la carpeta de proyectos'}, y no dice qué lo impide. Revisa los permisos de ese lugar y que ningún otro programa lo tenga abierto, y vuelve a intentarlo.`
