@@ -124,14 +124,13 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
 
   return (
     <div className="subbar">
-      <select className="field" value={comp.name} disabled={preview} onChange={(e) => void choosePiece(e.target.value === '+' ? null : e.target.value)} aria-label="Composición">
+      <select id="lt-piece" className="field" value={comp.name} disabled={preview} onChange={(e) => void choosePiece(e.target.value === '+' ? null : e.target.value)} aria-label="Composición">
         {!list.some((x) => x.name === comp.name) && <option value={comp.name}>{comp.name}</option>}
         {list.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
         <option value="+">+ Nueva…</option>
       </select>
       <Seat>
         <DraftField
-          id="lt-text"
           className="field"
           style={{ width: 150 }}
           value={comp.text}
@@ -141,7 +140,6 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
           aria-label="Texto"
         />
         <select
-          id="lt-source"
           className="field"
           disabled={preview}
           value={from ?? speciesValue(comp.source.kind)}

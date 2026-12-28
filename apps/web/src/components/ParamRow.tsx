@@ -53,7 +53,6 @@ export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, ma
         {exp && <span className="exp-tag">experimental</span>}
       </label>
       <input
-        id={`${id}-value`}
         className={`field num${exp ? ' exp' : ''}`}
         aria-label={`${label} valor`}
         disabled={!!inactive}

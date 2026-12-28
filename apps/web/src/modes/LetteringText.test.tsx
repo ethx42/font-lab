@@ -1061,7 +1061,7 @@ test('a proposal of a piece that is not open, accepted and then a word typed bef
 /** A piece that this browser keeps and the lab never had, offered over the canvas. */
 const offer = () => {
   const made = newComposition('suelta', 'sol', { source: { kind: 'liquid' } })
-  const comp: Composition = { ...made, rev: 0, liquid: { ...made.liquid!, caption: { lead: 'suelta-lead', lines: ['de suelta', ''] } } }
+  const comp = { ...made, rev: 0, liquid: { ...made.liquid!, caption: { lead: 'suelta-lead', lines: ['de suelta', ''] } } } as Composition
   return act(async () => useLettering.setState({ left: [{ window: 'otra', project: 'espina', comp, at: 0 }] as never }))
 }
 
