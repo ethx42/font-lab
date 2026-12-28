@@ -1539,6 +1539,16 @@ test('a `ref` spread into a field does not take the place of the one the field h
   return onScreen(createElement(DraftField, { ...extra, value: '', gesture: { send: () => {} } }), async () => expect(theirs.current).toBeNull())
 })
 
+// a wrapper with no least width shrank to nothing in a row with no room, and its input, which keeps its own, lay over the field and the button after it
+test('a field never spills out of its wrapper: no rule lets a wrapper be narrower than its field can be, and the field fills it', async () => {
+  const all = await Bun.file(new URL('../styles.css', import.meta.url)).text()
+  expect(all).toMatch(/^\.draft > input \{ width: 100%; \}$/m)
+  // every rule of a wrapper, in whatever row; `.ed .draft` is a line of the drawing
+  const rules = [...all.matchAll(/^([^{}\n]*\.draft(?![-\w])[^{}\n>]*)\{([^}]*)\}/gm)].filter(([, selector]) => !selector.startsWith('.ed'))
+  expect(rules.length).toBeGreaterThan(2)
+  expect(rules.filter(([, , body]) => /(^|[\s;])(min-width|width|flex-basis)\s*:/.test(body)).map(([rule]) => rule)).toEqual([])
+})
+
 // an input method or a script can hand a field more than its `maxLength`: the field and the schema keep one limit, and one note says it
 for (const [how, typed, kept] of [['pasted', 'a'.repeat(55), 'a'.repeat(48)], ['composed', 'b'.repeat(49), 'b'.repeat(48)], ['pasted, ending in a character of two units', `${'c'.repeat(47)}😀`, 'c'.repeat(47)]] as const)
   test(`a line of «Pie» longer than a piece can hold, ${how}: the piece gets what fits, the field says so, and what is sent is taken`, () =>
