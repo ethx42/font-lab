@@ -38,7 +38,7 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3394,
+  "rows": 3393,
   "seen": 2793,
   "unseenBy": {
    "agent-only-path": 168,
@@ -49,10 +49,9 @@
    "needs-provider-key": 25,
    "export-only": 24,
    "unreachable": 17,
-   "none": 1,
    "shown-inside": 1
   },
-  "lacking": 1
+  "lacking": 0
  },
  "unexplained": [
   {
@@ -3068,15 +3067,6 @@
    "surface": "Release review list",
    "kind": "label",
    "reason": "needs-data: a font with no notice of any kind; every sample and fixture has at least one"
-  },
-  {
-   "key": "web:components/Seat.tsx:cb194f74",
-   "text": "input, select, textarea, button",
-   "at": "apps/web/src/components/Seat.tsx:7",
-   "package": "web",
-   "surface": "?",
-   "kind": "label",
-   "reason": "none"
   },
   {
    "key": "web:components/Trash.tsx:bb2d7405",

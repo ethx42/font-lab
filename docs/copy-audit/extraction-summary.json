@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 37882,
+    "literals": 37931,
     "text": 3767,
     "rows": 3725,
     "skipped": {
@@ -9,7 +9,7 @@
       "css-class": 968,
       "css-value": 159,
       "dom-attribute": 221,
-      "dom-event-name": 103,
+      "dom-event-name": 107,
       "dom-selector": 135,
       "env-variable": 9,
       "glyph-data": 2233,
@@ -17,7 +17,7 @@
       "http-header": 70,
       "identifier": 629,
       "import-specifier": 1504,
-      "jsx-whitespace": 1559,
+      "jsx-whitespace": 1560,
       "known-key": 68,
       "literal-union": 3573,
       "locale-format": 22,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 16705,
+      "test-file": 16749,
       "type-position": 1039,
       "url/path": 206
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 13670,
+      "literals": 13719,
       "text": 1968,
       "rows": 1919,
       "skipped": {
@@ -106,13 +106,13 @@
         "css-class": 968,
         "css-value": 131,
         "dom-attribute": 221,
-        "dom-event-name": 66,
+        "dom-event-name": 70,
         "dom-selector": 26,
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 271,
         "import-specifier": 523,
-        "jsx-whitespace": 1559,
+        "jsx-whitespace": 1560,
         "known-key": 28,
         "literal-union": 396,
         "locale-format": 21,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 5663,
+        "test-file": 5707,
         "type-position": 311,
         "url/path": 47
       },
@@ -513,10 +513,11 @@
           }
         },
         "apps/web/src/components/Seat.tsx": {
-          "literals": 6,
+          "literals": 10,
           "text": 0,
           "rows": 0,
           "skipped": {
+            "dom-event-name": 4,
             "dom-selector": 3,
             "import-specifier": 3
           }
@@ -1339,7 +1340,7 @@
           }
         },
         "apps/web/src/modes/Lettering.tsx": {
-          "literals": 314,
+          "literals": 315,
           "text": 78,
           "rows": 73,
           "skipped": {
@@ -1351,7 +1352,7 @@
             "http-header": 1,
             "identifier": 2,
             "import-specifier": 14,
-            "jsx-whitespace": 90,
+            "jsx-whitespace": 91,
             "literal-union": 5,
             "no-letters": 7,
             "object-key": 6,
@@ -1361,11 +1362,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 699,
+          "literals": 743,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 699
+            "test-file": 743
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -4896,7 +4897,7 @@
     {
       "rule": "jsx-whitespace",
       "reason": "white space between elements",
-      "count": 1559,
+      "count": 1560,
       "samples": [
         ""
       ]
@@ -4954,7 +4955,7 @@
     {
       "rule": "dom-event-name",
       "reason": "an event, message or channel name",
-      "count": 103,
+      "count": 107,
       "samples": [
         "abort",
         "agent:done",
@@ -4968,7 +4969,7 @@
       "samples": [
         "glyph-search",
         "[aria-selected=\"true\"]",
-        "aria-label"
+        "input, select, textarea, button"
       ]
     },
     {
@@ -5180,7 +5181,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 16705,
+      "count": 16749,
       "samples": [
         "node:fs",
         "{line}",
