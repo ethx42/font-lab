@@ -8,6 +8,8 @@ import { CommandPalette } from '../components/CommandPalette'
 import { LetteringInspector } from '../components/LetteringInspector'
 import { api, ApiError } from '../lib/api'
 import { ACCEPT_HOLD, backUpPiece, createComposition, leavePiece, loadLettering, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
+import { advanceLitter, litterOf, openCriadero, pick, saveCriadero, useCriadero } from '../lib/criadero'
+import { letteringKind } from '../lib/criadero-lettering'
 import { disk } from '../lib/copies'
 import { useStore } from '../lib/store'
 import { useGlobalKeys } from '../App'
@@ -1411,3 +1413,35 @@ test('Enter in the form that makes a piece leaves the keyboard where it is, and 
     }
   }))
 })
+
+test('«Mantener la mía» keeps the piece on screen: a colour still held goes with it, and the page does not call it saved without it', () =>
+  between(async ({ screen, there }) => {
+    await act(async () => useLettering.setState({ conflict: { ...there.get('uno')!, text: 'agente' }, dirty: true }))
+    await act(async () => L().edit('Tinta', (c) => ({ ...c, finish: { ...c.finish, ink: '#ff0000' } }), { transient: true }))
+    await button(screen, 'Mantener la mía').click()
+    await act(() => sleep(20))
+    expect([there.get('uno')!.text, there.get('uno')!.finish.ink, L().dirty]).toEqual(['uno', '#ff0000', false])
+  }))
+
+// «Proponer» is `saveCriadero`. In a browser a click on it takes the keyboard from the field, and that ends the step; a browser that gives a colour no keyboard does not
+for (const other of [true, false]) test(`the Criadero’s «Proponer» is asked of the piece on screen: a colour still held is saved first, ${other ? 'with other work unsaved' : 'with nothing else unsaved'}`, () =>
+  inLab(async ({ lab }) => {
+    const asked: string[][] = [], { propose } = api.lettering
+    api.lettering.propose = async () => (asked.push([lab().text, lab().finish.ink]), { text: '', data: { proposalId: 'p1' } })
+    try {
+      if (other) await act(async () => L().edit('Texto', (c) => ({ ...c, text: 'nasqax' })))
+      await act(async () => L().edit('Tinta', (c) => ({ ...c, finish: { ...c.finish, ink: '#ff0000' } }), { transient: true }))
+      const kind = letteringKind(L().comp!)
+      if (typeof kind === 'string') throw new Error(kind)
+      // the tiles are measured here: there are no workers in a test
+      openCriadero({ ...kind, measure: undefined })
+      for (let spins = 0; advanceLitter() && spins < 1000; spins++);
+      expect(litterOf(useCriadero.getState()).done).toBe(true)
+      pick(0)
+      await act(async () => { await saveCriadero(); await sleep(20) })
+      expect([asked, L().dirty]).toEqual([[[other ? 'nasqax' : 'nasqa', '#ff0000']], false])
+    } finally {
+      api.lettering.propose = propose
+      useCriadero.setState({ open: null, kind: null, root: '', gens: [], at: 0, saving: false, saved: null, landed: 0 })
+    }
+  }))
