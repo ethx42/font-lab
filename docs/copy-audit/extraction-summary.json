@@ -1,16 +1,16 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 38621,
+    "literals": 38663,
     "text": 3787,
     "rows": 3745,
     "skipped": {
       "comparison-operand": 1829,
       "css-class": 968,
-      "css-value": 159,
+      "css-value": 160,
       "dom-attribute": 221,
       "dom-event-name": 107,
-      "dom-selector": 135,
+      "dom-selector": 136,
       "env-variable": 9,
       "glyph-data": 2233,
       "html-attribute": 12,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 17372,
+      "test-file": 17412,
       "type-position": 1042,
       "url/path": 210
     }
@@ -98,16 +98,16 @@
   },
   "packages": {
     "web": {
-      "literals": 13719,
+      "literals": 13761,
       "text": 1968,
       "rows": 1919,
       "skipped": {
         "comparison-operand": 786,
         "css-class": 968,
-        "css-value": 131,
+        "css-value": 132,
         "dom-attribute": 221,
         "dom-event-name": 70,
-        "dom-selector": 26,
+        "dom-selector": 27,
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 271,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 5707,
+        "test-file": 5747,
         "type-position": 311,
         "url/path": 47
       },
@@ -456,13 +456,13 @@
           }
         },
         "apps/web/src/components/LetteringInspector.tsx": {
-          "literals": 359,
+          "literals": 360,
           "text": 105,
           "rows": 105,
           "skipped": {
             "comparison-operand": 12,
             "css-class": 44,
-            "css-value": 15,
+            "css-value": 16,
             "dom-attribute": 13,
             "identifier": 26,
             "import-specifier": 13,
@@ -513,12 +513,12 @@
           }
         },
         "apps/web/src/components/Seat.tsx": {
-          "literals": 10,
+          "literals": 11,
           "text": 0,
           "rows": 0,
           "skipped": {
             "dom-event-name": 4,
-            "dom-selector": 3,
+            "dom-selector": 4,
             "import-specifier": 3
           }
         },
@@ -777,11 +777,11 @@
           }
         },
         "apps/web/src/lib/dom.fixture.ts": {
-          "literals": 33,
+          "literals": 35,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 33
+            "test-file": 35
           }
         },
         "apps/web/src/lib/draw.test.ts": {
@@ -1362,11 +1362,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 743,
+          "literals": 781,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 743
+            "test-file": 781
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -4952,7 +4952,7 @@
     {
       "rule": "css-value",
       "reason": "inline style, colour, font stack or a CSS rule written by code",
-      "count": 159,
+      "count": 160,
       "samples": [
         "auto",
         "#d5d5d5",
@@ -4992,7 +4992,7 @@
     {
       "rule": "dom-selector",
       "reason": "a selector, tag or namespace for the DOM",
-      "count": 135,
+      "count": 136,
       "samples": [
         "glyph-search",
         "[aria-selected=\"true\"]",
@@ -5208,7 +5208,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 17372,
+      "count": 17412,
       "samples": [
         "node:fs",
         "{line}",
