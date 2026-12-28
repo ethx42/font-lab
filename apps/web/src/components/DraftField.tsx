@@ -19,6 +19,8 @@ type Rules<T> = {
   gesture: Gesture<T>
   /** the document follows every keystroke; else it gets the value when the field is left */
   live?: boolean
+  /** leaving the field settles something */
+  settles?: boolean
 }
 /** `from`: the value before the typing. `sent`: the document has what is typed. `moved`: it had some of it. `away`: the person is in another window. */
 type Draft<T> = { text: string; from: T; sent?: boolean; moved?: boolean; composing?: boolean; away?: boolean }
@@ -28,7 +30,7 @@ export const composes = (e: KeyboardEvent) => e.nativeEvent.isComposing || e.key
 
 /** The one way a field with rules is typed in. What is typed is the field's until it is left: nobody rewrites it, neither the document's rules nor a change from outside,
  * and the document only gets values it can hold, always whole. A change from outside goes to the document, and shows when the field is left. */
-const useField = <T,>({ value, shown, read, gesture, live = true }: Rules<T>) => {
+const useField = <T,>({ value, shown, read, gesture, live = true, settles = !live || !!gesture.done }: Rules<T>) => {
   const [draft, setDraft] = useState<Draft<T> | null>(null)
   // the blur that a key causes comes before the next render
   const held = useRef(draft), now = useRef(gesture), inside = useRef(false)
@@ -89,11 +91,11 @@ const useField = <T,>({ value, shown, read, gesture, live = true }: Rules<T>) =>
       onKeyDown: (e: KeyboardEvent<Box>) => {
         if (composes(e)) return
         const d = held.current, box = e.currentTarget
-        // Enter leaves a field that has something to settle on leaving: a value the document gets only then, a step to end, or a number that is not one yet.
+        // Enter leaves a field when leaving it settles something: a value the document gets only then, a step to end, or a visit that is an undo step.
         // Elsewhere it does nothing. In a form, and in a field of several lines, Enter is theirs
-        if (e.key === 'Enter' && box.tagName !== 'TEXTAREA' && !box.form) {
-          const r = d && read(d.text), pending = !live || !!gesture.done || (r?.value === undefined && r?.near !== undefined)
-          if (pending && !(r?.note && r.value === undefined)) box.blur()
+        if (e.key === 'Enter' && settles && box.tagName !== 'TEXTAREA' && !box.form) {
+          const r = d && read(d.text)
+          if (!(r?.note && r.value === undefined)) box.blur()
         }
         if (e.key !== 'Escape') return
         // the same key closes what is around the field
@@ -148,7 +150,7 @@ type NumberProps = Omit<InputHTMLAttributes<HTMLInputElement>, Own | 'min' | 'ma
   onDone?: () => void
 }
 export const NumberField = ({ value, shown = String(value), min, max, live = false, onSet, step = 1, onStep, onDone, className, ...rest }: NumberProps) => {
-  const { draft, drop, on } = useField({ value, shown, live, read: (typed) => readNumber(typed, min, max), gesture: { send: onSet, done: onDone } })
+  const { draft, drop, on } = useField({ value, shown, live, settles: true, read: (typed) => readNumber(typed, min, max), gesture: { send: onSet, done: onDone } })
   const box = useRef<HTMLInputElement>(null)
   // visited, and changed from outside or by an arrow: the next figure starts a number, as on arriving
   useLayoutEffect(() => { if (!draft && box.current && box.current.ownerDocument?.activeElement === box.current) box.current.select() }, [shown])
