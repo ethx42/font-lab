@@ -965,7 +965,7 @@ const keyboard = async (screen: Fake, run: (keys: Keys) => Promise<void>) => {
   const page = globalThis as unknown as { document?: object }, had = page.document, now = { active: null as Fake | null }, asked: (object | undefined)[] = []
   const seen = (n: Fake) => Object.assign(n, {
     id: n.attributes.id ?? '', type: fieldOf(() => n).prop('type') ?? 'text', dataset: { idle: fieldOf(() => n).prop('data-idle') }, disabled: !!fieldOf(() => n).prop('disabled'),
-    getAttribute: (k: string) => n.attributes[k] ?? null, matches: () => true, focus: (how?: object) => { asked.push(how); now.active = n; for (let el = n.parentElement; el; el = el.parentElement) el.scrollTop = 0 },
+    getAttribute: (k: string) => n.attributes[k] ?? null, focus: (how?: object) => { asked.push(how); now.active = n; for (let el = n.parentElement; el; el = el.parentElement) el.scrollTop = 0 },
   })
   const on = (n: Fake): boolean => n === screen || (!!n.parentNode && on(n.parentNode))
   Object.defineProperty(Fake.prototype, 'isConnected', { configurable: true, get() { return on(this as Fake) } })
@@ -1237,4 +1237,51 @@ test('a save by hand that waited, with nothing of its own to send, leaves this b
       stop()
       kept.end()
     }
+  }))
+
+for (const from of ['«Nueva…»', '«Componer con…»']) test(`a piece made with the button of the form does not have the keyboard on the list: ${from}`, () =>
+  between(async ({ there, screen, on }) => {
+    there.set('tres', { ...newComposition('tres', 'tres'), rev: 0 })
+    await keyboard(screen, async ({ now, all, name, focused }) => {
+      await act(async () => useLettering.setState(from === '«Nueva…»' ? { comp: null } : { composeWith: 'espina' }))
+      // the button of the form
+      now.active = all('BUTTON').find((n) => name(n) === 'Crear')!
+      expect(!!now.active).toBe(true)
+      await act(async () => { await createComposition('tres', 'tres', { kind: 'liquid' }); await sleep(5) })
+      expect([on(), focused() && name(focused()!)]).toEqual(['tres', null])
+    })
+  }))
+
+test('a button that is not of the piece, gone as another piece comes, leaves the keyboard alone: «Aceptar»', () =>
+  between(async ({ there, screen, on }) => {
+    const prop = { id: 'p1', name: 'nueva', title: 'Otra', author: 'agente', rationale: '', status: 'pending', baseRev: 0, createdAt: new Date(0).toISOString(), composition: there.get('dos')! } as const
+    await act(async () => useLettering.setState({ proposals: [prop] }))
+    await keyboard(screen, async ({ now, all, name, focused }) => {
+      now.active = all('BUTTON').find((n) => name(n) === 'Aceptar')!
+      await act(async () => useLettering.setState((s) => ({ proposals: [], comp: { ...s.comp!, name: 'dos' } })))
+      expect([on(), focused() && name(focused()!)]).toEqual(['dos', null])
+    })
+  }))
+
+test('the keyboard is given back once: an arrival after that does not move it again', () =>
+  between(async ({ screen }) => {
+    await keyboard(screen, async ({ now, all, name, focused }) => {
+      now.active = all('INPUT').find((n) => name(n) === 'lt-pie-1')!
+      await act(async () => useLettering.setState((s) => ({ comp: { ...s.comp!, name: 'dos' } })))
+      expect(focused() && name(focused()!)).toBe('lt-pie-1')
+      // the person leaves the field, and the keyboard is on the page
+      now.active = null
+      await act(async () => useLettering.setState((s) => ({ comp: { ...s.comp!, name: 'uno' } })))
+      expect(focused()).toBeNull()
+    })
+  }))
+
+test('what is not a control does not have the keyboard to give back, though it is on the page of the piece', () =>
+  between(async ({ screen }) => {
+    await keyboard(screen, async ({ now, focused }) => {
+      const bar = screen.all('DIV').find((n) => n.attributes.class === 'subbar')!
+      now.active = bar
+      await act(async () => useLettering.setState((s) => ({ comp: { ...s.comp!, name: 'dos' } })))
+      expect(focused()).toBe(bar)
+    })
   }))
