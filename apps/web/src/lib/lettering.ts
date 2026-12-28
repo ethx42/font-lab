@@ -50,7 +50,7 @@ type LState = {
 }
 
 /** The name of the one step from what had been undone back to what was on screen, made as someone else's save arrives. */
-const BACK_FROM_UNDONE = 'Pasos deshechos'
+const BACK_FROM_UNDONE = 'Volver atrás'
 
 /** Separate from the font store: its own undo stack (one step per gesture) and its own autosave. */
 export const useLettering = create<LState>()((set, get) => ({
