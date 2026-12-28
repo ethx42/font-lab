@@ -81,14 +81,14 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3393 rows: 2797 seen, 596 not seen, 0 of them without a reason.
+3393 rows: 2796 seen, 597 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 168 |
 | needs-data | 124 |
 | needs-external-failure | 90 |
-| log-only | 78 |
+| log-only | 79 |
 | not-reached | 69 |
 | needs-provider-key | 25 |
 | export-only | 24 |
@@ -102,8 +102,8 @@ Data rules:
 | web | 1918 | 1788 | 130 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
-| server | 323 | 146 | 177 | 0 |
-| pipeline | 26 | 21 | 5 | 0 |
+| server | 322 | 145 | 177 | 0 |
+| pipeline | 27 | 21 | 6 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
 ### By surface
@@ -122,7 +122,7 @@ Data rules:
 | Agent panel | 97 | 96 | 1 | 0 |
 | Glyph mode, drawing tools | 95 | 93 | 2 | 0 |
 | Command palette | 88 | 87 | 1 | 0 |
-| Drawing processes | 81 | 13 | 68 | 0 |
+| Drawing processes | 80 | 12 | 68 | 0 |
 | Breeding room | 78 | 74 | 4 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
 | Starting points | 74 | 53 | 21 | 0 |
@@ -150,7 +150,7 @@ Data rules:
 | Modes and undo history | 29 | 25 | 4 | 0 |
 | Italic dialog | 28 | 27 | 1 | 0 |
 | Breeding room, typefaces | 27 | 22 | 5 | 0 |
-| Font compiler and QA | 26 | 21 | 5 | 0 |
+| Font compiler and QA | 27 | 21 | 6 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
 | Projects and history | 26 | 18 | 8 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
@@ -202,7 +202,7 @@ Data rules:
 
 ### Rows not seen, by reason
 
-#### log-only (78)
+#### log-only (79)
 
 | Text | Source |
 | --- | --- |
@@ -251,10 +251,10 @@ Data rules:
 | [font-lab] release of {id}: {e} | apps/server/src/release.ts:376 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:252 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:338 |
-| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:55 |
-| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:73 |
-| [{name}] output ended | apps/server/src/worker.ts:89 |
-| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:140 |
+| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:57 |
+| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:75 |
+| [{name}] output ended | apps/server/src/worker.ts:91 |
+| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:146 |
 | FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:21 |
 | FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:22 |
 | font-lab MCP: {refused} | apps/mcp/src/index.ts:25 |
@@ -284,6 +284,7 @@ Data rules:
 | {name}: {contours} contours > {0} | packages/engine/src/styles/organic/organicity.ts:132 |
 | {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
 | removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:279 |
+| [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:62 |
 
 #### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (70)
 
@@ -555,16 +556,16 @@ Data rules:
 | Renderer busy, retry shortly | apps/server/src/lettering/raster.ts:16 |
 | Render exceeded the {0} s budget: lower the canvas, width or growth | apps/server/src/lettering/raster.ts:48 |
 | Rasterizer failed (see the server log) | apps/server/src/lettering/raster.ts:51 |
-| {name} worker stopped | apps/server/src/worker.ts:90 |
-| {name} worker exited with code {code} | apps/server/src/worker.ts:118 |
-| {name} worker did not start: {e} | apps/server/src/worker.ts:129 |
-| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:130 |
-| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:141 |
-| {name} worker write failed: {e} | apps/server/src/worker.ts:148 |
-| {name} worker stopped | apps/server/src/worker.ts:156 |
-| Request abandoned | apps/server/src/worker.ts:159 |
-| {name} worker stopped | apps/server/src/worker.ts:171 |
-| {name} worker stopped | apps/server/src/worker.ts:172 |
+| {name} worker stopped | apps/server/src/worker.ts:92 |
+| {name} worker exited with code {code} | apps/server/src/worker.ts:124 |
+| {name} worker did not start: {e} | apps/server/src/worker.ts:135 |
+| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:136 |
+| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:147 |
+| {name} worker write failed: {e} | apps/server/src/worker.ts:154 |
+| {name} worker stopped | apps/server/src/worker.ts:162 |
+| Request abandoned | apps/server/src/worker.ts:165 |
+| {name} worker stopped | apps/server/src/worker.ts:177 |
+| {name} worker stopped | apps/server/src/worker.ts:178 |
 
 #### export-only (14)
 
@@ -583,7 +584,7 @@ Data rules:
 | OpenType features: include() is not allowed | pipeline/fontlab/compile.py:248 |
 | OpenType features do not compile: {0} | pipeline/fontlab/compile.py:251 |
 | no master at the default location | pipeline/fontlab/compile.py:399 |
-| unknown cmd {cmd} | pipeline/fontlab/worker.py:98 |
+| unknown cmd {cmd} | pipeline/fontlab/worker.py:100 |
 
 #### needs-external-failure: a render that carries forbidden SVG, which the lab never draws (13)
 

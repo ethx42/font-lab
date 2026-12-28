@@ -27,6 +27,8 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
   let proc: Subprocess<'pipe', 'pipe', 'inherit'> | null = null
   /** Its output closed: Python is gone too, and not only the `uv` in between. */
   let over: Promise<void> = Promise.resolve()
+  /** The number that Python said was its own. */
+  let number: () => number | undefined = () => undefined
   let current: Running | null = null
   let nextId = 1
   let stopped = false
@@ -49,7 +51,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     const p = proc
     proc = null
     if (!p) return true
-    const ending = endTree(p, over)
+    const ending = endTree(p, over, number)
     endings.add(ending)
     const gone = await ending.finally(() => endings.delete(ending))
     if (!gone) console.error(`[${name}] process ${p.pid}, or what it started, could not be ended`)
@@ -94,7 +96,9 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
 
   const start = () => {
     const p = Bun.spawn(cmd, { cwd: opts.cwd ?? PIPELINE_DIR, stdin: 'pipe', stdout: 'pipe', stderr: 'inherit' })
+    let said: number | undefined
     proc = p
+    number = () => said
     over = (async () => {
       const dec = new TextDecoder()
       let buf = ''
@@ -105,7 +109,9 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
           for (let i = buf.indexOf('\n', seen); i >= 0; i = buf.indexOf('\n')) {
             const line = buf.slice(0, i)
             buf = buf.slice(i + 1)
-            if (proc === p && line.trim()) onLine(line)
+            const pid = said === undefined && /^\{"pid": (\d+)\}\s*$/.exec(line)?.[1]
+            if (pid) said = Number(pid)
+            else if (proc === p && line.trim()) onLine(line)
           }
         }
       } finally {

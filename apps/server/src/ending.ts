@@ -3,9 +3,11 @@ import type { Subprocess } from 'bun'
 type Process = Subprocess<'pipe', 'pipe', 'inherit'>
 /**
  * What a process that was told to end has to do it by itself, and then what it has once it is ended by force (ms).
- * `windows`: for all of it there, where each step is another program that has to start.
+ * `windows`: for all of it there.
  */
 export const GRACE = { itself: 2_000, forced: 3_000, windows: 10_000 }
+/** For the output of one that has ended to close (ms). */
+const CLOSES = 100
 const WINDOWS = process.platform === 'win32'
 
 /** Another program, without stopping the lab meanwhile. `code` is null if it did not start or did not end in time. */
@@ -27,20 +29,14 @@ const rowsOf = (said: string, line: RegExp): Rows =>
   new Map(said.split('\n').map((l) => line.exec(l)).filter((m) => m !== null).map((m) => [Number(m[1]), { parent: Number(m[2]), since: m[3] }]))
 /** Every process there is, without those that ended and wait to be collected. `since` tells one from a later one with its number. Empty if the system does not say. */
 const processes = async (ms: number): Promise<Rows> => {
-  if (!WINDOWS) {
-    const cmd = ['ps', '-A', '-o', 'pid=,ppid=,stat=,lstart=']
-    return rowsOf((await run(cmd, ms)).said, /^\s*(\d+)\s+(\d+)\s+[^Z\s]\S*\s+(.+?)\s*$/)
-  }
-  const cmd = ['powershell', '-NoProfile', '-NonInteractive', '-Command', "Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate | ForEach-Object { '{0} {1} {2}' -f $_.ProcessId, $_.ParentProcessId, $_.CreationDate.Ticks }"]
-  return rowsOf((await run(cmd, ms)).said, /^(\d+) (\d+) (\d+)\s*$/)
+  const cmd = ['ps', '-A', '-o', 'pid=,ppid=,stat=,lstart=']
+  return rowsOf((await run(cmd, ms)).said, /^\s*(\d+)\s+(\d+)\s+[^Z\s]\S*\s+(.+?)\s*$/)
 }
-/** Windows keeps the number of a parent that ended, and another program may have it now: a child is not older than its parent. */
-const isChild = (child: Row, pid: number, since: string | undefined) => child.parent === pid && (!WINDOWS || (since !== undefined && BigInt(child.since) >= BigInt(since)))
 /** Those and their descendants, each with its start. */
 const withChildren = (roots: Iterable<[number, string | undefined]>, all: Rows) => {
   const found = new Map(roots)
   // a map that grows while it is read
-  for (const [pid, since] of found) for (const [other, row] of all) if (!found.has(other) && isChild(row, pid, since)) found.set(other, row.since)
+  for (const [pid] of found) for (const [other, row] of all) if (!found.has(other) && row.parent === pid) found.set(other, row.since)
   return found
 }
 const signal = (pid: number, name: 'SIGKILL' | 0) => { try { process.kill(pid, name); return true } catch (e) { return (e as { code?: string }).code === 'EPERM' } }
@@ -75,40 +71,22 @@ const endUnix = async (p: Process, closed: () => boolean) => {
 }
 
 /**
- * `taskkill` ends the whole tree, but only while the one in between is alive. So that one is never ended alone: if `taskkill` fails, or takes long,
- * the tree is still there to be looked for, and each of its processes is ended by its number. Only when there is nothing to look for, or no time left, is it told by itself.
+ * Whatever the worker started is in a job of the system that ends with it (`pipeline/fontlab/job.py`), so to end Python is to end it all; another Bun's children end with it in the same way.
+ * `uv run` does not pass on that it is ended (0.12.18 only waits for its child), so Python says its number and is ended by it, never while that could be another's:
+ * once ours in between is ended by its handle, whoever has the output open is Python, or the launcher that waits for it, and until both are gone the system gives its number to nobody.
  */
-const endWindows = async (p: Process, closed: () => boolean) => {
-  const end = performance.now() + GRACE.windows, left = () => Math.max(0, end - performance.now())
-  if (runs(p)) {
-    const cmd = ['taskkill', '/PID', String(p.pid), '/T', '/F'], since = performance.now()
-    let code: number | null | undefined
-    void run(cmd, GRACE.windows).then((r) => {
-      code = r.code
-      if (code) console.error(`[font-lab] taskkill ended with ${code} after ${Math.round(performance.now() - since)} ms`)
-    })
-    await until(() => closed() || !!code || code === null, GRACE.itself)
-    // it says 0 once it has ended them all
-    if (code === 0 && (await until(closed, GRACE.itself))) return true
-  } else p.kill()
+const endWindows = async (p: Process, closed: () => boolean, number: () => number | undefined) => {
+  const last = performance.now() + GRACE.windows - GRACE.forced
   closeInput(p)
-  /** Those of the tree, by number, with their start. */
-  let tree = new Map<number, string | undefined>()
-  while (left() > 0) {
-    if (closed() && !tree.size) return true
-    if (!runs(p) && !tree.size) return until(closed, left())
-    const now = await processes(left()), root = now.get(p.pid)
-    if (!now.size) { await Bun.sleep(100); continue }
-    if (runs(p) && root) tree.set(p.pid, root.since)
-    // a number that is another program's now leads to nothing of ours
-    tree = withChildren([...tree].filter(([pid, since]) => !now.has(pid) || now.get(pid)!.since === since), now)
-    const here = [...tree].filter(([pid]) => now.has(pid))
-    if (!here.length && closed()) return true
-    here.forEach(([pid]) => signal(pid, 'SIGKILL'))
-    await until(() => here.every(([pid]) => !signal(pid, 0)), Math.min(500, left()))
+  // it ends by itself, once what it started is gone. One without a number has started nothing, and will find its input closed
+  if (number() !== undefined && (await until(closed, GRACE.itself))) return true
+  p.kill('SIGKILL')
+  if (!(await until(() => !runs(p), GRACE.itself))) return false
+  if (await until(() => closed() || number() !== undefined, last - performance.now()) && !closed() && !(await until(closed, CLOSES))) {
+    signal(number()!, 'SIGKILL')
+    if (await until(closed, GRACE.forced)) await Bun.sleep(CLOSES) // the system has ended the rest with it: their numbers go a moment later
   }
-  p.kill()
-  return false
+  return closed()
 }
 
 const ending = new Set<Process>()
@@ -118,10 +96,11 @@ process.on('exit', () => ending.forEach((p) => p.kill()))
 /**
  * Ends a process and all that it started, and answers whether they are gone: by asking first, and by force those that do not listen. The lab goes on meanwhile.
  * `over`: its output closed. Nothing but its own descendants is touched: a number used again by another program is not one of them.
+ * `number`: of the process that does the work, once it has said it, when it is not `p`.
  */
-export const endTree = async (p: Process, over: Promise<unknown>): Promise<boolean> => {
+export const endTree = async (p: Process, over: Promise<unknown>, number: () => number | undefined = () => undefined): Promise<boolean> => {
   let closed = false
   void Promise.allSettled([over, p.exited]).then(() => (closed = true))
   ending.add(p)
-  return (WINDOWS ? endWindows : endUnix)(p, () => closed).finally(() => ending.delete(p))
+  return (WINDOWS ? endWindows(p, () => closed, number) : endUnix(p, () => closed)).finally(() => ending.delete(p))
 }

@@ -12,13 +12,13 @@ import { createWorker } from './worker'
 const WINDOWS = process.platform === 'win32', measured = (what: string) => console.log(`[measured] ${process.platform}: ${what}`)
 const VENV = join(PIPELINE_DIR, '.venv', WINDOWS ? 'Scripts/python.exe' : 'bin/python')
 let dir: string
-/** As on Windows, with a `taskkill` that does this. */
-const taskkill = (does: string) => `sys.platform = 'win32'\nreal_run = subprocess.run\ndef run(cmd, *a, **k):\n    if 'taskkill' not in cmd[0]:\n        return real_run(cmd, *a, **k)\n    ${does}\nsubprocess.run = run`
+/** As on Windows, where a job of the system ends what Font Bakery started, with one that does this. */
+const job32 = (does: string) => `from fontlab import job, qa\nsys.platform = 'win32'\n${does}`
 /** Python text of each way in which ending Font Bakery can go wrong. */
 const FAULTS = {
   'nothing goes wrong': '',
-  'there is no taskkill': taskkill('raise FileNotFoundError(cmd[0])'),
-  'taskkill does not end': taskkill("time.sleep(min(k.get('timeout', 100), 100)); raise subprocess.TimeoutExpired(cmd, 0)"),
+  'the system gives no job': job32(`def none():\n    raise OSError('no job')\njob._kernel = none`),
+  'one in the job does not end': job32(`real_others = qa.end_others\nqa.end_others = lambda: (real_others(), time.sleep(5))`),
   'it had ended already': `def gone(*a):\n    raise ProcessLookupError()\nos.killpg = gone\nsubprocess.Popen.kill = gone`,
   'it is not allowed': `def denied(*a):\n    raise PermissionError()\nos.killpg = denied\nsubprocess.Popen.kill = denied`,
   'all of it fails': `def broken():\n    raise RuntimeError()\nworker.stop_children = broken`,
@@ -73,7 +73,7 @@ const over = (pid: number) => {
     return true
   }
 }
-/** ms until each of them is over; one that is still there after `limit` is null: more than the 5 s that `taskkill` has. */
+/** ms until each of them is over; one that is still there after `limit` is null: more than the 5 s that the worker gives to what it started. */
 const ends = async (names: string[], limit = 9_000) => {
   const pids = await Promise.all(names.map(numberOf)), at: Record<string, number | null> = {}
   return () => Promise.all(pids.map(async (pid, i) => {
@@ -222,39 +222,81 @@ describe('the lab goes on and its worker does not: no two of them write at once'
   }, 60_000)
 })
 
-describe('ended as on Windows, where only `taskkill` ends a tree and only from its root', () => {
-  const ended = async (does: string) => {
-    const file = await script(DEAF), p = Bun.spawn([process.execPath, '--no-env-file', join(import.meta.dir, 'ending.fixture.ts'), does, file, join(dir, 'started.pid')], { stdin: 'ignore', stdout: 'pipe', stderr: 'inherit' })
+describe('ended as on Windows, where one is ended by the number it said and the system ends the rest', () => {
+  // of a Python ended by force only Windows ends what it started: elsewhere the lab looks for them itself, and here it does as on Windows
+  const HERE = WINDOWS ? CHECKS : ['worker']
+  const ended = async (does: string, patch = DEAF) => {
+    const file = await script(patch), p = Bun.spawn([process.execPath, '--no-env-file', join(import.meta.dir, 'ending.fixture.ts'), does, file, join(dir, 'started.pid')], { stdin: 'ignore', stdout: 'pipe', stderr: 'inherit' })
     let out = ''
     for await (const chunk of p.stdout.pipeThrough(new TextDecoderStream())) if ((out += chunk).includes('}\n')) break
-    const pids = await Promise.all(CHECKS.map(numberOf)), gone = pids.map(over)
+    const pids = await Promise.all(CHECKS.map(numberOf)), gone = (patch ? HERE : CHECKS).map((name) => over(pids[CHECKS.indexOf(name)]))
     p.kill(9)
     await p.exited
     for (const pid of pids) if (!over(pid)) process.kill(pid, 9)
-    measured(`taskkill that ${does}: ${out.trim()}`)
-    return { ...(JSON.parse(out) as { stopped: boolean; ms: number; still: number; told: number[] }), gone }
+    measured(`as on Windows, one that ${does}: ${out.trim()}`)
+    return { ...(JSON.parse(out) as { stopped: boolean; ms: number; still: number; told: (string | number)[] }), gone, worker: pids[0] }
   }
-  test.each(['fails', 'does not end'])('one that %s does not lose the tree, nor stop the lab', async (does) => {
-    const { stopped, still, gone, told } = await ended(does)
-    // the one in between is never ended alone while the rest can be looked for
+  test('one that listens ends by itself, with what it started, and nobody is ended by force', async () => {
+    const { stopped, still, gone, told } = await ended('listens', '')
     expect([stopped, gone, told]).toEqual([true, CHECKS.map(() => true), []])
-    // it goes on answering: with `spawnSync` it stood still for as long as the other program took
+    expect(still).toBeLessThan(1_000)
+  }, 60_000)
+
+  test('one that is deaf is ended by its number, once the one in between is gone, and the lab does not stop', async () => {
+    const { stopped, still, gone, told, worker } = await ended('is deaf')
+    expect([stopped, gone, told]).toEqual([true, HERE.map(() => true), ['itself', worker]])
     expect(still).toBeLessThan(1_000)
   }, 60_000)
 
   test('with nothing that can end it, it does not say that it did', async () => {
-    const { stopped, still, gone, told } = await ended('fails, as the list does')
-    expect([stopped, gone]).toEqual([false, CHECKS.map(() => false)])
+    const { stopped, still, gone, told, worker } = await ended('is not ended by its number')
+    expect([stopped, gone, told]).toEqual([false, HERE.map(() => false), ['itself', worker]])
     expect(still).toBeLessThan(1_000)
-    // and it is told at least, once nothing else is left to try
-    expect([told.length, told[0] > 9_000]).toEqual([1, true])
   }, 60_000)
 
-  test('one that is not seen running is told all the same, once', async () => {
+  test('one that is not seen running is told all the same, once, and a number that is not its own any more is left alone', async () => {
     const p = Bun.spawn([process.execPath, '--no-env-file', join(import.meta.dir, 'ending.fixture.ts'), 'is not seen'], { stdin: 'ignore', stdout: 'pipe', stderr: 'ignore' })
-    expect(JSON.parse(await new Response(p.stdout).text())).toEqual({ stopped: true, told: 1 })
+    expect(JSON.parse(await new Response(p.stdout).text())).toEqual({ stopped: true, told: ['itself'] })
   }, 60_000)
 })
+
+test.skipIf(!WINDOWS)('a worker that another program ends takes with it all that it started: the system does it', async () => {
+  const p = start(byUv(await script(DEAF)))
+  p.stdin.write(job(1, 'qa')), p.stdin.flush()
+  const left = await ends(CHECKS)
+  process.kill(await numberOf('worker'), 9)
+  const at = await left()
+  measured(`ended by another program in the middle of the checks: ${JSON.stringify(at)}`)
+  expect(Object.values(at)).not.toContain(null)
+}, 60_000)
+
+test('one that is ended before it has said its number ends as soon as it looks at its input', async () => {
+  // `worker.pid` is written before the wait, and the number is said after it
+  const w = createWorker('temprano', { cmd: byUv(await script('time.sleep(1.5)')) }), order = new AbortController()
+  const lost = w.request('qa', { paths: ['x/a.ttf'], otsPaths: [] }, 90_000, order.signal, true).catch((e) => e)
+  const pid = await numberOf('worker'), t = performance.now()
+  order.abort()
+  expect(await lost).toBe(order.signal.reason)
+  measured(`ended before it said its number: told after ${Math.round(performance.now() - t)} ms`)
+  for (let i = 0; i < 50 && !over(pid); i++) await Bun.sleep(10)
+  expect([over(pid), existsSync(join(dir, 'fontbakery.pid'))]).toEqual([true, false])
+  await w.stop()
+}, 60_000)
+
+test('one that says no number, as the process that draws, is ended with what it started', async () => {
+  const file = join(dir, 'draws.ts'), note = (name: string) => `writeFileSync(${JSON.stringify(join(dir, `${name}.part`))}, String(process.pid)); renameSync(${JSON.stringify(join(dir, `${name}.part`))}, ${JSON.stringify(join(dir, `${name}.pid`))})`
+  await Bun.write(join(dir, 'paints.ts'), `import { renameSync, writeFileSync } from 'node:fs'\n${note('paints')}\nsetTimeout(() => {}, 100_000)\n`)
+  await Bun.write(file, `import { renameSync, writeFileSync } from 'node:fs'\nprocess.on('SIGTERM', () => {})\n${note('draws')}\nBun.spawn([process.execPath, ${JSON.stringify(join(dir, 'paints.ts'))}], { stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' })\nfor (;;) await Bun.sleep(1000)\n`)
+  const w = createWorker('dibuja', { cmd: [process.execPath, file] }), order = new AbortController()
+  const lost = w.request('a', {}, 90_000, order.signal, true).catch((e) => e)
+  const pids = await Promise.all(['draws', 'paints'].map(numberOf)), t = performance.now()
+  order.abort()
+  expect(await lost).toBe(order.signal.reason)
+  measured(`one that says no number: told after ${Math.round(performance.now() - t)} ms`)
+  for (let i = 0; i < 50 && !pids.every(over); i++) await Bun.sleep(10)
+  expect(pids.map(over)).toEqual([true, true])
+  await w.stop()
+}, 60_000)
 
 describe('a job that whoever asked for it ends', () => {
   test.each([['the checks', '', CHECKS], ['a font being sanitized', SANITIZER, ['worker', 'sanitizer']]])('%s: when it says so all of it is gone, and the next one is done', async (what, patch, names) => {
@@ -300,8 +342,11 @@ test('all that was asked is answered, in its order, while the input stays open',
   for (const [i, cmd] of ['ping', 'nothing', 'ping'].entries()) p.stdin.write(job(i, cmd))
   p.stdin.flush()
   let out = ''
-  for await (const chunk of p.stdout.pipeThrough(new TextDecoderStream())) if ((out += chunk).split('\n').length > 3) break
+  for await (const chunk of p.stdout.pipeThrough(new TextDecoderStream())) if ((out += chunk).split('\n').length > 4) break
   p.stdin.end()
-  expect(out.trim().split('\n').map((l) => JSON.parse(l)).map(({ id, ok }) => [id, ok])).toEqual([[0, true], [1, false], [2, true]])
+  const [first, ...answers] = out.trim().split('\n').map((l) => JSON.parse(l))
+  // before anything else, who it is
+  expect(first).toEqual({ pid: await numberOf('worker') })
+  expect(answers.map(({ id, ok }) => [id, ok])).toEqual([[0, true], [1, false], [2, true]])
   expect(await p.exited).toBe(0)
 }, 60_000)
