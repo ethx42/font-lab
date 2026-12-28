@@ -7,6 +7,7 @@ import { canKeep, dropPiece, keepPiece, leftPieces, ownPiece, windowId, type Lef
 import { type Basis, asking, markOf, marked } from './mark'
 import { isGone, openProject, settle } from './persistence'
 import { acceptRefused, goToType, useStore, threeTries } from './store'
+import { wayBack } from './way-back'
 
 type Entry = { comp: Composition; label: string }
 
@@ -47,6 +48,9 @@ type LState = {
   undo: () => void
   redo: () => void
 }
+
+/** The name of the one step from what had been undone back to what was on screen, made as someone else's save arrives. */
+const BACK_FROM_UNDONE = 'Volver atrás'
 
 /** Separate from the font store: its own undo stack (one step per gesture) and its own autosave. */
 export const useLettering = create<LState>()((set, get) => ({
@@ -124,6 +128,8 @@ const toast = (text: string, tone?: 'error' | 'agent') => useStore.getState().to
 /** Which piece is here, and which document of the lab it is. */
 const place = () => { const { projectId, comp, serverRev, serverMark } = L.getState(); return `${projectId} ${comp?.name} ${serverRev} ${serverMark}` }
 const here = asking(place)
+/** The piece on screen: its name, under which typeface. */
+const whose = (s: { projectId: string | null; comp: Composition | null }) => JSON.stringify([s.projectId, s.comp?.name])
 const online = () => useStore.getState().server === 'online'
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 // a failure in plain words for the banner; only a timeout, no connection or a 5xx is worth retrying
@@ -279,17 +285,16 @@ const adoptSaved = async (name: string, rev: number, author = '', mark?: string,
   // the same work, saved again or brought by another folder: only its number and its mark are new
   if (sameContent(saved, comp)) return L.setState({ serverRev: now, serverMark: its })
   const theirs = marked({ ...saved, rev: now }, its)
-  // theirs takes the place of the piece, which would drop the steps there are to redo: they become steps to undo
-  L.setState(({ comp, past, future }) => (comp && future.length ? { comp: future.at(-1)!.comp, past: [...past, ...future.map((e, i) => ({ comp: i ? future[i - 1]!.comp : comp, label: e.label }))], future: [] } : {}))
+  // theirs takes the place of the piece, which would drop the steps there are to redo. They become steps to undo, and one more step goes from
+  // the last of them back to what is on screen: undoing theirs puts back the screen, and undoing on goes to all that could be redone
+  L.setState(({ comp, past, future }) => {
+    const last = future.at(-1)
+    if (!comp || !last) return {}
+    const redone = future.map((e, i) => ({ comp: i ? future[i - 1]!.comp : comp, label: e.label }))
+    return { past: [...past, ...redone, { comp: last.comp, label: BACK_FROM_UNDONE }] }
+  })
   replacePiece(theirs, `Cambio remoto (${author || 'agente'})`)
-  const step = L.getState().past.at(-1)
-  // only this change: not a later edit, nor a piece of the same name in another typeface
-  const undo = () => {
-    L.getState().endGesture()
-    const s = L.getState()
-    if (s.projectId === projectId && s.comp?.name === name && s.past.at(-1) === step) s.undo()
-  }
-  if (!hushed) useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${now}).`, tone: 'agent', action: { label: 'Deshacer', run: undo } })
+  if (!hushed) useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${now}).`, tone: 'agent', action: wayBack(L, whose) })
 }
 
 /** The last request wins: a slow old answer never replaces a newer one, nor lands on another project. */

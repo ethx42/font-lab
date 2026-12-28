@@ -6,6 +6,7 @@ import { letterReason, refusal, wrongLetters } from './limits'
 import { backUpPiece, catchUpLettering, forgetFailure, forgetFont, forgetFontsBut, guardPiece, keepPlaceholderPiece, onLetteringEvent, switchProject } from './lettering'
 import { useStore, closeGesture, letGo, threeTries, ls, hour, newSnapshot, snapshotName, type Conflict, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
+import { wayBack } from './way-back'
 
 const S = useStore
 
@@ -95,7 +96,7 @@ export const recover = async (id: string) => {
     if (offered.has(snap.id)) continue
     offered.add(snap.id)
     S.setState((x) => ({ snapshots: [snap, ...x.snapshots.filter((y) => y.id !== snap.id)] }))
-    S.getState().toast({ text: `Hay cambios de las ${hour(at)} que no llegaron a guardarse. Están en las instantáneas del Tester.`, action: { label: 'Recuperar', run: () => S.getState().project.id === id && recoverSnapshot(snap) } })
+    S.getState().toast({ text: `Hay cambios de las ${hour(at)} que no llegaron a guardarse. Están en las instantáneas del Tester.`, action: { label: 'Recuperar', run: () => { if (S.getState().project.id === id) recoverSnapshot(snap) } } })
   }
 }
 
@@ -531,7 +532,7 @@ const compare = async (remote: Project, how: How): Promise<Met> => {
   if (then.project !== s.project || then.dirty || then.gestureStart || then.serverRev !== s.serverRev || then.serverMark !== s.serverMark) return 'stale'
   then.replaceProject(now, `Cambio remoto (${how.author || 'agente'})`, { serverRev: now.rev })
   if (snap) return S.setState({ snapshots: [snap, ...then.snapshots] }), sayReplaced(s.project), 'replaced'
-  if (!expect.quiet) then.toast({ text: `${how.author || 'Un agente'} actualizó el proyecto (rev ${now.rev}).`, tone: 'agent', action: { label: 'Deshacer', run: () => S.getState().undo() } })
+  if (!expect.quiet) then.toast({ text: `${how.author || 'Un agente'} actualizó el proyecto (rev ${now.rev}).`, tone: 'agent', action: wayBack(S, (s) => s.project.id) })
   return 'forward'
 }
 /** Which document of the lab is here. */

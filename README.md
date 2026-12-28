@@ -10,7 +10,7 @@ Bring your own agent: any MCP harness (Claude Code, Codex, Cursor/Grok Build, Co
 
 ## Quick start (5 minutes)
 
-You need [Bun](https://bun.sh) 1.3+ and [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 if it is missing. Developed and tested on macOS (Apple Silicon).
+You need [Bun](https://bun.sh) 1.5+ (update it the way you installed it: `bun upgrade`, or `brew upgrade bun` with Homebrew) and [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 if it is missing. Developed and tested on macOS (Apple Silicon).
 
 ```sh
 bun run setup   # bun install, then uv sync in pipeline/

@@ -5,9 +5,9 @@ import { ACCEPT_OUTDATED, newComposition, type Composition } from '@lab/letterin
 import { acceptProposal } from './actions'
 import { api, ApiError, isReplaced } from './api'
 import { disk, windowId } from './copies'
-import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, recoverLeft, rejectLetteringProposal, resolveLetteringConflict, saveLettering, useLettering, loadLettering } from './lettering'
+import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, recoverLeft, rejectLetteringProposal, resolveLetteringConflict, saveLettering, switchProject, useLettering, loadLettering } from './lettering'
 import { backToSaved, backUp, boot, catchUp, goOffline, openProject, reconnect, recover, recoverSnapshot, resolveConflict, saveNow, settle, startEvents } from './persistence'
-import { begin, flat, noRefusal, seed } from './state.fixture'
+import { begin, flat, noRefusal, reset, seed } from './state.fixture'
 import { marked } from './mark'
 import { useStore, withGlyphEdit } from './store'
 
@@ -1727,6 +1727,262 @@ test('after a save that ends refused, nothing is sent again by itself', async ()
   await saveNow()
   await Bun.sleep(2100)
   expect([saves().length, lsb(st().project), st().dirty]).toEqual([1, 44, true])
+})
+
+// ---- «Deshacer» in the message of an agent's save ----
+
+const message = () => st().toasts.find((t) => t.text.includes('actualizó'))
+/** Whether the message has its button, as the dashboard asks when it draws it. */
+const offers = () => !!message()?.action && (message()!.action!.can?.() ?? true)
+
+test('a lab with no history: an agent’s save is another version, with a notice and no «Deshacer», and what was here is a snapshot', async () => {
+  agent('uno')
+  past.clear()
+  await catchUp()
+  expect([st().project.meta.designer, message(), st().toasts.filter((t) => t.action?.label === 'Deshacer'), said().includes(REPLACED)]).toEqual(['uno', undefined, [], true])
+  expect([kept().map((p) => p.meta.designer), st().snapshots[0]?.label.startsWith('Lo que tenías aquí, ')]).toEqual([[newProject('a', 'Alfa').meta.designer], true])
+})
+
+test('a piece and a lab with no history: the message keeps its «Deshacer», which brings back what was here', async () => {
+  await openPiece()
+  pieces.clear()
+  pieceSavedByAgent('suya', 6)
+  await settled()
+  expect([lt().comp?.text, offers()]).toEqual(['suya', true])
+  message()!.action!.run()
+  await saveLettering()
+  expect([lt().comp?.text, piece!.text]).toEqual(['mina', 'mina'])
+})
+
+for (const choice of ['mine', 'theirs'] as const) {
+  test(`an edit after an agent’s save takes its button, taking the edit back returns it, and under a band it undoes that save only: «${choice}»`, async () => {
+    const stop = startEvents()
+    const save = async (who: string) => {
+      const from = markOf(there)
+      agent(who)
+      source!.emit('project:updated', { id: 'a', rev: there.rev, author: 'agente', mark: markOf(there), from })
+      await settled()
+    }
+    try {
+      const before = st().project.meta.designer
+      await save('A')
+      expect(offers()).toBe(true)
+      st().edit('n', (p) => withGlyphEdit(p, 'n', { lsb: 33 }))
+      expect(offers()).toBe(false)
+      st().undo()
+      expect(offers()).toBe(true)
+      // the second save arrives before the undo has been sent
+      await save('B')
+      const b = there, sent = saves().length
+      expect([st().conflict?.remote.meta.designer, st().project.meta.designer, st().dirty, offers()]).toEqual(['B', 'A', true, true])
+      message()!.action!.run()
+      await saveNow()
+      expect([st().project.meta.designer, lsb(st().project), st().conflict?.remote.meta.designer, st().dirty, saves().length, offers()]).toEqual([before, undefined, 'B', true, sent, false])
+      await resolveConflict(choice)
+      await settled()
+      if (choice === 'mine') expect([saves().at(-1)!.body.basedOn, there.meta.designer, st().conflict, st().dirty]).toEqual([markOf(b), before, null, false])
+      else expect([saves().length, st().project.meta.designer, there.meta.designer, kept().at(-1)?.meta.designer, st().conflict]).toEqual([sent, 'B', 'B', before, null])
+      expect(offers()).toBe(false)
+    } finally { stop() }
+  })
+
+  test(`a piece, the same under a band: «${choice}»`, async () => {
+    await openPiece()
+    const save = (who: string) => keepPieceThere({ ...piece!, text: who, rev: piece!.rev! + 1 })
+    const from = markOf(piece)
+    save('A')
+    onLetteringEvent('lettering:updated', { projectId: 'a', name: 'rotulo', rev: piece!.rev, author: 'agente', mark: markOf(piece), from })
+    await settled()
+    expect([lt().comp?.text, offers()]).toEqual(['A', true])
+    text('mía')
+    expect(offers()).toBe(false)
+    // the edit is saved, so that taking it back is work to save: a piece back at what is saved has nothing to
+    await saveLettering()
+    lt().undo()
+    expect(offers()).toBe(true)
+    save('B')
+    const b = piece!
+    // the save of the undo is refused, and that raises the band
+    await saveLettering()
+    const sent = saves().length
+    expect([lt().conflict?.text, lt().comp?.text, lt().dirty, offers()]).toEqual(['B', 'A', true, true])
+    message()!.action!.run()
+    await saveLettering()
+    expect([lt().comp?.text, lt().conflict?.text, lt().dirty, saves().length, offers()]).toEqual(['mina', 'B', true, sent, false])
+    resolveLetteringConflict(choice)
+    if (choice === 'mine') await saveLettering()
+    await settled()
+    if (choice === 'mine') expect([saves().at(-1)!.body.basedOn, piece!.text, lt().conflict]).toEqual([markOf(b), 'mina', null])
+    else expect([saves().length, lt().comp?.text, piece!.text, lt().past.at(-1)?.comp.text]).toEqual([sent, 'B', 'B', 'mina'])
+    expect(offers()).toBe(false)
+  })
+}
+
+test('an edit that is still there when a second save raises a band: the first message stays without its button', async () => {
+  const stop = startEvents()
+  const save = async (who: string) => {
+    const from = markOf(there)
+    agent(who)
+    source!.emit('project:updated', { id: 'a', rev: there.rev, author: 'agente', mark: markOf(there), from })
+    await settled()
+  }
+  try {
+    // made and not sent yet
+    await save('A')
+    st().edit('n', (p) => withGlyphEdit(p, 'n', { lsb: 33 }))
+    await save('B')
+    expect([st().conflict?.remote.meta.designer, !!message(), offers()]).toEqual(['B', true, false])
+    await resolveConflict('theirs')
+    // in hand: not a step yet, so the button is there, and pressing it takes nothing back
+    st().toasts.splice(0)
+    await save('C')
+    st().edit('n', (p) => withGlyphEdit(p, 'n', { lsb: 44 }), { transient: true })
+    await save('D')
+    expect([st().conflict?.remote.meta.designer, offers()]).toEqual(['D', true])
+    message()!.action!.run()
+    expect([st().project.meta.designer, lsb(st().project), st().gestureStart, offers()]).toEqual(['C', 44, null, false])
+  } finally { stop() }
+})
+
+test('«Recuperar» pressed with another typeface open does nothing, and its message closes as it did', async () => {
+  await leftAndOpened(() => {})
+  const offered = st().toasts.find((t) => t.action?.label === 'Recuperar')!.action!
+  await openProject('b')
+  // `false` is what keeps a message on screen
+  expect(offered.run()).not.toBe(false)
+  expect(st().project.id).toBe('b')
+})
+
+test('a piece’s message, with another typeface opened while the lab is being reached: no «Deshacer», and a press takes nothing back, ends no drag and sends nothing', async () => {
+  await openPiece()
+  const from = markOf(piece)
+  keepPieceThere({ ...piece!, text: 'del agente', rev: 6 })
+  onLetteringEvent('lettering:updated', { projectId: 'a', name: 'rotulo', rev: 6, author: 'agente', mark: markOf(piece), from })
+  await settled()
+  expect(offers()).toBe(true)
+  // the connection drops and comes back, and the list of typefaces is not answered yet
+  let answer!: () => void, first = true
+  const unanswered = new Promise<void>((done) => (answer = done))
+  before = async (path) => { if (path === '/api/projects' && first) { first = false; await unanswered } }
+  await goOffline()
+  const back = reconnect()
+  try {
+    expect([await switchProject('b'), st().server]).toEqual([true, 'connecting'])
+    // what the view of the piece does with another typeface open: the piece of the first stays on screen, under the second
+    await loadLettering('b')
+    expect([lt().projectId, lt().comp?.text, offers()]).toEqual(['b', 'del agente', false])
+    expect(message()!.action!.run()).toBe(false)
+    expect([lt().comp?.text, lt().dirty, lt().past.length, !!message()]).toEqual(['del agente', false, 1, true])
+    lt().edit('Texto', (c) => ({ ...c, text: 'arrastrada' }), { transient: true })
+    const gesture = lt().gestureStart
+    expect([message()!.action!.run(), lt().gestureStart === gesture, lt().comp?.text]).toEqual([false, true, 'arrastrada'])
+  } finally {
+    reset(useLettering, { comp: null, dirty: false, gestureStart: null })
+    location.hash = '#/p=b'
+    answer()
+    await back
+  }
+  expect(saves()).toEqual([])
+})
+
+// ---- undoing an agent's save of a piece when there was something to redo ----
+
+/** What a piece is here: its text and its finish. */
+const worn = (c: Composition | null | undefined) => `${c?.text} ${c?.finish.kind}`
+const dress = (kind: 'engrave' | 'mono') => lt().edit('Acabado', (c) => ({ ...c, finish: { ...c.finish, kind } }))
+/** Ctrl+Z and Ctrl+Shift+Z, and what each leaves on screen. */
+const walk = (keys: ('undo' | 'redo')[]) => keys.map((k) => (lt()[k](), worn(lt().comp)))
+const agentSaysOf = async (text: string) => {
+  const from = markOf(piece)
+  keepPieceThere({ ...piece!, text, rev: piece!.rev! + 1 })
+  onLetteringEvent('lettering:updated', { projectId: 'a', name: 'rotulo', rev: piece!.rev, author: 'agente', mark: markOf(piece), from })
+  await settled()
+}
+const press = async () => {
+  message()!.action!.run()
+  await saveLettering()
+  await settled()
+}
+
+test('a piece with an edit undone: «Deshacer» of an agent’s save puts back what was on screen, and the undone edit is still reached', async () => {
+  await openPiece()
+  const was = worn(lt().comp)
+  dress('engrave')
+  await saveLettering()
+  lt().undo()
+  await saveLettering()
+  await settled()
+  expect([worn(lt().comp), worn(piece), lt().dirty]).toEqual([was, was, false])
+  await agentSaysOf('agente')
+  expect([lt().comp?.text, offers()]).toEqual(['agente', true])
+  const sent = saves().length
+  await press()
+  expect([worn(lt().comp), worn(piece), lt().dirty, worn(lt().saved), offers()]).toEqual([was, was, false, was, false])
+  expect(saves().slice(sent).map((x) => worn(x.body.composition))).toEqual([was])
+  // the step back from what had been undone, by the name a person reads
+  expect(lt().past.map((e) => e.label)).toEqual(['Acabado', 'Volver atrás'])
+  // the edit that had been undone, then what there was before it: the same piece both ways, and back
+  expect(walk(['undo', 'undo', 'redo', 'redo'])).toEqual(['mina engrave', was, 'mina engrave', was])
+  // and the agent's save is still there to do again
+  expect(walk(['redo'])).toEqual([`agente ${was.split(' ')[1]}`])
+})
+
+test('a piece with two steps undone: the same, and both are still reached', async () => {
+  await openPiece()
+  const was = worn(lt().comp)
+  dress('engrave')
+  text('dos')
+  lt().undo()
+  lt().undo()
+  await saveLettering()
+  await settled()
+  await agentSaysOf('agente')
+  await press()
+  expect([worn(lt().comp), worn(piece)]).toEqual([was, was])
+  expect(walk(['undo', 'undo', 'undo'])).toEqual(['dos engrave', 'mina engrave', was])
+})
+
+test('a piece with nothing to redo: the agent’s save is one step, as before', async () => {
+  await openPiece()
+  text('mía')
+  await saveLettering()
+  await settled()
+  const was = worn(lt().comp)
+  await agentSaysOf('agente')
+  expect(lt().past.map((e) => e.label)).toEqual(['Texto', 'Cambio remoto (agente)'])
+  await press()
+  expect([worn(lt().comp), worn(piece), lt().past.length]).toEqual([was, was, 1])
+})
+
+test('with a full history and something to redo, the steps stay at 200, the last ones, and «Deshacer» still puts back the screen', async () => {
+  await openPiece()
+  for (let i = 1; i <= 200; i++) text(`t${i}`)
+  lt().undo()
+  lt().undo()
+  await saveLettering()
+  await settled()
+  await agentSaysOf('agente')
+  expect(lt().past.length).toBe(200)
+  await press()
+  expect(lt().comp?.text).toBe('t198')
+  expect(walk(['undo', 'undo', 'undo', 'undo']).map((w) => w.split(' ')[0])).toEqual(['t200', 't199', 't198', 't197'])
+})
+
+test('with all 200 steps undone when someone else saves, the most advanced state is still reached, and the steps stay at 200', async () => {
+  await openPiece()
+  for (let i = 1; i <= 200; i++) text(`t${i}`)
+  for (let i = 0; i < 200; i++) lt().undo()
+  await saveLettering()
+  await settled()
+  expect([lt().comp?.text, lt().past.length, lt().future.length]).toEqual(['mina', 0, 200])
+  await agentSaysOf('agente')
+  expect(lt().past.length).toBe(200)
+  await press()
+  expect([lt().comp?.text, worn(piece).split(' ')[0]]).toEqual(['mina', 'mina'])
+  expect(walk(['undo', 'undo', 'undo']).map((w) => w.split(' ')[0])).toEqual(['t200', 't199', 't198'])
+  // to the end: the two oldest made room, for the step back and for theirs
+  while (lt().past.length) lt().undo()
+  expect(lt().comp?.text).toBe('t2')
 })
 
 afterEach(noRefusal)

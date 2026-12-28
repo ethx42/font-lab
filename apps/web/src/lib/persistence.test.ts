@@ -5,10 +5,10 @@ import { newProject } from '@lab/engine'
 import { api, ApiError } from './api'
 import { disk } from './copies'
 import { catchUp, forget, openAnother, openProject, saveNow, settle, startEvents, syncProjects } from './persistence'
-import { noRefusal, seed } from './state.fixture'
+import { noRefusal, reset, seed } from './state.fixture'
 import { useStore } from './store'
 
-const real = { getProject: api.getProject, proposals: api.proposals, putProject: api.putProject, listProjects: api.listProjects }
+const real = { getProject: api.getProject, proposals: api.proposals, putProject: api.putProject, listProjects: api.listProjects, revision: api.revision }
 const hadLocation = 'location' in globalThis, realDisk = { ...disk }
 beforeEach(() => void Object.assign(disk, { put: async () => {}, get: async () => undefined, all: async () => [], drop: async () => {}, write: async () => {}, read: async (keys: string[]) => keys.map(() => undefined) }))
 afterEach(() => {
@@ -43,6 +43,60 @@ test('catching up brings what was missed', async () => {
   await catchUp()
   const s = useStore.getState()
   expect([s.serverRev, s.project.meta.designer, s.conflict]).toEqual([2, 'agente', null])
+})
+
+/** Opened with nothing left to save by what came before. */
+const fresh = (id: string) => (reset(useStore, { dirty: false, gestureStart: null }), open(id))
+/** An agent's save of the open typeface, and the message it leaves. */
+const agentSaves = async (rev: number) => {
+  const here = useStore.getState().project
+  api.revision = async () => here
+  api.getProject = async () => at('a', rev, `agente ${rev}`)
+  await catchUp()
+  return useStore.getState().toasts.at(-1)!.action!
+}
+const designer = () => useStore.getState().project.meta.designer
+const rename = (family: string) => useStore.getState().edit('Nombre', (p) => ({ ...p, meta: { ...p.meta, family } }))
+
+test('«Deshacer» in the message of an agent’s save takes back that save, and is saved', async () => {
+  await fresh('a')
+  const back = await agentSaves(2)
+  back.run()
+  const s = useStore.getState()
+  expect([designer(), s.past.length, s.future.length, s.dirty]).toEqual(['', 0, 1, true])
+  reset(useStore, { dirty: false })
+})
+
+test('… and nothing else: not an edit made after, nor one in hand, nor a step of another typeface', async () => {
+  await fresh('a')
+  const back = await agentSaves(2)
+  rename('Mía')
+  back.run()
+  expect([useStore.getState().project.meta.family, designer(), useStore.getState().past.length]).toEqual(['Mía', 'agente 2', 2])
+  // once the edit is taken back, it is the last one again
+  useStore.getState().undo()
+  back.run()
+  expect(designer()).toBe('')
+  await fresh('a')
+  const again = await agentSaves(2)
+  useStore.getState().edit('Nombre', (p) => ({ ...p, meta: { ...p.meta, family: 'A medias' } }), { transient: true })
+  again.run()
+  expect([useStore.getState().project.meta.family, designer()]).toEqual(['A medias', 'agente 2'])
+  await fresh('b')
+  rename('De b')
+  again.run()
+  expect(useStore.getState().project.meta.family).toBe('De b')
+  reset(useStore, { dirty: false })
+})
+
+test('of two saves by agents, each message answers for its own', async () => {
+  await fresh('a')
+  const first = await agentSaves(2), second = await agentSaves(3)
+  first.run()
+  expect(designer()).toBe('agente 3')
+  second.run()
+  expect(designer()).toBe('agente 2')
+  reset(useStore, { dirty: false })
 })
 
 test('catching up during our own save is not a conflict', async () => {

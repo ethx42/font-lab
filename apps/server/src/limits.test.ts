@@ -153,7 +153,7 @@ describe('a drawing that does not end', () => {
   })
   /**
    * A process that answers until it is told to `mute` (it closes its output and goes on living, which is what the lab sees when it loses the pipe of a process)
-   * or to `quit` (it closes its output and, a moment later, ends with code 9). In Python, because Bun 1.3.10 does not let a script close its own output;
+   * or to `quit` (it closes its output and, a moment later, ends with code 9). In Python, because Bun 1.3.10 does not let a script close its own output (1.5.0 does on macOS; not tried on Windows);
    * and not the python of .venv, which on Windows is a launcher that keeps the output open.
    */
   const talker = () => {
