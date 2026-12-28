@@ -634,8 +634,11 @@ test('… and a drag left as Ctrl+S saved it shows what an agent saved meanwhile
 
 /** Two pieces of the same typeface in a lab, «uno» open in the whole page. `pick` asks for the other in the list; `land` lets its read arrive. */
 type Two = { pick: (name: string) => Promise<void>; land: () => Promise<void>; there: Map<string, Composition>; sent: string[]; slowSave: () => () => void; screen: Fake; by: (id: string) => ReturnType<typeof fieldOf>; on: () => string | undefined }
-const between = async (run: (two: Two) => Promise<void>) => {
-  const made = (name: string, line: string) => ({ ...newComposition(name, name, { seed: 7, source: { kind: 'liquid' }, finish: { kind: 'mono' } }), rev: 1, liquid: { ...newComposition(name, name, { source: { kind: 'liquid' } }).liquid!, caption: { lead: `${name}-lead`, lines: [line, ''] as [string, string] } } }) as Composition
+const between = async (run: (two: Two) => Promise<void>, kind: 'liquid' | 'organic' = 'liquid') => {
+  const made = (name: string, line: string) => ({
+    ...newComposition(name, name, { seed: 7, source: { kind }, finish: { kind: 'mono' } }), rev: 1,
+    ...(kind === 'liquid' ? { liquid: { ...newComposition(name, name, { source: { kind } }).liquid!, caption: { lead: `${name}-lead`, lines: [line, ''] as [string, string] } } } : {}),
+  }) as Composition
   const there = new Map([['uno', made('uno', 'A-uno')], ['dos', made('dos', 'B-uno')]]), sent: string[] = [], waiting: (() => void)[] = []
   let gate: Promise<void> | undefined
   Object.assign(api.lettering, {
@@ -956,20 +959,33 @@ test('of two pieces that Ctrl+S waited for, the one open last is saved', () =>
     expect([sent.map((c) => c.name), L().past.length]).toEqual([['rotulo', 'otra'], 1])
   }))
 
-test('whatever control has the keyboard when the other piece arrives, the same one of that piece has it next; with something half typed, the list of pieces', () =>
+/** The page's own say on where the keyboard is: a control that has gone does not keep it. `left` says, of each one the keyboard was taken off, whether it was still on the page. */
+type Keys = { now: { active: Fake | null }; asked: (object | undefined)[]; left: boolean[]; on: (n: Fake) => boolean; all: (tag: string) => Fake[]; every: () => Fake[]; name: (n: Fake) => string; focused: () => Fake | null }
+const keyboard = async (screen: Fake, run: (keys: Keys) => Promise<void>) => {
+  const page = globalThis as unknown as { document?: object }, had = page.document, now = { active: null as Fake | null }, asked: (object | undefined)[] = [], left: boolean[] = []
+  const seen = (n: Fake) => Object.assign(n, {
+    id: n.attributes.id ?? '', type: fieldOf(() => n).prop('type') ?? 'text', dataset: { idle: fieldOf(() => n).prop('data-idle') }, disabled: !!fieldOf(() => n).prop('disabled'),
+    getAttribute: (k: string) => n.attributes[k] ?? null, matches: () => true, focus: (how?: object) => (asked.push(how), (now.active = n)), blur: () => (left.push(on(n)), (now.active = null)),
+  })
+  const on = (n: Fake): boolean => n === screen || (!!n.parentNode && on(n.parentNode))
+  Object.defineProperty(Fake.prototype, 'isConnected', { configurable: true, get() { return on(this as Fake) } })
+  const all = (tag: string) => screen.all(tag).map(seen), every = () => ['INPUT', 'SELECT', 'BUTTON'].flatMap(all)
+  // the page has the keyboard once the control that had it is gone
+  page.document = { get activeElement() { return now.active && on(now.active) ? now.active : null }, querySelectorAll: all, getElementById: (id: string) => every().find((n) => n.id === id) ?? null }
+  const name = (n: Fake) => n.attributes.id ?? n.attributes['aria-label'] ?? n.textContent.trim()
+  try {
+    await run({ now, asked, left, on, all, every, name, focused: () => (page.document as { activeElement: Fake | null }).activeElement })
+  } finally {
+    page.document = had
+    Reflect.deleteProperty(Fake.prototype, 'isConnected')
+  }
+}
+
+for (const kind of ['liquid', 'organic'] as const) test(`whatever control has the keyboard when the other piece arrives, the same one of that piece has it next; with something half typed, the list of pieces (${kind})`, () =>
   between(async ({ pick, land, screen }) => {
-    const page = globalThis as unknown as { document?: object }, had = page.document, now = { active: null as Fake | null }, asked: (object | undefined)[] = []
-    const seen = (n: Fake) => Object.assign(n, {
-      id: n.attributes.id ?? '', type: fieldOf(() => n).prop('type') ?? 'text', dataset: { idle: fieldOf(() => n).prop('data-idle') }, disabled: !!fieldOf(() => n).prop('disabled'),
-      getAttribute: (k: string) => n.attributes[k] ?? null, matches: () => true, focus: (how?: object) => (asked.push(how), (now.active = n)),
-    })
-    const on = (n: Fake): boolean => n === screen || (!!n.parentNode && on(n.parentNode))
-    Object.defineProperty(Fake.prototype, 'isConnected', { configurable: true, get() { return on(this as Fake) } })
-    const all = (tag: string) => screen.all(tag).map(seen), every = () => ['INPUT', 'SELECT', 'BUTTON'].flatMap(all)
-    // the page has the keyboard once the control that had it is gone
-    page.document = { get activeElement() { return now.active && on(now.active) ? now.active : null }, querySelectorAll: all, getElementById: (id: string) => every().find((n) => n.id === id) ?? null }
-    const name = (n: Fake) => n.attributes.id ?? n.attributes['aria-label'] ?? n.textContent.trim()
-    try {
+    // every group of the inspector open: «Lienzo» starts closed
+    await button(screen, 'Lienzo').click()
+    await keyboard(screen, async ({ now, asked, left, on, all, every, name }) => {
       const other = () => (L().comp!.name === 'uno' ? 'dos' : 'uno'), before = every()
       await pick(other())
       await land()
@@ -985,10 +1001,42 @@ test('whatever control has the keyboard when the other piece arrives, the same o
       }
       // the panel is not scrolled to it: whoever had scrolled away from it stays where they were
       expect([asked.length > 0, asked.every((how) => (how as { preventScroll?: boolean } | undefined)?.preventScroll)]).toEqual([true, true])
-    } finally {
-      page.document = had
-      Reflect.deleteProperty(Fake.prototype, 'isConnected')
-    }
+      // the keyboard leaves each control while the old page is whole: taken away with it on, the browser lays the panel out half emptied and loses its scroll
+      expect([left.length, left.every(Boolean)]).toEqual([inSeats.length, true])
+    })
+  }, kind))
+
+/** Another typeface is loaded: nothing of the piece is on the page until its list is read, and then its first piece opens. */
+const elsewhere = async (meanwhile: () => Promise<unknown> = async () => {}) => {
+  const { list } = api.lettering, read = Promise.withResolvers<void>()
+  api.lettering.list = async (...args) => (await read.promise, list(...args))
+  let loading: Promise<void>
+  await act(async () => void (loading = loadLettering('demo')))
+  await meanwhile()
+  await act(async () => { read.resolve(); await loading; await sleep(20) })
+  api.lettering.list = list
+}
+
+test('the keyboard is not lost when another typeface opens: it goes to the same control of its piece, or stays on the list of pieces', () =>
+  between(async ({ screen }) => {
+    await keyboard(screen, async ({ now, all, name, focused }) => {
+      for (const [tag, called, project] of [['INPUT', 'lt-pie-1', 'demo'], ['SELECT', 'lt-piece', 'espina']] as const) {
+        const was = all(tag).find((n) => name(n) === called)!
+        now.active = was
+        await act(async () => useLettering.setState({ projectId: project === 'demo' ? 'espina' : 'demo' }))
+        await elsewhere()
+        expect([L().comp?.name, focused() === was, focused() && name(focused()!)]).toEqual(['uno', false, called])
+      }
+    })
+  }))
+
+test('… and is not taken from where the person has put it while the typeface was being read', () =>
+  between(async ({ screen }) => {
+    await keyboard(screen, async ({ now, all, name, focused }) => {
+      now.active = all('INPUT').find((n) => name(n) === 'lt-pie-1')!
+      await elsewhere(() => toWindow('pointerdown', {}))
+      expect([L().comp?.name, focused()]).toEqual(['uno', null])
+    })
   }))
 
 test('«Nueva…» chosen while the last save is out, and a word typed meanwhile: the piece stays', () =>
@@ -1029,6 +1077,8 @@ test('a piece made while another one is being read is what stays', () =>
     there.set('tres', { ...newComposition('tres', 'tres'), rev: 0 })
     await pick('dos')
     await act(async () => { await createComposition('tres', 'tres', { kind: 'liquid' }); await sleep(5) })
+    // saved, so that nothing but the choice itself keeps it on the table
+    await act(async () => useLettering.setState((s) => ({ dirty: false, saving: false, error: null, saved: s.comp, serverRev: 1 })))
     await land()
     expect(on()).toBe('tres')
   }))
@@ -1094,6 +1144,21 @@ test('a kept piece recovered while another piece is on its way is what stays', (
     expect(on()).toBe('suelta')
   }))
 
+test('a proposal of a new piece, accepted, does not take the place of a field being typed in, emptied', () =>
+  between(async ({ on, there, screen }) => {
+    let go = () => {}
+    api.lettering.accept = (async () => (await new Promise<void>((r) => (go = r)), { composition: { ...newComposition('nueva', 'nueva'), rev: 1 } })) as unknown as typeof api.lettering.accept
+    const prop = { id: 'p1', name: 'nueva', title: 'Otra', author: 'agente', rationale: '', status: 'pending', baseRev: 0, createdAt: new Date(0).toISOString(), composition: there.get('dos')! } as const
+    await act(async () => useLettering.setState({ list: await api.lettering.list('espina'), proposals: [prop] }))
+    ACCEPT_HOLD.at = 0
+    const field = fieldOf(() => screen.all('INPUT').find((n) => n.attributes['aria-label'] === 'Texto')!)
+    await button(screen, 'Aceptar').click()
+    await field.focus()
+    await field.put('')
+    await act(async () => { go(); await sleep(20) })
+    expect(on()).toBe('uno')
+  }))
+
 /** The piece open with the keys of the whole page, and a lab whose saves stop at `hold`. */
 const keyed = (run: (field: ReturnType<typeof textOf>, lab: Lab & { ctrlS: () => Promise<void> }) => Promise<void>) => {
   const page = globalThis as unknown as { document?: object }, had = page.document
@@ -1137,4 +1202,37 @@ test('… what is typed after that Ctrl+S goes with the save that waited, Escape
     expect([field.shown, L().past.map((e) => e.comp.text)]).toEqual(['nasqawv', ['nasqa', 'nasqaw']])
     await act(async () => { await saveLettering(); await sleep(20) })
     expect([lab().text, L().conflict?.text]).toEqual(['agente', 'agente'])
+  }))
+
+/** This browser's store of copies, in memory. */
+const copies = () => {
+  const real = { ...disk }, held = new Map<string, { comp?: Composition }>()
+  Object.assign(disk, {
+    get: async (k: string) => held.get(k), put: async (k: string, v: { comp?: Composition }) => void held.set(k, structuredClone(v)), drop: async (k: string) => void held.delete(k),
+    all: async (p: string) => [...held].filter(([k]) => k.startsWith(p)), alive: async () => new Set(), read: async (ks: string[]) => ks.map((k) => held.get(k)),
+    write: async (all: Record<string, { comp?: Composition } | undefined>) => { for (const [k, v] of Object.entries(all)) v === undefined ? held.delete(k) : held.set(k, structuredClone(v)) },
+  })
+  return { texts: () => [...held.values()].map((v) => v.comp?.text), end: () => Object.assign(disk, real) }
+}
+
+test('a save by hand that waited, with nothing of its own to send, leaves this browser’s copy of the word typed since', () =>
+  keyed(async (field, { ctrlS, hold, sent }) => {
+    const kept = copies()
+    Object.assign(globalThis.window, { addEventListener() {} })
+    const stop = startLetteringAutosave()
+    try {
+      const land = hold()
+      await field.type('w')
+      await ctrlS()
+      await ctrlS()
+      await field.type('z')
+      await act(() => sleep(450))
+      expect(kept.texts()).toEqual(['nasqawz'])
+      await act(async () => { land(); await sleep(30) })
+      await act(() => sleep(600))
+      expect([sent.map((c) => c.text), kept.texts()]).toEqual([['nasqaw'], ['nasqawz']])
+    } finally {
+      stop()
+      kept.end()
+    }
   }))

@@ -33,6 +33,9 @@ export class Fake {
   addEventListener() {}
   removeEventListener() {}
   focus() {}
+  blur() {}
+  /** Attribute selectors only: `[data-x]`. */
+  closest(selector: string): Fake | null { return this.hasAttribute(selector.slice(1, -1)) ? this : this.parentNode?.closest?.(selector) ?? null }
   showModal() {}
   scrollIntoView() {}
   querySelector() { return null }
