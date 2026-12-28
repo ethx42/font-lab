@@ -4319,35 +4319,35 @@
     "decision": "keep",
     "en": "not all the checks could be made{checks}, so there is no new result. Try again; if it happens again, the reason is in the server log.",
     "es": "no se pudieron hacer todas las comprobaciones{checks}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
-    "note": "part of one message. {cause} of qa.failed.error. {checks}: qa.unable.checks, today {0}, or nothing when it is not known which. New wording, awaiting the owner's approval."
+    "note": "part of one message. {cause} of qa.failed.error. {checks}: qa.unable.checks, today {0}, or nothing when it is not known which. New wording, approved by the owner."
   },
   "server:release.ts:c5a87f32": {
     "id": "qa.unable.more",
     "decision": "keep",
     "en": "{count} more",
     "es": "{count} más",
-    "note": "part of one message. Last of {checks} in qa.unable.checks, after the first 5. {count}: how many are left out, today {0}. New wording, awaiting the owner's approval."
+    "note": "part of one message. Last of {checks} in qa.unable.checks, after the first 5. {count}: how many are left out, today {0}. New wording, approved by the owner."
   },
   "server:release.ts:8fb28f88": {
     "id": "qa.unable.checks",
     "decision": "keep",
     "en": " ({checks})",
     "es": " ({checks})",
-    "note": "part of one message. {checks}: the names of the checks, today {format}, as a list of the language. New wording, awaiting the owner's approval."
+    "note": "part of one message. {checks}: the names of the checks, today {format}, as a list of the language. New wording, approved by the owner."
   },
   "server:errors.ts:5b1a1381": {
     "id": "server.error.proposals.damaged",
     "decision": "keep",
     "en": "It was not saved: “{file}”, inside the projects folder, is damaged and cannot be read. Put back a backup of that file and try again.",
     "es": "No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo.",
-    "note": "{file}: its path from the projects folder. New wording, awaiting the owner's approval."
+    "note": "{file}: its path from the projects folder. New wording, approved by the owner."
   },
   "server:trash.ts:4b31af7f": {
     "id": "server.error.trash.partly",
     "decision": "keep",
     "en": "It is no longer in the trash and cannot be brought back, but part of its files is still on the disk: {cause}",
     "es": "Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause}",
-    "note": "{cause}: why the disk did not let them go and what to do. New wording, awaiting the owner's approval."
+    "note": "{cause}: why the disk did not let them go and what to do. New wording, approved by the owner."
   },
   "server:release.ts:dc45f934": {
     "id": "qa.failed.error",
