@@ -11,6 +11,7 @@ const EXACT: Record<string, string> = {
   'apps/web/src/components/Chrome.tsx': 'Banners, status bar and shortcuts help',
   'apps/web/src/components/CommandPalette.tsx': 'Command palette',
   'apps/web/src/components/Complete.tsx': 'Complete alphabet dialog',
+  'apps/web/src/components/DraftField.tsx': 'Text and number fields',
   'apps/web/src/components/DrawingNotes.tsx': 'Drawing notes',
   'apps/web/src/components/DrawnLetters.tsx': 'Drawn letters list',
   'apps/web/src/components/Encargos.tsx': 'Commissioned characters',

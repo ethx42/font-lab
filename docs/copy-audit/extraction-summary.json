@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 39636,
+    "literals": 39668,
     "text": 3794,
     "rows": 3752,
     "skipped": {
-      "comparison-operand": 1828,
+      "comparison-operand": 1830,
       "css-class": 965,
       "css-value": 160,
       "dom-attribute": 221,
@@ -19,11 +19,11 @@
       "import-specifier": 1531,
       "jsx-whitespace": 1560,
       "known-key": 66,
-      "literal-union": 3583,
+      "literal-union": 3585,
       "locale-format": 22,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1473,
+      "no-letters": 1472,
       "object-key": 512,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,8 +35,8 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 18337,
-      "type-position": 1049,
+      "test-file": 18364,
+      "type-position": 1051,
       "url/path": 210
     }
   },
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 14568,
+      "literals": 14572,
       "text": 1974,
       "rows": 1925,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 6514,
+        "test-file": 6518,
         "type-position": 318,
         "url/path": 47
       },
@@ -246,9 +246,9 @@
           }
         },
         "apps/web/src/components/DraftField.tsx": {
-          "literals": 30,
-          "text": 0,
-          "rows": 0,
+          "literals": 31,
+          "text": 1,
+          "rows": 1,
           "skipped": {
             "comparison-operand": 7,
             "css-class": 3,
@@ -1386,9 +1386,9 @@
           }
         },
         "apps/web/src/modes/Lettering.tsx": {
-          "literals": 315,
-          "text": 78,
-          "rows": 73,
+          "literals": 314,
+          "text": 77,
+          "rows": 72,
           "skipped": {
             "comparison-operand": 35,
             "css-class": 50,
@@ -1408,11 +1408,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 931,
+          "literals": 935,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 931
+            "test-file": 935
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -3907,27 +3907,27 @@
       }
     },
     "lettering": {
-      "literals": 4313,
+      "literals": 4341,
       "text": 411,
       "rows": 411,
       "skipped": {
-        "comparison-operand": 227,
+        "comparison-operand": 229,
         "css-value": 2,
         "dom-selector": 109,
         "glyph-data": 176,
         "identifier": 50,
         "import-specifier": 301,
         "known-key": 5,
-        "literal-union": 1068,
+        "literal-union": 1070,
         "markup": 54,
-        "no-letters": 220,
+        "no-letters": 219,
         "object-key": 242,
         "pdf-syntax": 40,
         "seed-name": 44,
         "string-operation": 6,
         "svg-path-data": 8,
-        "test-file": 1177,
-        "type-position": 173
+        "test-file": 1200,
+        "type-position": 175
       },
       "files": {
         "packages/lettering/src/breed-liquid.test.ts": {
@@ -4300,7 +4300,8 @@
             "glyph-data": 2,
             "identifier": 6,
             "import-specifier": 3,
-            "no-letters": 2,
+            "literal-union": 1,
+            "no-letters": 1,
             "type-position": 2
           }
         },
@@ -4580,8 +4581,8 @@
             "comparison-operand": 6,
             "css-value": 1,
             "import-specifier": 6,
-            "literal-union": 26,
-            "no-letters": 4,
+            "literal-union": 27,
+            "no-letters": 3,
             "object-key": 1
           }
         },
@@ -4831,6 +4832,14 @@
             "type-position": 6
           }
         },
+        "packages/lettering/src/typed.test.ts": {
+          "literals": 23,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 23
+          }
+        },
         "packages/lettering/src/types.ts": {
           "literals": 4,
           "text": 0,
@@ -4840,11 +4849,13 @@
           }
         },
         "packages/lettering/src/visible.ts": {
-          "literals": 1,
+          "literals": 6,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "no-letters": 1
+            "comparison-operand": 2,
+            "no-letters": 2,
+            "type-position": 2
           }
         }
       }
@@ -4935,7 +4946,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1049,
+      "count": 1051,
       "samples": [
         "answered",
         "lost",
@@ -4955,7 +4966,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1828,
+      "count": 1830,
       "samples": [
         "http:",
         "https:",
@@ -4979,7 +4990,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1473,
+      "count": 1472,
       "samples": [
         "../../..",
         "",
@@ -5125,7 +5136,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3583,
+      "count": 3585,
       "samples": [
         "base64",
         "reads",
@@ -5255,7 +5266,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 18337,
+      "count": 18364,
       "samples": [
         "node:fs",
         "{line}",
@@ -5353,6 +5364,12 @@
       "line": 69,
       "col": 19,
       "code": "default language of the sample or the brief: languages 'es'"
+    },
+    {
+      "file": "packages/lettering/src/visible.ts",
+      "line": 6,
+      "col": 86,
+      "code": "Intl.Segmenter()"
     }
   ],
   "logicReaders": [

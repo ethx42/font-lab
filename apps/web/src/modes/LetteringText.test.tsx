@@ -1448,25 +1448,48 @@ test('«Mantener la mía» keeps the piece on screen: a colour still held goes w
   }))
 
 // «Proponer» is `saveCriadero`. In a browser a click on it takes the keyboard from the field, and that ends the step; a browser that gives a colour no keyboard does not
-for (const other of [true, false]) test(`the Criadero’s «Proponer» is asked of the piece on screen: a colour still held is saved first, ${other ? 'with other work unsaved' : 'with nothing else unsaved'}`, () =>
-  inLab(async ({ lab }) => {
-    const asked: string[][] = [], { propose } = api.lettering
-    api.lettering.propose = async () => (asked.push([lab().text, lab().finish.ink]), { text: '', data: { proposalId: 'p1' } })
+/** The piece on screen with these edits, a tile of its Criadero picked and «Proponer» pressed. */
+const proposed = async (lab: Lab, { held, other }: { held: boolean; other: boolean }, then: (asked: string[][]) => void) => {
+  const asked: string[][] = [], { propose } = api.lettering
+  api.lettering.propose = async () => (asked.push([lab.lab().text, lab.lab().finish.ink]), { text: '', data: { proposalId: 'p1' } })
+  try {
+    if (other) await act(async () => L().edit('Texto', (c) => ({ ...c, text: 'nasqax' })))
+    if (held) await act(async () => L().edit('Tinta', (c) => ({ ...c, finish: { ...c.finish, ink: '#ff0000' } }), { transient: true }))
+    const kind = letteringKind(L().comp!)
+    if (typeof kind === 'string') throw new Error(kind)
+    // the tiles are measured here: there are no workers in a test
+    openCriadero({ ...kind, measure: undefined })
+    for (let spins = 0; advanceLitter() && spins < 1000; spins++);
+    expect(litterOf(useCriadero.getState()).done).toBe(true)
+    pick(0)
+    await act(async () => { await saveCriadero(); await sleep(20) })
+    then(asked)
+  } finally {
+    api.lettering.propose = propose
+    useCriadero.setState({ open: null, kind: null, root: '', gens: [], at: 0, saving: false, saved: null, landed: 0 })
+  }
+}
+
+// «Proponer» is `saveCriadero`. In a browser a click on it takes the keyboard from the field, and that ends the step; a browser that gives a colour no keyboard does not
+for (const [says, what] of [
+  ['a colour still held is saved first, with other work unsaved', { held: true, other: true }],
+  ['a colour still held is saved first, with nothing else unsaved', { held: true, other: false }],
+  ['other work unsaved is saved first, with nothing held', { held: false, other: true }],
+] as const) test(`the Criadero’s «Proponer» is asked of the piece on screen: ${says}`, () =>
+  inLab(async (lab) => {
+    const ink = what.held ? '#ff0000' : L().comp!.finish.ink
+    await proposed(lab, what, (asked) => expect([asked, L().dirty]).toEqual([[[what.other ? 'nasqax' : 'nasqa', ink]], false]))
+  }))
+
+for (const status of [500, 409]) test(`the Criadero’s «Proponer» proposes nothing when the save before it is refused (${status}), and says the piece has unsaved changes`, () =>
+  inLab(async (lab) => {
+    const { put } = api.lettering, was = lab.lab()
+    api.lettering.put = async () => { throw new ApiError(status, null, 'no') }
     try {
-      if (other) await act(async () => L().edit('Texto', (c) => ({ ...c, text: 'nasqax' })))
-      await act(async () => L().edit('Tinta', (c) => ({ ...c, finish: { ...c.finish, ink: '#ff0000' } }), { transient: true }))
-      const kind = letteringKind(L().comp!)
-      if (typeof kind === 'string') throw new Error(kind)
-      // the tiles are measured here: there are no workers in a test
-      openCriadero({ ...kind, measure: undefined })
-      for (let spins = 0; advanceLitter() && spins < 1000; spins++);
-      expect(litterOf(useCriadero.getState()).done).toBe(true)
-      pick(0)
-      await act(async () => { await saveCriadero(); await sleep(20) })
-      expect([asked, L().dirty]).toEqual([[[other ? 'nasqax' : 'nasqa', '#ff0000']], false])
+      await proposed(lab, { held: true, other: false }, (asked) =>
+        expect([asked, lab.lab(), L().dirty, useStore.getState().toasts.at(-1)?.text]).toEqual([[], was, true, 'El lettering tiene cambios sin guardar: guárdalos y vuelve a intentarlo.']))
     } finally {
-      api.lettering.propose = propose
-      useCriadero.setState({ open: null, kind: null, root: '', gens: [], at: 0, saving: false, saved: null, landed: 0 })
+      api.lettering.put = put
     }
   }))
 
