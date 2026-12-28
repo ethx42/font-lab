@@ -32,7 +32,7 @@ beforeAll(async () => {
   app = createApp(lab)
   await lab.store.create('Lab Sans', 'demo')
 })
-afterAll(async () => { lab.stop(); await rm(root, { recursive: true, force: true }) })
+afterAll(async () => { await lab.stop(); await rm(root, { recursive: true, force: true }) })
 
 describe('merge', () => {
   const p = newProject('x', 'X'), drawing = outlineOf(p, 'n'), cur: GlyphEdit = { lsb: 7, rsb: -3, note: 'mío', paramDeltas: { weight: 4 }, nudges: [{ stroke: 0, node: 0, dx: 1, dy: 0 }] as GlyphEdit['nudges'], retouch: { sig: 'LL', moves: [[0, 0, 1, 1]] } }

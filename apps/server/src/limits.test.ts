@@ -27,7 +27,7 @@ beforeAll(async () => {
   app = createApp(lab)
   await lab.store.create('Una', 'una')
 })
-afterAll(async () => { lab.stop(); await rm(root, { recursive: true, force: true }) })
+afterAll(async () => { await lab.stop(); await rm(root, { recursive: true, force: true }) })
 
 test('everything the repo has saved, every start and a font born from a piece pass as they are', async () => {
   const projects = resolve(import.meta.dir, '../../../projects'), seen: string[] = []

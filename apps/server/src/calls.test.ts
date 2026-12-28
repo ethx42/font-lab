@@ -9,7 +9,7 @@ import { createLab } from './lab'
 const root = await mkdtemp(join(tmpdir(), 'fontlab-calls-')), lab = createLab({ root }), app = createApp(lab)
 await lab.store.create('Lab Sans', 'demo')
 afterAll(async () => {
-  lab.stop()
+  await lab.stop()
   await rm(root, { recursive: true, force: true })
 })
 const send = async (path: string, json: object, headers: Record<string, string> = {}, to = app, method = 'POST') => {

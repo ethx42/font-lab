@@ -89,8 +89,9 @@ const useField = <T,>({ value, shown, read, gesture, live = true }: Rules<T>) =>
       onKeyDown: (e: KeyboardEvent<Box>) => {
         if (composes(e)) return
         const d = held.current, box = e.currentTarget
-        // in a form, and in a field of several lines, Enter is theirs
-        if (e.key === 'Enter' && box.tagName !== 'TEXTAREA' && !box.form) {
+        // Enter leaves a field that can have something to settle on leaving (a value the document gets only then, or a step to end), typed in or not. Elsewhere it does nothing.
+        // In a form, and in a field of several lines, Enter is theirs
+        if (e.key === 'Enter' && (!live || gesture.done) && box.tagName !== 'TEXTAREA' && !box.form) {
           const r = d && read(d.text)
           if (!(r?.note && r.value === undefined)) box.blur()
         }

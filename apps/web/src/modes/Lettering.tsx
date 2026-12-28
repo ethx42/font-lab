@@ -79,10 +79,11 @@ const Empty = () => {
 }
 
 const PIECE_TEXT = typing('Texto', (c, text) => (c.text === text ? c : { ...c, text }))
-/** What fits of a text. The note is the same however long it is: it is read aloud when it appears, not at every key. */
+/** What a field with a limit takes of what is typed: what fits, and when some does not, a note that says so. The same note however much is over: it is read aloud when it appears, not at every key. */
+export const taking = (text: string, cut: boolean, max: number): Reading<string> => ({ value: text, note: cut ? `Caben ${max} caracteres: el resto queda fuera.` : undefined })
 const fitting = (typed: string): Reading<string> => {
-  const { text, length } = typedText(typed), max = LIMITS.text
-  return { value: text, note: length > max ? `Caben ${max} caracteres: el resto queda fuera.` : undefined }
+  const { text, length } = typedText(typed)
+  return taking(text, length > LIMITS.text, LIMITS.text)
 }
 const readText = (typed: string, now: string): Reading<string> => (typedText(typed).blank ? { note: `Escribe al menos una letra. Si sales, queda «${now}».` } : fitting(typed))
 

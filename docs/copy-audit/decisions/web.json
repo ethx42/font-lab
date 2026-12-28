@@ -10649,7 +10649,7 @@
     "decision": "keep",
     "en": "{max} characters fit: the rest is left out.",
     "es": "Caben {max} caracteres: el resto queda fuera.",
-    "note": "Under the text of a piece, open or new, while a longer one is in the field. The piece already has the first {max} characters; {max} is a constant, 40 today. The same however long the text is: it is read aloud when it appears.",
+    "note": "Under the text of a piece, open or new, or a line of its caption, while a longer one is in the field. The piece already has what fits; {max} is a constant: 40 for the text, 48 for a caption line, today. The same however long the text is: it is read aloud when it appears.",
     "kind": "error"
   },
   "web:modes/Lettering.tsx:e11fb9c9": {

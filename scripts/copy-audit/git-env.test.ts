@@ -7,7 +7,7 @@ import { FILE_LIMIT_S, PRELOAD, TEST_LIMIT_MS } from '../test-limits'
 import { gitEnv } from './git.fixture'
 
 const dir = mkdtempSync(join(tmpdir(), 'hook-')), env = gitEnv(dir), at = join(dir, '.git')
-afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5 }))
+afterAll(() => rmSync(dir, { recursive: true, force: true }))
 const git = (...args: string[]) => Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: dir, env }).stdout.toString()
 // The child runs two whole test files, so what bounds it is what bounds a file, not what bounds one test. It is stopped a test's limit before
 // that, which leaves time to say how long it ran and how far it came: before the runner's default, that is; a lower `--file-limit` stops first

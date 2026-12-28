@@ -32,13 +32,29 @@ const UNLISTED = 'The projects folder cannot be read, so no typeface can be list
 /** `readOnly`: the public demo, which has no way of writing, and where reading a history writes nothing. `reader` is the same store for an app that is read-only over a lab that is not. */
 export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   answerFor(root)
+  // ---- what is under way, for whoever closes the lab -------------------------------------
+  const work = new Map<Promise<unknown>, string>()
+  /** Every change goes through here, with the locks it takes: a release, a save, a deletion. `what` it is of. */
+  const under = <T>(what: string, run: Promise<T>): Promise<T> => {
+    const over = run.catch(() => {}).then(() => { work.delete(over) })
+    work.set(over, what)
+    return run
+  }
+  /** Once nothing is under way, or `ms` later: what is left by then. */
+  const settled = async (ms: number): Promise<string[]> => {
+    const late = AbortSignal.timeout(ms), { promise, resolve } = Promise.withResolvers<void>()
+    late.addEventListener('abort', () => resolve())
+    while (work.size && !late.aborted) await Promise.race([Promise.all(work.keys()), promise])
+    return [...new Set(work.values())]
+  }
+
   const locks = new Map<string, Promise<unknown>>()
   const withLock = <T>(key: string, fn: () => Promise<T>): Promise<T> => {
     const run = (locks.get(key) ?? Promise.resolve()).then(fn)
     locks.set(key, run.catch(() => {}))
-    return run
+    return under(key.trim(), run)
   }
-  const trash = trashOf(root)
+  const trash = trashOf(root, under)
   const dir = (id: string) => join(root, id)
   const projectFile = (id: string) => join(dir(id), 'project.json')
 
@@ -50,7 +66,8 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   // ---- who is writing in a project's folder ----------------------------------------------
   const busy = new Map<string, Set<{ done: Promise<unknown>; long: boolean }>>(), leaving = new Set<string>()
   /** Every write into a project's folder goes through here, so that deleting it waits (or, for a build, refuses) and nothing brings the folder back. */
-  const using = async <T>(id: string, fn: () => Promise<T>, long = false): Promise<T> => {
+  const using = <T>(id: string, fn: () => Promise<T>, long = false): Promise<T> => under(id, use(id, fn, long))
+  const use = async <T>(id: string, fn: () => Promise<T>, long: boolean): Promise<T> => {
     if (leaving.has(id)) throw notFound(`project "${id}"`)
     const { promise, resolve } = Promise.withResolvers<void>(), job = { done: promise, long }, jobs = busy.get(id) ?? new Set()
     busy.set(id, jobs.add(job))
@@ -358,7 +375,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
 
   const history = historyOf(readOnly)
   // `using` is a lock, and writes nothing itself
-  const reads = { root, get, exists, list, snapshot, proposals, proposalById, dir, using, companion, trashed: trash.list }
+  const reads = { root, get, exists, list, snapshot, proposals, proposalById, dir, using, under, settled, companion, trashed: trash.list }
   const writes = { create, save, update, restore, propose, applyUndrawn, resolve, remove, bringBack, recover, repair, erase, createItalic, link }
   return { ...reads, ...(readOnly ? refusing(writes) : writes), readOnly, history, reader: { ...reads, ...refusing(writes), readOnly: true, history: historyOf(true) } }
 }

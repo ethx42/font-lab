@@ -1,7 +1,8 @@
 // The little of the Chrome DevTools Protocol the audit scripts need, over Bun's WebSocket.
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { erase } from '../../../apps/server/src/disk'
 import { spawnTree } from './lab'
 
 type Modifiers = { meta?: boolean; ctrl?: boolean; shift?: boolean; alt?: boolean }
@@ -102,7 +103,7 @@ export const launchChrome = async (opts: { headless?: boolean; width?: number; h
   )
   const discard = async () => {
     await chrome.kill()
-    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+    await erase(profile)
   }
 
   try {

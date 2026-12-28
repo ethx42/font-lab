@@ -1,6 +1,6 @@
-import { readdir, rm } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { aside, flush, held, makeFolder, move as moveInTurn, readJson, writeJson } from './disk'
+import { aside, erase as eraseAll, flush, held, makeFolder, move as moveInTurn, readJson, writeJson } from './disk'
 import { HttpError, notFound } from './errors'
 import { namesIn } from './names'
 import type { Trouble } from './errors'
@@ -83,7 +83,7 @@ const relabel = async (dir: string, was: string[], id: string) => {
 }
 
 /** The folder work of the bin; the store holds the locks. */
-export const trashOf = (root: string) => {
+export const trashOf = (root: string, under: <T>(what: string, run: Promise<T>) => Promise<T>) => {
   const bin = join(root, TRASH)
   const describe = async (entry: string): Promise<TrashEntry | null> => {
     const at = readEntry(entry), seen = at && (await glance(open(typefaceIn(join(bin, entry), at.id!))))
@@ -121,12 +121,23 @@ export const trashOf = (root: string) => {
     await move(from, join(root, id))
     return { ...e, id }
   }
+  /** What earlier tries left behind is tried once, and nobody waits for it: what is still held stays for the next time. */
+  let sweeping = false
+  const sweep = async (left: string[]) => {
+    if (sweeping) return
+    sweeping = true
+    for (const f of left) await eraseAll(join(bin, f), false).catch(() => {})
+    sweeping = false
+  }
   /** For good. Out of the list in one step, so what cannot be erased whole is still there to restore; what an earlier try left behind goes too. */
   const erase = async (entry: string) => {
     const e = await describe(entry)
     if (!e) throw notFound(`trash entry "${entry}"`)
-    await move(join(bin, entry), join(bin, `${entry}${GOING}`))
-    for (const f of await readdir(bin)) if (f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length))) await rm(join(bin, f), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(() => {})
+    const going = `${entry}${GOING}`
+    await move(join(bin, entry), join(bin, going))
+    const left = (await readdir(bin)).filter((f) => f !== going && f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length)))
+    await eraseAll(join(bin, going)).catch(() => {})
+    void under(TRASH, sweep(left))
     return e
   }
   return { list, ids, put, take, erase }

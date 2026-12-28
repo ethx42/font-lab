@@ -17,7 +17,7 @@ beforeAll(async () => {
   await lab.store.create('Lab Sans', 'demo')
 })
 afterAll(async () => {
-  lab.stop()
+  await lab.stop()
   await rm(root, { recursive: true, force: true })
 })
 const spies: { mockRestore: () => void }[] = []

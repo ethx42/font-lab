@@ -346,7 +346,7 @@ export const createComposition = async (name: string, text: string, source?: Com
     if (taken.includes(name)) free = freeName(name, taken)
   }
   const comp = newComposition(free, text, { ...(source && { source }), seed: Math.floor(Math.random() * 1e6), canvas: { width: 1600, height: 1000, padding: 0.08 } })
-  L.setState({ comp, saved: null, copied: null, serverRev: 0, serverMark: null, past: [], future: [], dirty: true, selected: null, conflict: null, previewProposal: null, composeWith: null })
+  L.setState({ comp, saved: null, copied: null, serverRev: 0, serverMark: null, past: [], future: [], dirty: true, selected: null, conflict: null, previewProposal: null, composeWith: null, gestureStart: null })
   void saveLettering()
 }
 
@@ -401,6 +401,8 @@ const saveRenamed = async (projectId: string, old: string, listed: LetteringSumm
   if (!kept && !L.getState().dirty) await dropPiece(projectId, old)
 }
 
+/** The sending, which takes nothing that is in hand, and is only the store's own: the autosave and its retry (`resave`), the resend after a clash over the same work or
+ * a name taken, a piece just made, and `saveByHand` once it has ended the step. Whatever a person does that saves asks `saveByHand`: `components/save-door.test.ts`. */
 export const saveLettering = async (attempt = 1): Promise<void> => {
   clearTimeout(retry)
   const s = L.getState()
@@ -470,7 +472,7 @@ export const resolveLetteringConflict = (keep: 'mine' | 'theirs') => {
   // the other side may have saved again while the strip was open
   if (keep === 'theirs') return replacePiece(conflict, `Usar versión del servidor (rev ${conflict.rev})`), void catchUpLettering()
   L.setState({ serverRev: conflict.rev ?? 0, serverMark: markOf(conflict), saved: conflict, conflict: null, dirty: true })
-  void saveLettering()
+  void saveByHand()
 }
 
 /** Saves by hand, the word being typed and the value being dragged too. The step ends when this is asked, whether or not the sending has to wait:
