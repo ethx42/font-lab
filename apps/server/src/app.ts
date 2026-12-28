@@ -8,7 +8,8 @@ import type { Project } from '@lab/engine'
 import type { Agents } from './agent'
 import { readBuilt } from './builds'
 import { CORS_ORIGINS, READONLY } from './config'
-import { HttpError, Unopenable, badRequest, notFound, readOnly as readOnlyError } from './errors'
+import { changed, hasChanged, watch } from './disk'
+import { HttpError, Unopenable, badRequest, notFound, readOnly as readOnlyError, unsaved } from './errors'
 import { MARK, markIn, withBasis, withMark } from './mark'
 import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
@@ -38,6 +39,7 @@ const parseJsonParam = (raw: string | undefined, what: string) => {
 /** Read-only mode allow-list (deny by default): POSTs that only compute, and tools that neither write the project nor the build dir. */
 const READ_ONLY_POST = /^\/api\/projects\/[^/]+\/(preview|lettering\/render)$/
 const READ_ONLY_TOOLS = new Set(Object.entries<ToolSpec>({ ...TOOL_SPECS, ...LETTERING_TOOL_SPECS }).filter(([, spec]) => effectOf(spec) === 'reads').map(([name]) => name))
+const onlyReads = (c: Context) => SAFE_METHODS.has(c.req.method) || READ_ONLY_POST.test(c.req.path) || READ_ONLY_TOOLS.has(c.req.path.match(/^\/api\/tools\/([^/]+)$/)?.[1] ?? '')
 /** Release files (specimen.html embeds the family name) are served same-origin with the dashboard: no script at all. */
 const FILES_CSP = "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'"
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
@@ -83,9 +85,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   })
 
   app.use('*', async (c, next) => {
-    if (!readOnly || SAFE_METHODS.has(c.req.method) || READ_ONLY_POST.test(c.req.path)) return next()
-    const tool = c.req.path.match(/^\/api\/tools\/([^/]+)$/)?.[1]
-    if (tool && READ_ONLY_TOOLS.has(tool)) return next()
+    if (!readOnly || onlyReads(c)) return next()
     throw readOnlyError()
   })
 
@@ -95,7 +95,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   app.use('/api/*', (c, next) => (keyOf(c) ? small(c, next) : next()))
   app.use('/api/*', async (c, next) => {
     const key = keyOf(c)
-    if (!key) return next()
+    if (!key) return void (await watch(next))
     if (key.length > 200) throw badRequest('Idempotency-Key: up to 200 characters')
     // read once, for here and for the route: a copy of a request is slow. So a route reads `c.req`, never `c.req.raw`.
     // Only a request that did not say its size is copied, because a route with a limit of its own counts it again
@@ -114,8 +114,12 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   })
 
   app.onError((err, c) => {
+    // some of its work may still be going on, so it is not one that left nothing
+    if (err instanceof HttpError && err.extra.unended) changed()
     if (err instanceof HttpError) return c.json({ error: err.message, ...err.extra }, err.status)
     console.error(err)
+    const why = unsaved(err, store.root, hasChanged(), onlyReads(c))
+    if (why) return c.json({ error: why }, 500)
     // raw exception text can carry server paths: details stay in the server log
     return c.json({ error: 'Internal server error (see the server log)' }, 500)
   })

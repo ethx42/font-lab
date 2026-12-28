@@ -33,6 +33,8 @@ export class Fake {
   addEventListener() {}
   removeEventListener() {}
   focus() {}
+  scrollTop = 0
+  get parentElement(): Fake | null { return this.parentNode?.nodeType === 1 ? this.parentNode : null }
   showModal() {}
   scrollIntoView() {}
   querySelector() { return null }
@@ -69,6 +71,8 @@ export const fieldOf = (find: () => Fake) => {
     /** What the page takes for the element with the keyboard. */
     get active() { return { tagName: find().tagName, type: 'text', dataset: { idle: get('data-idle') } } },
     release: (key: string) => send('onKeyUp', { key }),
+    /** The pointer that dragged it is let go. */
+    lift: () => send('onPointerUp'),
     /** The browser changes it while another element has the keyboard. */
     putFromAfar: (value: string) => { const box = { value, ownerDocument: { activeElement: null } }; return send('onChange', { target: box, currentTarget: box }) },
     /** One keystroke after another, each on what the field shows by then. */

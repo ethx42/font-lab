@@ -15,6 +15,7 @@ from pathlib import Path
 import ots
 import shutil
 
+from fontlab.disk import disk
 from fontlab.job import end_others
 
 SEVERITY = ["FATAL", "ERROR", "FAIL", "WARN", "INFO", "SKIP", "PASS", "DEBUG"]
@@ -65,7 +66,8 @@ def stop_children():
 
 
 def run_ots(path: str) -> dict:
-    tmp = Path(tempfile.mkdtemp())
+    with disk("writing", tempfile.gettempdir()):
+        tmp = Path(tempfile.mkdtemp())
     try:
         # the binding's program run here, and not by the binding, so that it ends as everything we start does
         proc = run([ots.OTS_SANITIZE, path, str(tmp / "sanitized.ttf")], timeout=60)
@@ -91,13 +93,15 @@ def _check_id(check: dict) -> str:
 
 
 def run_fontbakery(paths: list[str], profile: str = "universal", without: list[str] | None = None) -> dict:
-    tmp = Path(tempfile.mkdtemp())
+    with disk("writing", tempfile.gettempdir()):
+        tmp = Path(tempfile.mkdtemp())
     report = tmp / "fb.json"
     cmd = [sys.executable, "-m", "fontbakery", f"check-{profile}", "--skip-network", "-q", "-n", "-C", "--json", str(report), *(a for c in without or [] for a in ("-x", c)), *paths]
     proc = run(cmd, timeout=600)
     if not report.exists():
         return {"profile": profile, "error": (proc.stderr or proc.stdout)[-2000:], "counts": {}, "issues": []}
-    data = json.loads(report.read_text())
+    with disk("reading", report):
+        data = json.loads(report.read_text())
     shutil.rmtree(tmp, ignore_errors=True)
     issues = []
     for section in data.get("sections", []):

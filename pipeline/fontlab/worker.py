@@ -22,6 +22,7 @@ import traceback
 from pathlib import Path
 
 from fontlab.compile import FeatureError, compile_static, compile_variable, family_win, is_italic, subset_woff2
+from fontlab.disk import disk, failed
 from fontlab.qa import run_qa, stop_children
 
 # web subset: ASCII + Latin-1 (Spanish ÁÉÍÓÚÜÑ ¡¿ «») + typographic quotes, dashes, ellipsis and €
@@ -42,14 +43,16 @@ def build_release(p: dict) -> dict:
         other = p["sibling"]
         upright, far = other if is_italic(ir) else ir, family_win(other)
         ir |= {"paired": True, "win": {k: max(v, far[k]) for k, v in ir["win"].items()}, "metrics": {**ir["metrics"], **{k: upright["metrics"][k] for k in ("ascender", "descender", "stem")}}}
-    out_dir.mkdir(parents=True, exist_ok=True)
+    with disk("writing", out_dir):
+        out_dir.mkdir(parents=True, exist_ok=True)
     family = _slug(ir["family"])
     files = []
 
     def write(name: str, data: bytes, kind: str):
         path = out_dir / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
+        with disk("writing", path):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
         files.append({"name": name, "path": str(path), "bytes": len(data), "kind": kind})
 
     for i, m in enumerate(ir["masters"]):
@@ -77,7 +80,7 @@ def font_metrics(p: dict) -> dict:
 
     fonts = []
     for path in p["paths"]:
-        with TTFont(path, lazy=True) as f:  # close the handle now: on Windows an open file blocks deleting the build folder
+        with disk("reading", path), TTFont(path, lazy=True) as f:  # close the handle now: on Windows an open file blocks deleting the build folder
             cmap, hmtx = f.getBestCmap(), f["hmtx"]
             widths = {ch: hmtx[cmap[ord(ch)]][0] for ch in p.get("chars", "") if ord(ch) in cmap}
             hhea = f["hhea"]
@@ -146,7 +149,7 @@ def main():
         except FeatureError as e:  # the client's own input: a safe message, no trace
             resp = {"id": req.get("id"), "ok": False, "error": str(e), "user": True}
         except Exception as e:  # report every failure back to the caller
-            resp = {"id": req.get("id"), "ok": False, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-3000:]}
+            resp = {"id": req.get("id"), "ok": False, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-3000:], "disk": failed(e)}
         sys.stdout.write(json.dumps(resp) + "\n")
         sys.stdout.flush()
 

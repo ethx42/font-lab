@@ -2,7 +2,8 @@ import Anthropic from '@anthropic-ai/sdk'
 import { z } from 'zod'
 import { PARAM_SPECS } from '@lab/engine'
 import { MODEL, resolveProvider, type Provider } from './config'
-import { HttpError, badRequest } from './errors'
+import { hasChanged, watch } from './disk'
+import { HttpError, badRequest, unsaved } from './errors'
 import type { Lab } from './lab'
 import { DRAWING_ADVICE, TOOL_SPECS, type ToolName } from './specs'
 import { runTool, type Mode } from './tools'
@@ -170,7 +171,8 @@ export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | unde
   }
 
   /** Role allow-list and look-first gate, then the shared tool registry. Provider-agnostic. */
-  const execute = async (run: Run, name: string, input: unknown, looked: boolean): Promise<Outcome> => {
+  const execute = async (run: Run, name: string, input: unknown, looked: boolean) => (await watch(() => carryOut(run, name, input, looked))).out
+  const carryOut = async (run: Run, name: string, input: unknown, looked: boolean): Promise<Outcome> => {
     const fail = (text: string): Outcome => ({ ok: false, text, images: [] })
     if (!ROLES[run.role].tools.includes(name as ToolName)) return fail(`Tool ${name} is not available to the ${run.role} role.`)
     if (SHAPE_TOOLS.has(name) && !looked) return fail('Look first: call render_specimen (or generate_variations) and study the image before proposing shape, spacing or kerning changes.')
@@ -181,7 +183,7 @@ export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | unde
       emit(run, 'agent:tool_result', { tool: name, ok: true, text: text.slice(0, 600), images: r.images?.length ?? 0, data: (r.data as { proposalId?: string })?.proposalId ? r.data : undefined })
       return { ok: true, text, images: r.images ?? [] }
     } catch (e) {
-      const message = e instanceof Error ? e.message : String(e)
+      const message = unsaved(e, lab.store.root, hasChanged(), true) ?? (e instanceof Error ? e.message : String(e))
       emit(run, 'agent:tool_result', { tool: name, ok: false, text: message.slice(0, 600) })
       return fail(message)
     }

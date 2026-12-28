@@ -157,3 +157,16 @@ test('a body that says its size is read once, for the key and for the route; one
     server.stop(true)
   }
 })
+
+test('a failure that changed nothing is done again when it is sent again, though the lab has forgotten other keys', async () => {
+  const { run, once } = (await import('./calls')).createCalls({ most: 2 }), { changed } = await import('./disk')
+  const answer = (status: number) => ({ status, headers: [] as [string, string][], bytes: new Uint8Array() })
+  for (const k of ['s1', 's2']) await once(k, 'print', undefined, async () => answer(200))
+  expect(await once('s3', 'print', undefined, async () => answer(500))).toEqual({ ...answer(500), before: false })
+  expect(once('s1', 'print', run, async () => answer(200))).rejects.toThrow('no longer keeps keys')
+  // both that wait for the second try are given what it gets
+  const both = await Promise.all([once('s3', 'print', run, async () => (changed(), answer(503))), once('s3', 'print', run, async () => answer(200))])
+  expect(both.map((a) => [a.status, a.before])).toEqual([[503, false], [503, false]])
+  // that one had changed something
+  expect(await once('s3', 'print', run, async () => answer(200))).toEqual({ ...answer(503), before: true })
+})
