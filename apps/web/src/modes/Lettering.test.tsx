@@ -415,7 +415,7 @@ test('a focused action that goes while its message stays leaves the focus on tha
   twoMessages(async (_, button, take) => {
     button('Deshacer').focus()
     await take()
-    expect([button('Deshacer'), focused === button('Cerrar', 1)]).toEqual([undefined as never, true])
+    expect([!!button('Deshacer'), focused === button('Cerrar', 1)]).toEqual([false, true])
   }))
 
 test('focus elsewhere is left where it was when an action goes', () =>
@@ -423,11 +423,11 @@ test('focus elsewhere is left where it was when an action goes', () =>
     const elsewhere = button('Ver')
     elsewhere.focus()
     await take()
-    expect(focused).toBe(elsewhere)
+    expect(focused === elsewhere).toBe(true)
     // nor is it taken from nowhere
     focused = null
     await take()
-    expect(focused).toBeNull()
+    expect(focused === null).toBe(true)
   }))
 
 test('a message that closes with its action focused moves no focus to what is going', () =>
@@ -460,7 +460,7 @@ test('a held Enter on «Deshacer» does not go on to press «Cerrar» when the f
     button('Deshacer')!.focus()
     enter(false)
     await drained()
-    expect([button('Deshacer'), focused === button('Cerrar')]).toEqual([undefined, true])
+    expect([!!button('Deshacer'), focused === button('Cerrar')]).toEqual([false, true])
     enter(true)
     await drained()
     expect(screen.textContent).toContain('actualizó')
