@@ -21,6 +21,8 @@ type Props = {
   modified?: boolean
   onChange: (v: number, transient: boolean) => void
   onCommit: () => void
+  /** keeps a step in hand while its number is being typed; `onCommit` ends it */
+  onHold?: () => void
   onReset?: () => void
   resetTitle?: string
   extra?: React.ReactNode
@@ -28,7 +30,7 @@ type Props = {
   inactive?: string
 }
 
-export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, max, step, lo = min, hi = max, base, agent, modified, onChange, onCommit, onReset, resetTitle, extra, inactive }: Props) {
+export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, max, step, lo = min, hi = max, base, agent, modified, onChange, onCommit, onHold, onReset, resetTitle, extra, inactive }: Props) {
   const exp = value < min - 1e-9 || value > max + 1e-9
   const pct = (v: number) => `${((Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * 100}%`
   // a param this project's masters lack (an organic knob in a sans) has no value: its disabled slider rests at the start
@@ -49,6 +51,7 @@ export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, ma
         shown={fmtNum(value, step)}
         onSet={(v) => onChange(v, false)}
         onStep={nudge}
+        onHold={onHold}
         // also a held arrow whose release was not heard
         onDone={onCommit}
         onKeyUp={(e) => (e.key === 'ArrowUp' || e.key === 'ArrowDown') && onCommit()}

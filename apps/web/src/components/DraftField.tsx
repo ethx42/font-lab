@@ -6,7 +6,8 @@ export type Reading<T> = { value?: T; near?: T; note?: string }
 export type Gesture<T> = {
   /** the document gets this value */
   send: (value: T) => void
-  /** nothing it can take: it goes back to what it was before the typing. Without it, the value from then is sent */
+  /** nothing it can take: it goes back to what it was before the typing. Without it, the value from then is sent.
+   * Where the document gets the value only on leaving, it holds the step while something is typed */
   hold?: () => void
   /** the visit is over, or paused */
   done?: () => void
@@ -48,6 +49,7 @@ const useField = <T,>({ value, shown, read, gesture, live = true, settles = !liv
     let moved = !!d?.moved
     if (v !== undefined) (gesture.send(v), (moved = true))
     else if (live) (back(d), (moved = false))
+    if (!live) gesture.hold?.()
     put({ text, from, sent: v !== undefined, moved })
   }
   const back = (d: Draft<T> | null) => (gesture.hold ? gesture.hold() : d?.moved && gesture.send(d.from))
@@ -77,7 +79,7 @@ const useField = <T,>({ value, shown, read, gesture, live = true, settles = !liv
         if (box.ownerDocument && box.ownerDocument.activeElement !== box) (put(null), gesture.done?.())
       },
       // opens the gesture as it is, so nothing from outside lands under the composition
-      onCompositionStart: () => { if (gesture.hold) gesture.send(value) },
+      onCompositionStart: () => { if (live && gesture.hold) gesture.send(value) },
       onCompositionEnd: (e: CompositionEvent<Box>) => settle(e.currentTarget.value),
       onBlur: (e: FocusEvent<Box>) => {
         const d = held.current, box = e.currentTarget
@@ -147,10 +149,12 @@ type NumberProps = Omit<InputHTMLAttributes<HTMLInputElement>, Own | 'min' | 'ma
   /** what an arrow does (`big`: with Shift): so many steps, unless the field has its own way */
   step?: number
   onStep?: (dir: 1 | -1, big: boolean) => void
+  /** holds a step while something is typed */
+  onHold?: () => void
   onDone?: () => void
 }
-export const NumberField = ({ value, shown = String(value), min, max, live = false, onSet, step = 1, onStep, onDone, className, ...rest }: NumberProps) => {
-  const { draft, drop, on } = useField({ value, shown, live, settles: true, read: (typed) => readNumber(typed, min, max), gesture: { send: onSet, done: onDone } })
+export const NumberField = ({ value, shown = String(value), min, max, live = false, onSet, step = 1, onStep, onHold, onDone, className, ...rest }: NumberProps) => {
+  const { draft, drop, on } = useField({ value, shown, live, settles: true, read: (typed) => readNumber(typed, min, max), gesture: { send: onSet, hold: onHold, done: onDone } })
   const box = useRef<HTMLInputElement>(null)
   // visited, and changed from outside or by an arrow: the next figure starts a number, as on arriving
   useLayoutEffect(() => { if (!draft && box.current && box.current.ownerDocument?.activeElement === box.current) box.current.select() }, [shown])

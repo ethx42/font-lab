@@ -96,6 +96,7 @@ const Controls = ({ comp }: { comp: Composition }) => {
       modified={Math.abs(value - base) > 1e-9}
       onChange={(v, transient) => edit(k.label, (c) => apply(c, clamp(v, k.min, k.max)), { transient })}
       onCommit={() => endGesture(k.label)}
+      onHold={() => edit(k.label, (c) => c, { transient: true })}
       onReset={() => edit(`Restablecer ${k.label}`, (c) => apply(c, base))}
       resetTitle="Valor por defecto"
     />
@@ -248,6 +249,7 @@ const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
       modified={o[key] !== undefined && o[key] !== def}
       onChange={(v, transient) => edit(`${label}: letra ${i + 1}`, (c) => setLetter(c, i, { [key]: clamp(v, min, max) }), { transient })}
       onCommit={() => endGesture()}
+      onHold={() => edit(`${label}: letra ${i + 1}`, (c) => c, { transient: true })}
       onReset={() => edit(`Restablecer ${label}`, (c) => setLetter(c, i, { [key]: undefined }))}
     />
   )
