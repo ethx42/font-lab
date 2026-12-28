@@ -13,7 +13,7 @@ export class WorkerError extends Error {
 }
 
 /** The work has no answer, and what was doing it is still there. */
-const unended = (name: string) => new HttpError(503, `No se pudo detener el proceso que hacía el trabajo (${name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo.`, { unended: true })
+const unended = (name: string) => new HttpError(503, `No se pudo detener el proceso que hacía el trabajo (${name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo.`, 'still-running', { unended: true })
 
 type Waiter = { resolve: (v: unknown) => void; reject: (e: Error) => void }
 type Job = { cmd: string; payload: unknown; timeout: number; waiters: Waiter[] }
@@ -141,7 +141,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     } catch (e) {
       // whoever waits is told, and nothing stays to be done by a compiler that starts later
       const why = Bun.which(cmd[0]) ? new WorkerError(`${name} worker did not start: ${e}`)
-      : new HttpError(503, 'Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el laboratorio.')
+      : new HttpError(503, 'Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el laboratorio.', 'not-set-up')
       return queue.splice(0).forEach((job) => settle(job, (w) => w.reject(why)))
     }
     const job = queue.shift()!
@@ -152,7 +152,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
       timer: setTimeout(() => {
         if (current?.id !== id) return
         console.error(`[${name}] ${job.cmd} exceeded ${job.timeout} ms: restarting`)
-        cut(new HttpError(503, `Tardó más de ${job.timeout / 1000} s y se detuvo (${name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.`))
+        cut(new HttpError(503, `Tardó más de ${job.timeout / 1000} s y se detuvo (${name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.`, 'timed-out'))
       }, job.timeout),
     }
     try {
@@ -170,7 +170,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
       if (stopped) return reject(new WorkerError(`${name} worker stopped`))
       const job: Job = { ...request, waiters: [{ resolve, reject }] }, abandon = () => {
         const i = queue.indexOf(job)
-        if (i >= 0) return queue.splice(i, 1), reject(ends ? signal!.reason : new HttpError(503, 'Request abandoned'))
+        if (i >= 0) return queue.splice(i, 1), reject(ends ? signal!.reason : new HttpError(503, 'Request abandoned', null))
         if (!ends || current?.waiters !== job.waiters) return
         cut(signal!.reason)
       }

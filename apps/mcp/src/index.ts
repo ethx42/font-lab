@@ -11,6 +11,7 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { isLoopback, readDotenv } from '../../server/src/config'
 import { LETTERING_TOOL_SPECS } from '../../server/src/lettering/specs'
 import { BriefPatch, DRAWING_ADVICE, TOOL_SPECS, effectOf, hintsOf, z, type Effect, type ToolResult, type ToolSpec } from '../../server/src/specs'
+import { failureOf, type Failure } from '../../../packages/lettering/src/refusals'
 import { createLabClient, type Reply } from './lab'
 
 const REPO = resolve(import.meta.dir, '../../..')
@@ -77,7 +78,8 @@ const ask = (path: string, init: RequestInit | undefined, asked: Asked): Promise
 }
 
 /** `note` goes before the answer; `before`: its work had ended when the call was made again. */
-type Outcome<T> = { ok: true; body: T; note: string; before: boolean } | { ok: false; error: string }
+type Outcome<T> = { ok: true; body: T; note: string; before: boolean } | Refusal
+type Refusal = { ok: false; error: string; failure?: Failure }
 const api = async <T>(path: string, asked: Asked, init?: RequestInit): Promise<Outcome<T>> => {
   const r = await ask(path, init, asked)
   if (r.state !== 'answered') return { ok: false, error: r.state === 'offline' ? OFFLINE : lost(asked, r) }
@@ -93,8 +95,13 @@ const api = async <T>(path: string, asked: Asked, init?: RequestInit): Promise<O
   // a refusal did nothing, and what it refused may be right by now: it is not given back, the call is made anew
   if (since !== undefined && status >= 400 && status < 500 && !body.done) return api(path, asked, init)
   const note = since === undefined || body.done ? '' : owed(since, body.data?.rev)
-  return status < 400 ? { ok: true, body, note, before } : { ok: false, error: note + (body.error ?? `HTTP ${status}`) }
+  return status < 400 ? { ok: true, body, note, before } : { ok: false, error: note + (body.error ?? `HTTP ${status}`), failure: status >= 500 ? failureOf(body) : undefined }
 }
+/** What the agent gets of a failure: its words, and for one of the lab with a code, what it may do about it. The three of the lab go beside the words too, for a program. */
+const refusal = ({ error, failure }: Refusal, said = error): CallToolResult => ({
+  ...text(`${said}${failure ? `\n${failure.again ? `(${failure.code}) Nothing was changed. The same call may work if you make it again.` : `(${failure.code}) Do not just make the same call again: tell the designer first.`}` : ''}`, true),
+  ...(failure && { structuredContent: failure }),
+})
 const post = (body: object): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
 /** The ids in the lab, as a line to add to an error about one that is not among them. */
@@ -137,7 +144,7 @@ const stillOf = async (asked: Asked, projectId: string, data: unknown) => {
 
 const call = async (asked: Asked, projectId: string, input: unknown): Promise<CallToolResult> => {
   const r = await api<ToolResult>(`/api/tools/${asked.name}`, asked, post({ projectId, input, mode: MODE, author: AUTHOR }))
-  if (!r.ok) return text(`[project ${projectId}] ${r.error}${await aboutMissing(asked, projectId, input, r.error)}`, true)
+  if (!r.ok) return refusal(r, `[project ${projectId}] ${r.error}${await aboutMissing(asked, projectId, input, r.error)}`)
   if (r.note && r.before && SPECS[asked.name].builds && !(await stillOf(asked, projectId, r.body.data))) return call(asked, projectId, input)
   return {
     content: [{ type: 'text' as const, text: r.note + r.body.text }, ...(r.body.images ?? []).map((i) => ({ type: 'image' as const, data: i.data, mimeType: i.mimeType }))],
@@ -161,7 +168,7 @@ const build = () => {
     { description: 'List the lab projects (id, family, revision) and mark the active one.', inputSchema: z.object({}), annotations: hintsOf('reads') },
     async (_: object, ctx: ServerContext) => {
       const r = await api<Summary[]>('/api/projects?all=1', asking('list_projects', 'reads', ctx))
-      if (!r.ok) return text(r.error, true)
+      if (!r.ok) return refusal(r)
       return text(r.body.map((p) => `${p.id === active ? '* ' : '  '}${p.id} · ${p.family} · ${p.trouble ? `cannot be opened (${p.trouble.kind}): ${p.trouble.why}` : `rev ${p.rev}`}`).join('\n') + `\n(* = active project; switch with use_project)`)
     },
   )
@@ -176,7 +183,7 @@ const build = () => {
     async ({ project }: { project: string }, ctx: ServerContext) => {
       const asked = asking('use_project', 'reads', ctx)
       const r = await api<{ id: string; rev: number; library?: string; meta: { family: string }; masters: { id: string }[]; axes: { tag: string; min: number; max: number }[] }>(`/api/projects/${encodeURIComponent(project)}`, asked)
-      if (!r.ok) return text(`${r.error}${await available(asked)}`, true)
+      if (!r.ok) return refusal(r, `${r.error}${await available(asked)}`)
       active = r.body.id
       const p = r.body
       return text(`Active project: ${p.id} (${p.meta.family}, library ${p.library ?? 'sans'}, rev ${p.rev}; masters ${p.masters.map((m) => m.id).join(', ')}; axes ${p.axes.map((a) => `${a.tag} ${a.min}–${a.max}`).join(', ') || 'none'}).`)
@@ -192,7 +199,7 @@ const build = () => {
     },
     async ({ draw, text: sample }: { draw: string[]; text?: string }, ctx: ServerContext) => {
       const asked = asking('list_starts', 'reads', ctx), r = await api<Start[]>('/api/starts', asked)
-      if (!r.ok) return text(r.error, true)
+      if (!r.ok) return refusal(r)
       const unknown = draw.filter((id) => !r.body.some((s) => s.id === id))
       if (unknown.length) return text(`Unknown starting point: ${unknown.join(', ')}. Available: ${r.body.map((s) => s.id).join(', ')}`, true)
       const drawn = await Promise.all(draw.map((id) => image(`/api/starts/${id}/render.png${sample ? `?text=${encodeURIComponent(sample)}` : ''}`, asked)))
@@ -211,7 +218,7 @@ const build = () => {
     },
     async (input: { family: string; start: string; brief?: unknown }, ctx: ServerContext) => {
       const r = await api<{ id: string; library?: string; meta: { family: string } }>('/api/projects', asking('create_project', 'adds', ctx), post({ ...input, author: AUTHOR }))
-      if (!r.ok) return text(r.error, true)
+      if (!r.ok) return refusal(r)
       active = r.body.id
       return text(`${r.note}Created and active: ${r.body.id} (${r.body.meta.family}, library ${r.body.library ?? 'sans'}). Look at it with render_specimen, then propose changes.`)
     },

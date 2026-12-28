@@ -12,7 +12,7 @@ import { changed, hasChanged, watch } from './disk'
 import { HttpError, Unopenable, badRequest, notFound, readOnly as readOnlyError, unsaved } from './errors'
 import { MARK, markIn, withBasis, withMark } from './mark'
 import type { Lab } from './lab'
-import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
+import { STARTS, failure, fitness, fromPiece, startOf } from '@lab/lettering'
 import { RepairBody, mountLettering, parse } from './lettering/routes'
 import { LETTERING_TOOL_SPECS } from './lettering/specs'
 import { checkComposition, letteringOf } from './lettering/store'
@@ -116,10 +116,11 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   app.onError((err, c) => {
     // some of its work may still be going on, so it is not one that left nothing
     if (err instanceof HttpError && err.extra.unended) changed()
-    if (err instanceof HttpError) return c.json({ error: err.message, ...err.extra }, err.status)
+    const told = (e: HttpError) => c.json({ ...(e.code ? failure(e.message, e.code, hasChanged()) : { error: e.message }), ...e.extra }, e.status)
+    if (err instanceof HttpError) return told(err)
     console.error(err)
     const why = unsaved(err, store.root, hasChanged(), onlyReads(c))
-    if (why) return c.json({ error: why }, 500)
+    if (why) return told(why)
     // raw exception text can carry server paths: details stay in the server log
     return c.json({ error: 'Internal server error (see the server log)' }, 500)
   })

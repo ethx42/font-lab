@@ -1,10 +1,24 @@
 import { constants, existsSync } from 'node:fs'
 import { access, stat } from 'node:fs/promises'
 import { dirname, isAbsolute, join, relative, sep } from 'node:path'
+import type { FailureCode } from '@lab/lettering'
 
+type Extra = Record<string, unknown>
+/** A failure of the lab (5xx) has the code of what happened, or null when its words are not for the designer. */
 export class HttpError extends Error {
-  constructor(public status: 400 | 403 | 404 | 409 | 415 | 422 | 500 | 503, message: string, public extra: Record<string, unknown> = {}) {
+  readonly code: FailureCode | null
+  readonly extra: Extra
+  constructor(status: 400 | 403 | 404 | 409 | 415 | 422, message: string, extra?: Extra)
+  constructor(status: 500 | 503, message: string, code: FailureCode | null, extra?: Extra)
+  constructor(readonly status: 400 | 403 | 404 | 409 | 415 | 422 | 500 | 503, message: string, ...[one, two]: [Extra?] | [FailureCode | null, Extra?]) {
     super(message)
+    this.code = typeof one === 'string' ? one : null
+    this.extra = two ?? (typeof one === 'object' && one ? one : {})
+  }
+  /** The same one, with more to say. */
+  saying(message: string, extra = this.extra) {
+    const { status, code } = this
+    return status === 500 || status === 503 ? new HttpError(status, message, code, extra) : new HttpError(status, message, extra)
   }
 }
 
@@ -21,7 +35,7 @@ export type Recover = { rev: number; at: string; choices?: Choice[]; passed?: nu
 export type Trouble = { kind: 'damaged' | 'lost' | 'newer' | 'unclear' | 'unreadable'; why: string; digest?: string; recover?: Recover; reads?: Good }
 /** `title` and `last`: its name, and the last of it that can be read, for the lists. */
 export class Unopenable extends HttpError {
-  constructor(readonly trouble: Trouble, readonly title: string, readonly last?: unknown, /** 503: it may be read in a moment */ status: 422 | 503 = 422) { super(status, trouble.why, { trouble }) }
+  constructor(readonly trouble: Trouble, readonly title: string, readonly last?: unknown, /** 503: it may be read in a moment */ status: 422 | 503 = 422) { super(status as 503, trouble.why, status === 503 ? 'unreadable' : null, { trouble }) }
 }
 
 /** What failed on the disk, said by the operation itself and never guessed from the code or the text: the lab was `writing` there (a file, a folder, another name, a removal) or `reading`. */
@@ -59,7 +73,8 @@ export const behind = (folder: string) => async (e: unknown): Promise<never> => 
  * Undefined for any other failure, and for one of permission outside the projects folder.
  */
 export const diskCause = (e: unknown, root: string, id?: string) => {
-  const code = codeOf(e), { shut, writing, reading } = (e ?? {}) as Refusal, path = shut?.path ?? writing ?? reading
+  // Windows says EBUSY of what another program has open: for the designer it is one more that may not be touched
+  const said = codeOf(e), code = said === 'EBUSY' ? 'EPERM' : said, { shut, writing, reading } = (e ?? {}) as Refusal, path = shut?.path ?? writing ?? reading
   // as it is seen from the projects folder; '' is that folder. A release being made is a folder nobody sees
   const name = path && relative(root, path).split(sep).join('/').replace(/\/build\.next.*/, ''), outside = !!name && (name.startsWith('..') || isAbsolute(name))
   if (code === 'ENOSPC') return 'el disco está lleno. Libera espacio y vuelve a intentarlo.'
@@ -76,18 +91,20 @@ export const diskCause = (e: unknown, root: string, id?: string) => {
   : /^[a-z0-9][^/]*$/.test(name) ? ofTypeface(name)
   : `el laboratorio no tiene permiso para escribir en la carpeta «${name}», dentro de la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.`
 }
+/** What that is called: only of a failure that has a cause. */
+export const diskCode = (e: unknown): FailureCode => (['ENOSPC', 'EDQUOT'].includes(codeOf(e)) ? 'disk-full' : 'disk-refused')
 
 /** What whoever asked for a change is told when the disk stopped it. Undefined for any other failure. `part`: something of what was asked had gone in before. `reads`: it asked for no change, so a read that is refused loses none. */
 export const unsaved = (e: unknown, root: string, part = false, reads = false) => {
   const { writing, reading } = (e ?? {}) as Refusal
   if (e instanceof HttpError || (reads && !writing)) return
   const id = relative(root, writing ?? reading ?? root).split(sep)[0]!, cause = diskCause(e, root, /^[a-z0-9]/.test(id) && existsSync(join(root, id)) ? id : undefined)
-  return cause && (part ? `Se guardó solo una parte: ${cause} Antes de repetirlo, mira lo que ya quedó.` : `No se guardó: ${cause}`)
+  if (cause) return (part ? new HttpError(500, `Se guardó solo una parte: ${cause} Antes de repetirlo, mira lo que ya quedó.`, 'saved-in-part') : new HttpError(500, `No se guardó: ${cause}`, diskCode(e)))
 }
 /** A proposal is in the document, and the disk did not take the note that says so. */
 export const unnoted = (root: string, id: string, rev?: number) => (e: unknown): never => {
   const cause = rev === undefined ? undefined : diskCause(e, root, id)
-  throw cause ? new HttpError(500, `La propuesta se aplicó (revisión ${rev}), pero no se pudo anotar como aceptada: ${cause} No se aplicará dos veces.`) : e
+  throw cause ? new HttpError(500, `La propuesta se aplicó (revisión ${rev}), pero no se pudo anotar como aceptada: ${cause} No se aplicará dos veces.`, 'applied-not-noted') : e
 }
 
 /** For whoever looks for a proposal in `file`: without its typeface there is none, and a list that cannot be read does not say that. */

@@ -4223,7 +4223,7 @@
   {
    "key": "server:app.ts:11980694",
    "text": "Todavía no: {checks}",
-   "at": "apps/server/src/app.ts:148",
+   "at": "apps/server/src/app.ts:149",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4232,7 +4232,7 @@
   {
    "key": "server:app.ts:b6edd731",
    "text": "Nacida de la pieza «{name}»",
-   "at": "apps/server/src/app.ts:149",
+   "at": "apps/server/src/app.ts:150",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4241,7 +4241,7 @@
   {
    "key": "server:app.ts:0c12234f",
    "text": "author: a short name",
-   "at": "apps/server/src/app.ts:168",
+   "at": "apps/server/src/app.ts:169",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4250,7 +4250,7 @@
   {
    "key": "server:app.ts:c89121f2",
    "text": "brief: {z}",
-   "at": "apps/server/src/app.ts:169",
+   "at": "apps/server/src/app.ts:170",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4259,7 +4259,7 @@
   {
    "key": "server:app.ts:2dd93fcb",
    "text": "Empieza en {label}",
-   "at": "apps/server/src/app.ts:171",
+   "at": "apps/server/src/app.ts:172",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4268,7 +4268,7 @@
   {
    "key": "server:app.ts:5301648d",
    "text": "Edit",
-   "at": "apps/server/src/app.ts:177",
+   "at": "apps/server/src/app.ts:178",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4277,7 +4277,7 @@
   {
    "key": "server:app.ts:e70a29f7",
    "text": "project.id does not match the URL",
-   "at": "apps/server/src/app.ts:179",
+   "at": "apps/server/src/app.ts:180",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4286,7 +4286,7 @@
   {
    "key": "server:app.ts:01621ca4",
    "text": "with: a project id",
-   "at": "apps/server/src/app.ts:192",
+   "at": "apps/server/src/app.ts:193",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4295,7 +4295,7 @@
   {
    "key": "server:app.ts:01823e52",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/app.ts:212",
+   "at": "apps/server/src/app.ts:213",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4304,7 +4304,7 @@
   {
    "key": "server:app.ts:9f0c95d1",
    "text": "key: the Idempotency-Key that the {work} was asked with",
-   "at": "apps/server/src/app.ts:259",
+   "at": "apps/server/src/app.ts:260",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4313,7 +4313,7 @@
   {
    "key": "server:app.ts:fd334feb",
    "text": "agent:claude-code",
-   "at": "apps/server/src/app.ts:310",
+   "at": "apps/server/src/app.ts:311",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -4322,7 +4322,7 @@
   {
    "key": "server:app.ts:971c419d",
    "text": "file",
-   "at": "apps/server/src/app.ts:339",
+   "at": "apps/server/src/app.ts:340",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4331,7 +4331,7 @@
   {
    "key": "server:app.ts:971c419d~1",
    "text": "file",
-   "at": "apps/server/src/app.ts:345",
+   "at": "apps/server/src/app.ts:346",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4565,7 +4565,7 @@
   {
    "key": "server:errors.ts:a792eec4",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpeta y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:51",
+   "at": "apps/server/src/errors.ts:65",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4574,7 +4574,7 @@
   {
    "key": "server:errors.ts:f8eecf8e",
    "text": "el disco está lleno. Libera espacio y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:65",
+   "at": "apps/server/src/errors.ts:80",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4583,7 +4583,7 @@
   {
    "key": "server:errors.ts:8a0b5657",
    "text": "se acabó el espacio que tu usuario tiene asignado en el disco. Borra archivos tuyos o pide más espacio, y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:66",
+   "at": "apps/server/src/errors.ts:81",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4592,7 +4592,7 @@
   {
    "key": "server:errors.ts:bfb5c2bb",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta de proyectos: su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpeta a otro, y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:68",
+   "at": "apps/server/src/errors.ts:83",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4601,7 +4601,7 @@
   {
    "key": "server:errors.ts:fac216e5",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos): su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpeta de proyectos a otro, y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:69",
+   "at": "apps/server/src/errors.ts:84",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4610,7 +4610,7 @@
   {
    "key": "server:errors.ts:9af3172a",
    "text": "«{name}», dentro de la carpeta de proyectos",
-   "at": "apps/server/src/errors.ts:71",
+   "at": "apps/server/src/errors.ts:86",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4619,7 +4619,7 @@
   {
    "key": "server:errors.ts:a6bfbe90",
    "text": "la carpeta de proyectos",
-   "at": "apps/server/src/errors.ts:71",
+   "at": "apps/server/src/errors.ts:86",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4628,7 +4628,7 @@
   {
    "key": "server:errors.ts:41d53b6f",
    "text": "el laboratorio no pudo leer {place}. Da permiso de lectura en ese lugar y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:72",
+   "at": "apps/server/src/errors.ts:87",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4637,7 +4637,7 @@
   {
    "key": "server:errors.ts:f9409bd1",
    "text": "el sistema dice que el laboratorio no tiene permiso para escribir en {place}, y no dice qué lo impide. Revisa los permisos de ese lugar y que ningún otro programa lo tenga abierto, y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:73",
+   "at": "apps/server/src/errors.ts:88",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4646,7 +4646,7 @@
   {
    "key": "server:errors.ts:3e27fca4",
    "text": "el laboratorio no tiene permiso para cambiar el archivo «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a ese archivo y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:74",
+   "at": "apps/server/src/errors.ts:89",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4655,7 +4655,7 @@
   {
    "key": "server:errors.ts:a9b15869",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:75",
+   "at": "apps/server/src/errors.ts:90",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4664,7 +4664,7 @@
   {
    "key": "server:errors.ts:1f4decb2",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:77",
+   "at": "apps/server/src/errors.ts:92",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4673,7 +4673,7 @@
   {
    "key": "server:errors.ts:6a6296d1",
    "text": "Se guardó solo una parte: {cause} Antes de repetirlo, mira lo que ya quedó.",
-   "at": "apps/server/src/errors.ts:85",
+   "at": "apps/server/src/errors.ts:102",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4682,7 +4682,7 @@
   {
    "key": "server:errors.ts:668dd088",
    "text": "No se guardó: {cause}",
-   "at": "apps/server/src/errors.ts:85",
+   "at": "apps/server/src/errors.ts:102",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4691,7 +4691,7 @@
   {
    "key": "server:errors.ts:8e3cf754",
    "text": "La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces.",
-   "at": "apps/server/src/errors.ts:90",
+   "at": "apps/server/src/errors.ts:107",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4700,7 +4700,7 @@
   {
    "key": "server:errors.ts:5b1a1381",
    "text": "No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:96",
+   "at": "apps/server/src/errors.ts:113",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -5060,7 +5060,7 @@
   {
    "key": "server:release.ts:39f6417f",
    "text": "Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras.",
-   "at": "apps/server/src/release.ts:208",
+   "at": "apps/server/src/release.ts:209",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5069,7 +5069,7 @@
   {
    "key": "server:release.ts:22cfdea8",
    "text": "Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras.",
-   "at": "apps/server/src/release.ts:209",
+   "at": "apps/server/src/release.ts:210",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5078,7 +5078,7 @@
   {
    "key": "server:release.ts:e04b61bd",
    "text": "La orden de detenerlo llegó tarde: el release se terminó.",
-   "at": "apps/server/src/release.ts:212",
+   "at": "apps/server/src/release.ts:213",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5087,7 +5087,7 @@
   {
    "key": "server:release.ts:6e40df57",
    "text": "La orden de detenerlo llegó tarde: el QA se terminó.",
-   "at": "apps/server/src/release.ts:213",
+   "at": "apps/server/src/release.ts:214",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5096,7 +5096,7 @@
   {
    "key": "server:release.ts:1a94b87d",
    "text": " El release anterior (rev {rev}) sigue intacto.",
-   "at": "apps/server/src/release.ts:228",
+   "at": "apps/server/src/release.ts:229",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5105,7 +5105,7 @@
   {
    "key": "server:release.ts:c65a364b",
    "text": " El release que hizo antes de comprobarlo (rev {rev}) sí quedó.",
-   "at": "apps/server/src/release.ts:257",
+   "at": "apps/server/src/release.ts:258",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5114,7 +5114,7 @@
   {
    "key": "server:release.ts:664ff8b0",
    "text": "No hay nada que detener: ese trabajo no está en marcha en este laboratorio.",
-   "at": "apps/server/src/release.ts:273",
+   "at": "apps/server/src/release.ts:274",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5123,7 +5123,7 @@
   {
    "key": "server:release.ts:428e2d41",
    "text": "No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué.",
-   "at": "apps/server/src/release.ts:273",
+   "at": "apps/server/src/release.ts:274",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5132,7 +5132,7 @@
   {
    "key": "server:release.ts:aae00304",
    "text": "El release no se terminó: {causeOf}{kept}",
-   "at": "apps/server/src/release.ts:305",
+   "at": "apps/server/src/release.ts:306",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5141,7 +5141,7 @@
   {
    "key": "server:release.ts:398f6118",
    "text": "release produced no static TTF",
-   "at": "apps/server/src/release.ts:322",
+   "at": "apps/server/src/release.ts:323",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5150,7 +5150,7 @@
   {
    "key": "server:release.ts:eb6d9d66",
    "text": "no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
-   "at": "apps/server/src/release.ts:369",
+   "at": "apps/server/src/release.ts:370",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5159,7 +5159,7 @@
   {
    "key": "server:release.ts:dc45f934",
    "text": "El QA no se terminó: {cause}",
-   "at": "apps/server/src/release.ts:371",
+   "at": "apps/server/src/release.ts:372",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5168,7 +5168,7 @@
   {
    "key": "server:release.ts:316aa5d5",
    "text": "El QA se terminó, pero su resultado no se guardó: {cause}",
-   "at": "apps/server/src/release.ts:396",
+   "at": "apps/server/src/release.ts:397",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5177,7 +5177,7 @@
   {
    "key": "server:release.ts:d2d9acc1",
    "text": "[font-lab] release of {id}: {e}",
-   "at": "apps/server/src/release.ts:404",
+   "at": "apps/server/src/release.ts:405",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "log",
@@ -5526,8 +5526,8 @@
    "reason": "needs-external-failure: a projects folder that the server cannot read"
   },
   {
-   "key": "server:store.ts:17f95d61",
-   "text": "{unsaved} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».",
+   "key": "server:store.ts:c6c8aa5a",
+   "text": "{message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».",
    "at": "apps/server/src/store.ts:164",
    "package": "server",
    "surface": "Projects and history",
@@ -5699,7 +5699,7 @@
   {
    "key": "server:trash.ts:4b31af7f",
    "text": "Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause}",
-   "at": "apps/server/src/trash.ts:159",
+   "at": "apps/server/src/trash.ts:158",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5843,7 +5843,7 @@
   {
    "key": "mcp:index.ts:5d8dfab7",
    "text": "FONTLAB_URL must be an http(s) URL, got \"{BASE}\".",
-   "at": "apps/mcp/src/index.ts:21",
+   "at": "apps/mcp/src/index.ts:22",
    "package": "mcp",
    "surface": "MCP server",
    "kind": "error",
@@ -5852,7 +5852,7 @@
   {
    "key": "mcp:index.ts:70494e31",
    "text": "FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab.",
-   "at": "apps/mcp/src/index.ts:22",
+   "at": "apps/mcp/src/index.ts:23",
    "package": "mcp",
    "surface": "MCP server",
    "kind": "error",
@@ -5861,7 +5861,7 @@
   {
    "key": "mcp:index.ts:a757b00e",
    "text": "font-lab MCP: {refused}",
-   "at": "apps/mcp/src/index.ts:25",
+   "at": "apps/mcp/src/index.ts:26",
    "package": "mcp",
    "surface": "MCP server",
    "kind": "log",
@@ -32652,7 +32652,7 @@
   {
    "key": "server:app.ts:20b77229",
    "text": "Internal server error (see the server log)",
-   "at": "apps/server/src/app.ts:124",
+   "at": "apps/server/src/app.ts:125",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32663,7 +32663,7 @@
   {
    "key": "server:app.ts:5bb17b64",
    "text": "family: {z}",
-   "at": "apps/server/src/app.ts:145",
+   "at": "apps/server/src/app.ts:146",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32675,7 +32675,7 @@
   {
    "key": "server:app.ts:b48c79ec",
    "text": "starting point \"{req}\"",
-   "at": "apps/server/src/app.ts:157",
+   "at": "apps/server/src/app.ts:158",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32686,7 +32686,7 @@
   {
    "key": "server:app.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/app.ts:164",
+   "at": "apps/server/src/app.ts:165",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -32701,7 +32701,7 @@
   {
    "key": "server:app.ts:b168f6dc",
    "text": "start: \"{from}\" is not one of {STARTS}",
-   "at": "apps/server/src/app.ts:166",
+   "at": "apps/server/src/app.ts:167",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32712,7 +32712,7 @@
   {
    "key": "server:app.ts:5bb17b64~1",
    "text": "family: {z}",
-   "at": "apps/server/src/app.ts:167",
+   "at": "apps/server/src/app.ts:168",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32723,7 +32723,7 @@
   {
    "key": "server:app.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/app.ts:177",
+   "at": "apps/server/src/app.ts:178",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -32738,7 +32738,7 @@
   {
    "key": "server:app.ts:4f2665bf",
    "text": "body must be {project, author, message} with project.rev",
-   "at": "apps/server/src/app.ts:178",
+   "at": "apps/server/src/app.ts:179",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32749,7 +32749,7 @@
   {
    "key": "server:app.ts:e5ecc7a5",
    "text": "rev (integer) is required",
-   "at": "apps/server/src/app.ts:228",
+   "at": "apps/server/src/app.ts:229",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32760,7 +32760,7 @@
   {
    "key": "server:app.ts:9b2b03a9",
    "text": "locations",
-   "at": "apps/server/src/app.ts:268",
+   "at": "apps/server/src/app.ts:269",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32771,7 +32771,7 @@
   {
    "key": "server:app.ts:fd7b034e",
    "text": "params",
-   "at": "apps/server/src/app.ts:274",
+   "at": "apps/server/src/app.ts:275",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32782,7 +32782,7 @@
   {
    "key": "server:app.ts:838f4f8a",
    "text": "projectId is required",
-   "at": "apps/server/src/app.ts:309",
+   "at": "apps/server/src/app.ts:310",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -33013,7 +33013,7 @@
   {
    "key": "server:errors.ts:b2b93b4e",
    "text": "{what} not found",
-   "at": "apps/server/src/errors.ts:99",
+   "at": "apps/server/src/errors.ts:116",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -33024,7 +33024,7 @@
   {
    "key": "server:errors.ts:99f86c88",
    "text": "Solo lectura — demo pública: este servidor no acepta cambios.",
-   "at": "apps/server/src/errors.ts:101",
+   "at": "apps/server/src/errors.ts:118",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -33639,7 +33639,7 @@
   {
    "key": "server:release.ts:97c67ace",
    "text": "Release bloqueado por la {0}:",
-   "at": "apps/server/src/release.ts:296",
+   "at": "apps/server/src/release.ts:297",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33650,7 +33650,7 @@
   {
    "key": "server:release.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/release.ts:296",
+   "at": "apps/server/src/release.ts:297",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33664,7 +33664,7 @@
   {
    "key": "server:release.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/release.ts:296",
+   "at": "apps/server/src/release.ts:297",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33679,7 +33679,7 @@
   {
    "key": "server:release.ts:8fb28f88",
    "text": " ({format})",
-   "at": "apps/server/src/release.ts:369",
+   "at": "apps/server/src/release.ts:370",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33691,7 +33691,7 @@
   {
    "key": "server:release.ts:c5a87f32",
    "text": "{0} más",
-   "at": "apps/server/src/release.ts:369",
+   "at": "apps/server/src/release.ts:370",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",

@@ -263,7 +263,7 @@ const eraseEach = async (path: string): Promise<void> => {
   const is = await lstat(path).catch(unless(absent)).catch(inWriting(path, dirname(path)))
   if (!is) return
   if (!is.isDirectory()) return unlink(path).catch(unless(absent)).catch(inWriting(path, dirname(path), path))
-  const names = await readdir(path).catch((e) => rmdir(path).then(() => [], () => inReading(path)(e))), refused: unknown[] = []
+  const names = await readdir(path).catch((e) => absent(e) ? [] : rmdir(path).then(() => [], () => inReading(path)(e))), refused: unknown[] = []
   for (const name of names) await eraseEach(join(path, name)).catch((e) => refused.push(e))
   if (refused.length) throw refused[0]
   await rmdir(path).catch(unless(absent)).catch(inWriting(path, dirname(path), path))

@@ -4391,7 +4391,7 @@
     "es": "Se guardó solo una parte: {cause} Antes de repetirlo, mira lo que ya quedó.",
     "note": "{cause}: why the disk did not take it and what to do. New wording, approved by the owner."
   },
-  "server:store.ts:17f95d61": {
+  "server:store.ts:c6c8aa5a": {
     "id": "project.pair.lost.error",
     "decision": "keep",
     "en": "{unsaved} The link there was before between an upright and its italic could not be put back either. It is in {files}, inside the projects folder: to recover it, change the name of that file to “pair.json”.",
