@@ -14,6 +14,7 @@ import { advanceLitter, applyCriadero, clearPicks, openCriadero, pick, useCriade
 import { letteringKind } from './criadero-lettering'
 import { type Fake, fieldOf, onScreen, toWindow, withActive } from './dom.fixture'
 import { useLettering } from './lettering'
+import { nextStep } from './history'
 import { masterValue, useStore } from './store'
 import { NO_STEPS } from './view'
 
@@ -634,3 +635,23 @@ test('and so does the weight in which «Completar» is looked at', () =>
     await press()
     expect([S().location, S().project === drawn, said()]).toEqual([one!.location, true, []])
   })))
+
+for (const [name, one, two, now, step] of [['Tamaño valor', '60', '72', () => S().tester.size, 'Tamaño'], ['Valor wght', '600', '700', () => S().location.wght, 'Weight']] as const)
+  test(`Enter leaves «${name}», and that ends the visit: what is typed next is another step`, () =>
+    inTester(async (screen, is) => {
+      const field = named(screen, name), first = now()
+      // the field as the browser hands it to its handler: left by it, the window hears that the keyboard went
+      const enter = async () => {
+        const box = { value: field.shown, tagName: 'INPUT', form: null, select() {}, blur: () => (is(body), void field.blur(), void left()) }
+        await field.key('Enter', {}, { currentTarget: box, target: box })
+      }
+      for (const typed of [one, two]) {
+        await field.focus()
+        is(field.active)
+        await field.put(typed)
+        await enter()
+      }
+      const names: (string | undefined)[] = [], back: number[] = []
+      for (let i = 0; i < 2; i++) (names.push(nextStep(S(), 'undo')), await press(), back.push(now()))
+      expect([names, back]).toEqual([[step, step], [Number(one), first]])
+    }))

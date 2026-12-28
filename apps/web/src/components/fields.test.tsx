@@ -371,13 +371,13 @@ const entered = async (field: ReturnType<typeof fieldOf>) => {
   return left.mock.calls.length > 0
 }
 
-test('Enter leaves a number box whose value the piece gets on leaving, and not the box of the axis, which has given it already', async () => {
+test('Enter leaves a number box, the box of the axis too, whether or not there is something typed: leaving it ends a visit', async () => {
   await onScreen(createElement(TopBar), async (screen) => {
     const weight = named(screen, 'Valor wght')
     await weight.focus()
-    expect(await entered(weight)).toBe(false)
+    expect(await entered(weight)).toBe(true)
     await weight.put('550')
-    expect([await entered(weight), S().location.wght]).toEqual([false, 550])
+    expect([await entered(weight), S().location.wght]).toEqual([true, 550])
     // under the axis it is nothing yet: only leaving makes it the nearest, and Enter leaves
     await weight.put('20')
     expect(await entered(weight)).toBe(true)
