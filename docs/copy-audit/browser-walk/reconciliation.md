@@ -251,10 +251,10 @@ Data rules:
 | [font-lab] release of {id}: {e} | apps/server/src/release.ts:376 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:252 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:338 |
-| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:51 |
-| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:69 |
-| [{name}] output ended | apps/server/src/worker.ts:85 |
-| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:136 |
+| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:55 |
+| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:73 |
+| [{name}] output ended | apps/server/src/worker.ts:89 |
+| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:140 |
 | FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:21 |
 | FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:22 |
 | font-lab MCP: {refused} | apps/mcp/src/index.ts:25 |
@@ -555,16 +555,16 @@ Data rules:
 | Renderer busy, retry shortly | apps/server/src/lettering/raster.ts:16 |
 | Render exceeded the {0} s budget: lower the canvas, width or growth | apps/server/src/lettering/raster.ts:48 |
 | Rasterizer failed (see the server log) | apps/server/src/lettering/raster.ts:51 |
-| {name} worker stopped | apps/server/src/worker.ts:86 |
-| {name} worker exited with code {code} | apps/server/src/worker.ts:114 |
-| {name} worker did not start: {e} | apps/server/src/worker.ts:125 |
-| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:126 |
-| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:137 |
-| {name} worker write failed: {e} | apps/server/src/worker.ts:144 |
-| {name} worker stopped | apps/server/src/worker.ts:152 |
-| Request abandoned | apps/server/src/worker.ts:155 |
-| {name} worker stopped | apps/server/src/worker.ts:167 |
-| {name} worker stopped | apps/server/src/worker.ts:168 |
+| {name} worker stopped | apps/server/src/worker.ts:90 |
+| {name} worker exited with code {code} | apps/server/src/worker.ts:118 |
+| {name} worker did not start: {e} | apps/server/src/worker.ts:129 |
+| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:130 |
+| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:141 |
+| {name} worker write failed: {e} | apps/server/src/worker.ts:148 |
+| {name} worker stopped | apps/server/src/worker.ts:156 |
+| Request abandoned | apps/server/src/worker.ts:159 |
+| {name} worker stopped | apps/server/src/worker.ts:171 |
+| {name} worker stopped | apps/server/src/worker.ts:172 |
 
 #### export-only (14)
 

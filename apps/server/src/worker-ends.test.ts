@@ -232,19 +232,27 @@ describe('ended as on Windows, where only `taskkill` ends a tree and only from i
     await p.exited
     for (const pid of pids) if (!over(pid)) process.kill(pid, 9)
     measured(`taskkill that ${does}: ${out.trim()}`)
-    return { ...(JSON.parse(out) as { stopped: boolean; ms: number; still: number }), gone }
+    return { ...(JSON.parse(out) as { stopped: boolean; ms: number; still: number; told: number[] }), gone }
   }
   test.each(['fails', 'does not end'])('one that %s does not lose the tree, nor stop the lab', async (does) => {
-    const { stopped, still, gone } = await ended(does)
-    expect([stopped, gone]).toEqual([true, CHECKS.map(() => true)])
+    const { stopped, still, gone, told } = await ended(does)
+    // the one in between is never ended alone while the rest can be looked for
+    expect([stopped, gone, told]).toEqual([true, CHECKS.map(() => true), []])
     // it goes on answering: with `spawnSync` it stood still for as long as the other program took
     expect(still).toBeLessThan(1_000)
   }, 60_000)
 
   test('with nothing that can end it, it does not say that it did', async () => {
-    const { stopped, still, gone } = await ended('fails, as the list does')
+    const { stopped, still, gone, told } = await ended('fails, as the list does')
     expect([stopped, gone]).toEqual([false, CHECKS.map(() => false)])
     expect(still).toBeLessThan(1_000)
+    // and it is told at least, once nothing else is left to try
+    expect([told.length, told[0] > 9_000]).toEqual([1, true])
+  }, 60_000)
+
+  test('one that is not seen running is told all the same, once', async () => {
+    const p = Bun.spawn([process.execPath, '--no-env-file', join(import.meta.dir, 'ending.fixture.ts'), 'is not seen'], { stdin: 'ignore', stdout: 'pipe', stderr: 'ignore' })
+    expect(JSON.parse(await new Response(p.stdout).text())).toEqual({ stopped: true, told: 1 })
   }, 60_000)
 })
 
@@ -264,6 +272,18 @@ describe('a job that whoever asked for it ends', () => {
     expect(told).toBeLessThan(7_000)
     expect(await next).toEqual({ pong: true })
     w.stop()
+  }, 60_000)
+
+  test('stopping the worker meanwhile waits for that ending too', async () => {
+    const w = createWorker('detenido', { cmd: byUv(await script(DEAF)) }), order = new AbortController()
+    await w.request('ping')
+    const lost = w.request('qa', { paths: ['x/a.ttf'], otsPaths: [] }, 90_000, order.signal, true).catch((e) => e)
+    const pids = await Promise.all(CHECKS.map(numberOf))
+    order.abort()
+    expect(await w.stop()).toBe(true)
+    const gone = pids.map(over)
+    await lost
+    expect(gone).toEqual(CHECKS.map(() => true))
   }, 60_000)
 
   test('without that, one that had started goes on', async () => {

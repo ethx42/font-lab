@@ -5510,7 +5510,7 @@
   {
    "key": "server:worker.ts:d3648c4b",
    "text": "[{name}] process {pid}, or what it started, could not be ended",
-   "at": "apps/server/src/worker.ts:51",
+   "at": "apps/server/src/worker.ts:55",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5519,7 +5519,7 @@
   {
    "key": "server:worker.ts:5a21f08b",
    "text": "[{name}] non-JSON output: {line}",
-   "at": "apps/server/src/worker.ts:69",
+   "at": "apps/server/src/worker.ts:73",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5528,7 +5528,7 @@
   {
    "key": "server:worker.ts:07852ace",
    "text": "[{name}] output ended",
-   "at": "apps/server/src/worker.ts:85",
+   "at": "apps/server/src/worker.ts:89",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5537,7 +5537,7 @@
   {
    "key": "server:worker.ts:beed361b",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:86",
+   "at": "apps/server/src/worker.ts:90",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5546,7 +5546,7 @@
   {
    "key": "server:worker.ts:fda9942b",
    "text": "{name} worker exited with code {code}",
-   "at": "apps/server/src/worker.ts:114",
+   "at": "apps/server/src/worker.ts:118",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5555,7 +5555,7 @@
   {
    "key": "server:worker.ts:3fba029c",
    "text": "{name} worker did not start: {e}",
-   "at": "apps/server/src/worker.ts:125",
+   "at": "apps/server/src/worker.ts:129",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5564,7 +5564,7 @@
   {
    "key": "server:worker.ts:4442698b",
    "text": "Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el laboratorio.",
-   "at": "apps/server/src/worker.ts:126",
+   "at": "apps/server/src/worker.ts:130",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5573,7 +5573,7 @@
   {
    "key": "server:worker.ts:913a237c",
    "text": "[{name}] {cmd} exceeded {timeout} ms: restarting",
-   "at": "apps/server/src/worker.ts:136",
+   "at": "apps/server/src/worker.ts:140",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5582,7 +5582,7 @@
   {
    "key": "server:worker.ts:9b0a6872",
    "text": "Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.",
-   "at": "apps/server/src/worker.ts:137",
+   "at": "apps/server/src/worker.ts:141",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5591,7 +5591,7 @@
   {
    "key": "server:worker.ts:282f31d5",
    "text": "{name} worker write failed: {e}",
-   "at": "apps/server/src/worker.ts:144",
+   "at": "apps/server/src/worker.ts:148",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5600,7 +5600,7 @@
   {
    "key": "server:worker.ts:beed361b~1",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:152",
+   "at": "apps/server/src/worker.ts:156",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5609,7 +5609,7 @@
   {
    "key": "server:worker.ts:7fc48608",
    "text": "Request abandoned",
-   "at": "apps/server/src/worker.ts:155",
+   "at": "apps/server/src/worker.ts:159",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5618,7 +5618,7 @@
   {
    "key": "server:worker.ts:beed361b~2",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:167",
+   "at": "apps/server/src/worker.ts:171",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5627,7 +5627,7 @@
   {
    "key": "server:worker.ts:beed361b~3",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:168",
+   "at": "apps/server/src/worker.ts:172",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -34011,7 +34011,7 @@
   {
    "key": "server:worker.ts:9e8365bc",
    "text": "{cmd}: {error}",
-   "at": "apps/server/src/worker.ts:76",
+   "at": "apps/server/src/worker.ts:80",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",

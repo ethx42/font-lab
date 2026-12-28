@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 36562,
+    "literals": 36581,
     "text": 3767,
     "rows": 3725,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 15455,
+      "test-file": 15474,
       "type-position": 1032,
       "url/path": 206
     }
@@ -1528,7 +1528,7 @@
       }
     },
     "server": {
-      "literals": 8983,
+      "literals": 9002,
       "text": 593,
       "rows": 600,
       "skipped": {
@@ -1553,7 +1553,7 @@
         "storage-key": 10,
         "string-operation": 28,
         "svg-path-data": 4,
-        "test-file": 6825,
+        "test-file": 6844,
         "type-position": 109,
         "url/path": 147
       },
@@ -1763,11 +1763,11 @@
           }
         },
         "apps/server/src/ending.fixture.ts": {
-          "literals": 25,
+          "literals": 32,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 25
+            "test-file": 32
           }
         },
         "apps/server/src/ending.ts": {
@@ -2337,11 +2337,11 @@
           }
         },
         "apps/server/src/worker-ends.test.ts": {
-          "literals": 227,
+          "literals": 239,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 227
+            "test-file": 239
           }
         },
         "apps/server/src/worker.ts": {
@@ -5109,7 +5109,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 15455,
+      "count": 15474,
       "samples": [
         "node:fs",
         "{line}",

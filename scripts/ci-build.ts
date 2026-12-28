@@ -95,7 +95,7 @@ for (const id of ids) {
   })
   console.log(`${id}: ${failures.length > before ? 'FAILED' : 'ok'} in ${since(t)}\n`)
 }
-worker.stop()
+await worker.stop()
 
 console.log(failures.length ? `FAILED:\n${failures.map((f) => `  - ${f}`).join('\n')}` : 'OK: every binary passed')
 process.exit(failures.length ? 1 : 0)

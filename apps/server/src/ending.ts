@@ -76,7 +76,7 @@ const endUnix = async (p: Process, closed: () => boolean) => {
 
 /**
  * `taskkill` ends the whole tree, but only while the one in between is alive. So that one is never ended alone: if `taskkill` fails, or takes long,
- * the tree is still there to be looked for, and each of its processes is ended by its number.
+ * the tree is still there to be looked for, and each of its processes is ended by its number. Only when there is nothing to look for, or no time left, is it told by itself.
  */
 const endWindows = async (p: Process, closed: () => boolean) => {
   const end = performance.now() + GRACE.windows, left = () => Math.max(0, end - performance.now())
@@ -90,7 +90,7 @@ const endWindows = async (p: Process, closed: () => boolean) => {
     await until(() => closed() || !!code || code === null, GRACE.itself)
     // it says 0 once it has ended them all
     if (code === 0 && (await until(closed, GRACE.itself))) return true
-  }
+  } else p.kill()
   closeInput(p)
   /** Those of the tree, by number, with their start. */
   let tree = new Map<number, string | undefined>()
@@ -107,6 +107,7 @@ const endWindows = async (p: Process, closed: () => boolean) => {
     here.forEach(([pid]) => signal(pid, 'SIGKILL'))
     await until(() => here.every(([pid]) => !signal(pid, 0)), Math.min(500, left()))
   }
+  p.kill()
   return false
 }
 

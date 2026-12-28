@@ -31,6 +31,8 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
   let nextId = 1
   let stopped = false
   const queue: Job[] = []
+  /** Processes left that are not gone yet. */
+  const endings = new Set<Promise<boolean>>()
 
   const settle = (job: Job, f: (w: Waiter) => void) => job.waiters.forEach(f)
 
@@ -47,7 +49,9 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     const p = proc
     proc = null
     if (!p) return true
-    const gone = await endTree(p, over)
+    const ending = endTree(p, over)
+    endings.add(ending)
+    const gone = await ending.finally(() => endings.delete(ending))
     if (!gone) console.error(`[${name}] process ${p.pid}, or what it started, could not be ended`)
     return gone
   }
@@ -162,11 +166,12 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
       pump()
     })
 
-  /** Ends the process and what it was asked; the next request starts another. It answers once the process is gone. */
+  /** Ends the process and what it was asked; the next request starts another. It answers once the process is gone, and any other that was ending. */
   const rest = () => {
     queue.splice(0).forEach((j) => settle(j, (w) => w.reject(new WorkerError(`${name} worker stopped`))))
     fail(new WorkerError(`${name} worker stopped`))
-    return kill()
+    void kill()
+    return Promise.all(endings).then((gone) => gone.every(Boolean))
   }
 
   return {
