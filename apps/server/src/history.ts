@@ -1,6 +1,6 @@
 import { lstat, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { absent, disk, flush, readJson, readText, setAside, writeJson, writeWhole } from './disk'
+import { absent, aside, disk, flush, readJson, readText, setAside, writeJson, writeWhole } from './disk'
 import { HttpError, Unopenable, type Trouble } from './errors'
 
 export type HistoryEntry = {
@@ -41,9 +41,12 @@ const unlisted = (e: unknown) => console.warn(`[font-lab] history index: ${e ins
  */
 export const saveWithHistory = async (folder: string, entry: HistoryEntry, body: object, document: { path: string; data: unknown }) => {
   const save = { ...entry, ...body }
-  await keepOther(join(folder, `${entry.rev}.json`), save)
-  await writeJson(join(folder, `${entry.rev}.json`), save, true)
-  await flush(folder)
+  // without its document it is no save, and the same one sent again takes its place
+  await aside(async () => {
+    await keepOther(join(folder, `${entry.rev}.json`), save)
+    await writeJson(join(folder, `${entry.rev}.json`), save, true)
+    await flush(folder)
+  })
   await writeJson(document.path, document.data)
   await disk.append(indexOf(folder), JSON.stringify(entry) + '\n').catch(unlisted)
 }
@@ -161,7 +164,7 @@ export const readHistory = async (folder: string, upTo: number, alone: Alone, re
       // the lines as they were written, those with no number first, and two of a revision in their order
       const place = (e: unknown) => (isEntry(e) ? e.rev : -Number.MAX_VALUE)
       const lines = [...now.kept, ...found.map((e) => ({ line: JSON.stringify(e), said: e }))].sort((a, b) => place(a.said) - place(b.said))
-      await writeWhole(indexOf(folder), lines.map((l) => l.line + '\n').join('')).catch(unlisted)
+      await aside(() => writeWhole(indexOf(folder), lines.map((l) => l.line + '\n').join(''))).catch(unlisted)
     }
     return made(now)
   })

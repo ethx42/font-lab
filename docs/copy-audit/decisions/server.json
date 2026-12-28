@@ -4222,5 +4222,124 @@
     "en": "[font-lab] taskkill ended with {code} after {Math} ms",
     "es": "[font-lab] taskkill ended with {code} after {Math} ms",
     "note": "Console log of the server for developers: stays in the code, in English. New wording, awaiting the owner's approval."
+  },
+  "server:errors.ts:8a0b5657": {
+    "id": "server.error.disk.quota",
+    "decision": "keep",
+    "en": "the space your user has been given on the disk is used up. Delete files of yours or ask for more space, and try again.",
+    "es": "se acabó el espacio que tu usuario tiene asignado en el disco. Borra archivos tuyos o pide más espacio, y vuelve a intentarlo.",
+    "note": "part of one message. Reason inside server.error.unsaved, export.failed.error and repair.failed.error. New wording, awaiting the owner's approval."
+  },
+  "server:errors.ts:bfb5c2bb": {
+    "id": "server.error.disk.readOnlyProjects",
+    "decision": "keep",
+    "en": "the lab may not write in the projects folder: its disk is read-only. Make that disk writable, or take the folder to another one, and try again.",
+    "es": "el laboratorio no tiene permiso para escribir en la carpeta de proyectos: su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpeta a otro, y vuelve a intentarlo.",
+    "note": "part of one message. Reason inside server.error.unsaved, export.failed.error and repair.failed.error. New wording, awaiting the owner's approval."
+  },
+  "server:errors.ts:fac216e5": {
+    "id": "server.error.disk.readOnlyTypeface",
+    "decision": "keep",
+    "en": "the lab may not write in the folder of this typeface (“{id}”, inside the projects folder): its disk is read-only. Make that disk writable, or take the projects folder to another one, and try again.",
+    "es": "el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos): su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpeta de proyectos a otro, y vuelve a intentarlo.",
+    "note": "part of one message. Reason inside server.error.unsaved, export.failed.error and repair.failed.error. {id}: its folder. New wording, awaiting the owner's approval."
+  },
+  "server:errors.ts:a9b15869": {
+    "id": "server.error.disk.noPermissionProjects",
+    "decision": "keep",
+    "en": "the lab may not write in the projects folder. Give write permission to that folder and try again.",
+    "es": "el laboratorio no tiene permiso para escribir en la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.",
+    "note": "part of one message. Reason inside server.error.unsaved, export.failed.error and repair.failed.error. New wording, awaiting the owner's approval."
+  },
+  "server:errors.ts:668dd088": {
+    "id": "server.error.unsaved",
+    "decision": "keep",
+    "en": "Not saved: {cause}",
+    "es": "No se guardó: {cause}",
+    "note": "{cause}: why the disk did not take it and what to do. New wording, awaiting the owner's approval."
+  },
+  "server:errors.ts:8e3cf754": {
+    "id": "proposal.accept.unnoted.error",
+    "decision": "keep",
+    "en": "The proposal was applied (revision {rev}), but it could not be marked as accepted: {cause} It will not be applied twice.",
+    "es": "La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces.",
+    "note": "{rev}: number of the revision, ungrouped; {cause}: why the disk did not take it and what to do. New wording, awaiting the owner's approval."
+  },
+  "server:release.ts:316aa5d5": {
+    "id": "qa.unsaved.error",
+    "decision": "keep",
+    "en": "QA finished, but its result was not saved: {cause}",
+    "es": "El QA se terminó, pero su resultado no se guardó: {cause}",
+    "note": "{cause}: why the disk did not take it and what to do. New wording, awaiting the owner's approval."
+  },
+  "server:errors.ts:b5cb17da": {
+    "id": "server.error.disk.refused",
+    "decision": "keep",
+    "en": "the system says that the lab may not write in {place}, and does not say what prevents it. Check the permissions of that place and that no other program has it open, and try again.",
+    "es": "el sistema dice que el laboratorio no tiene permiso para escribir en {place}, y no dice qué lo impide. Revisa los permisos de ese lugar y que ningún otro programa lo tenga abierto, y vuelve a intentarlo.",
+    "note": "part of one message. Reason inside server.error.unsaved, export.failed.error and repair.failed.error. {place}: server.error.disk.refused.place or server.error.disk.refused.projects. New wording, awaiting the owner's approval."
+  },
+  "server:errors.ts:9af3172a": {
+    "id": "server.error.disk.refused.place",
+    "decision": "keep",
+    "en": "“{name}”, inside the projects folder",
+    "es": "«{name}», dentro de la carpeta de proyectos",
+    "note": "part of one message. {place} of server.error.disk.refused. {name}: its path from the projects folder. New wording, awaiting the owner's approval."
+  },
+  "server:errors.ts:a6bfbe90": {
+    "id": "server.error.disk.refused.projects",
+    "decision": "keep",
+    "en": "the projects folder",
+    "es": "la carpeta de proyectos",
+    "note": "part of one message. {place} of server.error.disk.refused. New wording, awaiting the owner's approval."
+  },
+  "server:errors.ts:3e27fca4": {
+    "id": "server.error.disk.noPermissionFile",
+    "decision": "keep",
+    "en": "the lab may not change the file “{name}”, inside the projects folder. Give write permission to that file and try again.",
+    "es": "el laboratorio no tiene permiso para cambiar el archivo «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a ese archivo y vuelve a intentarlo.",
+    "note": "part of one message. Reason inside server.error.unsaved, export.failed.error and repair.failed.error. {name}: its path from the projects folder. New wording, awaiting the owner's approval."
+  },
+  "server:errors.ts:1f4decb2": {
+    "id": "server.error.disk.noPermissionFolder",
+    "decision": "keep",
+    "en": "the lab may not write in the folder “{name}”, inside the projects folder. Give write permission to that folder and try again.",
+    "es": "el laboratorio no tiene permiso para escribir en la carpeta «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.",
+    "note": "part of one message. Reason inside server.error.unsaved, export.failed.error and repair.failed.error. {name}: its path from the projects folder. New wording, awaiting the owner's approval."
+  },
+  "server:errors.ts:6a6296d1": {
+    "id": "server.error.unsaved.part",
+    "decision": "keep",
+    "en": "Only a part was saved: {cause} Before you do it again, look at what is already there.",
+    "es": "Se guardó solo una parte: {cause} Antes de repetirlo, mira lo que ya quedó.",
+    "note": "{cause}: why the disk did not take it and what to do. New wording, awaiting the owner's approval."
+  },
+  "server:store.ts:17f95d61": {
+    "id": "project.pair.lost.error",
+    "decision": "keep",
+    "en": "{unsaved} The link there was before between an upright and its italic could not be put back either. It is in {files}, inside the projects folder: to recover it, change the name of that file to “pair.json”.",
+    "es": "{unsaved} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {files}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».",
+    "note": "{unsaved}: server.error.unsaved or project.pair.lost.unsaved; {files}: one path, or two. New wording, awaiting the owner's approval."
+  },
+  "server:store.ts:2531c822": {
+    "id": "project.pair.lost.unsaved",
+    "decision": "keep",
+    "en": "Not saved.",
+    "es": "No se guardó.",
+    "note": "part of one message. {unsaved} of project.pair.lost.error when the disk is not the cause. New wording, awaiting the owner's approval."
+  },
+  "server:store.ts:d9a0f704": {
+    "id": "project.pair.lost.file",
+    "decision": "keep",
+    "en": "“{file}”",
+    "es": "«{file}»",
+    "note": "part of one message. {files} of project.pair.lost.error. New wording, awaiting the owner's approval."
+  },
+  "server:store.ts:95cb0bfd": {
+    "id": "project.pair.lost.and",
+    "decision": "keep",
+    "en": " and ",
+    "es": " y ",
+    "note": "part of one message. Between the two {files} of project.pair.lost.error. New wording, awaiting the owner's approval."
   }
 }

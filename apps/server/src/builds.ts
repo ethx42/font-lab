@@ -1,6 +1,6 @@
 import { readdir, rm, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import { absent, flush, flushFile, makeFolder, readBytes } from './disk'
+import { absent, aside, changed, flush, flushFile, makeFolder, readBytes } from './disk'
 import { HttpError, notFound } from './errors'
 import { tryLock, waitLock, type FileLock } from './file-lock'
 import { move } from './trash'
@@ -65,7 +65,7 @@ const inFolder = <T>(dir: string, fn: () => Promise<T>, signal?: AbortSignal) =>
 })
 /** Every write into a project's build folder goes through here: a change of release cut short is put right first, and none happens meanwhile. `signal` stops it before `fn` and never in the middle. */
 export const inBuild = <T>(dir: string, fn: (build: string) => Promise<T>, signal?: AbortSignal) => inFolder(dir, async () => {
-  await settle(dir)
+  await aside(() => settle(dir))
   signal?.throwIfAborted()
   return fn(join(dir, 'build'))
 }, signal)
@@ -132,7 +132,7 @@ const keep = async (folder: string) => {
 }
 
 /** `fill` writes a whole release into an empty folder and says which files it has; only if all of them are there, and nobody stopped it with `signal`, does it become the release. */
-export const replaceBuild = <T extends { files: Files }>(dir: string, fill: (next: string) => Promise<T>, signal?: AbortSignal): Promise<T> => alone(dir, async (sure) => {
+export const replaceBuild = <T extends { files: Files }>(dir: string, fill: (next: string) => Promise<T>, signal?: AbortSignal): Promise<T> => aside(() => alone(dir, async (sure) => {
   if (sure) await clear(dir)
   // a name of its own: the compiler of a server that was cut may still be writing in the last one
   const next = join(dir, `build.next-${crypto.randomUUID().slice(0, 8)}`), prev = join(dir, 'build.prev')
@@ -157,4 +157,4 @@ export const replaceBuild = <T extends { files: Files }>(dir: string, fill: (nex
   } finally {
     await rm(next, { recursive: true, force: true }).catch((e) => console.warn(`[font-lab] release: ${e}`))
   }
-}, signal)
+}, signal)).then((out) => { changed(); return out })

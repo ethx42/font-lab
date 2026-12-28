@@ -2,7 +2,7 @@ import { lstat, readdir, rm } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { isItalic, isLibrary, isSkin, isStatic, type Project } from '@lab/engine'
 import { CompositionSchema, SCHEMA_VERSION, migrate, type Composition } from '@lab/lettering'
-import { absent, readBytes, readHead, readJson, readText, writeWhole } from './disk'
+import { absent, aside, readBytes, readHead, readJson, readText, writeWhole } from './disk'
 import { HttpError, Unopenable, diskCause, notFound, type Choice, type Good, type Recover, type Trouble } from './errors'
 import { checkProject } from './gate'
 import { appliedIn, changedSince, type Basis, type HistoryEntry } from './history'
@@ -60,6 +60,8 @@ const composition: Reading<Composition> = (raw) => {
 
 /** One document with a past, and how to read it. */
 export type Stored<T> = {
+  /** The projects folder. */
+  root: string
   path: string
   folder: string
   proposals: string
@@ -75,12 +77,12 @@ export type Stored<T> = {
   subject: (title: string) => string
 }
 export const typefaceIn = (dir: string, id = basename(dir)): Stored<Project> => ({
-  path: join(dir, 'project.json'), folder: join(dir, 'history'), proposals: join(dir, 'proposals.json'), first: 0, home: id,
+  root: dirname(dir), path: join(dir, 'project.json'), folder: join(dir, 'history'), proposals: join(dir, 'proposals.json'), first: 0, home: id,
   read: project, saved: (save) => savedProject(save?.project),
   title: (raw) => (typeof raw?.meta?.family === 'string' ? raw.meta.family : id), subject: (title) => `la tipografía «${title}»`,
 })
 export const pieceIn = (dir: string, name: string): Stored<Composition> => ({
-  path: join(dir, `${name}.json`), folder: join(dir, 'history', name), proposals: join(dir, 'proposals.json'), first: 1, home: basename(dirname(dir)),
+  root: dirname(dirname(dir)), path: join(dir, `${name}.json`), folder: join(dir, 'history', name), proposals: join(dir, 'proposals.json'), first: 1, home: basename(dirname(dir)),
   read: composition, saved: (save) => composition(save?.composition),
   title: () => name, subject: (title) => `la pieza «${title}»`,
 })
@@ -318,14 +320,17 @@ export const mend = async <T>(doc: Stored<T>, { digest, rev: chosen }: Told, put
   const at = new Date().toISOString(), stamp = stampOf(at), copy = `${path}.${stamp}.danado`, bytes = await readBytes(path), moved: [string, string][] = []
   let written = false
   try {
-    if (bytes) await writeWhole(copy, bytes)
-    // back to where they were before a recovery that was cut
-    for (const [rev, name] of last.aside) await move(join(folder, name), join(folder, `${rev}.json`))
-    for (const rev of last.never(back.rev)) {
-      const from = join(folder, `${rev}.json`), to = `${from}.${stamp}.descartada`
-      await move(from, to)
-      moved.push([from, to])
-    }
+    // all of it is undone when the document cannot be put in its place
+    await aside(async () => {
+      if (bytes) await writeWhole(copy, bytes)
+      // back to where they were before a recovery that was cut
+      for (const [rev, name] of last.aside) await move(join(folder, name), join(folder, `${rev}.json`))
+      for (const rev of last.never(back.rev)) {
+        const from = join(folder, `${rev}.json`), to = `${from}.${stamp}.descartada`
+        await move(from, to)
+        moved.push([from, to])
+      }
+    })
     const document = await put({
       content: back.content, rev: last.next, basedOn: { damaged: digest }, written: () => { written = true },
       meta: { author: 'designer', message: `Recuperada de la revisión ${back.rev}`, at, recovers: back.rev },
@@ -335,8 +340,8 @@ export const mend = async <T>(doc: Stored<T>, { digest, rev: chosen }: Told, put
     // once the document is in its place, the copy is the only one there is of the damaged file
     if (!written) {
       if (bytes) await rm(copy, { force: true }).catch(() => {})
-      for (const [from, to] of moved) await move(to, from).catch((x) => console.error(`[font-lab] ${to}: ${x}`))
-      const cause = !(e instanceof HttpError) && diskCause(e, doc.home)
+      for (const [from, to] of moved) await aside(() => move(to, from)).catch((x) => console.error(`[font-lab] ${to}: ${x}`))
+      const cause = diskCause(e, doc.root, doc.home)
       if (cause) throw new HttpError(500, `No se pudo recuperar ${doc.subject(doc.title(back.content))}: ${cause}`)
     }
     throw e

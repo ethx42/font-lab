@@ -8,7 +8,8 @@ import type { Project } from '@lab/engine'
 import type { Agents } from './agent'
 import { readBuilt } from './builds'
 import { CORS_ORIGINS, READONLY } from './config'
-import { HttpError, Unopenable, badRequest, notFound, readOnly as readOnlyError } from './errors'
+import { changed, hasChanged, watch } from './disk'
+import { HttpError, Unopenable, badRequest, notFound, readOnly as readOnlyError, unsaved } from './errors'
 import { MARK, markIn, withBasis, withMark } from './mark'
 import type { Lab } from './lab'
 import { STARTS, fitness, fromPiece, startOf } from '@lab/lettering'
@@ -95,7 +96,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   app.use('/api/*', (c, next) => (keyOf(c) ? small(c, next) : next()))
   app.use('/api/*', async (c, next) => {
     const key = keyOf(c)
-    if (!key) return next()
+    if (!key) return void (await watch(next))
     if (key.length > 200) throw badRequest('Idempotency-Key: up to 200 characters')
     // read once, for here and for the route: a copy of a request is slow. So a route reads `c.req`, never `c.req.raw`.
     // Only a request that did not say its size is copied, because a route with a limit of its own counts it again
@@ -114,8 +115,12 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   })
 
   app.onError((err, c) => {
+    // some of its work may still be going on, so it is not one that left nothing
+    if (err instanceof HttpError && err.extra.unended) changed()
     if (err instanceof HttpError) return c.json({ error: err.message, ...err.extra }, err.status)
     console.error(err)
+    const why = unsaved(err, store.root, hasChanged())
+    if (why) return c.json({ error: why }, 500)
     // raw exception text can carry server paths: details stay in the server log
     return c.json({ error: 'Internal server error (see the server log)' }, 500)
   })

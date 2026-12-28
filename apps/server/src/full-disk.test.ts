@@ -1,0 +1,254 @@
+import { afterAll, afterEach, beforeAll, expect, spyOn, test } from 'bun:test'
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { basename, join } from 'node:path'
+import { newComposition } from '@lab/lettering'
+import { createApp } from './app'
+import { disk } from './disk'
+import { createLab } from './lab'
+import { oneWeight } from './one-weight.fixture'
+import { createReleaser } from './release'
+
+/** What the designer and the agents are told when the disk does not take a change, and what is left there. */
+
+let root: string, lab: ReturnType<typeof createLab>, app: ReturnType<typeof createApp>
+const real = { ...disk }, at = (...p: string[]) => join(root, ...p)
+const quiet = spyOn(console, 'error').mockImplementation(() => {})
+beforeAll(async () => {
+  root = await mkdtemp(join(tmpdir(), 'fontlab-full-'))
+  lab = createLab({ root })
+  app = createApp(lab, { readOnly: false })
+})
+afterEach(() => void Object.assign(disk, real))
+afterAll(async () => { quiet.mockRestore(); await lab.stop(); await rm(root, { recursive: true, force: true }) })
+
+const call = async (method: string, path: string, body: unknown = {}, on = app, headers = {}) => {
+  const r = await on.request(path, { method, headers: { 'Content-Type': 'application/json', ...headers }, ...(method !== 'GET' && { body: JSON.stringify(body) }) })
+  return { status: r.status, body: (await r.json()) as any, ...(r.headers.has('idempotent-replayed') && { before: true }) }
+}
+const refusal = (code: string) => Object.assign(new Error(`${code}: /a/path/of/the/server`), { code })
+/** From here on the disk takes `room` new files and no more. The one it refuses is refused when it is opened or, `half` way, when it is written. */
+const full = (code: string, room = 0, half = false) => {
+  const state = { asked: 0 }
+  disk.open = (async (path: string, flags: string, mode?: number) => {
+    if (flags !== 'wx' || state.asked++ < room) return real.open(path, flags, mode)
+    if (!half) throw refusal(code)
+    const f = await real.open(path, flags, mode), write = f.writeFile.bind(f)
+    return Object.assign(f, { writeFile: async (text: string) => { await write(text.slice(0, text.length / 2)); throw refusal(code) } })
+  }) as typeof disk.open
+  return state
+}
+const tree = async () => (await Promise.all((await readdir(root, { recursive: true, withFileTypes: true })).filter((f) => f.isFile() && !f.name.endsWith('.lock')).map(async (f) => `${join(f.parentPath, f.name)} ${Bun.hash(await readFile(join(f.parentPath, f.name)))}`))).sort()
+const kern = (value: number) => ({ author: 'agent:t', title: `Kern ${value}`, rationale: 'x', patch: { kerning: { manual: { 'n o': value } } } })
+const piece = (name: string, text: string) => ({ composition: newComposition(name, text, {}), message: 'x' })
+const FULL = 'No se guardó: el disco está lleno. Libera espacio y vuelve a intentarlo.'
+
+/** A typeface with a proposal and a piece with another, and every way of changing them. `tool`: as an agent does, through the MCP server too. */
+const ways = async (id: string) => {
+  const p = await lab.store.create('Llena', id), url = `/api/projects/${id}`
+  const logo = (await call('PUT', `${url}/lettering/logo`, piece('logo', 'nano'))).body, tool = (name: string, input: object) => () => call('POST', `/api/tools/${name}`, { projectId: id, input })
+  const pid = (await call('POST', `${url}/proposals`, kern(-8))).body.id as string
+  await call('POST', '/api/tools/compose_lettering', { projectId: id, input: { name: 'logo', patch: { text: 'nana' }, rationale: 'x' } })
+  const lid = (await call('GET', `${url}/lettering/proposals`)).body[0].id as string
+  return {
+    'saves the typeface': () => call('PUT', url, { project: { ...p, meta: { ...p.meta, designer: 'otra' } }, message: 'x' }),
+    'makes another': () => call('POST', '/api/projects', { family: `Nueva ${id}` }),
+    'makes its italic': () => call('POST', `${url}/italic`),
+    'proposes': () => call('POST', `${url}/proposals`, kern(-3)),
+    'accepts': () => call('POST', `/api/proposals/${pid}/accept`),
+    'rejects': () => call('POST', `/api/proposals/${pid}/reject`),
+    'restores': () => call('POST', `${url}/restore`, { rev: 0 }),
+    'saves the piece': () => call('PUT', `${url}/lettering/logo`, { composition: { ...logo, text: 'otra' }, message: 'x' }),
+    'makes a piece': () => call('PUT', `${url}/lettering/nueva`, piece('nueva', 'no')),
+    'accepts the piece': () => call('POST', `/api/lettering-proposals/${lid}/accept`),
+    'an agent proposes': tool('set_kerning', { pairs: { 'n o': -5 }, rationale: 'x' }),
+    'an agent proposes a piece': tool('compose_lettering', { name: 'logo', patch: { text: 'nena' }, rationale: 'x' }),
+    'an agent exports a piece': tool('export_lettering', { name: 'logo', formats: ['svg'] }),
+  }
+}
+
+test('whoever changes something is told what happened and what to do, and what there was stays as it was', async () => {
+  const all = await ways('llena'), events: string[] = [], emit = lab.bus.emit.bind(lab.bus)
+  const heard = spyOn(lab.bus, 'emit').mockImplementation(((type: never, data: never) => { events.push(type); return emit(type, data) }) as never)
+  try {
+    const before = await tree()
+    for (const [way, change] of Object.entries(all)) for (const [code, half] of [['ENOSPC', false], ['ENOSPC', true], ['EDQUOT', true], ['EROFS', false]] as const) {
+      const { asked } = full(code, 0, half), { status, body } = await change()
+      const why = { ENOSPC: /^No se guardó: el disco está lleno\. Libera espacio y vuelve a intentarlo\.$/, EDQUOT: /^No se guardó: se acabó el espacio que tu usuario tiene asignado en el disco\..* vuelve a intentarlo\.$/, EROFS: /^No se guardó: .*: su disco es de solo lectura\..* vuelve a intentarlo\.$/ }[code]
+      expect([way, code, asked, status, body]).toEqual([way, code, 0, 500, { error: expect.stringMatching(why) }])
+      expect([way, code, await tree()]).toEqual([way, code, before])
+    }
+    Object.assign(disk, real)
+    expect([(await call('GET', '/api/projects/llena')).body.rev, (await call('GET', '/api/projects/llena/history')).body.length, (await call('GET', '/api/projects')).body.map((p: any) => p.id), events]).toEqual([0, 1, ['llena'], []])
+    // with room again, the same thing goes in
+    expect((await all['saves the typeface']()).body.rev).toBe(1)
+  } finally {
+    heard.mockRestore()
+  }
+}, 60_000)
+
+test('a disk that fills up in the middle of a change leaves the document whole, and says what went in', async () => {
+  for (const [way, files] of [['saves the typeface', 2], ['accepts', 3], ['saves the piece', 2], ['accepts the piece', 3], ['restores', 2]] as const) for (let room = 0; room < files; room++) {
+    const id = `medias-${way.replace(/\W/g, '-')}-${room}`, all = await ways(id), file = way.includes('piece') ? at(id, 'lettering', 'logo.json') : at(id, 'project.json')
+    const was = await readFile(file, 'utf8'), rev = JSON.parse(was).rev as number
+    full('ENOSPC', room, true)
+    const { status, body } = await all[way]()
+    Object.assign(disk, real)
+    // the third is the note of the proposal: by then the document has it
+    const went = room === 2
+    expect([way, room, status, body.error]).toEqual([way, room, 500, went ? `La propuesta se aplicó (revisión ${rev + 1}), pero no se pudo anotar como aceptada: el disco está lleno. Libera espacio y vuelve a intentarlo. No se aplicará dos veces.` : FULL])
+    const now = await readFile(file, 'utf8')
+    expect([way, room, went ? JSON.parse(now).rev : now, (await tree()).filter((f) => f.includes('.tmp'))]).toEqual([way, room, went ? rev + 1 : was, []])
+    // sent again it goes in, once
+    expect([way, room, (await all[way]()).status, JSON.parse(await readFile(file, 'utf8')).rev]).toEqual([way, room, 200, rev + 1])
+  }
+}, 60_000)
+
+test('a typeface that could not be made leaves nothing, and its name free', async () => {
+  const { 'makes its italic': italic } = await ways('recta')
+  const before = await tree(), names = async () => (await readdir(root)).sort(), had = await names()
+  for (const [change, files, id] of [[() => call('POST', '/api/projects', { family: 'Libre' }), 2, 'libre'], [italic, 4, 'recta-italica']] as const) {
+    for (let room = 0; room < files; room++) {
+      full('ENOSPC', room, true)
+      expect([id, room, await change()]).toEqual([id, room, { status: 500, body: { error: FULL } }])
+      Object.assign(disk, real)
+      expect([id, room, await tree(), await names()]).toEqual([id, room, before, had])
+    }
+  }
+  for (const [change, id] of [[() => call('POST', '/api/projects', { family: 'Libre' }), 'libre'], [italic, 'recta-italica']] as const) expect((await change()).body.id).toBe(id)
+}, 60_000)
+
+test('a QA whose result finds no room says that it ended', async () => {
+  const name = 'static/x-Regular.ttf', results: Record<string, unknown> = { qa: { ots: [], fontbakery: [] }, metrics: { fonts: [{ path: '', upm: 1000, ascent: 950, descent: -250, lineGap: 0, widths: {} }] } }
+  const worker = { request: async (cmd: string, p: any) => results[cmd] ?? (await Bun.write(join(p.outDir, name), 'fuente'), { files: [{ name, path: join(p.outDir, name), bytes: 6, kind: 'ttf' }] }) }
+  const on = createApp({ ...lab, releaser: createReleaser(lab.store, worker as never) }, { readOnly: false })
+  await lab.store.create('Probada', 'probada', oneWeight)
+  expect((await call('POST', '/api/projects/probada/release', {}, on)).status).toBe(200)
+  full('ENOSPC')
+  expect(await call('POST', '/api/projects/probada/qa', {}, on)).toEqual({ status: 500, body: { error: 'El QA se terminó, pero su resultado no se guardó: el disco está lleno. Libera espacio y vuelve a intentarlo.' } })
+}, 60_000)
+
+// Windows keeps who may write in another place, and root may write anything
+test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('a folder nobody lets the lab write in is named, and one that may not be read is no change lost', async () => {
+  const { 'saves the typeface': save, proposes } = await ways('cerrada'), before = await tree()
+  const own = 'No se guardó: el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («cerrada», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpeta y vuelve a intentarlo.'
+  const past = 'No se guardó: el laboratorio no tiene permiso para escribir en la carpeta «cerrada/history», dentro de la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.'
+  const all = 'No se guardó: el laboratorio no tiene permiso para escribir en la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.'
+  const shut = async (dirs: string[], fn: () => Promise<void>) => { for (const d of dirs) await chmod(d, 0o555); try { await fn() } finally { for (const d of dirs) await chmod(d, 0o755) } }
+  await shut([at('cerrada'), at('cerrada', 'history')], async () => { for (const [change, error] of [[save, past], [proposes, own]] as const) expect(await change()).toEqual({ status: 500, body: { error } }) })
+  await shut([root], async () => {
+    expect(await call('POST', '/api/projects', { family: 'Fuera' })).toEqual({ status: 500, body: { error: all } })
+    expect(await call('DELETE', '/api/projects/cerrada')).toEqual({ status: 500, body: { error: all } })
+  })
+  expect(await tree()).toEqual(before)
+  // with its past open, it is its own folder that refuses
+  await shut([at('cerrada')], async () => expect(await save()).toEqual({ status: 500, body: { error: own } }))
+  disk.json = async (path) => { if (basename(path) === 'proposals.json') throw refusal('EACCES'); return real.json(path) }
+  expect(await call('GET', '/api/projects/cerrada/proposals')).toEqual({ status: 500, body: { error: 'Internal server error (see the server log)' } })
+}, 60_000)
+
+const inside = (what: string, name: string) => `No se guardó: el laboratorio no tiene permiso para ${what} «${name}», dentro de la carpeta de proyectos. Da permiso de escritura a `
+test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('what is told is what refuses, and giving it the permission is enough', async () => {
+  const { 'saves the typeface': save } = await ways('negada'), gone = () => call('DELETE', '/api/projects/negada'), bin = at('_papelera')
+  await mkdir(bin, { recursive: true })
+  for (const [path, mode, change, error] of [
+    [at('negada', 'project.json'), 0o444, save, `${inside('cambiar el archivo', 'negada/project.json')}ese archivo y vuelve a intentarlo.`],
+    [bin, 0o555, gone, `${inside('escribir en la carpeta', '_papelera')}esa carpeta y vuelve a intentarlo.`],
+    // a folder that changes place has its own way up written in it
+    [at('negada'), 0o555, gone, 'No se guardó: el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («negada», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpeta y vuelve a intentarlo.'],
+  ] as const) {
+    await chmod(path, mode)
+    try { expect(await change()).toEqual({ status: 500, body: { error } }) } finally { await chmod(path, 0o755) }
+    expect((await change()).status).toBe(200)
+    if (change === gone) expect((await call('POST', `/api/trash/${(await readdir(bin)).find((f) => f.startsWith('negada--'))}/restore`)).status).toBe(200)
+  }
+}, 60_000)
+
+test('when nothing there says why it may not be written, only that is told', async () => {
+  const { proposes } = await ways('rara')
+  full('EPERM')
+  expect(await proposes()).toEqual({ status: 500, body: { error: 'No se guardó: el sistema dice que el laboratorio no tiene permiso para escribir en «rara/proposals.json», dentro de la carpeta de proyectos, y no dice qué lo impide. Revisa los permisos de ese lugar y que ningún otro programa lo tenga abierto, y vuelve a intentarlo.' } })
+})
+
+test('a request that a full disk refused is done when it is sent again with its key, and one that had changed something is not', async () => {
+  const all = await ways('repetida'), url = '/api/projects/repetida', rev = async () => (await call('GET', url)).body.rev, p = (await call('GET', url)).body
+  const { run } = lab.calls, sent = (k: string, method: string, path: string, body: unknown) => (again = false) => call(method, path, body, app, { 'Idempotency-Key': k, ...(again && { 'X-Lab-Run': run }) })
+  // refused at the first file, and at the document with its save already in the history
+  for (const room of [0, 1]) {
+    const put = sent(`lleno-${room}`, 'PUT', url, { project: { ...p, rev: room, meta: { ...p.meta, designer: `d${room}` } }, message: 'x' })
+    full('ENOSPC', room)
+    expect([room, await put()]).toEqual([room, { status: 500, body: { error: FULL } }])
+    // still full: it is tried again, and refused again
+    expect([room, await put(true), await rev()]).toEqual([room, { status: 500, body: { error: FULL } }, room])
+    Object.assign(disk, real)
+    const done = await put(true)
+    expect([room, done.status, done.before, await rev()]).toEqual([room, 200, undefined, room + 1])
+    // and from then on it is done once
+    expect([room, await put(true), await rev()]).toEqual([room, { ...done, before: true }, room + 1])
+  }
+  // the key is still of one request
+  expect((await sent('lleno-0', 'PUT', url, {})()).status).toBe(422)
+
+  const pid = (await all.proposes()).body.id, accept = sent('a-medias', 'POST', `/api/proposals/${pid}/accept`, {})
+  full('ENOSPC', 2)
+  const half = await accept()
+  Object.assign(disk, real)
+  expect([half.status, half.body.error]).toEqual([500, expect.stringMatching(/^La propuesta se aplicó \(revisión 3\)/)])
+  expect([await accept(true), await rev()]).toEqual([{ ...half, before: true }, 3])
+
+  // two pictures asked for and one made: some of it is there
+  const both = sent('dos', 'POST', '/api/tools/export_lettering', { projectId: 'repetida', input: { name: 'logo', formats: ['svg', 'png'] } })
+  full('ENOSPC', 1)
+  const one = await both()
+  Object.assign(disk, real)
+  expect(one).toEqual({ status: 500, body: { error: 'Se guardó solo una parte: el disco está lleno. Libera espacio y vuelve a intentarlo. Antes de repetirlo, mira lo que ya quedó.' } })
+  expect(await both(true)).toEqual({ ...one, before: true })
+}, 60_000)
+
+test('a release that changed nothing is made when it is sent again; a QA that ended, or that made a release first, is not done twice', async () => {
+  const name = 'static/x-Regular.ttf', asked: string[] = [], metrics = { fonts: [{ path: '', upm: 1000, ascent: 950, descent: -250, lineGap: 0, widths: {} }] }
+  let checks = async (): Promise<unknown> => ({ ots: [], fontbakery: [] })
+  const worker = { request: async (cmd: string, q: any) => {
+    asked.push(cmd)
+    return cmd === 'qa' ? checks() : cmd === 'metrics' ? metrics : (await Bun.write(join(q.outDir, name), 'fuente'), { files: [{ name, path: join(q.outDir, name), bytes: 6, kind: 'ttf' }] })
+  } }
+  const on = createApp({ ...lab, releaser: createReleaser(lab.store, worker as never) }, { readOnly: false }), times = (cmd: string) => asked.filter((x) => x === cmd).length
+  await lab.store.create('Dos veces', 'dos-veces', oneWeight)
+  const ask = (work: string, k: string) => call('POST', `/api/projects/dos-veces/${work}`, {}, on, { 'Idempotency-Key': k })
+  full('ENOSPC')
+  expect((await ask('release', 'r')).body.error).toMatch(/^El release no se terminó: el disco está lleno/)
+  Object.assign(disk, real)
+  expect([(await ask('release', 'r')).status, times('build_release')]).toEqual([200, 2])
+  full('ENOSPC')
+  const unsaved = await ask('qa', 'q')
+  Object.assign(disk, real)
+  expect([unsaved.status, await ask('qa', 'q'), times('qa')]).toEqual([500, { ...unsaved, before: true }, 1])
+  // another document: the QA makes its release, and then fails
+  await lab.store.update('dos-veces', (p) => ({ ...p, meta: { ...p.meta, designer: 'otra' } }), { author: 'd', message: 'x' })
+  checks = async () => { throw new Error('roto') }
+  const broken = await ask('qa', 'q2')
+  expect([broken.status, await ask('qa', 'q2'), times('build_release'), times('qa')]).toEqual([500, { ...broken, before: true }, 3, 2])
+}, 60_000)
+
+test('an italic that cannot be made leaves the link its upright had, or says where it is', async () => {
+  const kept = async () => JSON.parse(await readFile(at('madre', 'pair.json'), 'utf8')), names = async () => (await readdir(at('madre'))).filter((f) => f.startsWith('pair'))
+  await lab.store.create('Madre', 'madre')
+  const { id } = (await call('POST', '/api/projects/madre/italic')).body, { entry } = (await call('DELETE', `/api/projects/${id}`)).body, was = await kept()
+  for (let room = 0; room < 5; room++) {
+    full('ENOSPC', room)
+    expect([room, await call('POST', '/api/projects/madre/italic')]).toEqual([room, { status: 500, body: { error: FULL } }])
+    Object.assign(disk, real)
+    expect([room, await kept(), await names()]).toEqual([room, was, ['pair.json']])
+  }
+  // the way back is refused too
+  full('ENOSPC', 2)
+  disk.rename = (async (from: string, to: string) => { if (from.endsWith('.antes')) throw refusal('EIO'); return real.rename(from, to) }) as typeof disk.rename
+  const { status, body } = await call('POST', '/api/projects/madre/italic', {}, app, { 'Idempotency-Key': 'enlace' })
+  Object.assign(disk, real)
+  const file = /«madre\/(pair\.json\.\w{8}\.antes)»/.exec(body.error)?.[1]
+  expect([status, body.error]).toEqual([500, `${FULL} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en «madre/${file}», dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».`])
+  // said again, since it is not where it was
+  expect((await call('POST', '/api/projects/madre/italic', {}, app, { 'Idempotency-Key': 'enlace' })).before).toBe(true)
+  await real.rename(at('madre', file!), at('madre', 'pair.json'))
+  expect([await kept(), (await call('POST', `/api/trash/${entry}/restore`)).status, (await lab.store.companion('madre'))?.project.id]).toEqual([was, 200, id])
+}, 60_000)

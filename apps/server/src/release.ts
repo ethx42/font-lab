@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missingChars, owedChars, defsOf, type FontIR, type Project } from '@lab/engine'
 import { alone, inBuild, readBuilt, replaceBuild, settleBuild } from './builds'
 import { findArial } from './config'
-import { writeJson, writeWhole } from './disk'
+import { changed, writeJson, writeWhole } from './disk'
 import { HttpError, diskCause } from './errors'
 import { markOf } from './history'
 import { drawRelease } from './ir'
@@ -197,8 +197,8 @@ export const specimenHtml = (p: Project, ir: FontIR, italic?: Project, italicIr 
 let arialMetrics: Promise<FontMetrics | undefined> | undefined
 
 /** What a release died of and the way out. */
-const causeOf = (e: unknown, id: string) =>
-  diskCause(e, id) ?? `${e instanceof WorkerError ? 'el compilador falló' : 'el laboratorio falló'}. Vuelve a intentarlo; si se repite, deshaz el último cambio.`
+const causeOf = (e: unknown, root: string, id: string) =>
+  diskCause(e, root, id) ?? `${e instanceof WorkerError ? 'el compilador falló' : 'el laboratorio falló'}. Vuelve a intentarlo; si se repite, deshaz el último cambio.`
 
 export type Work = 'release' | 'qa'
 /** What a stop, and whoever waited for the work, are told. */
@@ -295,7 +295,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
       const kept = intact(await manifestOf(p.id).catch(() => null))
       if (e instanceof HttpError) throw new HttpError(e.status, kept ? e.message.replace(/[^.!?]$/, '$&.') + kept : e.message, e.extra)
       console.error(e)
-      throw new HttpError(500, `El release no se terminó: ${causeOf(e, p.id)}${kept}`)
+      throw new HttpError(500, `El release no se terminó: ${causeOf(e, store.root, p.id)}${kept}`)
     }
   }
 
@@ -366,7 +366,12 @@ export const createReleaser = (store: Store, worker: Worker) => {
       }, undefined, job.signal, true)
       const single = !manifest.companion && isItalic(p) && result.fontbakery.some((g) => g.issues?.some((i) => i.status === 'FAIL' && i.id.endsWith('ital_axis')))
       const out = { rev: manifest.rev, mark: manifest.mark, companion: manifest.companion, ...(single && { note: ALONE }), ...result }
-      await inBuild(store.dir(p.id), (build) => writeJson(join(build, 'qa.json'), out), job.signal)
+      await inBuild(store.dir(p.id), (build) => writeJson(join(build, 'qa.json'), out), job.signal).catch((e) => {
+        const cause = diskCause(e, store.root, p.id)
+        // its minutes of work are done, and are not to be done twice by themselves
+        changed()
+        throw cause ? new HttpError(500, `El QA se terminó, pero su resultado no se guardó: ${cause}`) : e
+      })
       return out
     }, job.signal))
   }, true)
