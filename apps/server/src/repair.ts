@@ -3,7 +3,7 @@ import { basename, dirname, join } from 'node:path'
 import { isItalic, isLibrary, isSkin, isStatic, type Project } from '@lab/engine'
 import { CompositionSchema, SCHEMA_VERSION, migrate, type Composition } from '@lab/lettering'
 import { absent, aside, readBytes, readHead, readJson, readText, writeWhole } from './disk'
-import { HttpError, Unopenable, diskCause, notFound, type Choice, type Good, type Recover, type Trouble } from './errors'
+import { HttpError, Unopenable, diskCause, inReading, notFound, type Choice, type Good, type Recover, type Trouble } from './errors'
 import { checkProject } from './gate'
 import { appliedIn, changedSince, type Basis, type HistoryEntry } from './history'
 import { move } from './trash'
@@ -90,7 +90,7 @@ export const pieceIn = (dir: string, name: string): Stored<Composition> => ({
 /** undefined when there is none, null when what is there does not parse. Any other failure to read says nothing of the file, and is thrown. */
 const parsed = (path: string) => readJson(path).catch((e) => { if (e instanceof SyntaxError) return null; throw e })
 /** What a folder holds. Only one that is not there is empty. */
-const namesOf = (folder: string) => readdir(folder).catch((e) => { if (absent(e)) return [] as string[]; throw e })
+const namesOf = (folder: string) => readdir(folder).catch((e) => { if (absent(e)) return [] as string[]; return inReading(folder)(e) })
 const revsOf = (names: string[]) => names.flatMap((f) => /^(\d+)\.json$/.exec(f)?.[1] ?? []).map(Number)
 const digestOf = (bytes: Uint8Array) => new Bun.CryptoHasher('sha256').update(bytes).digest('hex').slice(0, 32)
 /** In the place of the digest of a file that is not there. */
