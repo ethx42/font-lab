@@ -49,8 +49,8 @@ type LState = {
   redo: () => void
 }
 
-/** The step that takes another back, by name. */
-const undone = (label: string) => `Deshacer: ${label}`
+/** The name of the one step from what had been undone back to what was on screen, made as someone else's save arrives. */
+const BACK_FROM_UNDONE = 'Pasos deshechos'
 
 /** Separate from the font store: its own undo stack (one step per gesture) and its own autosave. */
 export const useLettering = create<LState>()((set, get) => ({
@@ -104,7 +104,7 @@ export const useLettering = create<LState>()((set, get) => ({
     const { past, comp, future } = get()
     const e = past.at(-1)
     if (!e || !comp) return
-    set({ comp: e.comp, past: past.slice(0, -1), future: [{ comp, label: e.label }, ...future], dirty: unsaved(e.comp), lastLabel: undone(e.label) })
+    set({ comp: e.comp, past: past.slice(0, -1), future: [{ comp, label: e.label }, ...future], dirty: unsaved(e.comp), lastLabel: `Deshacer: ${e.label}` })
     if (!get().dirty) backAtSaved()
   },
   redo: () => {
@@ -285,13 +285,13 @@ const adoptSaved = async (name: string, rev: number, author = '', mark?: string,
   // the same work, saved again or brought by another folder: only its number and its mark are new
   if (sameContent(saved, comp)) return L.setState({ serverRev: now, serverMark: its })
   const theirs = marked({ ...saved, rev: now }, its)
-  // theirs takes the place of the piece, which would drop the steps there are to redo. They become steps to undo, out and back to what is
-  // on screen: undoing theirs puts back the screen, and the steps before it go on to all that could be redone
+  // theirs takes the place of the piece, which would drop the steps there are to redo. They become steps to undo, and one more step goes from
+  // the last of them back to what is on screen: undoing theirs puts back the screen, and undoing on goes to all that could be redone
   L.setState(({ comp, past, future }) => {
-    if (!comp || !future.length) return {}
-    const out = future.map((e, i) => ({ comp: i ? future[i - 1]!.comp : comp, label: e.label }))
-    const back = future.map((e) => ({ comp: e.comp, label: undone(e.label) })).reverse()
-    return { past: [...past, ...out, ...back] }
+    const last = future.at(-1)
+    if (!comp || !last) return {}
+    const redone = future.map((e, i) => ({ comp: i ? future[i - 1]!.comp : comp, label: e.label }))
+    return { past: [...past, ...redone, { comp: last.comp, label: BACK_FROM_UNDONE }] }
   })
   replacePiece(theirs, `Cambio remoto (${author || 'agente'})`)
   if (!hushed) useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${now}).`, tone: 'agent', action: wayBack(L, whose) })
