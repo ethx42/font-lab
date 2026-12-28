@@ -5,7 +5,7 @@ import { newComposition, parseComposition, type Composition } from '@lab/letteri
 import { act, createElement, Fragment } from 'react'
 import { LetteringInspector } from '../components/LetteringInspector'
 import { api, ApiError } from '../lib/api'
-import { backUpPiece, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
+import { backUpPiece, leavePiece, loadLettering, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
 import { disk } from '../lib/copies'
 import { useStore } from '../lib/store'
 import { useGlobalKeys } from '../App'
@@ -597,6 +597,7 @@ test('a message’s «Deshacer», with the field holding a step that changed not
     expect([L().comp!.text, L().gestureStart]).toEqual(['nasqa', null])
   }))
 
+// These two cover a drag while the keys of the shortcut are still down: the slider takes any key released as the end of its step, those keys too.
 test('Ctrl+S in the middle of a drag saves once, and the drag goes on as one more step', () =>
   inLab(({ sent, lab, agent }) => onScreen(createElement(LetteringInspector), async (screen) => {
     const slider = fieldOf(() => screen.all('INPUT').find((n) => 'aria-valuetext' in n.attributes)!)
@@ -751,6 +752,60 @@ test('a field with the keyboard and nothing typed keeps the keyboard when the ot
     await field.type('x')
     await field.blur()
     expect([line(L().comp!), line(there.get('uno'))]).toEqual(['B-unox', 'A-uno'])
+  }))
+
+for (const [way, end] of Object.entries({
+  'the pointer is released': (slider) => slider.lift(),
+  'a key of the slider is released': (slider) => slider.release('ArrowLeft'),
+  'the window loses the keyboard': () => toWindow('blur', {}),
+  'the pointer is cancelled': () => toWindow('pointercancel', {}),
+  'the page is hidden': () => toWindow('pagehide', {}),
+  'the mode changes': () => act(async () => useStore.getState().setMode('tester')),
+  'the other piece is chosen again': (_, pick) => pick('dos'),
+} as Record<string, (slider: ReturnType<typeof fieldOf>, pick: Two['pick']) => Promise<void>>))
+  test(`a drag in hand lets the other piece open when ${way}`, () =>
+    between(async ({ pick, land, there, by, on }) => {
+      const stop = startLetteringAutosave()
+      try {
+        const slider = by('lt-finish-intensity')
+        await pick('dos')
+        await slider.put('0.1')
+        await land()
+        expect([on(), L().gestureStart !== null]).toEqual(['uno', true])
+        await end(slider, pick)
+        await land()
+        expect([on(), there.get('uno')!.finish.intensity, L().gestureStart]).toEqual(['dos', 0.1, null])
+      } finally {
+        stop()
+      }
+    }))
+
+test('another typeface loaded while a piece waits for a word to be let go: the piece does not open there, and nothing is written on it', () =>
+  between(async ({ pick, land, sent, by, on }) => {
+    const field = by('lt-pie-1')
+    await pick('dos')
+    await field.type('Z')
+    await land()
+    api.lettering.list = async () => []
+    await act(async () => { await loadLettering('larga'); await sleep(20) })
+    await land()
+    expect([L().projectId, on(), L().past.length, sent.filter((x) => x.startsWith('dos'))]).toEqual(['larga', undefined, 0, []])
+  }))
+
+test('on the way to another typeface, a word begun while the last save was out is saved before the piece is left', () =>
+  between(async ({ there, by, slowSave }) => {
+    const field = by('lt-pie-1'), go = slowSave()
+    await field.type('Y')
+    await field.blur()
+    let safe: boolean | undefined
+    await act(async () => void leavePiece().then((ok) => (safe = ok)))
+    await field.type('Z')
+    await act(async () => { go(); await sleep(5) })
+    // it waits for the word to be let go
+    expect(safe).toBeUndefined()
+    await field.blur()
+    await act(() => sleep(20))
+    expect([safe, line(there.get('uno'))]).toEqual([true, 'A-unoYZ'])
   }))
 
 test('a number box and the list of letter sources keep the keyboard too: what is typed next is not a shortcut', () =>
