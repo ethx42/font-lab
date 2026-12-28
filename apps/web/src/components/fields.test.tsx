@@ -378,6 +378,9 @@ test('Enter leaves a number box whose value the piece gets on leaving, and not t
     expect(await entered(weight)).toBe(false)
     await weight.put('550')
     expect([await entered(weight), S().location.wght]).toEqual([false, 550])
+    // under the axis it is nothing yet: only leaving makes it the nearest, and Enter leaves
+    await weight.put('20')
+    expect(await entered(weight)).toBe(true)
   })
   await onScreen(createElement(DrawnMargins, { name: 'n' }), async (screen) => {
     const margin = fieldOf(() => screen.all('LABEL').find((l) => l.textContent.startsWith('Izq.'))!.all('INPUT')[0])
