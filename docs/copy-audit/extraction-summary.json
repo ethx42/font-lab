@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 40227,
+    "literals": 40269,
     "text": 3804,
     "rows": 3762,
     "skipped": {
@@ -16,14 +16,14 @@
       "html-attribute": 12,
       "http-header": 70,
       "identifier": 630,
-      "import-specifier": 1531,
+      "import-specifier": 1532,
       "jsx-whitespace": 1560,
       "known-key": 67,
-      "literal-union": 3587,
+      "literal-union": 3585,
       "locale-format": 23,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1479,
+      "no-letters": 1480,
       "object-key": 512,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 18844,
+      "test-file": 18886,
       "type-position": 1051,
       "url/path": 213
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 14628,
+      "literals": 14661,
       "text": 1974,
       "rows": 1925,
       "skipped": {
@@ -111,18 +111,18 @@
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 271,
-        "import-specifier": 542,
+        "import-specifier": 543,
         "jsx-whitespace": 1560,
         "known-key": 28,
-        "literal-union": 410,
+        "literal-union": 408,
         "locale-format": 21,
         "markup": 6,
-        "no-letters": 408,
+        "no-letters": 409,
         "object-key": 53,
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 6572,
+        "test-file": 6605,
         "type-position": 318,
         "url/path": 47
       },
@@ -246,16 +246,15 @@
           }
         },
         "apps/web/src/components/DraftField.tsx": {
-          "literals": 33,
+          "literals": 32,
           "text": 1,
           "rows": 1,
           "skipped": {
             "comparison-operand": 7,
             "css-class": 3,
             "dom-attribute": 2,
-            "import-specifier": 1,
+            "import-specifier": 2,
             "jsx-whitespace": 3,
-            "literal-union": 2,
             "no-letters": 2,
             "object-key": 1,
             "string-operation": 1,
@@ -1178,6 +1177,22 @@
             "test-file": 877
           }
         },
+        "apps/web/src/lib/show-note.test.ts": {
+          "literals": 23,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 23
+          }
+        },
+        "apps/web/src/lib/show-note.ts": {
+          "literals": 1,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "no-letters": 1
+          }
+        },
         "apps/web/src/lib/sketch.ts": {
           "literals": 16,
           "text": 2,
@@ -1409,11 +1424,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 989,
+          "literals": 999,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 989
+            "test-file": 999
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -1629,7 +1644,7 @@
       }
     },
     "server": {
-      "literals": 10322,
+      "literals": 10331,
       "text": 622,
       "rows": 629,
       "skipped": {
@@ -1654,7 +1669,7 @@
         "storage-key": 10,
         "string-operation": 30,
         "svg-path-data": 4,
-        "test-file": 8091,
+        "test-file": 8100,
         "type-position": 112,
         "url/path": 154
       },
@@ -1807,11 +1822,11 @@
           }
         },
         "apps/server/src/disk.test.ts": {
-          "literals": 287,
+          "literals": 296,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 287
+            "test-file": 296
           }
         },
         "apps/server/src/disk.ts": {
@@ -4948,7 +4963,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1531,
+      "count": 1532,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5002,7 +5017,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1479,
+      "count": 1480,
       "samples": [
         "../../..",
         "",
@@ -5148,7 +5163,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3587,
+      "count": 3585,
       "samples": [
         "base64",
         "reads",
@@ -5278,7 +5293,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 18844,
+      "count": 18886,
       "samples": [
         "node:fs",
         "{line}",

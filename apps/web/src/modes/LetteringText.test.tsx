@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import { newProject } from '@lab/engine'
 import { LIMITS, LiquidCaptionSchema, newComposition, parseComposition, type Composition } from '@lab/lettering'
 import { act, createElement, Fragment } from 'react'
+import { DraftField } from '../components/DraftField'
 import { StatusBar } from '../components/Chrome'
 import { CommandPalette } from '../components/CommandPalette'
 import { LetteringInspector } from '../components/LetteringInspector'
@@ -1537,16 +1538,37 @@ test('«Texto» filled to its limit leaves nothing out, so it says nothing, with
 
 test('a note is brought into view when it appears, once: not again at each key while it shows, and the keyboard stays where it is', () =>
   typing(async (field, screen) => {
-    const said = screen.all('SPAN').find((n) => n.attributes.id !== undefined && n.attributes.class === 'draft-note')! as unknown as { scrollIntoView?: (how: object) => void }
-    const asked: object[] = []
-    said.scrollIntoView = (how) => void asked.push(how)
+    // the fixture measures nothing: the box around the field is given a panel's sizes, and the note stands past its bottom
+    const said = screen.all('SPAN').find((n) => n.attributes.id !== undefined && n.attributes.class === 'draft-note')!, panel = said.parentNode!
+    const typed = screen.all('INPUT').find((n) => n.attributes['aria-label'] === 'Texto')!, at = (top: number, bottom: number) => () => ({ left: 0, width: 800, height: bottom - top, top, bottom })
+    const asked: number[] = []
+    Object.assign(panel, { clientTop: 0, clientHeight: 100, scrollHeight: 300, getBoundingClientRect: at(0, 100) })
+    Object.defineProperty(panel, 'scrollTop', { get: () => 0, set: (to: number) => void asked.push(to) })
+    Object.assign(said, { getBoundingClientRect: at(98, 122), ownerDocument: { ...said.ownerDocument, defaultView: { ...said.ownerDocument.defaultView, getComputedStyle: (of: Fake) => ({ overflowY: of === panel ? 'auto' : 'visible' }) } } })
+    Object.assign(typed, { getBoundingClientRect: at(70, 94) })
     const seen: unknown[] = []
     for (const typed of ['n'.repeat(40), 'n'.repeat(41), 'n'.repeat(42), 'n'.repeat(43), 'n'.repeat(40), 'n'.repeat(41)]) {
       await field.put(typed)
       seen.push(asked.length)
     }
-    expect([seen, asked[0]]).toEqual([[0, 1, 1, 1, 1, 2], { block: 'nearest', inline: 'nearest' }])
+    expect([seen, asked[0]]).toEqual([[0, 1, 1, 1, 1, 2], 22])
   }))
+
+// `ref` is not in the field's type, and an object spread into it carries one past the compiler: the field's own is what its note is brought into view by
+test('a `ref` spread into a field does not take the place of the one the field holds its input by', () => {
+  const theirs = { current: null }, extra = { ref: theirs } as object
+  return onScreen(createElement(DraftField, { ...extra, value: '', gesture: { send: () => {} } }), async () => expect(theirs.current).toBeNull())
+})
+
+// a wrapper with no least width shrank to nothing in a row with no room, and its input, which keeps its own, lay over the field and the button after it
+test('a field never spills out of its wrapper: no rule lets a wrapper be narrower than its field can be, and the field fills it', async () => {
+  const all = await Bun.file(new URL('../styles.css', import.meta.url)).text()
+  expect(all).toMatch(/^\.draft > input \{ width: 100%; \}$/m)
+  // every rule of a wrapper, in whatever row; `.ed .draft` is a line of the drawing
+  const rules = [...all.matchAll(/^([^{}\n]*\.draft(?![-\w])[^{}\n>]*)\{([^}]*)\}/gm)].filter(([, selector]) => !selector.startsWith('.ed'))
+  expect(rules.length).toBeGreaterThan(2)
+  expect(rules.filter(([, , body]) => /(^|[\s;])(min-width|width|flex-basis)\s*:/.test(body)).map(([rule]) => rule)).toEqual([])
+})
 
 // an input method or a script can hand a field more than its `maxLength`: the field and the schema keep one limit, and one note says it
 for (const [how, typed, kept] of [['pasted', 'a'.repeat(55), 'a'.repeat(48)], ['composed', 'b'.repeat(49), 'b'.repeat(48)], ['pasted, ending in a character of two units', `${'c'.repeat(47)}😀`, 'c'.repeat(47)]] as const)
