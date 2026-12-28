@@ -114,11 +114,13 @@ const asTyped = (typed: string): Reading<string> => ({ value: typed })
 
 /** A text with rules. Where it has something to say about what is typed, it says it once, under the field. */
 export const DraftField = ({ value, read = asTyped, gesture, live, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, Own> & TextRules) => {
-  const { on, note } = useField({ value, shown: value, read, gesture, live }), noteId = useId()
+  const { on, note } = useField({ value, shown: value, read, gesture, live }), noteId = useId(), said = useRef<HTMLSpanElement>(null), says = !!note
+  // a note goes under its field, past the edge of what scrolls when the field is at it: a note nobody sees says nothing. Once as it appears, so whoever scrolls away from it is let
+  useLayoutEffect(() => { if (says) said.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }) }, [says])
   return (
     <span className="draft">
       <input {...rest} {...on} aria-invalid={note ? true : undefined} aria-describedby={note ? noteId : undefined} />
-      <span id={noteId} role="status" className="draft-note">{note}</span>
+      <span ref={said} id={noteId} role="status" className="draft-note">{note}</span>
     </span>
   )
 }
