@@ -49,6 +49,9 @@ type LState = {
   redo: () => void
 }
 
+/** The step that takes another back, by name. */
+const undone = (label: string) => `Deshacer: ${label}`
+
 /** Separate from the font store: its own undo stack (one step per gesture) and its own autosave. */
 export const useLettering = create<LState>()((set, get) => ({
   projectId: null,
@@ -101,7 +104,7 @@ export const useLettering = create<LState>()((set, get) => ({
     const { past, comp, future } = get()
     const e = past.at(-1)
     if (!e || !comp) return
-    set({ comp: e.comp, past: past.slice(0, -1), future: [{ comp, label: e.label }, ...future], dirty: unsaved(e.comp), lastLabel: `Deshacer: ${e.label}` })
+    set({ comp: e.comp, past: past.slice(0, -1), future: [{ comp, label: e.label }, ...future], dirty: unsaved(e.comp), lastLabel: undone(e.label) })
     if (!get().dirty) backAtSaved()
   },
   redo: () => {
@@ -287,7 +290,7 @@ const adoptSaved = async (name: string, rev: number, author = '', mark?: string,
   L.setState(({ comp, past, future }) => {
     if (!comp || !future.length) return {}
     const out = future.map((e, i) => ({ comp: i ? future[i - 1]!.comp : comp, label: e.label }))
-    const back = future.map((e) => ({ comp: e.comp, label: `Deshacer: ${e.label}` })).reverse()
+    const back = future.map((e) => ({ comp: e.comp, label: undone(e.label) })).reverse()
     return { past: [...past, ...out, ...back] }
   })
   replacePiece(theirs, `Cambio remoto (${author || 'agente'})`)
