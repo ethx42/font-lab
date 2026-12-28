@@ -7490,7 +7490,7 @@
   {
    "key": "engine:supports.ts:f3881b3a",
    "text": "cuts",
-   "at": "packages/engine/src/supports.ts:243",
+   "at": "packages/engine/src/supports.ts:266",
    "package": "engine",
    "surface": "Drawing engine",
    "kind": "description",
@@ -7499,7 +7499,7 @@
   {
    "key": "engine:supports.ts:27a5a05c",
    "text": "room",
-   "at": "packages/engine/src/supports.ts:256",
+   "at": "packages/engine/src/supports.ts:279",
    "package": "engine",
    "surface": "Drawing engine",
    "kind": "description",

@@ -636,8 +636,8 @@ Data rules:
 | batch | apps/server/src/lab.ts:22 |
 | construction | packages/engine/src/checks.ts:112 |
 | edge | packages/engine/src/checks.ts:112 |
-| cuts | packages/engine/src/supports.ts:243 |
-| room | packages/engine/src/supports.ts:256 |
+| cuts | packages/engine/src/supports.ts:266 |
+| room | packages/engine/src/supports.ts:279 |
 
 #### needs-data: a drawing too long or too odd for this skin or library to dress (11)
 
