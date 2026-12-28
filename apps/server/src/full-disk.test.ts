@@ -298,24 +298,38 @@ const listening = () => {
   }) as typeof disk.open
   return { seen, state }
 }
-const CAUSES = {
-  ENOSPC: 'el disco está lleno\\. Libera espacio y vuelve a intentarlo\\.',
-  EDQUOT: 'se acabó el espacio que tu usuario tiene asignado en el disco\\. .* y vuelve a intentarlo\\.',
-  EROFS: 'el laboratorio no tiene permiso para escribir en la carpeta de .*: su disco es de solo lectura\\. .* y vuelve a intentarlo\\.',
-  EACCES: 'el sistema dice que el laboratorio no tiene permiso para escribir en .*, y no dice qué lo impide\\. .* y vuelve a intentarlo\\.',
-  EPERM: 'el sistema dice que el laboratorio no tiene permiso para escribir en .*, y no dice qué lo impide\\. .* y vuelve a intentarlo\\.',
+/**
+ * Whether `text` begins as `said` does, with anything at each `*`. In plain text, and so is the table below, because on Windows with Bun 1.3.10 a place that tries
+ * many patterns in turn is not to be trusted (scripts/test.ts met it too): a row that one of them spares was once taken for one that none does.
+ */
+const fits = (text: string, said: string) => {
+  const [first = '', ...rest] = said.split('*')
+  let at = text.startsWith(first) ? first.length : -1
+  for (const part of rest) { if (at < 0) break; const next = text.indexOf(part, at); at = next < 0 ? -1 : next + part.length }
+  return at >= 0
 }
-const UNREAD = 'el laboratorio no pudo leer .*\\. Da permiso de lectura en ese lugar y vuelve a intentarlo\\.', LOOKS = /^(stat|list|read|json|open:r) /
-/** What a lab does without: the work is done all the same. */
-const SPARED = [
+const CAUSES = {
+  ENOSPC: 'el disco está lleno. Libera espacio y vuelve a intentarlo.',
+  EDQUOT: 'se acabó el espacio que tu usuario tiene asignado en el disco. * y vuelve a intentarlo.',
+  EROFS: 'el laboratorio no tiene permiso para escribir en la carpeta de *: su disco es de solo lectura. * y vuelve a intentarlo.',
+  EACCES: 'el sistema dice que el laboratorio no tiene permiso para escribir en *, y no dice qué lo impide. * y vuelve a intentarlo.',
+  EPERM: 'el sistema dice que el laboratorio no tiene permiso para escribir en *, y no dice qué lo impide. * y vuelve a intentarlo.',
+}
+const UNREAD = 'el laboratorio no pudo leer *. Da permiso de lectura en ese lugar y vuelve a intentarlo.', LOOKS = ['stat', 'list', 'read', 'json', 'open:r']
+const DOCUMENTS = ['.json', '.svg', '.css', '.html'], reads = (how: string) => how === 'read' || how === 'json'
+/** What a lab does without: the work is done all the same. `cut`: after one that stopped halfway. */
+const SPARED: ((x: { how: string; path: string; kind: string; cut: boolean }) => boolean)[] = [
   // no lock, the line of a list, and a folder that is opened only to flush it
-  /^\w+ \.locks/, /^append /, /^open:r /,
+  ({ how, path }) => path.startsWith('.locks') && !how.includes(':'), ({ how }) => how === 'append', ({ how }) => how === 'open:r',
   // who could read the document before, and whether there is a pair
-  /^stat (?!.*build\.next).*\.(json|svg|css|html)$/, /^stat .*\/release\.json$/, /^(read|json) tabla\/pair\.json$/,
+  ({ how, path }) => how === 'stat' && !path.includes('build.next') && DOCUMENTS.some((x) => path.endsWith(x)),
+  ({ how, path }) => how === 'stat' && path.endsWith('/release.json'), ({ how, path }) => reads(how) && path === 'tabla/pair.json',
   // a piece of its own letters asks nothing of its typeface
-  /^export.*: (read|json) tabla\/project\.json$/,
+  ({ how, path, kind }) => kind === 'export' && reads(how) && path === 'tabla/project.json',
   // what is done by then: the document is in its place
-  /^save: sync tabla$/, /^export.*: sync tabla\/build\/lettering$/, /^qa.*: sync tabla\/build$/, /^release: rm /, /^release: (stat|list) tabla\/build\.prev\/lettering$/, /^release after a cut: rm tabla\/build\.next/,
+  ({ how, path, kind, cut }) => how === 'sync' && ((kind === 'save' && !cut && path === 'tabla') || (kind === 'export' && path === 'tabla/build/lettering') || (kind === 'qa' && path === 'tabla/build')),
+  ({ how, path, kind, cut }) => kind === 'release' && !cut && (how === 'rm' || ((how === 'stat' || how === 'list') && path === 'tabla/build.prev/lettering')),
+  ({ how, path, kind, cut }) => kind === 'release' && cut && how === 'rm' && path.startsWith('tabla/build.next'),
 ]
 
 test('whatever the disk refuses in a release, a QA, an export or a save, the answer says what it was', async () => {
@@ -341,20 +355,20 @@ test('whatever the disk refuses in a release, a QA, an export or a save, the ans
       Object.assign(disk, real)
       const { seen, state } = listening()
       for (let i = 0; i < 2; i++) expect([work, (await before(), await run()).status]).toEqual([work, 200])
-      const start = work.startsWith('release') ? 'El release no se terminó: ' : work.startsWith('qa') ? '(El QA no se terminó|El QA se terminó, pero su resultado no se guardó): ' : 'No se guardó: '
+      const starts = work.startsWith('release') ? ['El release no se terminó: '] : work.startsWith('qa') ? ['El QA no se terminó: ', 'El QA se terminó, pero su resultado no se guardó: '] : ['No se guardó: ']
       const kind = work.split(' ')[0], fresh = [...seen].filter((op) => !met.has(`${kind}: ${op}`) || op.includes('build.prev'))
       for (const op of fresh) {
-        const looks = LOOKS.test(op), spared = SPARED.some((x) => x.test(op) || x.test(`${work}: ${op}`))
+        const how = op.slice(0, op.indexOf(' ')), path = op.slice(how.length + 1), looks = LOOKS.includes(how), spared = SPARED.some((x) => x({ how, path, kind: kind!, cut: work !== kind }))
         for (const code of (looks ? ['EACCES', 'EPERM'] : Object.keys(CAUSES)) as (keyof typeof CAUSES)[]) {
           await before()
           Object.assign(state, { name: op, code, hit: false })
           const { status, body } = await run()
           state.name = undefined
           // a document that cannot be opened has its own reason, and Windows one for a folder that does not move
-          const own = /^(read|json) tabla\/(project|lettering\/logo)\.json$/.test(op) ? /^El laboratorio no tiene permiso para leer el archivo de la (tipografía|pieza) / : undefined
-          const moves = process.platform === 'win32' && op.startsWith('move ') && ['EACCES', 'EPERM'].includes(code) ? 'Otro programa tiene abierta la carpeta del proyecto' : undefined
-          const right = !state.hit || spared ? status === 200 : status !== 200 && (own ?? (moves ? new RegExp(moves) : new RegExp(`^${start}${looks ? UNREAD : CAUSES[code]}`))).test(body.error)
-          if (!right) wrong.push([work, op, code, status, body.error])
+          const own = reads(how) && ['tabla/project.json', 'tabla/lettering/logo.json'].includes(path) && ['tipografía', 'pieza'].map((x) => `El laboratorio no tiene permiso para leer el archivo de la ${x} `)
+          const moves = process.platform === 'win32' && op.startsWith('move ') && ['EACCES', 'EPERM'].includes(code) && ['*Otro programa tiene abierta la carpeta del proyecto']
+          const right = !state.hit || spared ? status === 200 : status !== 200 && (own || moves || starts.map((x) => `${x}${looks ? UNREAD : CAUSES[code]}`)).some((x) => fits(body.error, x))
+          if (!right) wrong.push([work, op, code, status, body.error, { hit: state.hit, spared }])
           if (state.hit) { said[work] = (said[work] ?? 0) + 1; met.add(`${kind}: ${op}`) }
         }
         // nothing of it lasts
@@ -371,9 +385,13 @@ test('what the worker was doing on the disk is what is told, whichever way the s
   await lab.store.create('Taller', 'taller', oneWeight)
   const said = async (op: 'writing' | 'reading', code: string, path: (outDir: string) => string, work = 'release') => (await call('POST', `/api/projects/taller/${work}`, {}, createApp({ ...lab, releaser: createReleaser(lab.store, { request: async (_: string, q: any) => { throw new WorkerError('x', undefined, { op, code, path: path(q.outDir ?? '') }) } } as never) }, { readOnly: false }))).body.error
   for (const work of ['release', 'qa']) {
-    for (const [code, why] of Object.entries(CAUSES)) expect(await said('writing', code, (d) => join(d, 'a.ttf'), work)).toMatch(new RegExp(`^El release no se terminó: ${why}`))
+    for (const [code, why] of Object.entries(CAUSES)) {
+      const text = await said('writing', code, (d) => join(d, 'a.ttf'), work)
+      expect([text, fits(text, `El release no se terminó: ${why}`)]).toEqual([text, true])
+    }
     for (const code of ['EACCES', 'EPERM']) {
-      expect(await said('reading', code, () => at('taller', 'project.json'), work)).toMatch(new RegExp(`^El release no se terminó: ${UNREAD}`))
+      const text = await said('reading', code, () => at('taller', 'project.json'), work)
+      expect([text, fits(text, `El release no se terminó: ${UNREAD}`)]).toEqual([text, true])
       // a font of the system is none of the typeface's
       expect(await said('reading', code, () => join(root, '..', 'Arial.ttf'), work)).toMatch(/^El release no se terminó: el compilador falló\./)
     }
