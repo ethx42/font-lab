@@ -1,7 +1,7 @@
-import { readdir, rm } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { aside, flush, held, makeFolder, move as moveInTurn, readJson, writeJson } from './disk'
-import { HttpError, notFound } from './errors'
+import { aside, erase as eraseAll, flush, held, makeFolder, move as moveInTurn, readJson, there, writeJson } from './disk'
+import { HttpError, diskCause, notFound } from './errors'
 import { namesIn } from './names'
 import type { Trouble } from './errors'
 import { checkProject } from './gate'
@@ -121,13 +121,17 @@ export const trashOf = (root: string) => {
     await move(from, join(root, id))
     return { ...e, id }
   }
-  /** For good. Out of the list in one step, so what cannot be erased whole is still there to restore; what an earlier try left behind goes too. */
+  /** For good. Out of the list in one step, so what cannot leave it is still there to restore; what an earlier try left behind goes too. Asked again for one that did not go whole, it goes on. */
   const erase = async (entry: string) => {
-    const e = await describe(entry)
-    if (!e) throw notFound(`trash entry "${entry}"`)
-    await move(join(bin, entry), join(bin, `${entry}${GOING}`))
-    for (const f of await readdir(bin)) if (f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length))) await rm(join(bin, f), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(() => {})
-    return e
+    const name = `${entry}${GOING}`, going = join(bin, name), patience = { maxRetries: 5, retryDelay: 100 }, begun = !!readEntry(entry) && (await there(going)), e = begun ? null : await describe(entry)
+    if (!begun && !e) throw notFound(`trash entry "${entry}"`)
+    if (e) await move(join(bin, entry), going)
+    await eraseAll(going, patience).catch((x) => {
+      const cause = diskCause(x, root)
+      throw cause ? new HttpError(500, `Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: ${cause}`) : x
+    })
+    for (const f of await readdir(bin).catch(() => [] as string[])) if (f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length))) await eraseAll(join(bin, f), patience).catch(() => {})
+    return e ?? { entry, ...readEntry(entry)!, family: readEntry(entry)!.id, rev: 0 }
   }
   return { list, ids, put, take, erase }
 }

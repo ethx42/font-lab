@@ -8,7 +8,7 @@ import { markOf } from './history'
 import { drawRelease } from './ir'
 import type { Store } from './store'
 import type { Half } from './trash'
-import { WorkerError, type Worker } from './worker'
+import { WorkerError, type Failed, type Worker } from './worker'
 
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
 export type Release = { rev: number; /** of the document it was built from: its number alone does not name one */ mark: string; at: string; files: ReleaseFile[]; css: string; specimenUrl: string; fallback: Fallback; /** characters of the set nobody has drawn, left out of the files (empty canvas) */ missing: string[]; /** the other half of the family, built in the same package */ companion?: { id: string; family: string; rev: number; mark: string; half: Half } }
@@ -355,7 +355,10 @@ export const createReleaser = (store: Store, worker: Worker) => {
   const check = (p: Project, job: Job) => checking(p, job).catch((e) => {
     if (e instanceof HttpError || (job.signal.aborted && e === job.signal.reason)) throw e
     console.error(e)
-    throw new HttpError(500, `El QA no se terminó: ${causeOf(e, store.root, p.id)}`)
+    // a release that went wrong before has said so: here the worker was checking, and the font may have nothing to do with it
+    const undone = e instanceof WorkerError && `no se pudieron hacer todas las comprobaciones${e.unable ? ` (${new Intl.ListFormat('es').format(e.unable)})` : ''}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.`
+    const cause = diskCause(e, store.root, p.id) ?? (undone || causeOf(e, store.root, p.id))
+    throw new HttpError(500, `El QA no se terminó: ${cause}`)
   })
   const checking = (p: Project, job: Job) => store.using(p.id, async () => {
     const last = await manifestOf(p.id).catch(() => undefined)
@@ -365,10 +368,12 @@ export const createReleaser = (store: Store, worker: Worker) => {
     return serial(p.id, job.signal, () => alone(store.dir(p.id), async () => {
       await inBuild(store.dir(p.id), async () => {}, job.signal)
       const manifest = (await manifestOf(p.id))!
-      const result = await worker.request<{ ots: unknown[]; fontbakery: { issues?: { id: string; status: string }[] }[] }>('qa', {
+      const result = await worker.request<{ ots: unknown[]; fontbakery: { issues?: { id: string; status: string }[] }[]; unable?: string[]; disk?: Failed }>('qa', {
         paths: manifest.paths.filter((x) => x.endsWith('.ttf')),
         otsPaths: manifest.paths.filter((x) => /\.(ttf|woff2)$/.test(x)),
       }, undefined, job.signal, true)
+      // no verdict, good or bad, and the one before stays
+      if (result.unable?.length) throw new WorkerError(result.unable.join(', '), JSON.stringify(result, null, 1), result.disk, result.unable)
       const single = !manifest.companion && isItalic(p) && result.fontbakery.some((g) => g.issues?.some((i) => i.status === 'FAIL' && i.id.endsWith('ital_axis')))
       const out = { rev: manifest.rev, mark: manifest.mark, companion: manifest.companion, ...(single && { note: ALONE }), ...result }
       await inBuild(store.dir(p.id), (build) => writeJson(join(build, 'qa.json'), out), job.signal).catch((e) => {

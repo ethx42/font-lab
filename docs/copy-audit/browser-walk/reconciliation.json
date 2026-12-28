@@ -38,16 +38,16 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3412,
-  "seen": 2799,
+  "rows": 3416,
+  "seen": 2800,
   "unseenBy": {
    "agent-only-path": 168,
    "needs-data": 124,
-   "needs-external-failure": 107,
+   "needs-external-failure": 109,
    "log-only": 78,
    "not-reached": 69,
+   "export-only": 25,
    "needs-provider-key": 25,
-   "export-only": 24,
    "unreachable": 17,
    "shown-inside": 1
   },
@@ -4680,6 +4680,15 @@
    "reason": "needs-external-failure: a disk that is full, read-only or closed to the lab; written after the walk, which has not been recorded again"
   },
   {
+   "key": "server:errors.ts:5b1a1381",
+   "text": "No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo.",
+   "at": "apps/server/src/errors.ts:96",
+   "package": "server",
+   "surface": "HTTP API",
+   "kind": "error",
+   "reason": "needs-external-failure: a disk that is full, read-only or closed to the lab; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "server:file-lock.ts:3e65509c",
    "text": "BEGIN EXCLUSIVE",
    "at": "apps/server/src/file-lock.ts:13",
@@ -5112,9 +5121,18 @@
    "reason": "needs-external-failure: a compile that ends well without a file"
   },
   {
-   "key": "server:release.ts:12d1a1bc",
-   "text": "El QA no se terminó: {causeOf}",
-   "at": "apps/server/src/release.ts:358",
+   "key": "server:release.ts:eb6d9d66",
+   "text": "no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
+   "at": "apps/server/src/release.ts:359",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "reason": "export-only"
+  },
+  {
+   "key": "server:release.ts:dc45f934",
+   "text": "El QA no se terminó: {cause}",
+   "at": "apps/server/src/release.ts:361",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5123,7 +5141,7 @@
   {
    "key": "server:release.ts:316aa5d5",
    "text": "El QA se terminó, pero su resultado no se guardó: {cause}",
-   "at": "apps/server/src/release.ts:378",
+   "at": "apps/server/src/release.ts:383",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5132,7 +5150,7 @@
   {
    "key": "server:release.ts:d2d9acc1",
    "text": "[font-lab] release of {id}: {e}",
-   "at": "apps/server/src/release.ts:386",
+   "at": "apps/server/src/release.ts:391",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "log",
@@ -5650,6 +5668,15 @@
    "surface": "Trash API",
    "kind": "error",
    "reason": "agent-only-path: the dashboard never sends a request this malformed; only another client of the API gets it"
+  },
+  {
+   "key": "server:trash.ts:4b31af7f",
+   "text": "Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause}",
+   "at": "apps/server/src/trash.ts:131",
+   "package": "server",
+   "surface": "Trash API",
+   "kind": "error",
+   "reason": "needs-external-failure: a disk that is full, read-only or closed to the lab; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:worker.ts:e6edfd6b",
@@ -32973,7 +33000,7 @@
   {
    "key": "server:errors.ts:b2b93b4e",
    "text": "{what} not found",
-   "at": "apps/server/src/errors.ts:93",
+   "at": "apps/server/src/errors.ts:99",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32984,7 +33011,7 @@
   {
    "key": "server:errors.ts:99f86c88",
    "text": "Solo lectura — demo pública: este servidor no acepta cambios.",
-   "at": "apps/server/src/errors.ts:95",
+   "at": "apps/server/src/errors.ts:101",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -33634,6 +33661,18 @@
     "delete-pair",
     "italic-create",
     "italic-halves"
+   ]
+  },
+  {
+   "key": "server:release.ts:8fb28f88",
+   "text": " ({format})",
+   "at": "apps/server/src/release.ts:359",
+   "package": "server",
+   "surface": "Release build and specimen page",
+   "kind": "export",
+   "seen": [
+    "complete",
+    "topbar"
    ]
   },
   {

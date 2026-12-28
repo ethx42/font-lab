@@ -257,7 +257,7 @@ export const sizeOf = (path: string) => disk.stat(path).then((s) => s.size, (e) 
 /** What a folder holds. */
 export const listed = (folder: string) => disk.list(folder).catch(inReading(folder))
 /** A folder, or a file, goes with all it holds; any folder inside may be the one that does not let go. */
-export const erase = (path: string) => disk.rm(path, { recursive: true, force: true }).catch(async (e) => {
+export const erase = (path: string, patience = {}) => disk.rm(path, { recursive: true, force: true, ...patience }).catch(async (e) => {
   const inner = await readdir(path, { recursive: true, withFileTypes: true }).catch(() => [])
   return inWriting(path, dirname(path), path, ...inner.filter((f) => f.isDirectory()).map((f) => join(f.parentPath, f.name)))(e)
 })

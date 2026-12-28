@@ -60,11 +60,12 @@ const check = async (id: string, fail: (why: string) => void) => {
 
   // run_qa groups Font Bakery by the folders of `paths`: an empty list runs OTS only
   t = performance.now()
-  const qa = await worker.request<{ ots: OtsResult[]; fontbakery: FbResult[] }>('qa', {
+  const qa = await worker.request<{ ots: OtsResult[]; fontbakery: FbResult[]; unable?: string[] }>('qa', {
     paths: flag('fontbakery') ? ttfs.map((f) => f.path) : [],
     otsPaths: binaries.map((f) => f.path),
     without: TOO_BIG[id],
   })
+  for (const what of qa.unable ?? []) fail(`could not be checked: ${what}`)
   console.log(`qa in ${since(t)}. OTS on ${qa.ots.length} binaries:`)
   for (const r of qa.ots) {
     console.log(`  ${r.pass ? 'PASS' : 'FAIL'} ${r.file}${r.message ? `: ${r.message.split('\n').join(' | ')}` : ''}`)

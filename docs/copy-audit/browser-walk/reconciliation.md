@@ -81,17 +81,17 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3412 rows: 2799 seen, 613 not seen, 0 of them without a reason.
+3416 rows: 2800 seen, 616 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 168 |
 | needs-data | 124 |
-| needs-external-failure | 107 |
+| needs-external-failure | 109 |
 | log-only | 78 |
 | not-reached | 69 |
+| export-only | 25 |
 | needs-provider-key | 25 |
-| export-only | 24 |
 | unreachable | 17 |
 | shown-inside | 1 |
 
@@ -102,7 +102,7 @@ Data rules:
 | web | 1918 | 1788 | 130 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
-| server | 342 | 148 | 194 | 0 |
+| server | 346 | 149 | 197 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -130,17 +130,17 @@ Data rules:
 | Release mode | 65 | 65 | 0 | 0 |
 | Complete alphabet | 64 | 34 | 30 | 0 |
 | Top bar and project menu | 58 | 58 | 0 | 0 |
+| HTTP API | 55 | 19 | 36 | 0 |
 | Trash dialog | 55 | 54 | 1 | 0 |
-| HTTP API | 54 | 19 | 35 | 0 |
 | Release review list | 53 | 51 | 2 | 0 |
 | Lettering mode, saving | 52 | 28 | 24 | 0 |
 | Saving and opening | 50 | 39 | 11 | 0 |
 | Spacing proposal | 48 | 41 | 7 | 0 |
 | Piece-to-typeface report | 46 | 35 | 11 | 0 |
 | Lettering knobs | 45 | 41 | 4 | 0 |
+| Release build and specimen page | 45 | 26 | 19 | 0 |
 | Complete alphabet dialog | 44 | 40 | 4 | 0 |
 | Proposal card | 43 | 37 | 6 | 0 |
-| Release build and specimen page | 43 | 25 | 18 | 0 |
 | Project validation | 42 | 4 | 38 | 0 |
 | Breeding room proposal, organic lettering | 37 | 28 | 9 | 0 |
 | Variations mode | 35 | 34 | 1 | 0 |
@@ -188,8 +188,8 @@ Data rules:
 | Drawing notes | 7 | 7 | 0 | 0 |
 | Lettering letter rail | 7 | 7 | 0 | 0 |
 | Tool contracts | 7 | 3 | 4 | 0 |
+| Trash API | 7 | 0 | 7 | 0 |
 | Drawn letters list | 6 | 6 | 0 | 0 |
-| Trash API | 6 | 0 | 6 | 0 |
 | Accepting a proposal | 5 | 4 | 1 | 0 |
 | Project menu, italic | 5 | 5 | 0 | 0 |
 | Server console | 5 | 1 | 4 | 0 |
@@ -248,7 +248,7 @@ Data rules:
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:111 |
 | [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
-| [font-lab] release of {id}: {e} | apps/server/src/release.ts:386 |
+| [font-lab] release of {id}: {e} | apps/server/src/release.ts:391 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:254 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:343 |
 | [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:58 |
@@ -526,7 +526,7 @@ Data rules:
 | FONTLAB_BASE_URL must use https to send a key to a non-loopback host ({host}). | apps/server/src/config.ts:91 |
 | FONTLAB_MODEL is required for {name}: pick a model with tool calling and image input. | apps/server/src/config.ts:92 |
 
-#### needs-external-failure: a disk that is full, read-only or closed to the lab; written after the walk, which has not been recorded again (17)
+#### needs-external-failure: a disk that is full, read-only or closed to the lab; written after the walk, which has not been recorded again (19)
 
 | Text | Source |
 | --- | --- |
@@ -543,10 +543,12 @@ Data rules:
 | Se guardó solo una parte: {cause} Antes de repetirlo, mira lo que ya quedó. | apps/server/src/errors.ts:85 |
 | No se guardó: {cause} | apps/server/src/errors.ts:85 |
 | La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces. | apps/server/src/errors.ts:90 |
-| El QA no se terminó: {causeOf} | apps/server/src/release.ts:358 |
-| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:378 |
+| No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo. | apps/server/src/errors.ts:96 |
+| El QA no se terminó: {cause} | apps/server/src/release.ts:361 |
+| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:383 |
 | {unsaved} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:147 |
 | No se guardó. | apps/server/src/store.ts:147 |
+| Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:131 |
 
 #### agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for (16)
 
@@ -569,6 +571,26 @@ Data rules:
 | apagadas | packages/lettering/src/breed-organic.ts:196 |
 | G{generation} {picks} ({LEVEL_NAME}) | packages/lettering/src/breed-organic.ts:203 |
 
+#### export-only (15)
+
+| Text | Source |
+| --- | --- |
+| Arial (capsize metrics) | apps/server/src/release.ts:80 |
+| local({JSON}) | apps/server/src/release.ts:100 |
+| {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:201 |
+| el compilador falló | apps/server/src/release.ts:201 |
+|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:226 |
+| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:359 |
+|  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
+|  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
+|  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
+|  featureNames { name "Ligaduras ramificadas"; }; | packages/engine/src/styles/organic/index.ts:119 |
+| Font Lab lettering | packages/lettering/src/pdf.ts:121 |
+| OpenType features: include() is not allowed | pipeline/fontlab/compile.py:248 |
+| OpenType features do not compile: {0} | pipeline/fontlab/compile.py:251 |
+| no master at the default location | pipeline/fontlab/compile.py:399 |
+| unknown cmd {cmd} | pipeline/fontlab/worker.py:101 |
+
 #### needs-external-failure: a compile or drawing process that dies, hangs or is abandoned (14)
 
 | Text | Source |
@@ -587,25 +609,6 @@ Data rules:
 | Request abandoned | apps/server/src/worker.ts:162 |
 | {name} worker stopped | apps/server/src/worker.ts:174 |
 | {name} worker stopped | apps/server/src/worker.ts:175 |
-
-#### export-only (14)
-
-| Text | Source |
-| --- | --- |
-| Arial (capsize metrics) | apps/server/src/release.ts:80 |
-| local({JSON}) | apps/server/src/release.ts:100 |
-| {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:201 |
-| el compilador falló | apps/server/src/release.ts:201 |
-|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:226 |
-|  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
-|  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
-|  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
-|  featureNames { name "Ligaduras ramificadas"; }; | packages/engine/src/styles/organic/index.ts:119 |
-| Font Lab lettering | packages/lettering/src/pdf.ts:121 |
-| OpenType features: include() is not allowed | pipeline/fontlab/compile.py:248 |
-| OpenType features do not compile: {0} | pipeline/fontlab/compile.py:251 |
-| no master at the default location | pipeline/fontlab/compile.py:399 |
-| unknown cmd {cmd} | pipeline/fontlab/worker.py:101 |
 
 #### needs-external-failure: a render that carries forbidden SVG, which the lab never draws (13)
 

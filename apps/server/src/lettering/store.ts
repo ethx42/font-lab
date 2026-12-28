@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ACCEPT_OUTDATED, CompositionError, parseComposition, speciesOf, type Composition } from '@lab/lettering'
-import { HttpError, badRequest, notFound, refusing, unnoted } from '../errors'
+import { HttpError, badRequest, notFound, refusing, unnoted, unlisted } from '../errors'
 import { mending } from '../builds'
 import { readJson, writeJson } from '../disk'
 import { appliedIn, readHistory, readSave, replace, type Basis } from '../history'
@@ -188,7 +188,7 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
 
   const proposalById = async (pid: string) => {
     const projectId = pid.split('~')[0]
-    const found = validId(projectId) ? (await proposals(projectId).catch(() => [])).find((x) => x.id === pid) : undefined
+    const found = validId(projectId) ? (await proposals(projectId).catch(unlisted(`${projectId}/lettering/proposals.json`))).find((x) => x.id === pid) : undefined
     if (!found) throw notFound(`lettering proposal "${pid}"`)
     return found
   }
