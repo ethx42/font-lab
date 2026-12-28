@@ -154,9 +154,12 @@ const serve = async (url: string, init?: RequestInit) => {
 // ---------- this browser ----------
 
 const write = async (k: string, v: unknown) => {
-  if (k.startsWith('snap/')) {
-    await turn('slow', 'disk')
-    if (full) { unkept = lsb((v as { project: Project }).project); throw new Error('Quota') }
+  const snap = k.startsWith('snap/')
+  if (snap) await turn('slow', 'disk')
+  // a full browser takes nothing: neither a snapshot, nor the pending copy, the local one or a mark
+  if (full) {
+    if (snap) unkept = lsb((v as { project: Project }).project)
+    throw new Error('Quota')
   }
   held.set(k, structuredClone(v))
 }
@@ -272,6 +275,8 @@ const outlives = (when: string, screen = true) => { for (const t of track) if (!
 /** Rule 3 holds at every change of the state, not only between steps: a band that is up and gone within a wait is looked at. */
 const offered = (s: ReturnType<typeof st>, was: ReturnType<typeof st>) => {
   if (s.toasts !== was.toasts && s.toasts.at(-1)?.action?.label === 'Descargar copia' && unkept !== undefined) told.add(unkept), (unkept = undefined)
+  // refused by the lab and kept by no browser: the notice says so, stays, and its «Descargar copia» takes what is on screen
+  if (s.unsaved && !s.unsaved.kept && !s.conflict) told.add(lsb(s.project))
   const c = st().conflict
   if (c && !ever.has(work(c.remote))) broke(3, `a band offers ${base(c.remote)}, which the lab never had`)
   // and rule 4 in part: a mark names one document, so the window never holds it under another number

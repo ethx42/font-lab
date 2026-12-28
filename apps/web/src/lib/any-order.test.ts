@@ -5,9 +5,12 @@
  * Of 25 faults put in `persistence.ts` one at a time, this net catches 9 (all 25 run at `3ccfe9b`). `ghost` and `safety` catch 24, one of them by hanging; nothing catches the last, a wording.
  * `crash` is not a cut at any instant: a drag in hand ends, what was waiting is answered, and the 400 ms copy has its time (500 ms pass before the rules
  * are looked at). Work lost inside those 400 ms is not looked at, nor a drag still in hand.
- * Rule 2 excuses work that a full browser refused to keep, once the page has offered its copy («Descargar copia»): the designer was told, and it is theirs to
- * take. Only the last work refused is remembered for that offer. A refusal that says nothing excuses nothing, with one limit: the excuse
- * does not ask the last toast to be a new one, so an older offer left last when a newer toast goes away would excuse a later silent refusal.
+ * `full` refuses every write of this browser (a real one may still take a small one). Rule 2 excuses work of which the designer was told that no copy was kept,
+ * and offered one («Descargar copia»): a snapshot a full browser refused, once its offer is up, and what is on screen while the notice of a refused save says
+ * that this browser kept none. Only the last snapshot refused is remembered for that offer. A refusal that says nothing excuses nothing, with one limit: the
+ * excuse does not ask the last toast to be a new one, so an older offer left last when a newer toast goes away would excuse a later silent refusal.
+ * The faults it shows today are the lists marked FAULT below, S7 to S16. S16: with no lab and a full browser, the page says the work is kept in this browser.
+ * The drawn lists do fill the browser and stay green over S16 because they do not assert rule 2.
  * One list: `LIST='edit, agent, event'`, or `SEED=17 MIX=AWAY`; `TRACE=1` prints what the state was after each step; `SHRINK=2` asserts that rule in the drawn lists too.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
@@ -41,6 +44,10 @@ const LISTS: Record<string, { steps: string[]; shows: Rule[] }> = {
   'S8, a fault: a refused save keeps older work over newer': { steps: ['edit', 'late put', 'refuse', 'save', 'edit', 'wait 1000', 'let put', 'crash'], shows: [2] },
   // FAULT (L0h-2), not wanted: the same, with the newer work one that undo brought back
   'S8, a fault, again: work that undo brought back, under a refused save': { steps: ['edit', 'edit', 'late put', 'refuse', 'save', 'undo', 'wait 1000', 'let put', 'crash'], shows: [2] },
+  // FAULT (S16, L0h-2), not wanted: with no lab and a full browser the work is only on screen, and the page says it is kept in this browser
+  'S16, a fault: no lab, and a browser that is full': { steps: ['down', 'full', 'edit', 'wait 400', 'crash'], shows: [2] },
+  // the lab refuses and the browser is full: the notice says no copy was kept, and offers what is on screen
+  'refused by the lab and by a full browser, and the page says so': { steps: ['full', 'refuse', 'edit', 'save', 'crash'], shows: [] },
   // FAULT (L0h-2), not wanted: «Recuperar» puts the recovered work over unsaved work that is kept nowhere else
   'S9, a fault: «Recuperar» over unsaved work': { steps: ['twin', 'refuse', 'close', 'edit', 'recover 0', 'wait 1000', 'close'], shows: [2] },
   // FAULT (L0h-2), not wanted: an edit made while an accept is answered is covered over
