@@ -1276,12 +1276,13 @@ test('the keyboard is given back once: an arrival after that does not move it ag
     })
   }))
 
-test('what is not a control does not have the keyboard to give back, though it is on the page of the piece', () =>
+test('what is not a control does not have the keyboard to give back, though it goes with its piece', () =>
   between(async ({ screen }) => {
-    await keyboard(screen, async ({ now, focused }) => {
-      const bar = screen.all('DIV').find((n) => n.attributes.class === 'subbar')!
-      now.active = bar
+    await keyboard(screen, async ({ now, on, focused }) => {
+      // a row of the inspector, not the control in it
+      const row = screen.all('DIV').find((n) => n.attributes.class === 'prow' && !!n.closest('[data-piece]') && n.all('INPUT').length > 0)!
+      now.active = row
       await act(async () => useLettering.setState((s) => ({ comp: { ...s.comp!, name: 'dos' } })))
-      expect(focused()).toBe(bar)
+      expect([on(row), focused()]).toEqual([false, null])
     })
   }))
