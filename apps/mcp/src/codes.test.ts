@@ -24,3 +24,16 @@ test('an agent, and its program, are told what happened and whether the same cal
     await lab.remove()
   }
 }, 60_000)
+
+test('a drawing that fails says why too, beside the list and the ones that were made', async () => {
+  const lab = await startLab(), why = { error: 'No ahora.', code: 'busy', again: true }
+  // only one of them is refused
+  const door = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: (req) => { const { pathname, search } = new URL(req.url); return pathname.endsWith('/neutra/render.png') ? Response.json(why, { status: 503 }) : fetch(`${lab.url}${pathname}${search}`) } })
+  const mcp = await startMcp(`http://127.0.0.1:${door.port}`)
+  try {
+    const starts = (await (await fetch(`${lab.url}/api/starts`)).json()) as { id: string }[], other = starts.find((s) => s.id !== 'neutra')!.id
+    const out = await mcp.call('list_starts', { draw: ['neutra', other] })
+    expect(out).toEqual({ isError: false, images: 1, text: expect.stringMatching(/\nCould not draw: neutra\nNo ahora\.\n\(busy\) Nothing was changed\. The same call may work if you make it again\.$/), meta: { 'font-lab/failed': [{ id: 'neutra', ...why }] } })
+    expect(out.text).toContain(other)
+  } finally { await mcp.stop(); await door.stop(true); await lab.stop(); await lab.remove() }
+}, 60_000)

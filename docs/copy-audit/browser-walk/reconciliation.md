@@ -249,13 +249,13 @@ Data rules:
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:111 |
 | [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
-| [font-lab] release of {id}: {e} | apps/server/src/release.ts:405 |
+| [font-lab] release of {id}: {e} | apps/server/src/release.ts:406 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:254 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:343 |
-| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:65 |
-| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:83 |
-| [{name}] output ended | apps/server/src/worker.ts:99 |
-| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:154 |
+| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:67 |
+| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:85 |
+| [{name}] output ended | apps/server/src/worker.ts:101 |
+| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:156 |
 | FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:22 |
 | FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:23 |
 | font-lab MCP: {refused} | apps/mcp/src/index.ts:26 |
@@ -429,8 +429,8 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | Otro laboratorio abierto sobre esta misma carpeta está recuperando un archivo de esta tipografía. Espera a que termine y vuelve a mirarlo. | apps/server/src/builds.ts:119 |
-| el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpet… | apps/server/src/errors.ts:65 |
-| el disco está lleno. Libera espacio y vuelve a intentarlo. | apps/server/src/errors.ts:80 |
+| el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpet… | apps/server/src/errors.ts:66 |
+| el disco está lleno. Libera espacio y vuelve a intentarlo. | apps/server/src/errors.ts:81 |
 | El archivo dañado cambió después de que lo miraras. Vuelve a mirarlo antes de recuperarlo. No se cambió nada. | apps/server/src/history.ts:116 |
 | usa las letras {shown}, que este laboratorio no tiene | apps/server/src/repair.ts:30 |
 | lleva la piel {shown}, que este laboratorio no tiene | apps/server/src/repair.ts:31 |
@@ -533,22 +533,22 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| se acabó el espacio que tu usuario tiene asignado en el disco. Borra archivos tuyos o pide más espacio, y vuelve a intentarlo. | apps/server/src/errors.ts:81 |
-| el laboratorio no tiene permiso para escribir en la carpeta de proyectos: su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpet… | apps/server/src/errors.ts:83 |
-| el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos): su disco es de solo lectura. Haz que… | apps/server/src/errors.ts:84 |
-| «{name}», dentro de la carpeta de proyectos | apps/server/src/errors.ts:86 |
-| la carpeta de proyectos | apps/server/src/errors.ts:86 |
-| el laboratorio no pudo leer {place}. Da permiso de lectura en ese lugar y vuelve a intentarlo. | apps/server/src/errors.ts:87 |
-| el sistema dice que el laboratorio no tiene permiso para escribir en {place}, y no dice qué lo impide. Revisa los permisos de ese lugar y que ningún otro progra… | apps/server/src/errors.ts:88 |
-| el laboratorio no tiene permiso para cambiar el archivo «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a ese archivo y vuelve a intentarlo… | apps/server/src/errors.ts:89 |
-| el laboratorio no tiene permiso para escribir en la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo. | apps/server/src/errors.ts:90 |
-| el laboratorio no tiene permiso para escribir en la carpeta «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intent… | apps/server/src/errors.ts:92 |
-| Se guardó solo una parte: {cause} Antes de repetirlo, mira lo que ya quedó. | apps/server/src/errors.ts:102 |
-| No se guardó: {cause} | apps/server/src/errors.ts:102 |
-| La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces. | apps/server/src/errors.ts:107 |
-| No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo. | apps/server/src/errors.ts:113 |
-| El QA no se terminó: {cause} | apps/server/src/release.ts:372 |
-| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:397 |
+| se acabó el espacio que tu usuario tiene asignado en el disco. Borra archivos tuyos o pide más espacio, y vuelve a intentarlo. | apps/server/src/errors.ts:82 |
+| el laboratorio no tiene permiso para escribir en la carpeta de proyectos: su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpet… | apps/server/src/errors.ts:84 |
+| el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos): su disco es de solo lectura. Haz que… | apps/server/src/errors.ts:85 |
+| «{name}», dentro de la carpeta de proyectos | apps/server/src/errors.ts:87 |
+| la carpeta de proyectos | apps/server/src/errors.ts:87 |
+| el laboratorio no pudo leer {place}. Da permiso de lectura en ese lugar y vuelve a intentarlo. | apps/server/src/errors.ts:88 |
+| el sistema dice que el laboratorio no tiene permiso para escribir en {place}, y no dice qué lo impide. Revisa los permisos de ese lugar y que ningún otro progra… | apps/server/src/errors.ts:89 |
+| el laboratorio no tiene permiso para cambiar el archivo «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a ese archivo y vuelve a intentarlo… | apps/server/src/errors.ts:90 |
+| el laboratorio no tiene permiso para escribir en la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo. | apps/server/src/errors.ts:91 |
+| el laboratorio no tiene permiso para escribir en la carpeta «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intent… | apps/server/src/errors.ts:93 |
+| Se guardó solo una parte: {cause} Antes de repetirlo, mira lo que ya quedó. | apps/server/src/errors.ts:103 |
+| No se guardó: {cause} | apps/server/src/errors.ts:103 |
+| La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces. | apps/server/src/errors.ts:108 |
+| No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo. | apps/server/src/errors.ts:114 |
+| El QA no se terminó: {cause} | apps/server/src/release.ts:373 |
+| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:398 |
 | {message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:164 |
 | No se guardó. | apps/server/src/store.ts:164 |
 | Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:158 |
@@ -578,12 +578,12 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Arial (capsize metrics) | apps/server/src/release.ts:80 |
-| local({JSON}) | apps/server/src/release.ts:100 |
-| {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:201 |
-| el compilador falló | apps/server/src/release.ts:201 |
-|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:229 |
-| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:370 |
+| Arial (capsize metrics) | apps/server/src/release.ts:81 |
+| local({JSON}) | apps/server/src/release.ts:101 |
+| {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:202 |
+| el compilador falló | apps/server/src/release.ts:202 |
+|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:230 |
+| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:371 |
 |  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
 |  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
 |  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
@@ -603,16 +603,16 @@ Data rules:
 | Renderer busy, retry shortly | apps/server/src/lettering/raster.ts:16 |
 | Render exceeded the {0} s budget: lower the canvas, width or growth | apps/server/src/lettering/raster.ts:48 |
 | Rasterizer failed (see the server log) | apps/server/src/lettering/raster.ts:51 |
-| {name} worker stopped | apps/server/src/worker.ts:100 |
-| {name} worker exited with code {code} | apps/server/src/worker.ts:132 |
-| {name} worker did not start: {e} | apps/server/src/worker.ts:143 |
-| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:144 |
-| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:155 |
-| {name} worker write failed: {e} | apps/server/src/worker.ts:162 |
-| {name} worker stopped | apps/server/src/worker.ts:170 |
-| Request abandoned | apps/server/src/worker.ts:173 |
-| {name} worker stopped | apps/server/src/worker.ts:185 |
-| {name} worker stopped | apps/server/src/worker.ts:186 |
+| {name} worker stopped | apps/server/src/worker.ts:102 |
+| {name} worker exited with code {code} | apps/server/src/worker.ts:134 |
+| {name} worker did not start: {e} | apps/server/src/worker.ts:145 |
+| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:146 |
+| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:157 |
+| {name} worker write failed: {e} | apps/server/src/worker.ts:164 |
+| {name} worker stopped | apps/server/src/worker.ts:172 |
+| Request abandoned | apps/server/src/worker.ts:175 |
+| {name} worker stopped | apps/server/src/worker.ts:187 |
+| {name} worker stopped | apps/server/src/worker.ts:188 |
 
 #### needs-external-failure: a render that carries forbidden SVG, which the lab never draws (13)
 
@@ -699,13 +699,13 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | key: the Idempotency-Key that the {work} was asked with | apps/server/src/app.ts:260 |
-| Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:209 |
-| Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:210 |
-| La orden de detenerlo llegó tarde: el release se terminó. | apps/server/src/release.ts:213 |
-| La orden de detenerlo llegó tarde: el QA se terminó. | apps/server/src/release.ts:214 |
-|  El release que hizo antes de comprobarlo (rev {rev}) sí quedó. | apps/server/src/release.ts:258 |
-| No hay nada que detener: ese trabajo no está en marcha en este laboratorio. | apps/server/src/release.ts:274 |
-| No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué. | apps/server/src/release.ts:274 |
+| Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:210 |
+| Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:211 |
+| La orden de detenerlo llegó tarde: el release se terminó. | apps/server/src/release.ts:214 |
+| La orden de detenerlo llegó tarde: el QA se terminó. | apps/server/src/release.ts:215 |
+|  El release que hizo antes de comprobarlo (rev {rev}) sí quedó. | apps/server/src/release.ts:259 |
+| No hay nada que detener: ese trabajo no está en marcha en este laboratorio. | apps/server/src/release.ts:275 |
+| No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué. | apps/server/src/release.ts:275 |
 
 #### needs-data: a litter of a font with children turned down for this reason (8)
 
@@ -810,7 +810,7 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | Hasta que esté el juego completo no se puede generar el release. | apps/web/src/components/Review.tsx:21 |
-| Release bloqueado: faltan {length} letras por dibujar ({owed}{0}) | apps/server/src/release.ts:56 |
+| Release bloqueado: faltan {length} letras por dibujar ({owed}{0}) | apps/server/src/release.ts:57 |
 
 #### needs-data: another document with the same id in the place of the open typeface (a branch, a backup, another folder) while nothing is unsaved here (2)
 
@@ -1383,13 +1383,13 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| El release no se terminó: {causeOf}{kept} | apps/server/src/release.ts:306 |
+| El release no se terminó: {causeOf}{kept} | apps/server/src/release.ts:307 |
 
 #### needs-external-failure: a compile that ends well without a file (1)
 
 | Text | Source |
 | --- | --- |
-| release produced no static TTF | apps/server/src/release.ts:323 |
+| release produced no static TTF | apps/server/src/release.ts:324 |
 
 #### needs-external-failure: a projects folder that the server cannot read (1)
 
@@ -1455,7 +1455,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| No se pudo detener el proceso que hacía el trabajo ({name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo. | apps/server/src/worker.ts:16 |
+| No se pudo detener el proceso que hacía el trabajo ({name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo. | apps/server/src/worker.ts:18 |
 
 #### not-reached: a guard for the caller; the Criadero keeps its button away with no parent and takes two at most (1)
 

@@ -11,6 +11,8 @@ export class WorkerError extends Error {
     if (failed) Object.assign(this, { code: failed.code, [failed.op]: failed.path })
   }
 }
+/** It died, or cannot be heard any more, before it answered: another takes its place. One that answers with an error does so again for the same work. */
+export class WorkerLost extends WorkerError {}
 
 /** The work has no answer, and what was doing it is still there. */
 const unended = (name: string) => new HttpError(503, `No se pudo detener el proceso que hacía el trabajo (${name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo.`, 'still-running', { unended: true })
@@ -97,7 +99,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     if (proc === p && current) await Promise.race([p.exited, Bun.sleep(250)])
     if (proc !== p) return
     console.error(`[${name}] output ended`)
-    fail(new WorkerError(`${name} worker stopped`))
+    fail(new WorkerLost(`${name} worker stopped`))
     void kill()
     if (!stopped) pump()
   }
@@ -129,7 +131,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     void p.exited.then((code) => {
       if (proc !== p) return
       void kill()
-      fail(new WorkerError(`${name} worker exited with code ${code}`))
+      fail(new WorkerLost(`${name} worker exited with code ${code}`))
       if (!stopped) pump()
     })
   }
@@ -159,7 +161,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
       proc!.stdin.write(JSON.stringify({ id, cmd: job.cmd, payload: job.payload }) + '\n')
       void proc!.stdin.flush()
     } catch (e) {
-      fail(new WorkerError(`${name} worker write failed: ${e}`))
+      fail(new WorkerLost(`${name} worker write failed: ${e}`))
       void kill()
       pump()
     }
@@ -167,7 +169,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
 
   const enqueue = (request: Omit<Job, 'waiters'>, signal?: AbortSignal, ends = false) =>
     new Promise<unknown>((resolve, reject) => {
-      if (stopped) return reject(new WorkerError(`${name} worker stopped`))
+      if (stopped) return reject(new WorkerLost(`${name} worker stopped`))
       const job: Job = { ...request, waiters: [{ resolve, reject }] }, abandon = () => {
         const i = queue.indexOf(job)
         if (i >= 0) return queue.splice(i, 1), reject(ends ? signal!.reason : new HttpError(503, 'Request abandoned', null))
@@ -182,8 +184,8 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
 
   /** Ends the process and what it was asked; the next request starts another. It answers once the process is gone, and any other that was ending. */
   const rest = () => {
-    queue.splice(0).forEach((j) => settle(j, (w) => w.reject(new WorkerError(`${name} worker stopped`))))
-    fail(new WorkerError(`${name} worker stopped`))
+    queue.splice(0).forEach((j) => settle(j, (w) => w.reject(new WorkerLost(`${name} worker stopped`))))
+    fail(new WorkerLost(`${name} worker stopped`))
     void kill()
     return Promise.all(endings).then((gone) => gone.every(Boolean))
   }

@@ -1,24 +1,25 @@
 import { constants, existsSync } from 'node:fs'
 import { access, stat } from 'node:fs/promises'
 import { dirname, isAbsolute, join, relative, sep } from 'node:path'
-import type { FailureCode } from '@lab/lettering'
+import type { What } from '@lab/lettering'
 
 type Extra = Record<string, unknown>
-/** A failure of the lab (5xx) has the code of what happened, or null when its words are not for the designer. */
+/** A failure of the lab (5xx) says what happened (`FAILURES`), or null when its words are not for the designer. */
 export class HttpError extends Error {
-  readonly code: FailureCode | null
+  readonly what: What | null
   readonly extra: Extra
   constructor(status: 400 | 403 | 404 | 409 | 415 | 422, message: string, extra?: Extra)
-  constructor(status: 500 | 503, message: string, code: FailureCode | null, extra?: Extra)
-  constructor(readonly status: 400 | 403 | 404 | 409 | 415 | 422 | 500 | 503, message: string, ...[one, two]: [Extra?] | [FailureCode | null, Extra?]) {
+  constructor(status: 500 | 503, message: string, what: What | null, extra?: Extra)
+  constructor(readonly status: 400 | 403 | 404 | 409 | 415 | 422 | 500 | 503, message: string, ...[one, two]: [Extra?] | [What | null, Extra?]) {
     super(message)
-    this.code = typeof one === 'string' ? one : null
-    this.extra = two ?? (typeof one === 'object' && one ? one : {})
+    const failed = status === 500 || status === 503
+    this.what = failed ? (one as What | null) : null
+    this.extra = (failed ? two : (one as Extra | undefined)) ?? {}
   }
   /** The same one, with more to say. */
   saying(message: string, extra = this.extra) {
-    const { status, code } = this
-    return status === 500 || status === 503 ? new HttpError(status, message, code, extra) : new HttpError(status, message, extra)
+    const { status, what } = this
+    return status === 500 || status === 503 ? new HttpError(status, message, what, extra) : new HttpError(status, message, extra)
   }
 }
 
@@ -35,7 +36,7 @@ export type Recover = { rev: number; at: string; choices?: Choice[]; passed?: nu
 export type Trouble = { kind: 'damaged' | 'lost' | 'newer' | 'unclear' | 'unreadable'; why: string; digest?: string; recover?: Recover; reads?: Good }
 /** `title` and `last`: its name, and the last of it that can be read, for the lists. */
 export class Unopenable extends HttpError {
-  constructor(readonly trouble: Trouble, readonly title: string, readonly last?: unknown, /** 503: it may be read in a moment */ status: 422 | 503 = 422) { super(status as 503, trouble.why, status === 503 ? 'unreadable' : null, { trouble }) }
+  constructor(readonly trouble: Trouble, readonly title: string, readonly last?: unknown, /** 503: it may be read in a moment */ status: 422 | 503 = 422) { super(status as 503, trouble.why, (status === 503 ? { code: 'unreadable', again: true } : { trouble }) as What, { trouble }) }
 }
 
 /** What failed on the disk, said by the operation itself and never guessed from the code or the text: the lab was `writing` there (a file, a folder, another name, a removal) or `reading`. */
@@ -92,7 +93,7 @@ export const diskCause = (e: unknown, root: string, id?: string) => {
   : `el laboratorio no tiene permiso para escribir en la carpeta «${name}», dentro de la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.`
 }
 /** What that is called: only of a failure that has a cause. */
-export const diskCode = (e: unknown): FailureCode => (['ENOSPC', 'EDQUOT'].includes(codeOf(e)) ? 'disk-full' : 'disk-refused')
+export const diskCode = (e: unknown): What => (['ENOSPC', 'EDQUOT'].includes(codeOf(e)) ? 'disk-full' : { code: 'disk-refused', again: codeOf(e) === 'EBUSY' })
 
 /** What whoever asked for a change is told when the disk stopped it. Undefined for any other failure. `part`: something of what was asked had gone in before. `reads`: it asked for no change, so a read that is refused loses none. */
 export const unsaved = (e: unknown, root: string, part = false, reads = false) => {

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
+import * as fs from 'node:fs/promises'
 import { mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -7,9 +8,10 @@ import { createAgents } from './agent'
 import { createApp } from './app'
 import { disk } from './disk'
 import { createLab } from './lab'
+import { namesIn } from './names'
 import { oneWeight } from './one-weight.fixture'
 import { createReleaser } from './release'
-import { WorkerError, createWorker } from './worker'
+import { WorkerError, WorkerLost, createWorker } from './worker'
 
 /** A failure of the lab says what happened with a code, for programs, and whether to send the same again. */
 
@@ -64,7 +66,7 @@ const WAYS: Record<FailureCode, (() => Promise<{ status: number; body: unknown }
     }))
     return all.find((r) => r.status !== 200)!
   },
-  'work-failed': () => ask('POST', '/api/projects/una/release', {}, over({ request: async () => { throw new WorkerError('build_release: it broke') } })),
+  'work-failed': () => ask('POST', '/api/projects/una/release', {}, over({ request: async () => { throw new WorkerLost('batch worker exited with code 9') } })),
   'timed-out': async () => {
     const slow = createWorker('slow', { cmd: [process.execPath, '-e', 'setInterval(() => {}, 1000)'] })
     try { return await ask('POST', '/api/projects/una/release', {}, over({ request: (cmd: string, p: unknown) => slow.request(cmd, p, 100) })) } finally { await slow.stop() }
@@ -75,9 +77,52 @@ const WAYS: Record<FailureCode, (() => Promise<{ status: number; body: unknown }
 test.each(Object.entries(WAYS).flatMap(([code, way]) => (typeof way === 'string' ? [] : [[code as FailureCode, way] as const])))('%s is told by its route', async (code, way) => {
   await lab.store.create('Una', 'una', oneWeight)
   const { status, body } = await way()
-  expect([status >= 500, body]).toEqual([true, { ...(code === 'unreadable' && { trouble: expect.anything() }), error: expect.any(String), code, again: FAILURES[code] }])
+  expect([status >= 500, body]).toEqual([true, { ...(code === 'unreadable' && { trouble: expect.anything() }), error: expect.any(String), code, again: FAILURES[code] === 'case' ? true : FAILURES[code] }])
   expect((body as { error: string }).error).not.toContain('/a/path')
 }, 60_000)
+test('a compiler that died can be asked again, and one that answered with an error would give it again', async () => {
+  await lab.store.create('Una', 'una', oneWeight)
+  const said = async (script: string, work = 'release') => {
+    const worker = createWorker('batch', { cmd: [process.execPath, '-e', `for await (const line of console) { const { id } = JSON.parse(line); ${script} }`] })
+    try { return (await ask('POST', `/api/projects/una/${work}`, {}, over(worker))).body } finally { await worker.stop() }
+  }
+  for (const work of ['release', 'qa']) {
+    expect(await said('process.exit(9)', work)).toMatchObject({ code: 'work-failed', again: true })
+    expect(await said("console.log(JSON.stringify({ id, ok: false, error: 'KeyError: x' }))", work)).toMatchObject({ code: 'work-failed', again: false })
+  }
+}, 60_000)
+
+test('what another program holds is let go, and a permission is given by somebody', async () => {
+  const p = await lab.store.create('Una', 'una', oneWeight), save = () => ask('PUT', '/api/projects/una', { project: p, message: 'x' })
+  for (const [code, again] of [['EBUSY', true], ['EACCES', false], ['EPERM', false], ['EROFS', false]] as const) {
+    full(code)
+    expect([code, await save()]).toEqual([code, { status: 500, body: { error: expect.stringMatching(/^No se guardó: /), code: 'disk-refused', again }, again: false }])
+    Object.assign(disk, real)
+  }
+  // a disk that breaks in the middle of a write has no code: whoever saves keeps its own rule
+  full('EIO')
+  expect((await save()).body).toEqual({ error: INTERNAL })
+})
+
+test('held after a part was done, the same request is another one', async () => {
+  await lab.store.create('Una', 'una', oneWeight)
+  await ask('PUT', '/api/projects/una/lettering/logo', logo())
+  full('EBUSY', 1)
+  expect((await ask('POST', '/api/projects/una/lettering/logo/export', { formats: ['svg', 'png'] })).body).toMatchObject({ code: 'saved-in-part', again: false })
+})
+
+test('a folder of names that is forbidden stays so, and one that was away comes back', async () => {
+  const folder = (code: string) => namesIn(root, 'why').then(() => { throw new Error(`read, with ${code}`) }, (e) => e.what)
+  const reads = spyOn(fs, 'readdir')
+  try {
+    for (const [code, again] of [['EACCES', false], ['EPERM', false], ['EIO', true], ['EMFILE', true]] as const) {
+      reads.mockImplementation((async () => { throw refusal(code) }) as never)
+      expect([code, await folder(code)]).toEqual([code, { code: 'unreadable', again }])
+      expect([code, (await ask('GET', '/api/projects?all=1')).body]).toEqual([code, { error: expect.stringContaining('cannot be read'), code: 'unreadable', again }])
+    }
+  } finally { reads.mockRestore() }
+})
+
 test('the one that is told elsewhere is', async () => {
   for (const [code, where] of Object.entries(WAYS)) if (typeof where === 'string') expect(await Bun.file(join(import.meta.dir, where)).text()).toContain(`status: 503, body: { error: said, code: '${code}', again: false`)
 })
@@ -87,7 +132,7 @@ test('what a program is told to send again is done again, with its key too, and 
   const file = 'static/x-Regular.ttf', broken = new Set(['build_release', 'qa']), asked: string[] = []
   const on = over({ request: async (cmd: string, p: { outDir: string }) => {
     asked.push(cmd)
-    if (broken.has(cmd)) throw new WorkerError(`${cmd}: it broke`)
+    if (broken.has(cmd)) throw new WorkerLost(`${cmd}: it died`)
     if (cmd === 'metrics') return { fonts: [{ path: '', upm: 1000, ascent: 950, descent: -250, lineGap: 0, widths: {} }] }
     if (cmd === 'qa') return { ots: [], fontbakery: [] }
     await Bun.write(join(p.outDir, file), 'x')

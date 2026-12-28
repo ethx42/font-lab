@@ -98,8 +98,9 @@ const api = async <T>(path: string, asked: Asked, init?: RequestInit): Promise<O
   return status < 400 ? { ok: true, body, note, before } : { ok: false, error: note + (body.error ?? `HTTP ${status}`), failure: status >= 500 ? failureOf(body) : undefined }
 }
 /** What the agent gets of a failure: its words, and for one of the lab with a code, what it may do about it. The three of the lab go beside the words too, for a program. */
+const advice = ({ code, again }: Failure) => (again ? `(${code}) Nothing was changed. The same call may work if you make it again.` : `(${code}) Do not just make the same call again: tell the designer first.`)
 const refusal = ({ error, failure }: Refusal, said = error): CallToolResult => ({
-  ...text(`${said}${failure ? `\n${failure.again ? `(${failure.code}) Nothing was changed. The same call may work if you make it again.` : `(${failure.code}) Do not just make the same call again: tell the designer first.`}` : ''}`, true),
+  ...text(`${said}${failure ? `\n${advice(failure)}` : ''}`, true),
   ...(failure && { structuredContent: failure }),
 })
 const post = (body: object): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -151,10 +152,12 @@ const call = async (asked: Asked, projectId: string, input: unknown): Promise<Ca
   }
 }
 
-/** A PNG of the lab as base64, or null when it could not be drawn. */
-const image = async (path: string, asked: Asked) => {
+/** A PNG of the lab as base64, or what the lab said when it could not be drawn, if it said why. */
+const image = async (path: string, asked: Asked): Promise<{ data?: string; failure?: Failure }> => {
   const r = await ask(path, undefined, asked)
-  return r.state === 'answered' && r.status < 400 ? Buffer.from(r.bytes).toString('base64') : null
+  if (r.state !== 'answered') return {}
+  if (r.status < 400) return { data: Buffer.from(r.bytes).toString('base64') }
+  try { return { failure: failureOf(JSON.parse(new TextDecoder().decode(r.bytes))) } } catch { return {} }
 }
 
 type Start = { id: string; use: string; note: string; library: string; axes: { tag: string }[]; masters: string[] }
@@ -204,8 +207,9 @@ const build = () => {
       if (unknown.length) return text(`Unknown starting point: ${unknown.join(', ')}. Available: ${r.body.map((s) => s.id).join(', ')}`, true)
       const drawn = await Promise.all(draw.map((id) => image(`/api/starts/${id}/render.png${sample ? `?text=${encodeURIComponent(sample)}` : ''}`, asked)))
       const list = r.body.map((s) => `${s.id} · ${s.use} · ${s.note} (library ${s.library}; axes ${s.axes.map((a) => a.tag).join(', ') || 'none'}; masters ${s.masters.join(', ')})`).join('\n')
-      const failed = draw.filter((_, i) => !drawn[i])
-      return { content: [{ type: 'text' as const, text: `${list}${failed.length ? `\nCould not draw: ${failed.join(', ')}` : ''}` }, ...drawn.flatMap((data) => (data ? [{ type: 'image' as const, data, mimeType: 'image/png' }] : []))] }
+      const failed = draw.flatMap((id, i) => (drawn[i].data ? [] : [{ id, failure: drawn[i].failure }])), why = failed.flatMap(({ id, failure }) => (failure ? [{ id, ...failure }] : []))
+      // the list is good all the same, so this is no error: the three of the lab go in the words, and apart for a program, where they hide nothing
+      return { content: [{ type: 'text' as const, text: `${list}${failed.length ? `\nCould not draw: ${failed.map((f) => f.id).join(', ')}` : ''}${[...new Set(why.map((f) => `\n${f.error}\n${advice(f)}`))].join('')}` }, ...drawn.flatMap(({ data }) => (data ? [{ type: 'image' as const, data, mimeType: 'image/png' }] : []))], ...(why.length && { _meta: { 'font-lab/failed': why } }) }
     },
   )
 

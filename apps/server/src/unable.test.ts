@@ -107,7 +107,7 @@ test('a QA that could not be done says why, saves nothing, and leaves the one be
   ] as const) {
     answer = give
     const r = await qa()
-    expect([r.status, r.body, await saved()]).toEqual([500, { error: said, ...(said.includes('lleno') ? { code: 'disk-full', again: false } : { code: 'work-failed', again: true }), kept }, before])
+    expect([r.status, r.body, await saved()]).toEqual([500, { error: said, ...(said.includes('lleno') ? { code: 'disk-full', again: false } : { code: 'work-failed', again: false }), kept }, before])
   }
   // a FAIL stands by itself, whatever could not be checked beside it
   for (const failing of [{ ots: [{ file: 'a.ttf', pass: false }] }, { fontbakery: [{ counts: { PASS: 9, FAIL: 1 }, issues: [{ id: 'license', status: 'FAIL' }] }] }]) {
@@ -115,7 +115,7 @@ test('a QA that could not be done says why, saves nothing, and leaves the one be
     const was = await saved()
     for (const [code, said] of [['ENOSPC', 'el disco está lleno. Libera espacio y vuelve a intentarlo.'], ['EACCES', `no se pudieron hacer todas las comprobaciones (OTS: b.ttf y Font Bakery: ttx_roundtrip), ${END}`]]) {
       answer = async () => ({ ...checks, ...failing, disk: { op: 'writing', code, path: tmpdir() } })
-      expect([await qa(), await saved()]).toEqual([{ status: 500, body: { error: `El QA no se terminó: ${said}`, ...(code === 'ENOSPC' ? { code: 'disk-full', again: false } : { code: 'work-failed', again: true }), kept } }, was])
+      expect([await qa(), await saved()]).toEqual([{ status: 500, body: { error: `El QA no se terminó: ${said}`, ...(code === 'ENOSPC' ? { code: 'disk-full', again: false } : { code: 'work-failed', again: false }), kept } }, was])
     }
     answer = async () => ({ ...checks, ...failing, disk: null })
     const r = await qa()

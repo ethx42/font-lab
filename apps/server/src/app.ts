@@ -116,7 +116,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   app.onError((err, c) => {
     // some of its work may still be going on, so it is not one that left nothing
     if (err instanceof HttpError && err.extra.unended) changed()
-    const told = (e: HttpError) => c.json({ ...(e.code ? failure(e.message, e.code, hasChanged()) : { error: e.message }), ...e.extra }, e.status)
+    const told = (e: HttpError) => c.json({ ...(e.what ? failure(e.message, e.what, hasChanged()) : { error: e.message }), ...e.extra }, e.status)
     if (err instanceof HttpError) return told(err)
     console.error(err)
     const why = unsaved(err, store.root, hasChanged(), onlyReads(c))

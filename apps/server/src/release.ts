@@ -3,12 +3,13 @@ import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missing
 import { alone, inBuild, readBuilt, replaceBuild, settleBuild } from './builds'
 import { findArial } from './config'
 import { changed, writeJson, writeWhole } from './disk'
+import type { What } from '@lab/lettering'
 import { HttpError, diskCause, diskCode } from './errors'
 import { markOf } from './history'
 import { drawRelease } from './ir'
 import type { Store } from './store'
 import type { Half } from './trash'
-import { WorkerError, type Failed, type Worker } from './worker'
+import { WorkerError, WorkerLost, type Failed, type Worker } from './worker'
 
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
 export type Release = { rev: number; /** of the document it was built from: its number alone does not name one */ mark: string; at: string; files: ReleaseFile[]; css: string; specimenUrl: string; fallback: Fallback; /** characters of the set nobody has drawn, left out of the files (empty canvas) */ missing: string[]; /** the other half of the family, built in the same package */ companion?: { id: string; family: string; rev: number; mark: string; half: Half } }
@@ -199,7 +200,7 @@ let arialMetrics: Promise<FontMetrics | undefined> | undefined
 /** What a release died of and the way out. */
 const causeOf = (e: unknown, root: string, id: string) =>
   diskCause(e, root, id) ?? `${e instanceof WorkerError ? 'el compilador falló' : 'el laboratorio falló'}. Vuelve a intentarlo; si se repite, deshaz el último cambio.`
-const codeFor = (e: unknown, root: string, id: string) => (diskCause(e, root, id) ? diskCode(e) : 'work-failed')
+const codeFor = (e: unknown, root: string, id: string): What => (diskCause(e, root, id) ? diskCode(e) : { code: 'work-failed', again: e instanceof WorkerLost })
 
 /** Names of checks that an answer quotes. */
 const MOST = 5
