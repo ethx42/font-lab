@@ -1,16 +1,30 @@
-import { access, appendFile, constants, mkdir, open, readFile, rename, rm, stat } from 'node:fs/promises'
-import { dirname, resolve, sep } from 'node:path'
+import { AsyncLocalStorage } from 'node:async_hooks'
+import { access, appendFile, constants, mkdir, open, readFile, readdir, rename, rm, stat } from 'node:fs/promises'
+import { dirname, join, resolve, sep } from 'node:path'
+import { inReading, inWriting } from './errors'
 
 /**
  * What touches the disk, by name: the tests listen in here, and refuse what another program could refuse.
  * `readFile` has closed the file when it answers. On Windows `Bun.file()` answers first and closes later, and until then nothing can take the file's place.
  */
 export const disk = {
-  open, rename, move: rename, append: appendFile,
+  open, rename, move: rename, append: appendFile, mkdir, rm, stat,
+  list: (path: string) => readdir(path, { withFileTypes: true }),
   read: (path: string): Promise<Uint8Array<ArrayBuffer>> => readFile(path),
   // a Blob reads it as `Bun.file()` would, whatever editor saved it
   json: async (path: string): Promise<any> => new Blob([await disk.read(path)]).json(),
 }
+
+/** Whether the work under way has changed something that stays. Every document put in its place and every move counts, by itself. */
+const work = new AsyncLocalStorage<{ changed: boolean }>()
+export const watch = async <T>(fn: () => Promise<T>): Promise<{ out: T; changed: boolean }> => {
+  const mine = { changed: false }, out = await work.run(mine, fn)
+  return { out, changed: mine.changed }
+}
+export const changed = () => { const mine = work.getStore(); if (mine) mine.changed = true }
+export const hasChanged = () => !!work.getStore()?.changed
+/** What `fn` writes does not count: until something else is done it changes nothing, and done again it does no harm. Whoever calls this says `changed` when it comes to count. */
+export const aside = <T>(fn: () => Promise<T>): Promise<T> => work.run({ changed: false }, fn)
 
 const code = (e: unknown) => (e as NodeJS.ErrnoException)?.code ?? ''
 /** Windows refuses to move or replace what an antivirus or an indexer has open, for as long as it looks. */
@@ -58,11 +72,13 @@ const place = (paths: string[], quiet: number, fn: () => Promise<void>) => inTur
 export const move = (from: string, to: string, again = false) => place([from, to], again ? QUIET : 0, async () => {
   try {
     await disk.move(from, to)
+    changed()
   } finally {
     // it may come back as the same folder, by a link that is new; and what was inside may be erased, and its numbers given again
     for (const at of links.keys()) if ([from, to].some((p) => inside(at, resolve(p)))) links.delete(at)
   }
-})
+  // the folders around it have to let it go and take it in, and a folder that changes place has to let its own way up be changed
+}).catch(inWriting(from, dirname(from), dirname(to), ...(dirname(from) === dirname(to) ? [] : [from])))
 
 /** Waits for a file that another program holds, as long as `again` says so: 10, 20, 40 ms and on. Eight waits are 2.5 s in all; four, 150 ms. Up to `inside` of each is for `fn` to wait. */
 const patiently = async <T>(waits: 4 | 8, again: (e: unknown) => boolean, fn: (quiet: number) => Promise<T>, inside = 0): Promise<T> => {
@@ -79,7 +95,7 @@ const patiently = async <T>(waits: 4 | 8, again: (e: unknown) => boolean, fn: (q
 }
 
 /** A file takes another name in its folder, as patiently as one takes its place. */
-export const setAside = (from: string, to: string) => patiently(8, held, (quiet) => place([from, to], quiet, () => disk.rename(from, to)), QUIET)
+export const setAside = (from: string, to: string) => patiently(8, held, (quiet) => place([from, to], quiet, () => disk.rename(from, to)), QUIET).then(changed).catch(inWriting(from, dirname(from)))
 /** A folder that may be written in and not looked at, or that this system opens for nobody. */
 const shut = (e: unknown) => ['EACCES', 'EPERM', 'EISDIR'].includes(code(e))
 /** What disks over the network, and those a program makes, say when they have no way to do it for a folder. */
@@ -89,7 +105,8 @@ const unless = (expected: (e: unknown) => boolean) => (e: unknown) => { if (!exp
  * The new names in a folder are safe from a power cut only when the folder is. Windows has no such call, and by then the files are whole either way.
  * Where it cannot be done the lab saves all the same, as well as that disk can. Any other failure is one of the disk, and whoever saves is told.
  */
-export const flush = async (folder: string) => {
+export const flush = (folder: string) => flushed(folder).catch(inWriting(folder))
+const flushed = async (folder: string) => {
   if (process.platform === 'win32') return
   const f = await disk.open(folder, 'r').catch(unless(shut))
   if (!f) return
@@ -102,8 +119,8 @@ export const flush = async (folder: string) => {
 
 /** What another program wrote, down to the disk. */
 export const flushFile = async (path: string) => {
-  const f = await disk.open(path, 'r+')
-  await f.sync().finally(() => f.close())
+  const f = await disk.open(path, 'r+').catch(inWriting(path))
+  await f.sync().finally(() => f.close()).catch(inWriting(path))
 }
 
 /**
@@ -125,7 +142,7 @@ const linked = (at: string, which: string) => {
 }
 /** Removed and made again it is another folder, also when it gets the same number. */
 const identity = async (at: string) => {
-  const { dev, ino, birthtimeNs } = await stat(at, { bigint: true })
+  const { dev, ino, birthtimeNs } = await disk.stat(at, { bigint: true }).catch(inReading(at))
   return `${dev} ${ino} ${birthtimeNs}`
 }
 
@@ -133,8 +150,9 @@ const identity = async (at: string) => {
  * The one way of making a folder, with those above it that are missing. It answers when every name from the projects folder down to this one is on the disk:
  * the first time this process writes in a folder it flushes those above, and from then on it only looks whether they are the same. In Windows there is nothing to flush.
  */
-export const makeFolder = async (path: string) => {
-  const first = await mkdir(path, { recursive: true })
+export const makeFolder = (path: string) => folderAt(path).catch(inWriting(path))
+const folderAt = async (path: string) => {
+  const first = await disk.mkdir(path, { recursive: true })
   if (process.platform === 'win32') return
   const above = (folder: string) => [...tops].filter((top) => inside(resolve(folder), top))
   if (first && !above(first).length) answerFor(first)
@@ -154,10 +172,11 @@ export const makeFolder = async (path: string) => {
  * whoever saves try again over its own save.
  * `later`: whoever writes many in a folder, or needs to know before going on, calls `flush` for it. What each file holds is on the disk before it takes its place, always.
  */
-export const writeWhole = async (path: string, text: string | Uint8Array, later = false) => {
-  const next = `${path}.${crypto.randomUUID().slice(0, 8)}.tmp`, was = await stat(path).catch(() => null)
+export const writeWhole = (path: string, text: string | Uint8Array, later = false) => wholeAt(path, text, later).then(changed).catch(inWriting(path, dirname(path)))
+const wholeAt = async (path: string, text: string | Uint8Array, later: boolean) => {
+  const next = `${path}.${crypto.randomUUID().slice(0, 8)}.tmp`, was = await disk.stat(path).catch(() => null)
   // to put another file in its place asks nothing of a document its owner has locked: ask here
-  if (was && !(was.mode & 0o200)) await access(path, constants.W_OK)
+  if (was && !(was.mode & 0o200)) await access(path, constants.W_OK).catch(inWriting(path))
   await makeFolder(dirname(path))
   try {
     // it is another file: from its first moment nobody may read it who could not read the one it replaces
@@ -172,7 +191,7 @@ export const writeWhole = async (path: string, text: string | Uint8Array, later 
     }
     await patiently(8, held, (quiet) => place([path], quiet, () => disk.rename(next, path)), QUIET)
   } catch (e) {
-    await rm(next, { force: true }).catch(() => {})
+    await disk.rm(next, { force: true }).catch(() => {})
     throw e
   }
   if (!later) await flush(dirname(path)).catch((e) => console.warn(`[font-lab] ${path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: ${e instanceof Error ? e.message : e}`))
@@ -187,7 +206,7 @@ export const writeWhole = async (path: string, text: string | Uint8Array, later 
  */
 const read = async <T>(path: string, how: (path: string) => Promise<T>) => {
   try {
-    return await patiently(4, (e) => code(e) === 'EBUSY', () => inTurn('reads', [path], () => how(path)))
+    return await patiently(4, (e) => code(e) === 'EBUSY', () => inTurn('reads', [path], () => how(path))).catch(inReading(path))
   } finally {
     await new Promise<void>((r) => setImmediate(r))
   }
@@ -195,7 +214,7 @@ const read = async <T>(path: string, how: (path: string) => Promise<T>) => {
 
 /** There is nothing to read there. A folder of that name is no file: each system has its own error for opening one, so it is asked what it is. */
 const unlessNone = (path: string) => async (e: unknown): Promise<undefined> => {
-  if (!absent(e) && !(await stat(path).then((s) => s.isDirectory(), () => false))) throw e
+  if (!absent(e) && !(await disk.stat(path).then((s) => s.isDirectory(), () => false))) throw e
 }
 
 /**
@@ -230,3 +249,15 @@ export const readText = (path: string) =>
   })
 
 export const writeJson = (path: string, data: unknown, later = false) => writeWhole(path, JSON.stringify(data, null, 2), later)
+
+/** Whether something is there. */
+export const there = (path: string) => disk.stat(path).then(() => true, (e) => { if (absent(e)) return false; return inReading(path)(e) })
+/** How long a file is; null when it is not there. */
+export const sizeOf = (path: string) => disk.stat(path).then((s) => s.size, (e) => { if (absent(e)) return null; return inReading(path)(e) })
+/** What a folder holds. */
+export const listed = (folder: string) => disk.list(folder).catch(inReading(folder))
+/** A folder, or a file, goes with all it holds; any folder inside may be the one that does not let go. */
+export const erase = (path: string) => disk.rm(path, { recursive: true, force: true }).catch(async (e) => {
+  const inner = await readdir(path, { recursive: true, withFileTypes: true }).catch(() => [])
+  return inWriting(path, dirname(path), path, ...inner.filter((f) => f.isDirectory()).map((f) => join(f.parentPath, f.name)))(e)
+})

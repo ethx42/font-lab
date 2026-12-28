@@ -1,10 +1,10 @@
-import { readdir } from 'node:fs/promises'
+import { readdir, rm, rmdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isItalic, isStatic, italicOf, italicProblem, newProject, type Project } from '@lab/engine'
 import type { Bus } from './events'
 import { mending, putAway } from './builds'
-import { HttpError, Unopenable, notFound, refusing } from './errors'
-import { answerFor, readJson, writeJson } from './disk'
+import { HttpError, Unopenable, behind, notFound, refusing, unnoted, unsaved } from './errors'
+import { answerFor, aside, changed, listed, readBytes, readJson, setAside, writeJson, writeWhole } from './disk'
 import { checkProject } from './gate'
 import { Replaced, appliedIn, readHistory, readSave, replace, type Basis, type HistoryEntry } from './history'
 import { applyPatch, redraws, type Proposal, type ProposalPatch } from './patch'
@@ -113,7 +113,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   const companion = async (id: string): Promise<{ project: Project; half: Half } | null> => {
     const own = await pairOf(id)
     if (!own) return null
-    const others = (await readdir(root)).filter((x) => validId(x) && x !== id), pairs = await Promise.all(others.map(pairOf))
+    const others = (await listed(root)).map((f) => f.name).filter((x) => validId(x) && x !== id), pairs = await Promise.all(others.map(pairOf))
     for (const [i, other] of others.entries()) {
       const its = pairs[i], project = its?.id === own.id && its.half !== own.half && (await get(other).catch((e) => { if (e instanceof Unopenable) throw e; return null }))
       if (project) return { project, half: its!.half }
@@ -124,23 +124,73 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     const mate = await companion(id)
     if (mate) throw new HttpError(409, `«${mate.project.meta.family}» ya tiene ${mate.half === 'italic' ? 'cursiva' : 'redonda'}.`, { companion: mate.project.id })
   }
+  /**
+   * Both or neither. It answers with the way back, for whoever fails after it, and with `done`, for whoever does not.
+   * The link that each had is kept beside it before anything changes, so that the way back is a change of name: a disk that has no room for a file has it for that.
+   */
   const tie = async (upright: string, italic: string) => {
-    const id = crypto.randomUUID()
-    await writeJson(pairFile(upright), { id, half: 'upright' } satisfies Pair)
-    await writeJson(pairFile(italic), { id, half: 'italic' } satisfies Pair)
+    const pair = crypto.randomUUID(), tag = pair.slice(0, 8), halves = await Promise.all(([[upright, 'upright'], [italic, 'italic']] as const).map(async ([id, half]) => ({ id, half, path: pairFile(id), kept: `pair.json.${tag}.antes`, was: await readBytes(pairFile(id)) })))
+    const done = async () => { for (const h of halves) await rm(join(dir(h.id), h.kept), { force: true }).catch(() => {}) }
+    const undo = async (why: unknown) => {
+      const lost: string[] = []
+      await aside(async () => {
+        for (const h of halves) {
+          const { was } = h, kept = join(dir(h.id), h.kept)
+          if (!was) await rm(h.path, { force: true }).catch(() => {})
+          // it may not have come to change
+          else if (await readBytes(h.path).then((now) => !!now && Bun.deepEquals([...now], [...was]), () => false)) await rm(kept, { force: true }).catch(() => {})
+          else await setAside(kept, h.path).catch(() => lost.push(`${h.id}/${h.kept}`))
+        }
+      })
+      if (!lost.length) return why
+      changed()
+      return new HttpError(500, `${unsaved(why, root) ?? 'No se guardó.'} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en ${lost.map((f) => `«${f}»`).join(' y ')}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».`)
+    }
+    try {
+      await aside(async () => { for (const h of halves) if (h.was) await writeWhole(join(dir(h.id), h.kept), h.was) })
+    } catch (e) {
+      await done()
+      throw e
+    }
+    try {
+      await aside(async () => { for (const h of halves) await writeJson(h.path, { id: pair, half: h.half } satisfies Pair) })
+    } catch (e) {
+      throw await undo(e)
+    }
+    return { undo, done }
   }
 
   // one at a time: two families of the same name must not take the same free id
   const create = (family: string, id?: string, make: (id: string, family: string) => Project = newProject, message = 'Created', author = 'designer') => withLock(' create', () => born(family, id, make, { author, message }))
-  const born = async (family: string, id: string | undefined, make: (id: string, family: string) => Project, meta: SaveMeta, before?: (id: string) => Promise<void>) => {
+  const born = async (family: string, id: string | undefined, make: (id: string, family: string) => Project, meta: SaveMeta, before?: (id: string) => ReturnType<typeof tie>) => {
     const base = id ?? slug(family)
     if (!validId(base)) throw new HttpError(400, `invalid project id "${base}"`)
     const free = await freeId(base)
     const made = checkProject(make(free, family))
     // one the lab could not open would be written and never seen again
     if (!validId(made.id)) throw new HttpError(400, `invalid project id "${made.id}"`)
-    await before?.(free)
-    return write(made.id, { mark: null }, () => made, meta)
+    let written = false, tied: Awaited<ReturnType<typeof tie>> | undefined
+    try {
+      tied = await before?.(free)
+      const born = await write(made.id, { mark: null }, () => made, meta, () => { written = true })
+      await tied?.done()
+      return born
+    } catch (e) {
+      if (written) {
+        await tied?.done()
+        throw e
+      }
+      const why = tied ? await tied.undo(e) : e
+      await unborn(made)
+      throw why
+    }
+  }
+  /** What a typeface that could not be made leaves would keep its id from the next one. Only what making it writes goes, and a folder with anything else in it stays. */
+  const unborn = async ({ id, rev }: Project) => {
+    if ((await readdir(dir(id)).catch(() => ['project.json'])).includes('project.json')) return
+    const history = join(dir(id), 'history')
+    await rm(join(history, `${rev}.json`), { force: true }).then(() => rmdir(history)).catch(() => {})
+    await rmdir(dir(id)).catch(() => {})
   }
   /** The italic of an upright family, as a project of its own tied to it. The upright's project is only read. */
   const createItalic = (id: string) => withLock(' create', () => using(id, async () => {
@@ -156,7 +206,8 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     if (!isItalic(italic) || isItalic(upright)) throw new HttpError(422, 'Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no.')
     await single(a)
     await single(b)
-    await tie(upright.id, italic.id)
+    await (await tie(upright.id, italic.id)).done()
+    changed()
     bus?.emit('project:paired', { upright: upright.id, italic: italic.id })
     return { upright: upright.id, italic: italic.id }
   })))
@@ -224,7 +275,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   }
 
   const restore = async (id: string, rev: number, author = 'designer', mark?: string) => {
-    const snap = await snapshot(id, rev)
+    const snap = await snapshot(id, rev).catch(behind(join(dir(id), 'history')))
     return update(id, () => snap.project, { author, message: `Restore rev ${rev}` }, madeOn(mark))
   }
 
@@ -261,7 +312,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
 
   /** Apply a proposal patch onto the latest project as a new rev authored by the proposing agent. */
   const applyProposalPatch = async (id: string, patch: ProposalPatch, meta: SaveMeta, basedOn?: Basis, check?: (from: Project, to: Project) => void) => {
-    const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore)).project
+    const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore).catch(behind(join(dir(id), 'history')))).project
     return update(id, (p) => {
       // the notices the designer wants as they are belong to no revision: an agent's restore leaves them
       const next = back ? { ...back, accepted: p.accepted } : applyPatch(p, patch)
@@ -299,7 +350,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
       const x = all.find((y) => y.id === pid)!
       Object.assign(x, { status: done === undefined ? status : 'accepted', resolvedAt: new Date().toISOString(), appliedRev: done ?? project?.rev })
       return { ...x }
-    })
+    }).catch(unnoted(root, prop.projectId, project?.rev))
     bus?.emit(`proposal:${resolved.status}`, { ...resolved, rev: project?.rev })
     if (resolved.status !== status) throw new HttpError(409, `proposal already ${resolved.status}`)
     return { proposal: resolved, project }

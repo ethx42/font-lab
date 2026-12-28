@@ -1,3 +1,7 @@
+import { constants, existsSync } from 'node:fs'
+import { access, stat } from 'node:fs/promises'
+import { dirname, isAbsolute, join, relative, sep } from 'node:path'
+
 export class HttpError extends Error {
   constructor(public status: 400 | 403 | 404 | 409 | 415 | 422 | 500 | 503, message: string, public extra: Record<string, unknown> = {}) {
     super(message)
@@ -20,12 +24,70 @@ export class Unopenable extends HttpError {
   constructor(readonly trouble: Trouble, readonly title: string, readonly last?: unknown, /** 503: it may be read in a moment */ status: 422 | 503 = 422) { super(status, trouble.why, { trouble }) }
 }
 
-/** Why the disk did not take what was written in a typeface's folder, and the way out. Undefined for any other failure. The compiler tells the system's errors by their number. */
-export const diskCause = (e: unknown, id: string) => {
-  const code = (e as { code?: string }).code ?? { 1: 'EPERM', 13: 'EACCES', 28: 'ENOSPC', 30: 'EROFS' }[/\[Errno (\d+)\]/.exec(String(e))?.[1] ?? '']
-  return code === 'ENOSPC' ? 'el disco está lleno. Libera espacio y vuelve a intentarlo.'
-  : ['EACCES', 'EPERM', 'EROFS'].includes(code ?? '') ? `el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («${id}», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpeta y vuelve a intentarlo.`
-  : undefined
+/** What failed on the disk, said by the operation itself and never guessed from the code or the text: the lab was `writing` there (a file, a folder, another name, a removal) or `reading`. */
+type Refusal = { code?: string; writing?: string; reading?: string; /** what does not let the lab write, when it can be told */ shut?: { path: string; file: boolean } }
+const codeOf = (e: unknown) => (e as Refusal | null)?.code ?? ''
+const denied = (code: string) => ['EACCES', 'EPERM'].includes(code)
+/** The first of them that does not let the lab write; of one that is not there, the folder that would hold it. Windows tells it only of a file. */
+const shutOf = async (paths: string[]): Promise<Refusal['shut']> => {
+  for (let path of paths) {
+    let is = await stat(path).catch(() => null)
+    while (!is && dirname(path) !== path) is = await stat(path = dirname(path)).catch(() => null)
+    const file = !!is && !is.isDirectory()
+    if (is && await access(path, file ? constants.W_OK : constants.W_OK | constants.X_OK).then(() => false, (e) => denied(codeOf(e)))) return { path, file }
+  }
+}
+/** Says of a failure that it was in writing there, and which of the `suspects` refused. Not to be allowed is said the same way of a read, and that one is no save lost. */
+export const inWriting = (path: string, ...suspects: string[]) => async (e: unknown): Promise<never> => {
+  if (e instanceof Error && !('shut' in e) && !('reading' in e)) Object.assign(e, { writing: (e as Refusal).writing ?? path, shut: denied(codeOf(e)) ? await shutOf(suspects.length ? suspects : [path]) : undefined })
+  throw e
+}
+/** Says of a failure that it was in reading there. */
+export const inReading = (path: string) => (e: unknown): never => {
+  if (e instanceof Error && !('writing' in e) && !('reading' in e)) Object.assign(e, { reading: path })
+  throw e
+}
+
+const ofTypeface = (id: string) => `el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («${id}», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpeta y vuelve a intentarlo.`
+/** For what a change has to look at before it writes: when the folder is shut, it is one of writing there. Any other failure stays one of reading. */
+export const behind = (folder: string) => async (e: unknown): Promise<never> => {
+  const shut = denied(codeOf(e)) && await shutOf([folder])
+  throw shut ? Object.assign(e as Error, { writing: folder, shut }) : e
+}
+/**
+ * Why the disk did not take what was written, or did not let the lab read, and the way out: in the folder of the typeface `id`, or in `root`, the projects folder.
+ * Undefined for any other failure, and for one of permission outside the projects folder.
+ */
+export const diskCause = (e: unknown, root: string, id?: string) => {
+  const code = codeOf(e), { shut, writing, reading } = (e ?? {}) as Refusal, path = shut?.path ?? writing ?? reading
+  // as it is seen from the projects folder; '' is that folder. A release being made is a folder nobody sees
+  const name = path && relative(root, path).split(sep).join('/').replace(/\/build\.next.*/, ''), outside = !!name && (name.startsWith('..') || isAbsolute(name))
+  if (code === 'ENOSPC') return 'el disco está lleno. Libera espacio y vuelve a intentarlo.'
+  if (code === 'EDQUOT') return 'se acabó el espacio que tu usuario tiene asignado en el disco. Borra archivos tuyos o pide más espacio, y vuelve a intentarlo.'
+  if (outside) return
+  if (code === 'EROFS') return id === undefined ? 'el laboratorio no tiene permiso para escribir en la carpeta de proyectos: su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpeta a otro, y vuelve a intentarlo.'
+    : `el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («${id}», dentro de la carpeta de proyectos): su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpeta de proyectos a otro, y vuelve a intentarlo.`
+  if (!denied(code) || name === undefined) return
+  const place = name ? `«${name}», dentro de la carpeta de proyectos` : 'la carpeta de proyectos'
+  if (!writing) return `el laboratorio no pudo leer ${place}. Da permiso de lectura en ese lugar y vuelve a intentarlo.`
+  if (!shut) return `el sistema dice que el laboratorio no tiene permiso para escribir en ${place}, y no dice qué lo impide. Revisa los permisos de ese lugar y que ningún otro programa lo tenga abierto, y vuelve a intentarlo.`
+  return shut.file ? `el laboratorio no tiene permiso para cambiar el archivo «${name}», dentro de la carpeta de proyectos. Da permiso de escritura a ese archivo y vuelve a intentarlo.`
+  : !name ? 'el laboratorio no tiene permiso para escribir en la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.'
+  : /^[a-z0-9][^/]*$/.test(name) ? ofTypeface(name)
+  : `el laboratorio no tiene permiso para escribir en la carpeta «${name}», dentro de la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.`
+}
+
+/** What whoever asked for a change is told when the disk stopped it. Undefined for any other failure. `part`: something of what was asked had gone in before. `reads`: it asked for no change, so a read that is refused loses none. */
+export const unsaved = (e: unknown, root: string, part = false, reads = false) => {
+  const { writing, reading } = (e ?? {}) as Refusal
+  if (e instanceof HttpError || (reads && !writing)) return
+  const id = relative(root, writing ?? reading ?? root).split(sep)[0]!, cause = diskCause(e, root, /^[a-z0-9]/.test(id) && existsSync(join(root, id)) ? id : undefined)
+  return cause && (part ? `Se guardó solo una parte: ${cause} Antes de repetirlo, mira lo que ya quedó.` : `No se guardó: ${cause}`)
+}
+/** A proposal is in the document, and the disk did not take the note that says so. */
+export const unnoted = (root: string, id: string, rev?: number) => (e: unknown): never => {
+  const cause = rev === undefined ? undefined : diskCause(e, root, id)
+  throw cause ? new HttpError(500, `La propuesta se aplicó (revisión ${rev}), pero no se pudo anotar como aceptada: ${cause} No se aplicará dos veces.`) : e
 }
 
 export const notFound = (what: string) => new HttpError(404, `${what} not found`)

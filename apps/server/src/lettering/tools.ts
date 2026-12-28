@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { z } from 'zod'
 import { hash, mergeComposition, type Composition } from '@lab/lettering'
 import { inBuild } from '../builds'
-import { makeFolder } from '../disk'
+import { writeWhole } from '../disk'
 import { HttpError, badRequest } from '../errors'
 import { Replaced } from '../history'
 import type { Lab } from '../lab'
@@ -120,8 +120,7 @@ const impl: { [N in keyof typeof LETTERING_TOOL_SPECS]: (ctx: Ctx, input: Input<
     for (const format of formats as Format[]) {
       const { bytes } = await renderComposition(lab.store, c, { format, width })
       await inBuild(lab.store.dir(projectId), async (build) => {
-        await makeFolder(join(build, 'lettering'))
-        await Bun.write(join(build, 'lettering', `${name}.${format}`), bytes)
+        await writeWhole(join(build, 'lettering', `${name}.${format}`), bytes)
       })
       files.push({ format, bytes: bytes.length, url: `/files/${projectId}/build/lettering/${name}.${format}` })
     }
