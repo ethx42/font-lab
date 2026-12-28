@@ -1916,6 +1916,8 @@ test('a piece with an edit undone: «Deshacer» of an agent’s save puts back w
   await press()
   expect([worn(lt().comp), worn(piece), lt().dirty, worn(lt().saved), offers()]).toEqual([was, was, false, was, false])
   expect(saves().slice(sent).map((x) => worn(x.body.composition))).toEqual([was])
+  // the step back from what had been undone, by the name a person reads
+  expect(lt().past.map((e) => e.label)).toEqual(['Acabado', 'Pasos deshechos'])
   // the edit that had been undone, then what there was before it: the same piece both ways, and back
   expect(walk(['undo', 'undo', 'redo', 'redo'])).toEqual(['mina engrave', was, 'mina engrave', was])
   // and the agent's save is still there to do again
@@ -1934,7 +1936,7 @@ test('a piece with two steps undone: the same, and both are still reached', asyn
   await agentSaysOf('agente')
   await press()
   expect([worn(lt().comp), worn(piece)]).toEqual([was, was])
-  expect(walk(['undo', 'undo', 'undo', 'undo'])).toEqual(['mina engrave', 'dos engrave', 'mina engrave', was])
+  expect(walk(['undo', 'undo', 'undo'])).toEqual(['dos engrave', 'mina engrave', was])
 })
 
 test('a piece with nothing to redo: the agent’s save is one step, as before', async () => {
@@ -1960,5 +1962,22 @@ test('with a full history and something to redo, the steps stay at 200, the last
   expect(lt().past.length).toBe(200)
   await press()
   expect(lt().comp?.text).toBe('t198')
-  expect(walk(['undo', 'undo', 'undo', 'undo', 'undo']).map((w) => w.split(' ')[0])).toEqual(['t199', 't200', 't199', 't198', 't197'])
+  expect(walk(['undo', 'undo', 'undo', 'undo']).map((w) => w.split(' ')[0])).toEqual(['t200', 't199', 't198', 't197'])
+})
+
+test('with all 200 steps undone when someone else saves, the most advanced state is still reached, and the steps stay at 200', async () => {
+  await openPiece()
+  for (let i = 1; i <= 200; i++) text(`t${i}`)
+  for (let i = 0; i < 200; i++) lt().undo()
+  await saveLettering()
+  await settled()
+  expect([lt().comp?.text, lt().past.length, lt().future.length]).toEqual(['mina', 0, 200])
+  await agentSaysOf('agente')
+  expect(lt().past.length).toBe(200)
+  await press()
+  expect([lt().comp?.text, worn(piece).split(' ')[0]]).toEqual(['mina', 'mina'])
+  expect(walk(['undo', 'undo', 'undo']).map((w) => w.split(' ')[0])).toEqual(['t200', 't199', 't198'])
+  // to the end: the two oldest made room, for the step back and for theirs
+  while (lt().past.length) lt().undo()
+  expect(lt().comp?.text).toBe('t2')
 })
