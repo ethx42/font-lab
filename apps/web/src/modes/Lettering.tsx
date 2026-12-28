@@ -6,9 +6,10 @@ import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, acceptNoteId, createComposition, discardLeft, recoverLeft, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, seatOf, typing, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
+  acceptLetteringProposal, acceptNoteId, createComposition, discardLeft, recoverLeft, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, typing, useSeat, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
 } from '../lib/lettering'
 import { DraftField, type Reading } from '../components/DraftField'
+import { Seat } from '../components/Seat'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
 import { closeCriadero, openCriadero, useCriadero } from '../lib/criadero'
@@ -131,55 +132,58 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
         {list.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
         <option value="+">+ Nueva…</option>
       </select>
-      <DraftField
-        key={seatOf(projectId, comp.name)}
-        className="field"
-        style={{ width: 150 }}
-        value={comp.text}
-        read={(typed) => readText(typed, comp.text)}
-        gesture={PIECE_TEXT}
-        disabled={preview}
-        aria-label="Texto"
-      />
-      <select
-        className="field"
-        disabled={preview}
-        value={from ?? speciesValue(comp.source.kind)}
-        onChange={(e) => edit('Fuente de letras', (c) => mergeComposition(c, { source: e.target.value.startsWith(':') ? { kind: e.target.value.slice(1) } : { kind: 'font', project: e.target.value } }))}
-        aria-label="Fuente de letras"
-      >
-        {DRAWN_SPECIES.map((s) => <option key={s.id} value={speciesValue(s.id)}>{s.label}</option>)}
-        {projects.map((p) => <option key={p.id} value={p.id}>{p.family}</option>)}
-        {/* without an option of its own the select would show the first one, which the piece does not have */}
-        {from !== null && !projects.some((p) => p.id === from) && <option value={from}>{lack ? `${from} (no está en el laboratorio)` : from}</option>}
-      </select>
-      {comp.source.kind === 'font' && !preview && <button className="btn" disabled={!!lack} title={why ?? 'Abrir en Tipografía la fuente de estas letras'} onClick={() => comp.source.kind === 'font' && void openTypeface(comp.source.project)}>Ver tipografía</button>}
-      <div className="seg" role="group" aria-label="Acabado">
-        {finishes.map(([id, f]) => (
-          <button key={id} aria-pressed={comp.finish.kind === id} disabled={preview} onClick={() => edit(`Acabado ${f.label}`, (c) => ({ ...c, finish: enterFinish(c.finish, id) }))}>{f.label}</button>
-        ))}
-      </div>
-      <button
-        className="btn"
-        disabled={preview}
-        onClick={(e) => (typeof kind === 'string' || e.shiftKey || selected !== null ? edit('Nueva semilla', (c) => ({ ...c, seed: newSeed() })) : enter(kind))}
-        title={typeof kind === 'string' ? 'Nueva semilla global (R sin letra elegida)' : 'Camada: variantes de la pieza para elegir (R sin letra elegida) · ⇧clic, o con una letra elegida: una sola semilla nueva al azar (⇧R)'}
-      >
-        <Ic.Dice /> {comp.seed}
-      </button>
-      <button
-        className="btn"
-        disabled={preview || typeof kind === 'string'}
-        onClick={() => typeof kind !== 'string' && enter(kind)}
-        title={typeof kind === 'string' ? kind : 'Criadero: elige entre camadas de variantes y cría la siguiente, sin escribir números (C)'}
-      >
-        <Ic.Brood /> Criadero
-      </button>
-      {comp.source.kind !== 'font' && (
-        <button className="btn" disabled={preview || !!lack || typeof typeface === 'string'} onClick={() => setChecking(true)} title={why ?? (typeof typeface === 'string' ? typeface : 'Comprueba si estas letras pueden vivir como tipografía, y qué les falta')}>
-          Convertir en tipografía…
+      <Seat>
+        <DraftField
+          id="lt-text"
+          className="field"
+          style={{ width: 150 }}
+          value={comp.text}
+          read={(typed) => readText(typed, comp.text)}
+          gesture={PIECE_TEXT}
+          disabled={preview}
+          aria-label="Texto"
+        />
+        <select
+          id="lt-source"
+          className="field"
+          disabled={preview}
+          value={from ?? speciesValue(comp.source.kind)}
+          onChange={(e) => edit('Fuente de letras', (c) => mergeComposition(c, { source: e.target.value.startsWith(':') ? { kind: e.target.value.slice(1) } : { kind: 'font', project: e.target.value } }))}
+          aria-label="Fuente de letras"
+        >
+          {DRAWN_SPECIES.map((s) => <option key={s.id} value={speciesValue(s.id)}>{s.label}</option>)}
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.family}</option>)}
+          {/* without an option of its own the select would show the first one, which the piece does not have */}
+          {from !== null && !projects.some((p) => p.id === from) && <option value={from}>{lack ? `${from} (no está en el laboratorio)` : from}</option>}
+        </select>
+        {comp.source.kind === 'font' && !preview && <button className="btn" disabled={!!lack} title={why ?? 'Abrir en Tipografía la fuente de estas letras'} onClick={() => comp.source.kind === 'font' && void openTypeface(comp.source.project)}>Ver tipografía</button>}
+        <div className="seg" role="group" aria-label="Acabado">
+          {finishes.map(([id, f]) => (
+            <button key={id} aria-pressed={comp.finish.kind === id} disabled={preview} onClick={() => edit(`Acabado ${f.label}`, (c) => ({ ...c, finish: enterFinish(c.finish, id) }))}>{f.label}</button>
+          ))}
+        </div>
+        <button
+          className="btn"
+          disabled={preview}
+          onClick={(e) => (typeof kind === 'string' || e.shiftKey || selected !== null ? edit('Nueva semilla', (c) => ({ ...c, seed: newSeed() })) : enter(kind))}
+          title={typeof kind === 'string' ? 'Nueva semilla global (R sin letra elegida)' : 'Camada: variantes de la pieza para elegir (R sin letra elegida) · ⇧clic, o con una letra elegida: una sola semilla nueva al azar (⇧R)'}
+        >
+          <Ic.Dice /> {comp.seed}
         </button>
-      )}
+        <button
+          className="btn"
+          disabled={preview || typeof kind === 'string'}
+          onClick={() => typeof kind !== 'string' && enter(kind)}
+          title={typeof kind === 'string' ? kind : 'Criadero: elige entre camadas de variantes y cría la siguiente, sin escribir números (C)'}
+        >
+          <Ic.Brood /> Criadero
+        </button>
+        {comp.source.kind !== 'font' && (
+          <button className="btn" disabled={preview || !!lack || typeof typeface === 'string'} onClick={() => setChecking(true)} title={why ?? (typeof typeface === 'string' ? typeface : 'Comprueba si estas letras pueden vivir como tipografía, y qué les falta')}>
+            Convertir en tipografía…
+          </button>
+        )}
+      </Seat>
       {checking && <FitnessPanel comp={comp} onClose={() => setChecking(false)} />}
       <div style={{ flex: 1 }} />
       <span className="muted tnum" title="Composición + SVG en el navegador">{localMs !== undefined ? `${localMs} ms` : ''}</span>
@@ -263,6 +267,9 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   }
   // the message takes the drawing's place, and the release with it: what was dragged so far is one edit, as after a release
   useEffect(() => { if (lack) onUp() }, [lack?.id])
+  // a letter pressed and not moved yet holds nothing, and this one is of another piece
+  const seat = useSeat()
+  useEffect(onUp, [seat])
 
   const W = comp.canvas.width, H = comp.canvas.height
   return (

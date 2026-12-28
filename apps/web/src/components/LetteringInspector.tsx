@@ -1,4 +1,5 @@
 import { CanvasSchema, FINISH_RESET, FINISHES, FinishSchema, LayoutSchema, LIMITS, shownChars, speciesOf, type BaselinePath, type Composition, type LetterOverride, type LiquidCaption, type Section, type Slider, visible } from '@lab/lettering'
+import type { ComponentProps } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useStore } from '../lib/store'
 import { typing, useLettering } from '../lib/lettering'
@@ -8,6 +9,7 @@ import { useCriadero } from '../lib/criadero'
 import { DraftField } from './DraftField'
 import { Group } from './Inspector'
 import { ParamRow } from './ParamRow'
+import { Seat } from './Seat'
 import * as Ic from './Icons'
 
 const FINISH_DEFAULTS = FinishSchema.parse({})
@@ -73,6 +75,9 @@ const Proposals = () => {
   )
 }
 
+/** A group of what writes on the piece. It stays open or closed from one piece to another; what is inside does not. */
+const Knobs = ({ children, ...group }: ComponentProps<typeof Group>) => <Group {...group}><Seat>{children}</Seat></Group>
+
 const Controls = ({ comp }: { comp: Composition }) => {
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
@@ -102,7 +107,7 @@ const Controls = ({ comp }: { comp: Composition }) => {
   return (
     <>
       {selected !== null && selected < shownChars(comp).length && <LetterGroup comp={comp} i={selected} />}
-      {species.layout && <Group title="Trazado">
+      {species.layout && <Knobs title="Trazado">
         <div className="prow discrete">
           <span className="plabel">Línea base</span>
           <div className="seg" role="group" aria-label="Línea base" style={{ gridColumn: '2 / 4' }}>
@@ -131,8 +136,8 @@ const Controls = ({ comp }: { comp: Composition }) => {
             ))}
           </div>
         </div>
-      </Group>}
-      <Group title={section.title}>
+      </Knobs>}
+      <Knobs title={section.title}>
         {section.presets && (
           <div className="prow" style={{ gridTemplateColumns: '1fr' }}>
             <span className="plabel">Partir de</span>
@@ -151,8 +156,8 @@ const Controls = ({ comp }: { comp: Composition }) => {
         )}
         {section.sliders.map((k) => row(k, values[k.key] as number, defaults[k.key] as number, (c, v) => section.write(c, { [k.key]: k.step === 1 ? Math.round(v) : v }), section.key))}
         {section.caption && <Pie section={section} caption={section.caption.read(comp)} />}
-      </Group>
-      <Group title="Acabado">
+      </Knobs>
+      <Knobs title="Acabado">
         {row({ key: 'intensity', label: 'Intensidad', hint: 'Mono: nada. Grabado: más líneas. Plata: contraste y rayado de grafito. Cromo: brillo y bandas. Cromo líquido: más reflejo negro.', min: 0, max: 1, step: 0.01 }, comp.finish.intensity, FINISH_DEFAULTS.intensity, (c, v) => ({ ...c, finish: { ...c.finish, intensity: v } }), 'finish')}
         {row({ key: 'grain', label: 'Grano', hint: 'Aerógrafo (Plata, Cromo) o papel impreso (Cromo líquido).', min: 0, max: 1, step: 0.01 }, comp.finish.grain, FINISH_DEFAULTS.grain, (c, v) => ({ ...c, finish: { ...c.finish, grain: v } }), 'finish')}
         {/* a species that arrives already fused has its own Fusión */}
@@ -173,12 +178,12 @@ const Controls = ({ comp }: { comp: Composition }) => {
             <input id={`lt-${k}`} type="color" value={comp.finish[k]} onChange={(e) => edit(k === 'ink' ? 'Tinta' : 'Fondo', (c) => ({ ...c, finish: { ...c.finish, [k]: e.target.value } }), { transient: true })} onBlur={() => endGesture()} />
           </div>
         ))}
-      </Group>
-      <Group title="Lienzo" defaultOpen={false}>
+      </Knobs>
+      <Knobs title="Lienzo" defaultOpen={false}>
         {row({ key: 'width', label: 'Ancho', hint: 'px', min: LIMITS.minCanvas, max: LIMITS.canvas, step: 10 }, comp.canvas.width, CANVAS_DEFAULTS.width, (c, v) => ({ ...c, canvas: { ...c.canvas, width: Math.round(v) } }), 'canvas')}
         {row({ key: 'height', label: 'Alto', hint: 'px', min: LIMITS.minCanvas, max: LIMITS.canvas, step: 10 }, comp.canvas.height, CANVAS_DEFAULTS.height, (c, v) => ({ ...c, canvas: { ...c.canvas, height: Math.round(v) } }), 'canvas')}
         {row({ key: 'padding', label: 'Margen', hint: 'Fracción del lado corto.', min: 0, max: 0.4, step: 0.005 }, comp.canvas.padding, CANVAS_DEFAULTS.padding, (c, v) => ({ ...c, canvas: { ...c.canvas, padding: v } }), 'canvas')}
-      </Group>
+      </Knobs>
     </>
   )
 }
@@ -245,7 +250,7 @@ const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
     />
   )
   return (
-    <Group title={`Letra ${i + 1} · “${ch}”`}>
+    <Knobs title={`Letra ${i + 1} · “${ch}”`}>
       <div className="prow" style={{ gridTemplateColumns: '1fr auto auto' }}>
         <span className="plabel">Semilla {o.seed ?? 'global'}</span>
         <button className="btn sm" onClick={() => edit(`Otra semilla: letra ${i + 1}`, (c) => setLetter(c, i, { seed: Math.floor(Math.random() * 2 ** 30) }))} title="Otra semilla para esta letra (R)"><Ic.Dice /> Otra</button>
@@ -257,6 +262,6 @@ const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
       {knob('dy', 'Desplazar Y', -3, 3, 0.005, 0)}
       {species.letter.includes('grow') && knob('grow', 'Crecimiento', 0, 1, 0.01, comp.style.grow)}
       {species.letter.includes('web') && knob('web', 'Telaraña', 0, 1, 0.01, comp.style.web)}
-    </Group>
+    </Knobs>
   )
 }

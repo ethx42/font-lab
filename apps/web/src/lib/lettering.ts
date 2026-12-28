@@ -352,7 +352,8 @@ const sameContent = (a: Composition, b: Composition) => {
 /** Where a piece sits: the same through a change of name, so that the field being typed in stays; another for whatever is called so later. */
 const seats = new Map<string, string>()
 let moves = 0
-export const seatOf = (projectId: string, name: string) => seats.get(`${projectId}/${name}`) ?? `${projectId}/${name}`
+const seatOf = (projectId: string, name: string) => seats.get(`${projectId}/${name}`) ?? `${projectId}/${name}`
+export const useSeat = () => useLettering((s) => (s.projectId && s.comp ? seatOf(s.projectId, s.comp.name) : ''))
 const keepSeat = (projectId: string, was: string, now: string) => {
   seats.set(`${projectId}/${now}`, seatOf(projectId, was))
   seats.set(`${projectId}/${was}`, `${projectId}/${was}#${++moves}`)

@@ -753,6 +753,21 @@ test('a field with the keyboard and nothing typed keeps the keyboard when the ot
     expect([line(L().comp!), line(there.get('uno'))]).toEqual(['B-unox', 'A-uno'])
   }))
 
+test('a number box and the list of letter sources keep the keyboard too: what is typed next is not a shortcut', () =>
+  between(async ({ pick, land, by, screen }) => {
+    const ids = () => [...screen.all('INPUT'), ...screen.all('SELECT')].map((n) => n.attributes.id)
+    for (const id of ['lt-finish-intensity-value', 'lt-source']) {
+      expect(ids()).toContain(id)
+      const page = globalThis as unknown as { document?: object }, had = page.document, asked: string[] = []
+      page.document = { activeElement: { id }, getElementById: (of: string) => ({ focus: () => void asked.push(of) }) }
+      try {
+        await pick(L().comp!.name === 'uno' ? 'dos' : 'uno')
+        await land()
+      } finally { page.document = had }
+      expect(asked).toContain(id)
+    }
+  }))
+
 test('Escape after Ctrl+S goes back to what Ctrl+S saved, and undo to the word before', () =>
   withAgent(async (field, { sent }) => {
     await field.type('x')
