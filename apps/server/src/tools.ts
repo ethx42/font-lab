@@ -10,7 +10,7 @@ import { applyPatch, clampParams, draws, type GlyphEditPatch, type ProposalPatch
 import { parseLocation, type Location } from './preview'
 import { defaultText, missingIn, type RenderRow } from './render'
 import { letteringToolList, runLetteringTool } from './lettering/tools'
-import { isLetteringTool } from './lettering/specs'
+import { isLetteringTool, LETTERING_TOOL_SPECS } from './lettering/specs'
 import { letteringOf, type LetteringStore } from './lettering/store'
 import { TOOL_SPECS, type ToolInput, type ToolName, type ToolResult } from './specs'
 
@@ -65,7 +65,7 @@ export const specimen = async (lab: Lab, projectId: string, opts: SpecimenOpts) 
 /** Whether there is anything for the judge to compare. */
 const changesShapes = (patch: ProposalPatch) => patch.restore !== undefined || !!(patch.masters?.length || patch.glyphEdits || patch.kerning?.manual)
 
-/** Mutations become proposals (designer gate) unless the caller runs in auto mode; what draws, adds or takes away letters always does. */
+/** Mutations become proposals (designer gate) unless the call runs in auto mode (see runTool); what draws, adds or takes away letters always does. */
 const commit = async (ctx: ToolCtx, title: string, rationale: string, patch: ProposalPatch): Promise<ToolResult> => {
   const p = ctx.mode === 'auto' && !draws(patch) ? await ctx.lab.store.applyUndrawn(ctx.projectId, patch, { author: ctx.author, message: title }) : 'drawn'
   if (typeof p === 'object') {
@@ -398,12 +398,26 @@ const impl: Impl = {
 export const isTool = (name: string): name is ToolName => name in TOOL_SPECS
 
 /** Validate input against the shared spec and run the tool. Throws HttpError(400) on invalid input. */
-export const runTool = async (ctx: ToolCtx, name: string, input: unknown): Promise<ToolResult> => {
+const run = async (ctx: ToolCtx, name: string, input: unknown): Promise<ToolResult> => {
   if (isLetteringTool(name)) return runLetteringTool(ctx, name, input)
   if (!isTool(name)) throw badRequest(`unknown tool "${name}"`)
   const parsed = TOOL_SPECS[name].input.safeParse(input ?? {})
   if (!parsed.success) throw badRequest(`invalid input for ${name}: ${z.prettifyError(parsed.error)}`)
   return (impl[name] as (c: ToolCtx, i: unknown) => Promise<ToolResult>)(ctx, parsed.data)
+}
+
+/** Said before the answer of a call that asked for auto mode and left proposals instead. */
+const AUTO_OFF = 'Nothing was applied: auto mode is off in this lab, so each change is a proposal that waits for the designer. Only the designer turns it on, by setting FONTLAB_ALLOW_AUTO=1 for the server of the lab, the one that `bun run dev` starts; in the MCP config of an agent it does nothing. Drawings are proposals even then.'
+const leftProposals = (name: string, { data }: ToolResult) => {
+  const { proposalId, proposals } = (data ?? {}) as { proposalId?: string; proposals?: unknown[] }
+  return (isLetteringTool(name) ? LETTERING_TOOL_SPECS[name] : TOOL_SPECS[name as ToolName]).mutating && !!(proposalId || proposals?.length)
+}
+
+/** The one door to every tool, over HTTP, MCP and the agent of the app: without the opt-in of the server, auto mode proposes. */
+export const runTool = async (ctx: ToolCtx, name: string, input: unknown): Promise<ToolResult> => {
+  if (ctx.mode !== 'auto' || ctx.lab.allowAuto) return run(ctx, name, input)
+  const r = await run({ ...ctx, mode: 'propose' }, name, input)
+  return leftProposals(name, r) ? { ...r, text: `${AUTO_OFF}\n${r.text}` } : r
 }
 
 export const toolList = () => [

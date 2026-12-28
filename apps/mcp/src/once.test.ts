@@ -10,7 +10,7 @@ const open = async (url: string, env?: Record<string, string>) => {
   return own
 }
 beforeEach(async () => {
-  lab = await startLab()
+  lab = await startLab({ allowAuto: true })
   gate = startGate(lab.url)
   mcp = await open(gate.url)
 })
@@ -24,7 +24,7 @@ afterEach(async () => {
 const startAgain = async () => {
   gate.to = ''
   await lab.stop()
-  lab = await startLab({ root: lab.root })
+  lab = await startLab({ root: lab.root, allowAuto: true })
   gate.to = lab.url
 }
 const brief = (purpose: string) => ({ brief: { purpose }, rationale: 'test' })

@@ -18,7 +18,7 @@ const req = (path: string, init?: { method?: string; json?: unknown }) =>
 
 beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), 'fontlab-test-'))
-  lab = createLab({ root })
+  lab = createLab({ root, allowAuto: true })
   app = createApp(lab)
   await lab.store.create('Lab Sans', 'demo')
 })
