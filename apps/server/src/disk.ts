@@ -80,8 +80,9 @@ export const move = (from: string, to: string, again = false) => place([from, to
   // the folders around it have to let it go and take it in, and a folder that changes place has to let its own way up be changed
 }).catch(inWriting(from, dirname(from), dirname(to), ...(dirname(from) === dirname(to) ? [] : [from])))
 
-/** Waits for a file that another program holds, as long as `again` says so: 10, 20, 40 ms and on. Eight waits are 2.5 s in all; four, 150 ms. Up to `inside` of each is for `fn` to wait. */
-const patiently = async <T>(waits: 4 | 8, again: (e: unknown) => boolean, fn: (quiet: number) => Promise<T>, inside = 0): Promise<T> => {
+const aborted = (signal: AbortSignal) => new Promise<void>((r) => { if (signal.aborted) r(); else signal.addEventListener('abort', () => r(), { once: true }) })
+/** Waits for a file that another program holds, as long as `again` says so: 10, 20, 40 ms and on. Eight waits are 2.5 s in all; four, 150 ms. Up to `inside` of each is for `fn` to wait. It gives up when `until` is aborted. */
+const patiently = async <T>(waits: 4 | 8, again: (e: unknown) => boolean, fn: (quiet: number) => Promise<T>, inside = 0, until?: AbortSignal): Promise<T> => {
   for (let i = 0, quiet = 0; ; i++) {
     try {
       return await fn(quiet)
@@ -89,7 +90,8 @@ const patiently = async <T>(waits: 4 | 8, again: (e: unknown) => boolean, fn: (q
       if (!again(e) || i === waits) throw e
       const wait = 10 * 2 ** i
       quiet = Math.min(inside, wait)
-      await Bun.sleep(wait - quiet)
+      await (until ? Promise.race([Bun.sleep(wait - quiet), aborted(until)]) : Bun.sleep(wait - quiet))
+      if (until?.aborted) throw e
     }
   }
 }
@@ -271,11 +273,11 @@ const eraseEach = async (path: string): Promise<void> => {
  * so what did not go is looked for. If nothing refuses by itself it is asked once more: what is gone is no failure, and what was put in meanwhile goes too.
  * Links are not followed, with one limit: Bun gives no way to hold on to a folder, so one that another program changes for a link between looking at it and emptying it is emptied where the link leads.
  *
- * Windows takes away nothing that is open, be it by an antivirus, an indexer or a process that is ending, and says so with any of four codes. There it is tried again for 2.5 s, and then told, with the place that refused. Not when `patient` is false: nobody waits for that one, and there will be another time.
+ * Windows takes away nothing that is open, be it by an antivirus, an indexer or a process that is ending, and says so with any of four codes. There it is tried again for 2.5 s, and then told, with the place that refused. Not when `patient` is false, for what somebody waits for without needing it; and with a signal, until then.
  * The wait is this one because Bun has none: `rm` takes `maxRetries` and `retryDelay`, and neither 1.3.10 nor 1.5.0 looks at them (measured: EBUSY at once; oven-sh/bun#47879).
  */
-export const erase = (path: string, patient = true) => patiently(8, (e) => patient && process.platform === 'win32' && refuses(e), () => eraseOnce(path)).catch(inWriting(path, dirname(path), path))
-const refuses = (e: unknown) => ['EBUSY', 'EPERM', 'ENOTEMPTY', 'EACCES'].includes(code(e))
+export const erase = (path: string, patient: boolean | AbortSignal = true) => patiently(8, (e) => !!patient && process.platform === 'win32' && refuses(e), () => eraseOnce(path), 0, patient instanceof AbortSignal ? patient : undefined).catch(inWriting(path, dirname(path), path))
+export const refuses = (e: unknown) => ['EBUSY', 'EPERM', 'ENOTEMPTY', 'EACCES'].includes(code(e))
 const eraseOnce = (path: string) => disk.rm(path, { recursive: true, force: true }).catch(async (e) => {
   if (!refuses(e)) throw e
   await eraseEach(path)

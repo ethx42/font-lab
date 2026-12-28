@@ -129,16 +129,22 @@ export const trashOf = (root: string, under: <T>(what: string, run: Promise<T>) 
     for (const f of left) await eraseAll(join(bin, f), false).catch(() => {})
     sweeping = false
   }
-  /** For good. Out of the list in one step, so what cannot be erased whole is still there to restore; what an earlier try left behind goes too. */
+  /** On their way out now, each by whoever asked for it. */
+  const mine = new Set<string>()
+  /** For good. Out of the list in one step, so what cannot be erased whole is still there to restore; what an earlier try left behind goes too. The step needs the lock of the store, and what `rest` does, which may wait for what another program holds, does not. */
   const erase = async (entry: string) => {
     const e = await describe(entry)
     if (!e) throw notFound(`trash entry "${entry}"`)
     const going = `${entry}${GOING}`
     await move(join(bin, entry), join(bin, going))
-    const left = (await readdir(bin)).filter((f) => f !== going && f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length)))
-    await eraseAll(join(bin, going)).catch(() => {})
-    void under(TRASH, sweep(left))
-    return e
+    mine.add(going)
+    const rest = async () => {
+      await eraseAll(join(bin, going)).catch(() => {}).finally(() => mine.delete(going))
+      const left = (await readdir(bin).catch(() => [] as string[])).filter((f) => !mine.has(f) && f.endsWith(GOING) && readEntry(f.slice(0, -GOING.length)))
+      void under(TRASH, sweep(left))
+      return e
+    }
+    return { rest }
   }
   return { list, ids, put, take, erase }
 }
