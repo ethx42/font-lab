@@ -81,7 +81,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3392 rows: 2796 seen, 596 not seen, 0 of them without a reason.
+3393 rows: 2797 seen, 596 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -102,7 +102,7 @@ Data rules:
 | web | 1918 | 1788 | 130 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
-| server | 322 | 145 | 177 | 0 |
+| server | 323 | 146 | 177 | 0 |
 | pipeline | 26 | 21 | 5 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -122,7 +122,7 @@ Data rules:
 | Agent panel | 97 | 96 | 1 | 0 |
 | Glyph mode, drawing tools | 95 | 93 | 2 | 0 |
 | Command palette | 88 | 87 | 1 | 0 |
-| Drawing processes | 80 | 12 | 68 | 0 |
+| Drawing processes | 81 | 13 | 68 | 0 |
 | Breeding room | 78 | 74 | 4 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
 | Starting points | 74 | 53 | 21 | 0 |

@@ -222,6 +222,32 @@ describe('the lab goes on and its worker does not: no two of them write at once'
   }, 60_000)
 })
 
+describe('ended as on Windows, where only `taskkill` ends a tree and only from its root', () => {
+  const ended = async (does: string) => {
+    const file = await script(DEAF), p = Bun.spawn([process.execPath, '--no-env-file', join(import.meta.dir, 'ending.fixture.ts'), does, file, join(dir, 'started.pid')], { stdin: 'ignore', stdout: 'pipe', stderr: 'inherit' })
+    let out = ''
+    for await (const chunk of p.stdout.pipeThrough(new TextDecoderStream())) if ((out += chunk).includes('}\n')) break
+    const pids = await Promise.all(CHECKS.map(numberOf)), gone = pids.map(over)
+    p.kill(9)
+    await p.exited
+    for (const pid of pids) if (!over(pid)) process.kill(pid, 9)
+    measured(`taskkill that ${does}: ${out.trim()}`)
+    return { ...(JSON.parse(out) as { stopped: boolean; ms: number; still: number }), gone }
+  }
+  test.each(['fails', 'does not end'])('one that %s does not lose the tree, nor stop the lab', async (does) => {
+    const { stopped, still, gone } = await ended(does)
+    expect([stopped, gone]).toEqual([true, CHECKS.map(() => true)])
+    // it goes on answering: with `spawnSync` it stood still for as long as the other program took
+    expect(still).toBeLessThan(1_000)
+  }, 60_000)
+
+  test('with nothing that can end it, it does not say that it did', async () => {
+    const { stopped, still, gone } = await ended('fails, as the list does')
+    expect([stopped, gone]).toEqual([false, CHECKS.map(() => false)])
+    expect(still).toBeLessThan(1_000)
+  }, 60_000)
+})
+
 describe('a job that whoever asked for it ends', () => {
   test.each([['the checks', '', CHECKS], ['a font being sanitized', SANITIZER, ['worker', 'sanitizer']]])('%s: when it says so all of it is gone, and the next one is done', async (what, patch, names) => {
     const w = createWorker('detenido', { cmd: byUv(await script(patch)) }), order = new AbortController()

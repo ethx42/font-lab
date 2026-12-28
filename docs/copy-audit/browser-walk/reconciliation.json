@@ -38,8 +38,8 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3392,
-  "seen": 2796,
+  "rows": 3393,
+  "seen": 2797,
   "unseenBy": {
    "agent-only-path": 168,
    "needs-data": 124,
@@ -32800,6 +32800,21 @@
    "kind": "error",
    "seen": [
     "mcp:error"
+   ]
+  },
+  {
+   "key": "server:ending.ts:4ec93704",
+   "text": "[font-lab] taskkill ended with {code} after {Math} ms",
+   "at": "apps/server/src/ending.ts:88",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "log",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
    ]
   },
   {
