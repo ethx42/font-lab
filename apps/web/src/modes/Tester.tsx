@@ -8,7 +8,7 @@ import { fontKey } from '../lib/preview'
 import { useWarmFirst } from '../lib/warm'
 import { PARAGRAPHS, WATERFALL_SIZES, adhesion, spacingStrings, TESTER_PRESETS } from '../lib/texts'
 import { FontDefs, TextLine, Paragraph } from '../components/EngineText'
-import { NumberField } from '../components/DraftField'
+import { NumberField, type Of } from '../components/DraftField'
 import * as Ic from '../components/Icons'
 
 const SECTIONS: { id: TesterSection; label: string }[] = [
@@ -215,11 +215,13 @@ const Body = ({ font, css }: { font: FontView; css: boolean }) => {
   return <TextSection font={font} css={css} />
 }
 
-const Num = ({ label, value, min, max, top, step, onChange, suffix }: { label: string; value: number; min: number; max: number; /** where a typed number ends, if it does */ top?: number; step: number; onChange: (v: number) => void; suffix?: string }) => (
+/** The Tester's own values are one set for the lab, whatever typeface is on the page. The weight is not one of them: it is the typeface's view */
+const LOOK: Of = ['tester']
+const Num = ({ of, label, value, min, max, top, step, onChange, suffix }: { of: Of; label: string; value: number; min: number; max: number; /** where a typed number ends, if it does */ top?: number; step: number; onChange: (v: number) => void; suffix?: string }) => (
   <label className="ctl">
     {label}
     <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(+e.target.value)} aria-label={label} />
-    <NumberField of={['tester', label]} style={{ width: 48, height: 20 }} value={value} min={min} max={top} step={step} live onSet={onChange} aria-label={`${label} valor`} />
+    <NumberField of={of} style={{ width: 48, height: 20 }} value={value} min={min} max={top} step={step} live onSet={onChange} aria-label={`${label} valor`} />
     {suffix && <span className="muted">{suffix}</span>}
   </label>
 )
@@ -232,6 +234,8 @@ export const Tester = () => {
   const server = useStore((s) => s.server)
   const loc = useStore((s) => s.location)
   const live = useFont('cur')
+  // not from the deferred font, which is the one before for a moment
+  const typeface = useStore((s) => s.project.id)
   const font = useDeferredValue(live)
   const eff = useEffectiveRenderer()
   const dressed = useDressed(), snap = snapshots.find((s) => s.id === t.compare)
@@ -293,10 +297,10 @@ export const Tester = () => {
             </select>
           </>
         )}
-        {t.section !== 'ui' && <Num label="Tamaño" value={t.size} min={8} max={300} step={1} onChange={(v) => setTester({ size: v })} suffix="px" />}
-        {t.section !== 'ui' && t.section !== 'waterfall' && <Num label="Interlínea" value={t.lineHeight} min={0.8} max={2.4} step={0.05} onChange={(v) => setTester({ lineHeight: v })} />}
-        {axis && <Num label="Peso" value={Math.round(loc[axis.tag] ?? axis.default)} min={axis.min} max={axis.max} top={axis.max} step={1} onChange={(v) => setLocation({ [axis.tag]: v })} />}
-        {t.section !== 'ui' && <Num label="Tracking" value={t.tracking} min={-100} max={200} step={1} onChange={(v) => setTester({ tracking: v })} suffix="‰" />}
+        {t.section !== 'ui' && <Num of={LOOK} label="Tamaño" value={t.size} min={8} max={300} step={1} onChange={(v) => setTester({ size: v })} suffix="px" />}
+        {t.section !== 'ui' && t.section !== 'waterfall' && <Num of={LOOK} label="Interlínea" value={t.lineHeight} min={0.8} max={2.4} step={0.05} onChange={(v) => setTester({ lineHeight: v })} />}
+        {axis && <Num of={[typeface, axis.tag]} label="Peso" value={Math.round(loc[axis.tag] ?? axis.default)} min={axis.min} max={axis.max} top={axis.max} step={1} onChange={(v) => setLocation({ [axis.tag]: v })} />}
+        {t.section !== 'ui' && <Num of={LOOK} label="Tracking" value={t.tracking} min={-100} max={200} step={1} onChange={(v) => setTester({ tracking: v })} suffix="‰" />}
         <label className="ctl" title="Caracteres sin dibujar: caja punteada u omitidos (nunca con fuente de reserva)">
           <input type="checkbox" checked={t.missing === 'box'} onChange={(e) => setTester({ missing: e.target.checked ? 'box' : 'hide' })} /> Faltantes
         </label>

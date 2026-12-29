@@ -177,8 +177,9 @@ type NumberProps = Omit<InputHTMLAttributes<HTMLInputElement>, Own | 'min' | 'ma
 export const NumberField = ({ of, value, shown = String(value), min, max, live = false, onSet, step = 1, onStep, onHold, onDone, className, ...rest }: NumberProps) => {
   const { draft, drop, on } = useField({ of, value, shown, live, settles: true, read: (typed) => readNumber(typed, min, max), gesture: { send: onSet, hold: onHold, done: onDone } })
   const box = useRef<HTMLInputElement>(null)
-  // visited, and changed from outside or by an arrow: the next figure starts a number, as on arriving
-  useLayoutEffect(() => { if (!draft && box.current && box.current.ownerDocument?.activeElement === box.current) box.current.select() }, [shown])
+  // visited, and changed from outside, by an arrow or by what was half typed being dropped: the next figure starts a number, as on arriving. The drop leaves `shown` as it
+  // came in the render before, which still had the draft: that there is none counts too
+  useLayoutEffect(() => { if (!draft && box.current && box.current.ownerDocument?.activeElement === box.current) box.current.select() }, [shown, !draft])
   return (
     <input
       {...rest}
