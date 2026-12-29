@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 41292,
+    "literals": 41324,
     "text": 3806,
     "rows": 3764,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 19849,
+      "test-file": 19881,
       "type-position": 1053,
       "url/path": 213
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 15107,
+      "literals": 15139,
       "text": 1974,
       "rows": 1925,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 7047,
+        "test-file": 7079,
         "type-position": 318,
         "url/path": 47
       },
@@ -923,11 +923,11 @@
           }
         },
         "apps/web/src/lib/history.test.ts": {
-          "literals": 416,
+          "literals": 448,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 416
+            "test-file": 448
           }
         },
         "apps/web/src/lib/history.ts": {
@@ -5322,7 +5322,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 19849,
+      "count": 19881,
       "samples": [
         "node:fs",
         "{line}",
@@ -5393,7 +5393,7 @@
     },
     {
       "file": "apps/web/src/lib/store.ts",
-      "line": 234,
+      "line": 235,
       "col": 147,
       "code": "default language of the sample or the brief: lang 'es'"
     },

@@ -25385,7 +25385,7 @@
   {
    "key": "web:lib/store.ts:906deada",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/store.ts:200",
+   "at": "apps/web/src/lib/store.ts:201",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "generated-project-data",
@@ -25400,7 +25400,7 @@
   {
    "key": "web:lib/store.ts:c1c11e7c",
    "text": "Handgloves Hamburgefonstiv",
-   "at": "apps/web/src/lib/store.ts:234",
+   "at": "apps/web/src/lib/store.ts:235",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "sample-text",
@@ -25415,7 +25415,7 @@
   {
    "key": "web:lib/store.ts:eefe19f1",
    "text": "{refused}: {why}",
-   "at": "apps/web/src/lib/store.ts:260",
+   "at": "apps/web/src/lib/store.ts:261",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25426,7 +25426,7 @@
   {
    "key": "web:lib/store.ts:00de2288",
    "text": "No se hizo",
-   "at": "apps/web/src/lib/store.ts:260",
+   "at": "apps/web/src/lib/store.ts:261",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25438,7 +25438,7 @@
   {
    "key": "web:lib/store.ts:f08a0a34",
    "text": "No se hizo: {why}",
-   "at": "apps/web/src/lib/store.ts:269",
+   "at": "apps/web/src/lib/store.ts:270",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25449,7 +25449,7 @@
   {
    "key": "web:lib/store.ts:ae9ef189",
    "text": "Deshacer: {label}",
-   "at": "apps/web/src/lib/store.ts:281",
+   "at": "apps/web/src/lib/store.ts:282",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25461,7 +25461,7 @@
   {
    "key": "web:lib/store.ts:5adac45b",
    "text": "Rehacer: {label}",
-   "at": "apps/web/src/lib/store.ts:288",
+   "at": "apps/web/src/lib/store.ts:289",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25472,7 +25472,7 @@
   {
    "key": "web:lib/store.ts:187a048b",
    "text": "{label} va de {range} a {range2}: se queda en el extremo.",
-   "at": "apps/web/src/lib/store.ts:294",
+   "at": "apps/web/src/lib/store.ts:295",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25484,7 +25484,7 @@
   {
    "key": "web:lib/store.ts:ed8b9e35",
    "text": "todos los masters",
-   "at": "apps/web/src/lib/store.ts:296",
+   "at": "apps/web/src/lib/store.ts:297",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25498,7 +25498,7 @@
   {
    "key": "web:lib/store.ts:497137d0",
    "text": "{label} → {0} ({who})",
-   "at": "apps/web/src/lib/store.ts:297",
+   "at": "apps/web/src/lib/store.ts:298",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25510,7 +25510,7 @@
   {
    "key": "web:lib/store.ts:c9428f2d",
    "text": "Restablecer {label}",
-   "at": "apps/web/src/lib/store.ts:302",
+   "at": "apps/web/src/lib/store.ts:303",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25525,7 +25525,7 @@
   {
    "key": "web:lib/store.ts:fac82f09",
    "text": "Kerning {pair} {0}{Math}",
-   "at": "apps/web/src/lib/store.ts:312",
+   "at": "apps/web/src/lib/store.ts:313",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25540,7 +25540,7 @@
   {
    "key": "web:lib/store.ts:a979ef10",
    "text": "+",
-   "at": "apps/web/src/lib/store.ts:312",
+   "at": "apps/web/src/lib/store.ts:313",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25555,7 +25555,7 @@
   {
    "key": "web:lib/store.ts:c4b5e582",
    "text": "La instantánea dura lo que esta ventana: este navegador no pudo guardarla.",
-   "at": "apps/web/src/lib/store.ts:350",
+   "at": "apps/web/src/lib/store.ts:353",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25567,7 +25567,7 @@
   {
    "key": "web:lib/store.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/store.ts:350",
+   "at": "apps/web/src/lib/store.ts:353",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "button",
