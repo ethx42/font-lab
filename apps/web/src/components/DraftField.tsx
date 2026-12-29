@@ -117,13 +117,15 @@ type Own = 'value' | 'onChange' | 'onFocus' | 'onBlur' | 'onKeyDown' | 'defaultV
 type TextRules = { value: string; read?: Rules<string>['read']; gesture: Gesture<string>; live?: boolean }
 const asTyped = (typed: string): Reading<string> => ({ value: typed })
 
-/** A text with rules. Where it has something to say about what is typed, it says it once, under the field. */
-export const DraftField = ({ value, read = asTyped, gesture, live, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, Own> & TextRules) => {
+/** A text with rules. Where it has something to say about what is typed, it says it once, under the field.
+ * The wrapper stands where the field would, so what a caller says of the place the field takes (`style`) is the wrapper's, and the input fills it: a width left on the input
+ * holds it wider than a row with no room can give, over what comes next. A style of the text itself would need a way of its own to the input. */
+export const DraftField = ({ value, read = asTyped, gesture, live, style, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, Own> & TextRules) => {
   const { on, note } = useField({ value, shown: value, read, gesture, live }), noteId = useId(), said = useRef<HTMLSpanElement>(null), box = useRef<HTMLInputElement>(null), says = !!note
   // a note goes under its field, past the edge of what scrolls when the field is at it: a note nobody sees says nothing. Once as it appears, so whoever scrolls away from it is let
   useLayoutEffect(() => { if (says && said.current && box.current) showNote(said.current, box.current) }, [says])
   return (
-    <span className="draft">
+    <span className="draft" style={style}>
       <input {...rest} {...on} ref={box} aria-invalid={note ? true : undefined} aria-describedby={note ? noteId : undefined} />
       <span ref={said} id={noteId} role="status" className="draft-note">{note}</span>
     </span>
