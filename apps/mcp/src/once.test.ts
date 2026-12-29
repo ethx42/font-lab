@@ -34,10 +34,10 @@ const startAgain = async () => {
 const brief = (purpose: string) => ({ brief: { purpose }, rationale: 'test' })
 const proposals = async () => (await lab.store.proposals('demo')).length
 /** Waits for what can be seen. A test that ends before it is there says what it waited for. */
-const until = async (what: string, seen: () => boolean | Promise<boolean>) => {
+const until = async (what: string, seen: () => boolean) => {
   const { signal } = over, say = () => console.log(`[once] the test ended while it still waited for ${what}`)
   signal.addEventListener('abort', say)
-  while (!signal.aborted && !(await seen())) await Bun.sleep(10)
+  while (!signal.aborted && !seen()) await Bun.sleep(10)
   signal.removeEventListener('abort', say)
   signal.throwIfAborted()
 }
@@ -139,7 +139,7 @@ test('what was built before is given back only while the project is as it was th
     },
   })
   const own = await startMcp(`http://127.0.0.1:${fake.port}`)
-  /** A call given up once the lab has it. Then its work ends, unless it is left `atWork`. */
+  /** A call given up once the lab has it. It then waits for the lab to end the work, unless `atWork`. */
   const cancelled = async (atWork = false, name = 'run_qa', args: object = {}) => {
     const was = asked
     slow = true

@@ -113,7 +113,7 @@ export const startDoor = async (to: string, only: string) => {
 export type Fault = 'none' | 'cut' | 'half' | 'page' | 'error'
 /** `to` can change: a lab that started again has another port. While it is empty, nobody is there. */
 export const startGate = (to: string) => {
-  const gate = { to, /** called before an answer is cut */ onCut: () => {}, fault: 'none' as Fault, times: Infinity, delay: 0, /** a request waits this long before it reaches the lab, as on a slow machine */ late: 0, /** the paths the fault is for */ only: /(?:)/, /** what stands behind is a lab from before the keys */ old: false, /** requests received, but for the health of the lab */ sent: 0, /** of those, the ones whose answer of the lab is here, held back or not */ answered: 0, url: '', stop: () => server.stop(true) }
+  const gate = { to, /** called before an answer is cut */ onCut: () => {}, fault: 'none' as Fault, times: Infinity, delay: 0, /** a request waits this long before it reaches the lab, as on a slow machine */ late: 0, /** the paths the fault is for */ only: /(?:)/, /** what stands behind is a lab from before the keys */ old: false, /** requests received, but for the health of the lab */ sent: 0, /** of those, how many the lab has answered, whether the answer is held back or not */ answered: 0, url: '', stop: () => server.stop(true) }
   const server = Bun.listen<{ got: Buffer }>({
     hostname: '127.0.0.1', port: 0,
     socket: {
