@@ -159,7 +159,7 @@ const InstancePicker = ({ named, label }: { named?: string; label: string }) => 
   return (
     <select className="field" style={{ width: 104 }} value={named ?? ''} onChange={(e) => {
       const i = instances.find((x) => x.name === e.target.value)
-      if (i) useStore.getState().setLocation(i.location)
+      if (i) useStore.getState().setPlace(i.location)
     }} aria-label="Instancia">
       {!named && <option value="">{label}</option>}
       {instances.map((i) => (

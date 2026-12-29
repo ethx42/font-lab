@@ -190,6 +190,7 @@ export type State = {
   setTester: (partial: Partial<TesterState>) => void
   /** The person goes to a point of the axes. When the lab itself moves there, `set` is enough: that is no step of theirs. */
   setLocation: (at: Record<string, number>) => void
+  setPlace: (at: Record<string, number>) => void
   setMode: (m: Mode) => void
   stepGlyph: (dir: 1 | -1, names: string[]) => void
   toast: (t: Omit<Toast, 'id'>) => void
@@ -330,6 +331,8 @@ export const useStore = create<State>()((set, get) => ({
   set: (partial) => set(partial),
   setTester: (partial) => set((s) => lookedAt(s, partial)),
   setLocation: (at) => set((s) => goneTo(s, at)),
+  /** Goes to a place with a name, an instance's or a master's: an axis it leaves out goes to its default, where `setLocation` would leave it as it was. */
+  setPlace: (at) => set((s) => goneTo(s, Object.fromEntries(s.project.axes.map((a) => [a.tag, at[a.tag] ?? a.default])))),
   setMode: (mode) => set({ mode }),
   stepGlyph: (dir, names) => {
     const i = names.indexOf(get().glyph)

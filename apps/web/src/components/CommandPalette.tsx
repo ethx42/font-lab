@@ -75,7 +75,7 @@ export const CommandPalette = () => {
       { id: 'release', group: 'Producción', label: 'Generar release (TTF, WOFF2, CSS)', run: () => (s.setMode('release'), void runRelease()) },
       { id: 'target:all', group: 'ADN', label: 'Editar todos los masters a la vez', run: () => set({ target: 'all' }) },
       ...s.project.masters.map((m) => ({ id: `target:${m.id}`, group: 'ADN', label: `Editar master ${m.name}`, sub: `${Object.entries(m.location).map(([k, v]) => `${k} ${v}`).join(' ')}`, run: () => set({ target: m.id, location: { ...m.location } }) })),
-      ...s.project.instances.map((i) => ({ id: `inst:${i.name}`, group: 'Instancias', label: `Ver instancia ${i.name}`, sub: Object.entries(i.location).map(([k, v]) => `${k} ${v}`).join(' '), run: () => st().setLocation(i.location) })),
+      ...s.project.instances.map((i) => ({ id: `inst:${i.name}`, group: 'Instancias', label: `Ver instancia ${i.name}`, sub: Object.entries(i.location).map(([k, v]) => `${k} ${v}`).join(' '), run: () => st().setPlace(i.location) })),
       ...skinList().map((k) => ({ id: `skin:${k.id}`, group: 'Piel', label: s.project.skin?.id === k.id ? `Ajustar la piel ${k.label}` : `Vestir con ${k.label}…`, sub: k.static ? 'una fuente por peso' : 'con eje variable', run: () => openSkins(k.id) })),
       ...(s.project.skin ? [{ id: 'skin:off', group: 'Piel', label: 'Quitar la piel', sub: 'las letras quedan como las dibujaste', run: takeOff }] : []),
       ...(canReroll(s.project.skin) ? [{ id: 'skin:again', group: 'Piel', label: 'Otra versión de la piel', sub: 'otra tirada de lo que deja al azar', run: reroll }] : []),
