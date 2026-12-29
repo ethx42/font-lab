@@ -830,6 +830,15 @@ for (const location of [{ wght: 400 }, { wght: 400, GROW: 100 }] as Record<strin
       expect(picker(screen).prop('value')).toBe('Plain')
     }))
 
+// the bar of a typeface with one axis has its own reading of which instance the page is at
+for (const [who, instance, location] of [['the instance', {}, { wght: 400 }], ['the location', { wght: 400 }, {}]] as [string, Record<string, number>, Record<string, number>][])
+  test(`with one axis, the picker names the instance at the default when ${who} leaves the axis out`, () =>
+    onKeys(async (screen) => {
+      await act(async () => useStore.setState({ project: { ...S().project, instances: [{ name: 'Plain', location: instance, weightClass: 400 }] } }))
+      await act(async () => useStore.setState({ location }))
+      expect([S().project.axes.length, picker(screen).prop('value')]).toEqual([1, 'Plain'])
+    }))
+
 test('a letter is drawn on the master the page is at, though the location leaves an axis out', async () => {
   await twoAxes()
   await act(async () => useStore.setState({ project: { ...S().project, masters: S().project.masters.map((m) => ({ ...m, location: { ...m.location, GROW: 100 } })) }, location: { wght: 400 } }))
