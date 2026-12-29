@@ -46,7 +46,7 @@ type LState = {
   edit: (label: string, recipe: (c: Composition) => Composition, opts?: { transient?: boolean }) => void
   endGesture: (label?: string) => void
   /** Holds a step for a number half typed: none of it is in the piece. */
-  hold: (label: string) => void
+  hold: () => void
   /** the step held is for such a number, and nothing of it is in the piece: what others save of the piece is taken under it */
   drafting: boolean
   /** Give back the name of the step, when there was one. */
@@ -97,11 +97,11 @@ export const useLettering = create<LState>()((set, get) => ({
     if (next === cur) return
     set({ comp: next, past: [...get().past, { comp: cur, label }].slice(-200), future: [], dirty: true, lastLabel: label })
   },
-  hold: (label) => {
-    const s = get()
-    if (!s.comp) return
-    const start = s.gestureStart ?? s.comp
-    set({ gestureStart: start, comp: start, lastLabel: label, drafting: true })
+  hold: () => {
+    // what an arrow still down has changed is a step of its own, and ends here
+    if (midway(get())) get().endGesture()
+    const { comp } = get()
+    if (comp) set({ gestureStart: comp, drafting: true })
   },
   endGesture: (label) => {
     const s = get()
@@ -514,7 +514,7 @@ const endStepHeld = () => {
   const s = L.getState(), { gestureStart, lastLabel } = s
   s.endGesture()
   if (!gestureStart) return
-  if (onlyDrafted(s)) L.getState().hold(lastLabel)
+  if (onlyDrafted(s)) L.getState().hold()
   else L.getState().edit(lastLabel, (c) => c, { transient: true })
 }
 const send = async (): Promise<void> => (L.getState().dirty ? saveLettering() : void backAtSaved())
