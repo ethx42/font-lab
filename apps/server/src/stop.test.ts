@@ -91,7 +91,7 @@ const hanging = async (deaf = false) => {
 }
 
 describe('while the compiler works', () => {
-  test('its process, its files and its locks are gone when the stop answers, and the lab goes on', async () => {
+  test('its process and its locks are gone when the stop answers, its files right after, and the lab goes on', async () => {
     const batch = await hanging(), { call, ask, stop } = over(batch.worker)
     await lab.store.create('Colgada', 'colgada', oneWeight)
     for (const [i, [work, job, said]] of ([['release', 'build_release', /Se detuvo el release.*no se cambió ningún archivo/], ['qa', 'build_release', /Se detuvo el QA.*no hay resultado nuevo/], ['qa', 'qa', /El release que hizo antes de comprobarlo \(rev 0\) sí quedó/], ['release', 'metrics', /El release anterior \(rev 0\) sigue intacto/]] as const).entries()) {
@@ -369,6 +369,44 @@ describe('no wait for the disk keeps a stop from answering', () => {
       await Promise.all([gone, run])
       await lab.stop()
       expect(existsSync(dir)).toBe(false)
+    } finally { s.back() }
+  }, 30_000)
+
+  test('one that never ends keeps only its own typeface from being deleted: others are created and brought back', async () => {
+    const { lab, dir } = await own(), s = stuck('mkdir', (p) => p.includes('build.next'))
+    try {
+      const { entry } = await lab.store.create('Otra', 'otra', oneWeight).then(() => lab.store.remove('otra'))
+      const r = createReleaser(lab.store, compiler() as never), run = r.release('lenta', 'k').catch((e) => e)
+      await s.here
+      await r.stop('release', 'lenta', 'k')
+      const gone = lab.store.remove('lenta')
+      expect(await within(100, gone)).toBe(-1)
+      expect(await within(2000, Promise.all([lab.store.create('Nueva', 'nueva', oneWeight), lab.store.recover(entry)]))).not.toBe(-1)
+      expect(existsSync(join(dir, 'project.json'))).toBe(true)
+      s.go()
+      expect((await gone).id).toBe('lenta')
+      await run
+      expect(existsSync(dir)).toBe(false)
+    } finally { s.back() }
+  }, 30_000)
+
+  test.each([
+    ['its folder was made', 'mkdir', /\/lenta\/build\.next-[^/]*$/],
+    ['its styles were written', 'stat', /\/lenta\/build\.next-[^/]*\/fonts\.css$/],
+    ['its own file was written', 'stat', /\/lenta\/build\.next-[^/]*\/release\.json$/],
+  ] as [string, Call, RegExp][])('a typeface that another lab deletes while %s comes back under its own id, and no empty folder does', async (_, call, path) => {
+    const { lab, dir } = await own(), other = createLab({ root: join(dir, '..') }), s = stuck(call, (p) => path.test(p))
+    stops.push(other.stop)
+    try {
+      const r = createReleaser(lab.store, compiler() as never), run = r.release('lenta', 'k').catch((e) => e)
+      await s.here
+      expect((await r.stop('release', 'lenta', 'k')).stopped).toBe(true)
+      const { entry } = await other.store.remove('lenta')
+      s.go()
+      await run
+      await lab.stop()
+      expect(existsSync(dir)).toBe(false)
+      expect((await other.store.recover(entry)).id).toBe('lenta')
     } finally { s.back() }
   }, 30_000)
 

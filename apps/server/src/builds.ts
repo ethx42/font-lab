@@ -171,7 +171,7 @@ export const replaceBuild = <T extends { files: Files }>(dir: string, fill: (nex
   const mine = leave && { signal: leave.signal, later: (run: Promise<unknown>) => { left = run; leave.later(run) } }
   const goes = () => left.then(() => sweep(next, later)).catch(warn)
   try {
-    await soon(() => makeFolder(next), mine)
+    await soon(() => makeFolder(next, false), mine)
     const out = await fill(next, (call) => soon(call, mine))
     await whole(next, out.files, mine)
     await keep(next, mine)

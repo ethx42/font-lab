@@ -4529,7 +4529,7 @@
   {
    "key": "server:disk.ts:4a57e10b",
    "text": "[font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0}",
-   "at": "apps/server/src/disk.ts:201",
+   "at": "apps/server/src/disk.ts:203",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5582,7 +5582,7 @@
   {
    "key": "server:store.ts:d4ae3fbb",
    "text": "changes what is drawn",
-   "at": "apps/server/src/store.ts:345",
+   "at": "apps/server/src/store.ts:352",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5591,7 +5591,7 @@
   {
    "key": "server:store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:356",
+   "at": "apps/server/src/store.ts:363",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5600,7 +5600,7 @@
   {
    "key": "server:store.ts:1cdb66a3~1",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:372",
+   "at": "apps/server/src/store.ts:379",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33969,7 +33969,7 @@
   {
    "key": "server:store.ts:4eab06da~3",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:270",
+   "at": "apps/server/src/store.ts:277",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33980,7 +33980,7 @@
   {
    "key": "server:store.ts:ca10da2e",
    "text": "rev {rev} of \"{id}\"",
-   "at": "apps/server/src/store.ts:290",
+   "at": "apps/server/src/store.ts:297",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33995,7 +33995,7 @@
   {
    "key": "server:store.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/server/src/store.ts:294",
+   "at": "apps/server/src/store.ts:301",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34010,7 +34010,7 @@
   {
    "key": "server:store.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/store.ts:296",
+   "at": "apps/server/src/store.ts:303",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34021,7 +34021,7 @@
   {
    "key": "server:store.ts:4f11db2a",
    "text": "proposal \"{pid}\"",
-   "at": "apps/server/src/store.ts:326",
+   "at": "apps/server/src/store.ts:333",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34032,7 +34032,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:362",
+   "at": "apps/server/src/store.ts:369",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",

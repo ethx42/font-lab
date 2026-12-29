@@ -331,7 +331,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
       { name: 'specimen.html', data: specimenHtml(lead, ir, italic, leaning), kind: 'html' },
     ]
     for (const e of extra) {
-      await write(() => writeWhole(join(outDir, e.name), e.data, true))
+      await write(() => writeWhole(join(outDir, e.name), e.data, true, true))
       files.push({ name: e.name, bytes: Buffer.byteLength(e.data), kind: e.kind, url: fileUrl(p.id, e.name) })
     }
     const missing = p.blank || mate?.project.blank ? [...new Set([p, ...(mate ? [mate.project] : [])].flatMap((q) => (q.blank ? missingChars(q) : [])))] : []
@@ -340,7 +340,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
       ...(mate && { companion: { id: mate.project.id, family: mate.project.meta.family, rev: mate.project.rev, mark: markOf(mate.project), half: mate.half } }),
     }
     // where the files will be, not where they are being made
-    await write(() => writeJson(join(outDir, 'release.json'), { ...release, paths: raw.map((f) => join(store.dir(p.id), 'build', f.name)) }, true))
+    await write(() => writeJson(join(outDir, 'release.json'), { ...release, paths: raw.map((f) => join(store.dir(p.id), 'build', f.name)) }, true, true))
     return { release, files }
   }
 

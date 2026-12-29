@@ -238,7 +238,7 @@ Data rules:
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
 | [font-lab] release: {e} | apps/server/src/builds.ts:105 |
 | [font-lab] release: {e} | apps/server/src/builds.ts:189 |
-| [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:201 |
+| [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:203 |
 | [font-lab] history index: {0} | apps/server/src/history.ts:33 |
 | [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:160 |
 | [font-lab] no first typeface: {message} | apps/server/src/index.ts:17 |
@@ -1419,19 +1419,19 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| changes what is drawn | apps/server/src/store.ts:345 |
+| changes what is drawn | apps/server/src/store.ts:352 |
 
 #### not-reached: needs a proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:356 |
+| proposal already {status} | apps/server/src/store.ts:363 |
 
 #### needs-external-failure: rejecting a proposal that was applied when the lab stopped before noting it (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:372 |
+| proposal already {status} | apps/server/src/store.ts:379 |
 
 #### needs-external-failure: a folder another program holds open (Windows) (1)
 
