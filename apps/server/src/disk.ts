@@ -81,6 +81,8 @@ export const move = (from: string, to: string, again = false) => place([from, to
 }).catch(inWriting(from, dirname(from), dirname(to), ...(dirname(from) === dirname(to) ? [] : [from])))
 
 const aborted = (signal: AbortSignal) => new Promise<void>((r) => { if (signal.aborted) r(); else signal.addEventListener('abort', () => r(), { once: true }) })
+/** Some ms, or less if `until` is aborted. */
+export const pause = (ms: number, until?: AbortSignal) => (until ? Promise.race([Bun.sleep(ms), aborted(until)]) : Bun.sleep(ms))
 /** Waits for a file that another program holds, as long as `again` says so: 10, 20, 40 ms and on. Eight waits are 2.5 s in all; four, 150 ms. Up to `inside` of each is for `fn` to wait. It gives up when `until` is aborted. */
 const patiently = async <T>(waits: 4 | 8, again: (e: unknown) => boolean, fn: (quiet: number) => Promise<T>, inside = 0, until?: AbortSignal): Promise<T> => {
   for (let i = 0, quiet = 0; ; i++) {
@@ -90,7 +92,7 @@ const patiently = async <T>(waits: 4 | 8, again: (e: unknown) => boolean, fn: (q
       if (!again(e) || i === waits) throw e
       const wait = 10 * 2 ** i
       quiet = Math.min(inside, wait)
-      await (until ? Promise.race([Bun.sleep(wait - quiet), aborted(until)]) : Bun.sleep(wait - quiet))
+      await pause(wait - quiet, until)
       if (until?.aborted) throw e
     }
   }
