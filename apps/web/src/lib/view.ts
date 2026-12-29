@@ -24,9 +24,11 @@ export const lookedAt = ({ tester, views }: State, partial: Partial<TesterState>
 }
 /** The point of the axes the person goes to, with its step. */
 export const goneTo = ({ location, project, views }: State, at: Record<string, number>): Partial<State> => {
-  if (!changed(location, at)) return {}
-  const names = project.axes.filter((a) => a.tag in at && at[a.tag] !== location[a.tag]).map((a) => a.name)
-  return { location: { ...location, ...at }, views: stepped(views, names.join(', '), { location }, { location: { ...location, ...at } }) }
+  // where the person is: an axis the location leaves out is at its default, to compare and to come back to
+  const here = { ...Object.fromEntries(project.axes.map((a) => [a.tag, a.default])), ...location }
+  if (!changed(here, at)) return {}
+  const names = project.axes.filter((a) => a.tag in at && at[a.tag] !== here[a.tag]).map((a) => a.name)
+  return { location: { ...location, ...at }, views: stepped(views, names.join(', '), { location: here }, { location: { ...location, ...at } }) }
 }
 
 /** The visit is over. One that ended where it began leaves nothing to take back. */

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as RPE, type KeyboardEvent as RKE } from 'react'
 import type { Axis } from '@lab/engine'
+import { sameAt } from '../lib/letter'
 import { switchProject } from '../lib/lettering'
 import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
@@ -114,7 +115,7 @@ const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
     }
     raf.current = requestAnimationFrame(tick)
   }
-  const named = instances.find((i) => axes.every((a) => (i.location[a.tag] ?? a.default) === (loc[a.tag] ?? a.default)))
+  const named = instances.find((i) => sameAt(axes, i.location, loc))
   return (
     <div className="axis" data-multi={multi}>
       {multi && <span className="axis-tag code" title={axis.name}>{axis.tag}</span>}
@@ -175,7 +176,7 @@ const Axes = () => {
   const loc = useStore((s) => s.location)
   if (!axes.length) return null
   if (axes.length === 1) return <AxisScrubber axis={axes[0]} multi={false} />
-  const named = instances.find((i) => axes.every((a) => (i.location[a.tag] ?? a.default) === (loc[a.tag] ?? a.default)))
+  const named = instances.find((i) => sameAt(axes, i.location, loc))
   return (
     <>
       {axes.map((a) => <AxisScrubber key={a.tag} axis={a} multi />)}
