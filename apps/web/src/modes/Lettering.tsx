@@ -69,8 +69,8 @@ const Empty = () => {
       <p className="muted">Composiciones únicas (logotipos, títulos): cada letra es irrepetible y las conexiones se resuelven a medida. Las letras salen de cualquier fuente del laboratorio o del pincel orgánico.</p>
       {server !== 'online' && <p className="muted">{uncopied ? 'Sin servidor: la composición se renderiza aquí pero no se guarda.' : 'Sin servidor: la composición se renderiza aquí y se guarda en este navegador.'}</p>}
       <div className="row">
-        <DraftField of={['pieza nueva']} className="field" value={name} read={(typed) => ({ value: typed.toLowerCase() })} gesture={{ send: setName }} aria-label="Nombre de la composición" placeholder="nombre" />
-        <DraftField of={['pieza nueva']} className="field" value={text} read={fitting} gesture={{ send: setText }} aria-label="Texto" placeholder="texto" />
+        <DraftField of={[]} className="field" value={name} read={(typed) => ({ value: typed.toLowerCase() })} gesture={{ send: setName }} aria-label="Nombre de la composición" placeholder="nombre" />
+        <DraftField of={[]} className="field" value={text} read={fitting} gesture={{ send: setText }} aria-label="Texto" placeholder="texto" />
         <button className="btn primary" disabled={!valid || creating} title={readOnly ? 'Solo lectura: no se guarda' : undefined} onClick={() => void create()}><Ic.Plus /> Crear</button>
         {font && hasPiece && <button className="btn" disabled={creating} onClick={() => useLettering.setState({ composeWith: null })}>Cancelar</button>}
       </div>

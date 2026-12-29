@@ -84,11 +84,11 @@ const Controls = ({ comp }: { comp: Composition }) => {
   const endGesture = useLettering((s) => s.endGesture)
   const selected = useLettering((s) => s.selected)
   const seat = useSeat()
-  // `part`: what the slider is of, when the piece has another in its place under the same name: the knobs of a species, the finish it wears
-  const row = (k: Slider, value: number, base: number, apply: (c: Composition, v: number) => Composition, section: string, part = section) => (
+  // `wears`: what the slider is of besides its section, when the piece has another in its place under the same name: the knobs of a species, the finish it wears
+  const row = (k: Slider, value: number, base: number, apply: (c: Composition, v: number) => Composition, section: string, wears = '') => (
     <ParamRow
       key={k.key}
-      of={[seat, part]}
+      of={[seat, section, wears]}
       id={`lt-${section}-${k.key}`}
       label={k.label}
       hint={k.hint}
@@ -163,10 +163,10 @@ const Controls = ({ comp }: { comp: Composition }) => {
         {section.caption && <Pie section={section} caption={section.caption.read(comp)} />}
       </Knobs>
       <Knobs title="Acabado">
-        {row({ key: 'intensity', label: 'Intensidad', hint: 'Mono: nada. Grabado: más líneas. Plata: contraste y rayado de grafito. Cromo: brillo y bandas. Cromo líquido: más reflejo negro.', min: 0, max: 1, step: 0.01 }, comp.finish.intensity, FINISH_DEFAULTS.intensity, (c, v) => ({ ...c, finish: { ...c.finish, intensity: v } }), 'finish', `finish ${comp.finish.kind}`)}
-        {row({ key: 'grain', label: 'Grano', hint: 'Aerógrafo (Plata, Cromo) o papel impreso (Cromo líquido).', min: 0, max: 1, step: 0.01 }, comp.finish.grain, FINISH_DEFAULTS.grain, (c, v) => ({ ...c, finish: { ...c.finish, grain: v } }), 'finish', `finish ${comp.finish.kind}`)}
+        {row({ key: 'intensity', label: 'Intensidad', hint: 'Mono: nada. Grabado: más líneas. Plata: contraste y rayado de grafito. Cromo: brillo y bandas. Cromo líquido: más reflejo negro.', min: 0, max: 1, step: 0.01 }, comp.finish.intensity, FINISH_DEFAULTS.intensity, (c, v) => ({ ...c, finish: { ...c.finish, intensity: v } }), 'finish', comp.finish.kind)}
+        {row({ key: 'grain', label: 'Grano', hint: 'Aerógrafo (Plata, Cromo) o papel impreso (Cromo líquido).', min: 0, max: 1, step: 0.01 }, comp.finish.grain, FINISH_DEFAULTS.grain, (c, v) => ({ ...c, finish: { ...c.finish, grain: v } }), 'finish', comp.finish.kind)}
         {/* a species that arrives already fused has its own Fusión */}
-        {finish.sliders?.filter((k) => k.key !== 'fusion' || !species.fused).map((k) => row(k, (comp.finish[k.key as 'blacks'] ?? 0), FINISH_RESET[k.key as 'blacks']!, (c, v) => ({ ...c, finish: { ...c.finish, [k.key]: v } }), 'finish', `finish ${comp.finish.kind}`))}
+        {finish.sliders?.filter((k) => k.key !== 'fusion' || !species.fused).map((k) => row(k, (comp.finish[k.key as 'blacks'] ?? 0), FINISH_RESET[k.key as 'blacks']!, (c, v) => ({ ...c, finish: { ...c.finish, [k.key]: v } }), 'finish', comp.finish.kind))}
         {finish.choices?.map(({ key, label, hint, options }) => (
           <div key={key} className="prow discrete" title={hint}>
             <span className="plabel">{label}</span>
