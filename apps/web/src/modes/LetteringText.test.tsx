@@ -1549,6 +1549,19 @@ test('a field never spills out of its wrapper: no rule lets a wrapper be narrowe
   expect(rules.filter(([, , body]) => /(^|[\s;])(min-width|width|flex-basis)\s*:/.test(body)).map(([rule]) => rule)).toEqual([])
 })
 
+test('a width given to a field is the width of its wrapper, so a row with no room squeezes the pair: the bar’s «Texto»', () =>
+  typing(async (_, screen) => {
+    const box = screen.all('INPUT').find((n) => n.attributes['aria-label'] === 'Texto')!
+    const width = (n: Fake) => (n.style as { width?: string }).width
+    expect([width(box), width(box.parentElement!)]).toEqual([undefined, '150px'])
+  }))
+
+test('a style given to a field says what place it takes, so the wrapper has it and the input has none', () =>
+  onScreen(createElement(DraftField, { value: '', gesture: { send: () => {} }, style: { flex: 'none', marginTop: 4 } }), async (screen) => {
+    const [box] = screen.all('INPUT'), placed = (n: Fake) => { const { flex, marginTop } = n.style as { flex?: string; marginTop?: string }; return [flex, marginTop] }
+    expect([placed(box!), placed(box!.parentElement!)]).toEqual([[undefined, undefined], ['none', '4px']])
+  }))
+
 // an input method or a script can hand a field more than its `maxLength`: the field and the schema keep one limit, and one note says it
 for (const [how, typed, kept] of [['pasted', 'a'.repeat(55), 'a'.repeat(48)], ['composed', 'b'.repeat(49), 'b'.repeat(48)], ['pasted, ending in a character of two units', `${'c'.repeat(47)}😀`, 'c'.repeat(47)]] as const)
   test(`a line of «Pie» longer than a piece can hold, ${how}: the piece gets what fits, the field says so, and what is sent is taken`, () =>
