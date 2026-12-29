@@ -1794,7 +1794,7 @@ for (const [text, what] of [['nasxa', 'is another'], ['nas', 'is gone']] as cons
       await agent(text)
       expect(L().comp!.text).toBe(text)
       if (L().selected !== null) await field.blur()
-      expect([L().comp!.letters[3], L().gestureStart]).toEqual([undefined, null])
+      expect<unknown[]>([L().comp!.letters[3], L().gestureStart]).toEqual([undefined, null])
     }))
 
 for (const first of [true, false])
