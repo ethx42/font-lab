@@ -637,6 +637,84 @@ test('… and a drag left as Ctrl+S saved it shows what an agent saved meanwhile
     expect([L().comp!.text, L().conflict, L().past.length]).toEqual(['agente', null, 2])
   })))
 
+/** The bar and the inspector of the piece in the lab, and its number boxes. */
+const numbered = (run: (by: (name: string) => ReturnType<typeof fieldOf>, lab: Lab) => Promise<void>) =>
+  inLab((lab) => onScreen(createElement(Fragment, null, createElement(Lettering), createElement(LetteringInspector)), (screen) =>
+    run((name) => fieldOf(() => screen.all('INPUT').find((n) => n.attributes['aria-label'] === name)!), lab)))
+const held = () => [L().gestureStart, L().conflict]
+
+test('a number is for the letter it was typed for, whichever is chosen by the time the box is left, and so is the name of its step', () =>
+  numbered(async (by) => {
+    await act(async () => useLettering.setState({ selected: 0 }))
+    const field = by('Escala valor')
+    await field.focus()
+    await field.put('1.5')
+    // a letter is chosen as it is pressed, before the box hears that it was left
+    await act(async () => useLettering.setState({ selected: 3 }))
+    await field.blur()
+    expect([L().comp!.letters[0]?.scale, L().comp!.letters[3]?.scale, L().past.map((e) => e.label)]).toEqual([1.5, undefined, ['Escala: letra 1']])
+  }))
+
+test('the number of a piece typed again another way is no step, nothing to save, and what could be redone stays', () =>
+  numbered(async (by, { sent }) => {
+    const field = by('Tensión valor'), before = field.shown
+    await field.focus()
+    await field.put(`${before}0`)
+    await field.blur()
+    expect([L().past.length, L().dirty, sent.length, ...held()]).toEqual([0, false, 0, null, null])
+    await field.put('0.1')
+    await field.blur()
+    await act(async () => void L().undo())
+    await field.focus()
+    await field.put(`${field.shown}0`)
+    await field.blur()
+    await act(async () => void L().redo())
+    expect(field.shown).toBe('0.10')
+  }))
+
+test('a number of a letter half typed holds its piece: an agent’s save leaves the letter chosen, and the number is there on leaving', () =>
+  numbered(async (by, { agent }) => {
+    await act(async () => useLettering.setState({ selected: 0 }))
+    const field = by('Escala valor')
+    await field.focus()
+    await field.put('1.5')
+    await agent('nasqo')
+    expect([L().selected, field.shown]).toEqual([0, '1.5'])
+    await field.blur()
+    expect([L().comp!.letters[0]?.scale, field.shown]).toEqual([1.5, '1.50'])
+  }))
+
+test('a number half typed is nothing in the piece: an agent’s save of it is taken under it, and the number goes on top, with no question', () =>
+  numbered(async (by, { agent, lab }) => {
+    const field = by('Tensión valor')
+    await field.focus()
+    await field.put('0.1')
+    await agent('agente')
+    expect([L().comp!.text, field.shown]).toEqual(['agente', '0.1'])
+    await leaveAndSave(field)
+    expect([lab().text, lab().style.tension, L().comp!.text, ...held(), L().past.map((e) => e.label)]).toEqual(['agente', 0.1, 'agente', null, null, ['Cambio remoto (agente)', 'Tensión']])
+  }))
+
+test('… a number of a letter the agent’s save no longer has goes with the letter: nothing is sent, asked or held', () =>
+  numbered(async (by, { agent, lab, sent }) => {
+    await act(async () => useLettering.setState({ selected: 3 }))
+    const field = by('Escala valor')
+    await field.focus()
+    await field.put('1.5')
+    await agent('nas')
+    await act(async () => { await saveLettering(); await sleep(20) })
+    expect([L().selected, lab().text, lab().letters, sent.length, ...held(), L().past.map((e) => e.label)]).toEqual([null, 'nas', {}, 0, null, null, ['Cambio remoto (agente)']])
+  }))
+
+test('… and an arrow still held is in the piece: the agent’s save waits, as for a drag', () =>
+  numbered(async (by, { agent }) => {
+    const field = by('Tensión valor')
+    await field.focus()
+    await field.key('ArrowUp')
+    await agent('agente')
+    expect(L().comp!.text).toBe('nasqa')
+  }))
+
 /** Two pieces of the same typeface in a lab, «uno» open in the whole page. `pick` asks for the other in the list; `land` lets its read arrive. */
 type Two = { pick: (name: string) => Promise<void>; land: () => Promise<void>; there: Map<string, Composition>; sent: string[]; slowSave: () => () => void; screen: Fake; by: (id: string) => ReturnType<typeof fieldOf>; on: () => string | undefined }
 const between = async (run: (two: Two) => Promise<void>, kind: 'liquid' | 'organic' = 'liquid') => {

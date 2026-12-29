@@ -5,7 +5,7 @@ import { act, createElement, useState } from 'react'
 import { closeCriadero } from '../lib/criadero'
 import { useStore } from '../lib/store'
 import { type Fake, fieldOf, onScreen, toWindow, withActive } from '../lib/dom.fixture'
-import { setGrade, useDraw } from '../lib/drawing'
+import { select, setGrade, useDraw } from '../lib/drawing'
 import { ContextBar } from '../modes/glyph/Tools'
 import { Tester } from '../modes/Tester'
 import { Variations } from '../modes/Variations'
@@ -13,7 +13,8 @@ import { openAddGlyph, AddGlyph } from './AddGlyph'
 import { CommandPalette } from './CommandPalette'
 import { GlyphRail } from './GlyphRail'
 import { Inspector } from './Inspector'
-import { DrawnMargins } from './LetterFields'
+import { DrawnMargins, SelectionFields } from './LetterFields'
+import { NumberField } from './DraftField'
 import { ParamRow } from './ParamRow'
 import { TopBar } from './TopBar'
 import { useGlobalKeys } from '../App'
@@ -386,5 +387,53 @@ test('Enter leaves a number box, the box of the axis too, whether or not there i
     const margin = fieldOf(() => screen.all('LABEL').find((l) => l.textContent.startsWith('Izq.'))!.all('INPUT')[0])
     await margin.focus()
     expect(await entered(margin)).toBe(true)
+  })
+})
+
+test('the number a field has, typed again another way, is no step, and what could be redone stays', () =>
+  onScreen(createElement(Inspector), async (screen) => {
+    const field = named(screen, 'Altura de x valor')
+    const { past, project } = S()
+    await field.focus()
+    await field.put(`${field.shown}.0`)
+    await field.blur()
+    expect([S().past.map((e) => e.label), S().project === project]).toEqual([past.map((e) => e.label), true])
+    await field.put(String(+field.shown + 20))
+    await field.blur()
+    const changed = +field.shown
+    await act(async () => S().undo())
+    await field.put(`${field.shown}.0`)
+    await field.blur()
+    await act(async () => S().redo())
+    expect(+field.shown).toBe(changed)
+  }))
+
+test('a coordinate is for the point it was typed for', async () => {
+  useStore.setState({ mode: 'glyph' })
+  setGrade('contorno')
+  select(['0:0'])
+  await onScreen(createElement(SelectionFields), async (screen) => {
+    const x = fieldOf(() => screen.all('LABEL').find((l) => l.textContent.startsWith('X'))!.all('INPUT')[0]!), at = async (k: string) => (await act(async () => select([k])), +x.shown)
+    const [first, third] = [await at('0:0'), await at('0:3')]
+    await at('0:0')
+    await x.focus()
+    await x.put(String(first + 9))
+    // chosen by code, so no blur is heard first
+    await act(async () => select(['0:3']))
+    await x.blur()
+    expect([await at('0:3'), await at('0:0')]).toEqual([third, first + 9])
+  })
+})
+
+test('Enter in a number box of a form is the form’s: the box is not left by it', async () => {
+  const set: number[] = []
+  await onScreen(createElement(NumberField, { value: 1, onSet: (v: number) => void set.push(v), form: 'alta', 'aria-label': 'Cuántos' }), async (screen) => {
+    const field = named(screen, 'Cuántos')
+    await field.focus()
+    await field.put('5')
+    await field.key('Enter')
+    expect(set).toEqual([])
+    await field.blur()
+    expect(set).toEqual([5])
   })
 })
