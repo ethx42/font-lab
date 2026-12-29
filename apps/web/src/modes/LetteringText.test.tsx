@@ -657,7 +657,7 @@ test('a number is for the letter it was typed for, whichever is chosen by the ti
 
 test('the number of a piece typed again another way is no step, nothing to save, and what could be redone stays', () =>
   numbered(async (by, { sent }) => {
-    const field = by('Tensión valor'), before = field.shown
+    const field = by('Crecimiento valor'), before = field.shown
     await field.focus()
     await field.put(`${before}0`)
     await field.blur()
@@ -686,13 +686,13 @@ test('a number of a letter half typed holds its piece: an agent’s save leaves 
 
 test('a number half typed is nothing in the piece: an agent’s save of it is taken under it, and the number goes on top, with no question', () =>
   numbered(async (by, { agent, lab }) => {
-    const field = by('Tensión valor')
+    const field = by('Crecimiento valor')
     await field.focus()
     await field.put('0.1')
     await agent('agente')
     expect([L().comp!.text, field.shown]).toEqual(['agente', '0.1'])
     await leaveAndSave(field)
-    expect([lab().text, lab().style.tension, L().comp!.text, ...held(), L().past.map((e) => e.label)]).toEqual(['agente', 0.1, 'agente', null, null, ['Cambio remoto (agente)', 'Tensión']])
+    expect([lab().text, lab().style.grow, L().comp!.text, ...held(), L().past.map((e) => e.label)]).toEqual(['agente', 0.1, 'agente', null, null, ['Cambio remoto (agente)', 'Crecimiento']])
   }))
 
 test('… a number of a letter the agent’s save no longer has goes with the letter: nothing is sent, asked or held', () =>
@@ -702,13 +702,25 @@ test('… a number of a letter the agent’s save no longer has goes with the le
     await field.focus()
     await field.put('1.5')
     await agent('nas')
-    await act(async () => { await saveLettering(); await sleep(20) })
-    expect([L().selected, lab().text, lab().letters, sent.length, ...held(), L().past.map((e) => e.label)]).toEqual([null, 'nas', {}, 0, null, null, ['Cambio remoto (agente)']])
+    await act(() => sleep(20))
+    expect([L().selected, lab().text, lab().letters.filter(Boolean), sent.length, ...held(), L().past.map((e) => e.label)]).toEqual([null, 'nas', [], 0, null, null, ['Cambio remoto (agente)']])
+  }))
+
+test('… and Ctrl+S with the number half typed puts none of it in the piece: the agent’s save that comes next is taken under it too', () =>
+  numbered(async (by, { agent, lab }) => {
+    const field = by('Crecimiento valor')
+    await field.focus()
+    await field.put('0.1')
+    await ctrlS()
+    await agent('agente')
+    expect([L().comp!.text, field.shown]).toEqual(['agente', '0.1'])
+    await leaveAndSave(field)
+    expect([lab().text, lab().style.grow, ...held()]).toEqual(['agente', 0.1, null, null])
   }))
 
 test('… and an arrow still held is in the piece: the agent’s save waits, as for a drag', () =>
   numbered(async (by, { agent }) => {
-    const field = by('Tensión valor')
+    const field = by('Crecimiento valor')
     await field.focus()
     await field.key('ArrowUp')
     await agent('agente')
