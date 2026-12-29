@@ -26,14 +26,19 @@ type Rules<T> = {
   /** leaving the field settles something */
   settles?: boolean
 }
-/** `from`: the value before the typing. `sent`: the document has what is typed. `moved`: it had some of it. `away`: the person is in another window. */
-type Draft<T> = { text: string; from: T; sent?: boolean; moved?: boolean; composing?: boolean; away?: boolean }
+/** `from`: the value before the typing. `send`: where the typing began, and where a value given on leaving goes. `sent`: the document has what is typed. `moved`: it had some of it. `away`: the person is in another window. */
+type Draft<T> = { text: string; from: T; send: (value: T) => void; sent?: boolean; moved?: boolean; composing?: boolean; away?: boolean }
 
 /** A key that belongs to an accent or a syllable being composed; 229 is how Safari marks the last one. */
 export const composes = (e: KeyboardEvent) => e.nativeEvent.isComposing || e.keyCode === 229
 
+/** One comparison for what a field given on leaving may hold: numbers, to what the arithmetic of a step leaves, and texts */
+const same = <T,>(a: T, b: T) => (typeof a === 'number' ? Math.abs(a - (b as number)) <= 1e-12 : a === b)
+
 /** The one way a field with rules is typed in. What is typed is the field's until it is left: nobody rewrites it, neither the document's rules nor a change from outside,
- * and the document only gets values it can hold, always whole. A change from outside goes to the document, and shows when the field is left. */
+ * and the document only gets values it can hold, always whole. A change from outside goes to the document, and shows when the field is left.
+ * Where the document gets the value on leaving, the value is for what it was typed for, though the field shows another by then (a letter is chosen as it is pressed,
+ * before the field hears it was left); and one that is both the value before the typing and the value now changes nothing, so it is not sent: it would be a step, and wipe what could be redone */
 const useField = <T,>({ value, shown, read, gesture, live = true, settles = !live || !!gesture.done }: Rules<T>) => {
   const [draft, setDraft] = useState<Draft<T> | null>(null)
   // the blur that a key causes comes before the next render
@@ -48,19 +53,20 @@ const useField = <T,>({ value, shown, read, gesture, live = true, settles = !liv
   useEffect(() => () => { if (held.current) now.current.done?.() }, [])
 
   const settle = (text: string) => {
-    const d = held.current, from = d ? d.from : value, v = live ? read(text).value : undefined
+    const d = held.current, from = d ? d.from : value, send = d ? d.send : gesture.send, v = live ? read(text).value : undefined
     let moved = !!d?.moved
     if (v !== undefined) (gesture.send(v), (moved = true))
     else if (live) (back(d), (moved = false))
     if (!live) gesture.hold?.()
-    put({ text, from, sent: v !== undefined, moved })
+    put({ text, from, send, sent: v !== undefined, moved })
   }
   const back = (d: Draft<T> | null) => (gesture.hold ? gesture.hold() : d?.moved && gesture.send(d.from))
   const leave = (d: Draft<T>, away: boolean) => {
     if (d.sent || d.composing || d.text === shown) return d.sent
     const r = read(d.text), v = r.value ?? (away ? undefined : r.near)
-    if (v !== undefined) gesture.send(v)
-    return v !== undefined
+    if (v === undefined || (!live && same(v, value) && same(v, d.from))) return d.sent
+    ;(live ? gesture : d).send(v)
+    return true
   }
   return {
     draft,
@@ -76,7 +82,7 @@ const useField = <T,>({ value, shown, read, gesture, live = true, settles = !liv
         // the browser's undo, past what was typed in another field: what was left here is a step of the lab's, not letters
         if (!inside.current && native.inputType?.startsWith('history')) return
         // an accent or a syllable still being composed is nobody's text yet
-        if (native.isComposing) put({ from: value, ...held.current, text, sent: false, composing: true })
+        if (native.isComposing) put({ from: value, send: gesture.send, ...held.current, text, sent: false, composing: true })
         else settle(text)
         // changed with nobody in it: no blur will follow
         if (box.ownerDocument && box.ownerDocument.activeElement !== box) (put(null), gesture.done?.())

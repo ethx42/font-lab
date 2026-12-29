@@ -79,6 +79,7 @@ const Proposals = () => {
 const Knobs = ({ children, ...group }: ComponentProps<typeof Group>) => <Group {...group}><Seat>{children}</Seat></Group>
 
 const Controls = ({ comp }: { comp: Composition }) => {
+  const hold = useLettering((s) => s.hold)
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
   const selected = useLettering((s) => s.selected)
@@ -96,7 +97,7 @@ const Controls = ({ comp }: { comp: Composition }) => {
       modified={Math.abs(value - base) > 1e-9}
       onChange={(v, transient) => edit(k.label, (c) => apply(c, clamp(v, k.min, k.max)), { transient })}
       onCommit={() => endGesture(k.label)}
-      onHold={() => edit(k.label, (c) => c, { transient: true })}
+      onHold={() => hold(k.label)}
       onReset={() => edit(`Restablecer ${k.label}`, (c) => apply(c, base))}
       resetTitle="Valor por defecto"
     />
@@ -232,6 +233,7 @@ const Pie = ({ section, caption }: { section: Section; caption: LiquidCaption | 
 }
 
 const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
+  const hold = useLettering((s) => s.hold)
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
   const o: LetterOverride = comp.letters[i] ?? {}
@@ -251,7 +253,7 @@ const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
         modified={o[key] !== undefined && o[key] !== def}
         onChange={(v, transient) => edit(said, (c) => setLetter(c, i, { [key]: clamp(v, min, max) }), { transient })}
         onCommit={() => endGesture()}
-        onHold={() => edit(said, (c) => c, { transient: true })}
+        onHold={() => hold(said)}
         onReset={() => edit(`Restablecer ${label}`, (c) => setLetter(c, i, { [key]: undefined }))}
       />
     )
