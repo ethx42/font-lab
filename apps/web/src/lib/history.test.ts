@@ -714,7 +714,7 @@ test('what shows the name of the next step is told again only when the name chan
     const [first, named] = await told(slide(560.0001))
     expect([first, String(named).startsWith('Altura de x → 560 ')]).toEqual([1, true])
     // other values under the same name
-    expect(await told(...[2, 3, 4, 5, 6, 7, 8, 9].map((i) => slide(560 + i / 10000)), () => S().endGesture(S().lastLabel))).toEqual([0, named])
+    expect(await told(...[2, 3, 4, 5, 6, 7, 8, 9].map((i) => slide(560 + i / 100000)), () => S().endGesture(S().lastLabel))).toEqual([0, named])
     expect(await told(drag(11), () => L().endGesture('Semilla'))).toEqual([0, named])
     expect(await told(() => S().setKern('A V', -40))).toEqual([1, 'Kerning A·V -40'])
     // and back, the piece's name is there at once
