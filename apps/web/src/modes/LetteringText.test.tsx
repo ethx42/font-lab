@@ -8,7 +8,7 @@ import { StatusBar } from '../components/Chrome'
 import { CommandPalette } from '../components/CommandPalette'
 import { LetteringInspector } from '../components/LetteringInspector'
 import { api, ApiError } from '../lib/api'
-import { ACCEPT_HOLD, backUpPiece, createComposition, leavePiece, loadLettering, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
+import { ACCEPT_HOLD, backUpPiece, choosePiece, createComposition, leavePiece, loadLettering, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
 import { advanceLitter, litterOf, openCriadero, pick, saveCriadero, useCriadero } from '../lib/criadero'
 import { letteringKind } from '../lib/criadero-lettering'
 import { disk } from '../lib/copies'
@@ -1703,3 +1703,56 @@ for (const [how, typed, kept] of [['pasted', 'a'.repeat(55), 'a'.repeat(48)], ['
         expect([field.shown, lab().liquid!.caption!.lines[0], refused.length, L().dirty, L().error]).toEqual([kept, kept, 0, false, null])
       })
     }))
+
+test('… and an edit made just before is saved while the number waits: the agent’s save that comes next asks nothing', () =>
+  numbered(async (by, { agent, lab }) => {
+    const stop = startLetteringAutosave()
+    await act(async () => L().edit('Semilla', (c) => ({ ...c, seed: c.seed + 1 })))
+    const field = by('Crecimiento valor'), { seed } = L().comp!
+    await field.focus()
+    await field.put('0.1')
+    await act(() => sleep(1000))
+    expect([lab().seed, L().dirty]).toEqual([seed, false])
+    await agent('agente')
+    await leaveAndSave(field)
+    expect([lab().text, lab().seed, lab().style.grow, ...held()]).toEqual(['agente', seed, 0.1, null, null])
+    stop()
+  }))
+
+test('a text emptied after a number was typed still makes the agent’s save wait', () =>
+  numbered(async (by, { agent }) => {
+    const number = by('Crecimiento valor'), text = by('Texto')
+    await number.focus()
+    await number.put('0.1')
+    await leaveAndSave(number)
+    await text.focus()
+    await text.put('')
+    await agent('agente')
+    expect(L().comp!.text).toBe('nasqa')
+  }))
+
+test('a number typed for a letter is sent to it also when the letter pressed next has that very number', () =>
+  numbered(async (by) => {
+    await act(async () => L().edit('Escala', (c) => ({ ...c, letters: [{}, {}, {}, { scale: 1.5 }] })))
+    await act(async () => useLettering.setState({ selected: 0 }))
+    const field = by('Escala valor')
+    await field.focus()
+    await field.put('1.5')
+    await act(async () => useLettering.setState({ selected: 3 }))
+    await field.blur()
+    expect(L().comp!.letters[0]?.scale).toBe(1.5)
+  }))
+
+// by hand the box is left before another piece is chosen: it is a choice already being read that the number holds back
+test('an agent saves under a number half typed while another piece is on its way: the number still holds its piece', () =>
+  numbered(async (by, { agent }) => {
+    const field = by('Crecimiento valor'), { get } = api.lettering, read = Promise.withResolvers<void>()
+    api.lettering.get = async (...args) => (args[1] === 'otra' ? (await read.promise, { ...newComposition('otra', 'mar'), rev: 9 }) : get(...args))
+    const opening = choosePiece('otra')
+    await act(() => sleep(5))
+    await field.focus()
+    await field.put('0.1')
+    await agent('agente')
+    await act(async () => (read.resolve(), await opening))
+    expect([L().comp!.name, L().comp!.text, field.shown]).toEqual(['rotulo', 'agente', '0.1'])
+  }))
