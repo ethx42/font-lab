@@ -17,7 +17,7 @@ export const markIn = (said: unknown) => {
 export const withBasis = <M extends string | null | undefined, T>(basedOn: M, run: (mark: M) => Promise<T>): Promise<T> =>
   run(basedOn).catch((e) => {
     if (!(e instanceof Replaced) || basedOn !== undefined) throw e
-    throw new Replaced(e.status, `${e.message} Esta petición no dijo sobre cuál se hizo: al repetirla, manda en basedOn la marca del documento que leíste, que viene en la cabecera ${MARK} de esa lectura.`, e.extra)
+    throw new Replaced(409, `${e.message} Esta petición no dijo sobre cuál se hizo: al repetirla, manda en basedOn la marca del documento que leíste, que viene en la cabecera ${MARK} de esa lectura.`, e.extra)
   })
 /** The answer, with the mark of the document in it. */
 export const withMark = (c: Context, answer: object, document: unknown) => c.json(answer, 200, document ? { [MARK]: markOf(document) } : {})

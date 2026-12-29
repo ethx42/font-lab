@@ -111,6 +111,8 @@ const OWN: Rule[] = [
   [/^var:KEYS/, text('label'), /AgentPanel\.tsx$/],
   [/^call:createWorker#0/, text('error'), /^apps\/server/],
   [/^call:contoursIn#1/, text('error')],
+  // the code of a failure, for programs
+  [/^new:HttpError#2/, skip('identifier'), /^apps\/server/, /^[a-z-]+$/],
   // why a document cannot be opened, sentence by sentence
   [/^prop:family\b/, text('label'), /server\/src\/app\.ts$/, / \(/],
   [/^prop:why\b|^new:Foreign#1|^returned < (var:(pastOf|leftOf|inItsPlace|foreign|shut|shown)|prop:subject)/, text('error'), /server\/src\/repair\.ts$/],
@@ -224,7 +226,7 @@ const SINKS: Rule[] = [
   [/call:(toast|undoable|refused|offerCopy)#\d/, text('toast'), /^apps\/web/],
   [/^call:(copyText|tooMany|readOnlyBlocked)#\d/, text('toast'), /^apps\/web/],
   [/^call:move#1/, text('toast'), /^apps\/web/],
-  [/^call:(edit|change|endGesture|addPaths|store|stash|run|undo)#0|^call:(adopt|setK|replaceProject|replacePiece|asSnapshot)#1|^call:(setGlyphEdit|put)#2|^prop:lastLabel|^call:putProject#1/, text('history-message'), /^apps\/web/],
+  [/^call:(edit|typing|change|endGesture|addPaths|store|stash|run|undo)#0|^call:(adopt|setK|replaceProject|replacePiece|asSnapshot)#1|^call:(setGlyphEdit|put)#2|^prop:lastLabel|^call:putProject#1/, text('history-message'), /^apps\/web/],
   [/^call:(commit|create|proposeDrawn|born)#[1-4]|^default:(title|message)\b|^prop:message\b|^call:default#0 < prop:message/, text('history-message'), /^apps\/server/, /[ A-Z{]/],
 
   // ---- errors

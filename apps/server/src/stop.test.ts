@@ -163,7 +163,7 @@ describe('with a compiler that does not listen', () => {
       const { body } = await stop('terca/release', 't')
       const said = 'No se pudo detener el proceso que hacía el trabajo (batch), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo. El release anterior (rev 0) sigue intacto.'
       expect([body, alive(pid), await builds('terca')]).toEqual([{ stopped: false, message: said, release: expect.objectContaining({ rev: 0 }) }, true, ['build']])
-      expect(await run).toEqual({ status: 503, body: { error: said, unended: true } })
+      expect(await run).toEqual({ status: 503, body: { error: said, code: 'still-running', again: false, unended: true } })
     } finally {
       process.kill = kill
       if (alive(pid)) kill.call(process, pid, 'SIGKILL')
@@ -483,7 +483,7 @@ describe('in its last steps the answer is what really happened', () => {
     ['a release, in time: the previous one stays', 'release', 'metrics', (was) => ({ ...stopped(was, `no se cambió ningún archivo. Puedes repetirlo cuando quieras. El release anterior (rev ${was}) sigue intacto.`), there: was, checked: false })],
     ['a release that only lacks taking its place: the previous one stays', 'release', 'release written', (was) => ({ ...stopped(was, `El release anterior (rev ${was}) sigue intacto.`), there: was, checked: false })],
     ['a release, too late: the new one is there', 'release', 'release in place', (_, now) => ({ stop: late(now, 'La orden de detenerlo llegó tarde: el release se terminó.'), run: { status: 200, body: expect.objectContaining({ rev: now, css: expect.any(String) }) }, there: now, checked: false })],
-    ['a release that failed by itself: its own error, and the previous one stays', 'release', 'release not in place', (was) => ({ stop: late(was, 'No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué.'), run: { status: 500, body: { error: expect.stringContaining('El release no se terminó') } }, there: was, checked: false })],
+    ['a release that failed by itself: its own error, and the previous one stays', 'release', 'release not in place', (was) => ({ stop: late(was, 'No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué.'), run: { status: 500, body: { error: expect.stringContaining('El release no se terminó'), code: 'work-failed', again: false } }, there: was, checked: false })],
     ['a QA, while it makes its release: the previous one stays', 'qa', 'metrics', (was) => ({ ...stopped(was, 'Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras.'), there: was, checked: false })],
     ['a QA, as its release takes its place: no result, and that release is there', 'qa', 'release in place', (_, now) => ({ ...stopped(now, `El release que hizo antes de comprobarlo (rev ${now}) sí quedó.`), there: now, checked: false })],
     ['a QA that only lacks saving its result: no result, and its release is there', 'qa', 'qa', (_, now) => ({ ...stopped(now, `(rev ${now}) sí quedó.`), there: now, checked: false })],

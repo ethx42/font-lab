@@ -34,7 +34,7 @@ export const startLab = async (opts: { root?: string; allowAuto?: boolean } = {}
   return { root, url: `http://127.0.0.1:${server.port}`, store: lab.store, stop, remove: () => rm(root, { recursive: true, force: true }) }
 }
 
-export type Answer = { text: string; isError: boolean; images: number }
+export type Answer = { text: string; isError: boolean; images: number; /** what goes beside the words, for a program */ failure?: unknown; meta?: unknown }
 export type Message = { id?: number; method?: string; params?: any; result?: any; error?: { message: string } }
 
 /** `entry`: what is run, if not the server by itself. */
@@ -78,7 +78,7 @@ export const startMcp = async (url: string, env: Record<string, string> = {}, en
   const call = async (name: string, args: object = {}, meta?: object): Promise<Answer> => {
     const { result, error } = await request('tools/call', { name, arguments: args, ...(meta && { _meta: meta }) })
     const content: { type: string; text?: string }[] = result?.content ?? []
-    return { text: error?.message ?? content.flatMap((c) => c.text ?? []).join('\n'), isError: !!error || !!result.isError, images: content.filter((c) => c.type === 'image').length }
+    return { text: error?.message ?? content.flatMap((c) => c.text ?? []).join('\n'), isError: !!error || !!result.isError, images: content.filter((c) => c.type === 'image').length, ...(result?.structuredContent && { failure: result.structuredContent }), ...(result?._meta && { meta: result._meta }) }
   }
   return {
     instructions: hello.instructions as string, notices, call, send, lastId: () => last,
@@ -113,7 +113,7 @@ export const startDoor = async (to: string, only: string) => {
 export type Fault = 'none' | 'cut' | 'half' | 'page' | 'error'
 /** `to` can change: a lab that started again has another port. While it is empty, nobody is there. */
 export const startGate = (to: string) => {
-  const gate = { to, /** called before an answer is cut */ onCut: () => {}, fault: 'none' as Fault, times: Infinity, delay: 0, /** the paths the fault is for */ only: /(?:)/, /** what stands behind is a lab from before the keys */ old: false, /** requests received, but for the health of the lab */ sent: 0, url: '', stop: () => server.stop(true) }
+  const gate = { to, /** called before an answer is cut */ onCut: () => {}, fault: 'none' as Fault, times: Infinity, delay: 0, /** a request waits this long before it reaches the lab, as on a slow machine */ late: 0, /** the paths the fault is for */ only: /(?:)/, /** what stands behind is a lab from before the keys */ old: false, /** requests received, but for the health of the lab */ sent: 0, /** of those, how many the lab has answered, whether the answer is held back or not */ answered: 0, url: '', stop: () => server.stop(true) }
   const server = Bun.listen<{ got: Buffer }>({
     hostname: '127.0.0.1', port: 0,
     socket: {
@@ -127,9 +127,11 @@ export const startGate = (to: string) => {
         const headers = Object.fromEntries(head.split('\r\n').slice(1).map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]).filter(([k]) => !(gate.old ? /^(host|connection|content-length|accept-encoding|idempotency-key|x-lab-run)$/i : /^(host|connection|content-length|accept-encoding)$/i).test(k)))
         const isCall = path !== '/api/health'
         if (isCall) gate.sent++
+        if (isCall) await Bun.sleep(gate.late)
         const r = !gate.to ? null : await fetch(`${gate.to}${path}`, { method, headers, keepalive: false, ...(size > 0 && { body: new Uint8Array(body) }) }).catch(() => null)
         if (!r) return void s.end()
         const bytes = Buffer.from(await r.arrayBuffer()), fault = isCall && gate.times > 0 && gate.only.test(path) ? gate.fault : 'none'
+        if (isCall) gate.answered++
         if (isCall) await Bun.sleep(gate.delay)
         if (fault !== 'none') gate.times--
         if (fault === 'cut') return void (gate.onCut(), s.end())

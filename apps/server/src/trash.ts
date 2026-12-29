@@ -155,9 +155,8 @@ export const trashOf = (root: string, under: <T>(what: string, run: Promise<T>) 
       void under(TRASH, sweep(left))
       const x = went.find((r) => r.status === 'rejected')?.reason
       if (x) {
-        // Windows says EBUSY of what another program has open: for the designer it is one more that may not be written
-        const cause = diskCause(x.code === 'EBUSY' ? { ...x, code: 'EPERM' } : x, root)
-        throw cause ? new HttpError(500, `Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: ${cause}`) : x
+        const cause = diskCause(x, root)
+        throw cause ? new HttpError(500, `Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: ${cause}`, 'erased-in-part') : x
       }
       return e ?? { entry, ...readEntry(entry)!, family: readEntry(entry)!.id, rev: 0 }
     }
