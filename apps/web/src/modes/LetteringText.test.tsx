@@ -1756,3 +1756,16 @@ test('an agent saves under a number half typed while another piece is on its way
     await act(async () => (read.resolve(), await opening))
     expect([L().comp!.name, L().comp!.text, field.shown]).toEqual(['rotulo', 'agente', '0.1'])
   }))
+
+test('a number half typed for one finish is not written once the piece wears another', () =>
+  numbered(async (by) => {
+    const field = by('Intensidad valor')
+    await field.focus()
+    await field.put('0.9')
+    // as an agent’s save changes it under the number
+    await act(async () => useLettering.setState((s) => { const comp = { ...s.comp!, finish: { ...s.comp!.finish, kind: 'chrome' as const } }; return { comp, gestureStart: comp } }))
+    const there = L().comp!
+    await field.blur()
+    expect([L().comp!.finish.intensity, L().past.length]).toEqual([there.finish.intensity, 0])
+  }))
+

@@ -1,6 +1,7 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import { newProject } from '@lab/engine'
+import '@lab/lettering'
 import { act, createElement, useState } from 'react'
 import { closeCriadero } from '../lib/criadero'
 import { useStore } from '../lib/store'
@@ -13,6 +14,7 @@ import { openAddGlyph, AddGlyph } from './AddGlyph'
 import { CommandPalette } from './CommandPalette'
 import { GlyphRail } from './GlyphRail'
 import { Inspector } from './Inspector'
+import { SkinSection } from './SkinSection'
 import { DrawnMargins, SelectionFields } from './LetterFields'
 import { NumberField } from './DraftField'
 import { ParamRow } from './ParamRow'
@@ -440,11 +442,14 @@ test('Enter in a number box of a form is the form’s: the box is not left by it
 
 // the address, or the browser's Back, changes what is under a field and no blur is heard first: a value goes to what it was typed for, and with that gone, to nothing
 const another = () => act(async () => useStore.setState({ project: newProject('demo', 'Demo'), past: [], future: [], dirty: false }))
-const meta = (screen: Fake) => fieldOf(() => screen.all('INPUT').find((n) => n.attributes.id === 'meta-designer')!)
+const meta = (screen: Fake, key = 'designer') => fieldOf(() => screen.all('INPUT').find((n) => n.attributes.id === `meta-${key}`)!)
 for (const [called, find, typed] of [
   ['the height of x', (s: Fake) => named(s, 'Altura de x valor'), '600'],
   ['the designer’s name', meta, 'Ana'],
   ['the note of a glyph', (s: Fake) => named(s, 'Nota del glifo', 'TEXTAREA'), 'Ojo con el hombro'],
+  ['the strength of the kerning', (s: Fake) => named(s, 'Fuerza valor'), '0.5'],
+  ['the description', (s: Fake) => meta(s, 'description'), 'Para carteles'],
+  ['a margin', (s: Fake) => named(s, 'Margen izquierdo Δ valor'), '12'],
 ] as const) test(`${called}, half typed when another typeface is opened by the address, is not written in it`, () =>
   onScreen(createElement(Inspector), async (screen) => {
     useStore.setState({ mode: 'glyph' })
@@ -516,4 +521,51 @@ test('a thickness is for the points it was typed for', () => {
     expect([await at('0:1'), await at('0:0')]).toEqual(['1', '2'])
   })
 })
+
+// each field says what its value is for: with that still there, what was half typed is kept, whatever else the address changes
+for (const [called, find, typed, written] of [
+  ['the height of x', (s: Fake) => named(s, 'Altura de x valor'), '600', () => S().project.masters.find((m) => m.id === 'regular')!.params.xHeight],
+  ['the strength of the kerning', (s: Fake) => named(s, 'Fuerza valor'), '0.5', () => S().project.kerning.strength],
+  ['the designer’s name', (s: Fake) => meta(s), 'Ana', () => S().project.meta.designer],
+  ['the description', (s: Fake) => meta(s, 'description'), 'Para carteles', () => S().project.meta.description],
+] as const) test(`${called}, half typed when only the glyph changes by the address, is written`, () => {
+  useStore.setState({ mode: 'glyph', target: 'regular' })
+  return onScreen(createElement(Inspector), async (screen) => {
+    for (const g of screen.all('BUTTON').filter((n) => n.attributes['aria-expanded'] === 'false')) await fieldOf(() => g).click()
+    const field = find(screen)
+    await field.focus()
+    await field.put(typed)
+    await act(async () => useStore.setState({ glyph: 'o' }))
+    expect(field.shown).toBe(typed)
+    await field.blur()
+    expect(String(written())).toBe(typed)
+  })
+})
+
+test('a number half typed for a knob of one skin is not written in another that has a knob of that name', () => {
+  const skin = (id: string) => useStore.setState({ project: { ...S().project, skin: { id, seed: 1, knobs: {} } } })
+  useStore.setState({ mode: 'glyph' })
+  skin('cortes')
+  return onScreen(createElement(SkinSection), async (screen) => {
+    const field = named(screen, 'Azar valor')
+    await field.focus()
+    await field.put('0.9')
+    // as an agent puts on another skin
+    await act(async () => skin('espinas'))
+    const there = S().project
+    await field.blur()
+    expect([S().project === there, named(screen, 'Azar valor').shown]).toEqual([true, '0.50'])
+  })
+})
+
+test('Escape in a weight half typed, once another typeface is on the page, leaves its view where it is', () =>
+  onScreen(createElement(TopBar), async (screen) => {
+    const field = named(screen, 'Valor wght')
+    await field.focus()
+    await field.put('550')
+    await another()
+    await act(async () => useStore.setState({ location: { wght: 700 } }))
+    await field.key('Escape')
+    expect([S().location.wght, field.shown]).toEqual([700, '700'])
+  }))
 
