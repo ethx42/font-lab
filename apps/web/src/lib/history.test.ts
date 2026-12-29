@@ -631,6 +631,8 @@ test('and so does the weight in which «Completar» is looked at', () =>
     await act(async () => openComplete())
     await fieldOf(() => screen.all('BUTTON').find((n) => n.textContent === two!.name)!).click()
     expect(S().location).toEqual(two!.location)
+    // the dialog keeps its keys: undo is the lab's once it is closed
+    await act(async () => (fieldOf(() => screen.all('DIALOG')[0]!).prop('onClose') as () => void)())
     is(body)
     await press()
     expect([S().location, S().project === drawn, said()]).toEqual([one!.location, true, []])
