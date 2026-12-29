@@ -32,10 +32,10 @@ export const Toolbar = () => {
 const ENDS: [StrokeEnd, string][] = [['auto', 'Automático'], ['flat', 'Plano'], ['round', 'Redondo'], ['serif', 'Serifa'], ['serif-l', 'Serifa izquierda'], ['serif-r', 'Serifa derecha']]
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-const Thickness = ({ value }: { value: number }) => {
+const Thickness = ({ value, sel }: { value: number; sel: ReadonlySet<string> }) => {
   return (
     <label className="ctl" title="Cuánto aprieta la pluma aquí: 1 es el grosor de las perillas. También se arrastra en el lienzo">
-      Grosor ×<NumberField aria-label="Grosor del trazo en los puntos elegidos" value={value} min={0.1} max={4} step={0.1} onSet={setThickness} />
+      Grosor ×<NumberField aria-label="Grosor del trazo en los puntos elegidos" value={value} min={0.1} max={4} step={0.1} onSet={(v) => setThickness(v, false, sel)} />
     </label>
   )
 }
@@ -84,7 +84,7 @@ export const ContextBar = () => {
           <button aria-pressed={kinds.size === 1 && kinds.has('C')} onClick={() => setKind('C')}>Curva</button>
         </div>
       )}
-      {grade === 'trazo' && <Thickness value={ws.length === 1 ? ws[0] : 1} />}
+      {grade === 'trazo' && <Thickness value={ws.length === 1 ? ws[0] : 1} sel={sel} />}
       {only && (
         <select className="field" aria-label="Cómo termina el trazo" title="Cómo termina el trazo aquí" value={paths[only[0]].ends?.[which] ?? 'auto'} onChange={(e) => setEnd(only[0], which, e.target.value as StrokeEnd)}>
           {ENDS.map(([id, label]) => <option key={id} value={id} disabled={id.startsWith('serif') && !slab}>{id === 'auto' ? 'Final automático' : label}{id === 'serif' && !slab ? ' (elige antes una serifa en Remates)' : ''}</option>)}

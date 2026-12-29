@@ -13,6 +13,9 @@ const NumField = ({ label, title, value, onSet }: { label: string; title?: strin
   </label>
 )
 
+/** An outline is written on the master nearest to the view: with another one, these are other boxes, and what was half typed in the old ones goes with them */
+const outlineMaster = () => (onMaster() ? letter().where.master : '')
+
 /** Where the points in hand are: one point, or the lower left corner of several. */
 export const SelectionFields = () => {
   const mode = useStore((s) => s.mode), sel = useDraw((s) => s.sel), loose = useDraw((s) => s.loose)
@@ -30,7 +33,7 @@ const Coordinates = ({ sel, loose }: { sel: ReadonlySet<string>; loose: Readonly
     change('mover puntos', (ps) => move(ps, sel, { x: 0, y: 0, [k]: v - at }, { loose }))
   }
   return (
-    <div className="nrow" role="group" aria-label="Coordenadas de lo elegido">
+    <div key={outlineMaster()} className="nrow" role="group" aria-label="Coordenadas de lo elegido">
       <span className="plabel">{pts.length === 1 ? 'Punto' : `${pts.length} puntos`}</span>
       <NumField label="X" value={x} onSet={(v) => go('x', v)} />
       <NumField label="Y" value={y} onSet={(v) => go('y', v)} />
@@ -47,7 +50,7 @@ export const DrawnMargins = ({ name }: { name: string }) => {
     if (now) setMargin(side, v - { left: now.lsb, right: now.rsb, advance: now.advance }[side])
   }
   return (
-    <div className="nrow" role="group" aria-label="Ancho y márgenes" title={grade === 'trazo' ? 'Valen en todos los pesos' : all ? 'Cambian en todos los pesos' : 'Solo de este peso'}>
+    <div key={outlineMaster()} className="nrow" role="group" aria-label="Ancho y márgenes" title={grade === 'trazo' ? 'Valen en todos los pesos' : all ? 'Cambian en todos los pesos' : 'Solo de este peso'}>
       <NumField label="Avance" title="Ancho total de la letra" value={g.advance} onSet={(v) => to('advance', v)} />
       <NumField label="Izq." title="Aire a la izquierda" value={g.lsb} onSet={(v) => to('left', v)} />
       <NumField label="Der." title="Aire a la derecha" value={g.rsb} onSet={(v) => to('right', v)} />
