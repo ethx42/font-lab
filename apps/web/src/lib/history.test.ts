@@ -688,6 +688,8 @@ const twoAxes = async (project = S().project) => {
 }
 const picker = (screen: Fake) => fieldOf(() => screen.all('SELECT').find((n) => n.attributes['aria-label'] === 'Instancia')!)
 
+/** The dialog of «Completar» stays open until it is closed, also for the next test that renders it. */
+const closeComplete = (screen: Fake) => act(async () => (fieldOf(() => screen.all('DIALOG')[0]!).prop('onClose') as () => void)())
 for (const [from, go] of [
   ['the palette', (screen: Fake) => run(screen, 'ver instancia plain')],
   // picked from the top bar, the axis stayed where it was before the palette had the same fault
@@ -721,6 +723,7 @@ test('and so is one chosen in «Completar»', () =>
     await act(async () => openComplete())
     await fieldOf(() => screen.all('BUTTON').find((n) => n.textContent === master.name)!).click()
     expect([S().location, masterAt(S().project, S().location)?.id]).toEqual([{ ...master.location, GROW: 100 }, master.id])
+    await closeComplete(screen)
   }))
 
 test('the control of one axis leaves the others where they are', () =>
@@ -741,6 +744,76 @@ test('an instance the page is already at makes no step', () =>
     await picker(screen).put('Plain')
     expect([S().location, nextStep(S(), 'undo')]).toEqual([{ wght: 400, GROW: 100 }, undefined])
   }))
+
+/** The location may leave an axis out itself, as after a master that does: the person is at its default. */
+const lacking = async () => {
+  await twoAxes()
+  await act(async () => useStore.setState({ location: { wght: 400 } }))
+}
+const read = () => S().project.axes.map((a) => S().location[a.tag] ?? a.default)
+
+test('an instance the page is at, with an axis left out on both sides, makes no step', () =>
+  onKeys(async (screen) => {
+    await lacking()
+    await run(screen, 'ver instancia plain')
+    await picker(screen).put('Plain')
+    expect([S().location, nextStep(S(), 'undo')]).toEqual([{ wght: 400 }, undefined])
+  }))
+
+test('a place that differs only in the axis the location leaves out is one step, named for it', () =>
+  onKeys(async () => {
+    await lacking()
+    await act(async () => S().setPlace({ wght: 400, GROW: 0 }))
+    expect([read(), nextStep(S(), 'undo')]).toEqual([[400, 0], 'Grow'])
+    await press()
+    expect([read(), nextStep(S(), 'undo')]).toEqual([[400, 100], undefined])
+  }))
+
+for (const [tag, away, back] of [['wght', '500', '400'], ['GROW', '50', '100']] as const)
+  test(`a visit to «Valor ${tag}» that ends where it began leaves no step, from a location that leaves an axis out`, () =>
+    onKeys(async (screen) => {
+      await lacking()
+      const box = named(screen, `Valor ${tag}`)
+      await box.focus()
+      await box.put(away)
+      await box.put(back)
+      await box.blur()
+      await left()
+      expect([read(), nextStep(S(), 'undo')]).toEqual([[400, 100], undefined])
+    }))
+
+test('a control names its own axis only, and does not write the one the location leaves out', () =>
+  onKeys(async (screen) => {
+    await lacking()
+    const box = named(screen, 'Valor wght')
+    await box.focus()
+    await box.put('500')
+    await box.blur()
+    await left()
+    expect([S().location, nextStep(S(), 'undo')]).toEqual([{ wght: 500 }, 'Weight'])
+    await press()
+    expect(read()).toEqual([400, 100])
+  }))
+
+for (const [where, view, mode, button] of [
+  ['on the strip of a letter', Strip, 'glyph', (screen: Fake, m: { name: string }) => screen.all('BUTTON').find((n) => n.attributes.title === `Ver en ${m.name}`)!],
+  ['in «Completar»', Complete, 'glyphs', (screen: Fake, m: { name: string }) => screen.all('BUTTON').find((n) => n.textContent === m.name)!],
+] as const)
+  test(`a master ${where} is shown pressed only where the page is at it, the axes it leaves out too`, () =>
+    onScreen(createElement(view), async (screen) => {
+      const project = newProject('lienzo'), drawn = { ...project, glyphEdits: Object.fromEntries(['n', 'o'].map((n) => [n, { drawing: outlineOf(project, n) }])) }
+      const found = completeFrom(drawn, { rounds: 1 }), completion = { ...found, letters: found.letters.slice(0, 1) }, master = drawn.masters.find((m) => m.location.wght === 400)!
+      Object.assign(globalThis, { Worker: class { onmessage(_: object) {} postMessage() { this.onmessage({ data: { completion } }) } terminate() {} } })
+      await act(async () => useStore.setState({ mode }))
+      await twoAxes(drawn)
+      await act(async () => useStore.setState({ location: { wght: 400, GROW: 0 } }))
+      if (view === Complete) await act(async () => openComplete())
+      const shown = fieldOf(() => button(screen, master))
+      expect(shown.prop('aria-pressed')).toBe(false)
+      await shown.click()
+      expect(shown.prop('aria-pressed')).toBe(true)
+      if (view === Complete) await closeComplete(screen)
+    }))
 
 test('B5 the step named is the step taken, with a slider in hand too', () =>
   inTester(async () => {
