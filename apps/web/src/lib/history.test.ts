@@ -815,6 +815,27 @@ for (const [where, view, mode, button] of [
       if (view === Complete) await closeComplete(screen)
     }))
 
+test('a place is named for the axes that change, not for one the location leaves out', () =>
+  onKeys(async () => {
+    await lacking()
+    await act(async () => S().setPlace({ wght: 700 }))
+    expect(nextStep(S(), 'undo')).toBe('Weight')
+  }))
+
+for (const location of [{ wght: 400 }, { wght: 400, GROW: 100 }] as Record<string, number>[])
+  test(`the picker names the instance the page is at, ${'GROW' in location ? 'an axis left out by the instance' : 'the axis left out by both'}`, () =>
+    onKeys(async (screen) => {
+      await twoAxes()
+      await act(async () => useStore.setState({ location }))
+      expect(picker(screen).prop('value')).toBe('Plain')
+    }))
+
+test('a letter is drawn on the master the page is at, though the location leaves an axis out', async () => {
+  await twoAxes()
+  await act(async () => useStore.setState({ project: { ...S().project, masters: S().project.masters.map((m) => ({ ...m, location: { ...m.location, GROW: 100 } })) }, location: { wght: 400 } }))
+  expect(masterAt(S().project, S().location)?.location).toEqual({ wght: 400, GROW: 100 })
+})
+
 test('B5 the step named is the step taken, with a slider in hand too', () =>
   inTester(async () => {
     await act(async () => S().setTester({ size: 60 }))
