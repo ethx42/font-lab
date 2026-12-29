@@ -107,7 +107,7 @@ test('a QA that could not be done says why, saves nothing, and leaves the one be
   ] as const) {
     answer = give
     const r = await qa()
-    expect([r.status, r.body, await saved()]).toEqual([500, { error: said, kept }, before])
+    expect([r.status, r.body, await saved()]).toEqual([500, { error: said, ...(said.includes('lleno') ? { code: 'disk-full', again: false } : { code: 'work-failed', again: false }), kept }, before])
   }
   // a FAIL stands by itself, whatever could not be checked beside it
   for (const failing of [{ ots: [{ file: 'a.ttf', pass: false }] }, { fontbakery: [{ counts: { PASS: 9, FAIL: 1 }, issues: [{ id: 'license', status: 'FAIL' }] }] }]) {
@@ -115,7 +115,7 @@ test('a QA that could not be done says why, saves nothing, and leaves the one be
     const was = await saved()
     for (const [code, said] of [['ENOSPC', 'el disco está lleno. Libera espacio y vuelve a intentarlo.'], ['EACCES', `no se pudieron hacer todas las comprobaciones (OTS: b.ttf y Font Bakery: ttx_roundtrip), ${END}`]]) {
       answer = async () => ({ ...checks, ...failing, disk: { op: 'writing', code, path: tmpdir() } })
-      expect([await qa(), await saved()]).toEqual([{ status: 500, body: { error: `El QA no se terminó: ${said}`, kept } }, was])
+      expect([await qa(), await saved()]).toEqual([{ status: 500, body: { error: `El QA no se terminó: ${said}`, ...(code === 'ENOSPC' ? { code: 'disk-full', again: false } : { code: 'work-failed', again: false }), kept } }, was])
     }
     answer = async () => ({ ...checks, ...failing, disk: null })
     const r = await qa()
@@ -125,7 +125,7 @@ test('a QA that could not be done says why, saves nothing, and leaves the one be
   // and with none kept, none is spoken of
   await rm(at('prueba', 'build', 'qa.json'))
   answer = async () => checks
-  expect(Object.keys((await qa()).body)).toEqual(['error'])
+  expect(Object.keys((await qa()).body)).toEqual(['error', 'code', 'again'])
 })
 
 test('an agent reads what fails before what could not be checked, and how much was left out', async () => {
@@ -169,7 +169,7 @@ test('a list of proposals that cannot be read is not one without the proposal', 
       refuse(at(...file.split('/')))
       const shut = await call('POST', `${path}/${pid}/${does}`)
       Object.assign(disk, real)
-      expect(shut).toEqual({ status: 500, body: { error: `No se guardó: el laboratorio no pudo leer «${file}», dentro de la carpeta de proyectos. Da permiso de lectura en ese lugar y vuelve a intentarlo.` } })
+      expect(shut).toEqual({ status: 500, body: { error: `No se guardó: el laboratorio no pudo leer «${file}», dentro de la carpeta de proyectos. Da permiso de lectura en ese lugar y vuelve a intentarlo.`, code: 'disk-refused', again: false } })
       await Bun.write(at(file), good.slice(0, 40))
       expect(await call('POST', `${path}/${pid}/${does}`)).toEqual({ status: 422, body: { error: `No se guardó: «${file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo.` } })
       await Bun.write(at(file), good)
@@ -187,7 +187,7 @@ test('what another program has open is told when it is of the one that was asked
   let held = `${entry}.borrando`
   disk.rm = (async (path: string, how: object) => { if (String(path).endsWith(held)) throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' }); return real.rm(path, how) }) as typeof disk.rm
   try {
-    expect(await ask()).toEqual({ status: 500, body: { error: expect.stringMatching(/^Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: .*que ningún otro programa lo tenga abierto, y vuelve a intentarlo\.$/) } })
+    expect(await ask()).toEqual({ status: 500, body: { error: expect.stringMatching(/^Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: .*que ningún otro programa lo tenga abierto, y vuelve a intentarlo\.$/), code: 'erased-in-part', again: false } })
     held = older
     // gone by then, but its folder is what a lab that was cut would have left
     await mkdir(at(TRASH, `${entry}.borrando`), { recursive: true })
@@ -227,6 +227,6 @@ test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('a folder 
   await chmod(at('rota', 'history'), 0o333)
   const mended = await call('POST', '/api/projects/rota/repair', { digest })
   await chmod(at('rota', 'history'), 0o755)
-  expect(mended).toEqual({ status: 500, body: { error: 'No se guardó: el laboratorio no pudo leer «rota/history», dentro de la carpeta de proyectos. Da permiso de lectura en ese lugar y vuelve a intentarlo.' } })
+  expect(mended).toEqual({ status: 500, body: { error: 'No se guardó: el laboratorio no pudo leer «rota/history», dentro de la carpeta de proyectos. Da permiso de lectura en ese lugar y vuelve a intentarlo.', code: 'disk-refused', again: false } })
   expect((await call('POST', '/api/projects/rota/repair', { digest })).status).toBe(200)
 })

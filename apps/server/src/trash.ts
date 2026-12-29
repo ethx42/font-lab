@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { aside, erase as eraseAll, flush, held, makeFolder, move as moveInTurn, readJson, there, writeJson } from './disk'
+import { aside, erase as eraseAll, flush, held, makeFolder, move as moveInTurn, pause, readJson, there, writeJson } from './disk'
 import { HttpError, diskCause, notFound } from './errors'
 import { namesIn } from './names'
 import type { Trouble } from './errors'
@@ -30,8 +30,8 @@ const readEntry = (entry: string) => {
 /** The entry that a folder on its way out was: one put back by hand and erased again goes beside what was left of it, with a number. */
 const goingOf = (name: string) => { const entry = name.endsWith(GOING) ? name.slice(0, -GOING.length).replace(/\.\d+$/, '') : ''; return readEntry(entry) ? entry : null }
 
-/** Windows refuses to move a folder while an antivirus or an indexer looks into it: wait a little before giving up. */
-export const move = async (from: string, to: string) => {
+/** Windows refuses to move a folder while an antivirus or an indexer looks into it: wait a little before giving up, or until `signal`, with nothing moved. */
+export const move = async (from: string, to: string, signal?: AbortSignal) => {
   for (let i = 0; ; i++) {
     try {
       return await moveInTurn(from, to, i > 0)
@@ -40,7 +40,8 @@ export const move = async (from: string, to: string) => {
       // Windows says the same of a folder that is open and of one that may not be moved; the others do not
       if (i === 5 && process.platform !== 'win32' && (e as NodeJS.ErrnoException).code !== 'EBUSY') throw e
       if (i === 5) throw new HttpError(409, 'Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo.')
-      await Bun.sleep(100 * 2 ** i)
+      await pause(100 * 2 ** i, signal)
+      signal?.throwIfAborted()
     }
   }
 }
@@ -154,9 +155,8 @@ export const trashOf = (root: string, under: <T>(what: string, run: Promise<T>) 
       void under(TRASH, sweep(left))
       const x = went.find((r) => r.status === 'rejected')?.reason
       if (x) {
-        // Windows says EBUSY of what another program has open: for the designer it is one more that may not be written
-        const cause = diskCause(x.code === 'EBUSY' ? { ...x, code: 'EPERM' } : x, root)
-        throw cause ? new HttpError(500, `Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: ${cause}`) : x
+        const cause = diskCause(x, root)
+        throw cause ? new HttpError(500, `Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: ${cause}`, 'erased-in-part') : x
       }
       return e ?? { entry, ...readEntry(entry)!, family: readEntry(entry)!.id, rev: 0 }
     }

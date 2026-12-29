@@ -183,7 +183,7 @@ export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | unde
       emit(run, 'agent:tool_result', { tool: name, ok: true, text: text.slice(0, 600), images: r.images?.length ?? 0, data: (r.data as { proposalId?: string })?.proposalId ? r.data : undefined })
       return { ok: true, text, images: r.images ?? [] }
     } catch (e) {
-      const message = unsaved(e, lab.store.root, hasChanged(), true) ?? (e instanceof Error ? e.message : String(e))
+      const message = unsaved(e, lab.store.root, hasChanged(), true)?.message ?? (e instanceof Error ? e.message : String(e))
       emit(run, 'agent:tool_result', { tool: name, ok: false, text: message.slice(0, 600) })
       return fail(message)
     }
@@ -295,7 +295,7 @@ export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | unde
   const start = async (body: { projectId?: string; goal?: string; mode?: string; role?: string }) => {
     if (body.mode === 'auto' && !allowAuto) throw new HttpError(403, 'Auto mode is off: start the server with FONTLAB_ALLOW_AUTO=1 to let agent runs apply changes directly (propose mode works as usual).')
     const provider = await resolve()
-    if (provider.error) throw new HttpError(503, provider.name === 'none' ? provider.error : `${provider.error} Everything else works, and any MCP harness (Claude Code, Codex, Cursor, opencode…) can drive the lab without a key.`)
+    if (provider.error) throw new HttpError(503, provider.name === 'none' ? provider.error : `${provider.error} Everything else works, and any MCP harness (Claude Code, Codex, Cursor, opencode…) can drive the lab without a key.`, 'not-set-up')
     if (!body.projectId || !body.goal?.trim()) throw badRequest('projectId and goal are required')
     await lab.store.get(body.projectId)
     const role: Role = body.role && body.role in ROLES ? (body.role as Role) : 'art-director'

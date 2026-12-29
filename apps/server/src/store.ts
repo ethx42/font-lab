@@ -10,7 +10,7 @@ import { Replaced, appliedIn, readHistory, readSave, replace, type Basis, type H
 import { applyPatch, redraws, type Proposal, type ProposalPatch } from './patch'
 import { namesIn } from './names'
 import { glance, isThere, mend, open, typefaceIn, type Told } from './repair'
-import { pairAt, trashOf, type Half, type Pair } from './trash'
+import { pairAt, trashOf, type Half, type Pair, type TrashEntry } from './trash'
 
 export type { HistoryEntry }
 export type Snapshot = HistoryEntry & { project: Project }
@@ -161,7 +161,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
       })
       if (!lost.length) return why
       changed()
-      return new HttpError(500, `${unsaved(why, root) ?? 'No se guardó.'} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en ${lost.map((f) => `«${f}»`).join(' y ')}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».`)
+      return new HttpError(500, `${unsaved(why, root)?.message ?? 'No se guardó.'} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en ${lost.map((f) => `«${f}»`).join(' y ')}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».`, 'saved-in-part')
     }
     try {
       await aside(async () => { for (const h of halves) if (h.was) await writeWhole(join(dir(h.id), h.kept), h.was) })
@@ -229,13 +229,20 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     return { upright: upright.id, italic: italic.id }
   })))
 
-  /** Move a project to the bin, whole. Never erases. */
-  const remove = (id: string) => withLock(' create', async () => {
-    await exists(id)
-    for (let jobs = busy.get(id); jobs; jobs = busy.get(id)) {
-      if ([...jobs].some((j) => j.long)) throw releasing()
-      await Promise.all([...jobs].map((j) => j.done))
+  /** Move a project to the bin, whole. Never erases. Whoever writes in it is waited for with no lock: one that never ends keeps nobody else from creating or bringing back another. */
+  const remove = (id: string) => under(id, (async () => {
+    for (;;) {
+      const left = await putIn(id)
+      if ('gone' in left) return left.gone
+      await Promise.all(left.jobs)
     }
+  })())
+  /** In the bin, or who is writing in it still. */
+  const putIn = (id: string) => withLock(' create', async (): Promise<{ gone: TrashEntry } | { jobs: Promise<unknown>[] }> => {
+    await exists(id)
+    const jobs = [...(busy.get(id) ?? [])]
+    if (jobs.some((j) => j.long)) throw releasing()
+    if (jobs.length) return { jobs: jobs.map((j) => j.done) }
     // nothing awaits between the last check and this: no write can slip in
     leaving.add(id)
     try {
@@ -243,7 +250,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
       const gone = await putAway(dir(id), () => trash.put(id))
       if (gone === 'busy') throw releasing()
       bus?.emit('project:deleted', gone)
-      return gone
+      return { gone }
     } finally {
       leaving.delete(id)
     }

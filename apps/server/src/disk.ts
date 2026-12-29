@@ -81,6 +81,8 @@ export const move = (from: string, to: string, again = false) => place([from, to
 }).catch(inWriting(from, dirname(from), dirname(to), ...(dirname(from) === dirname(to) ? [] : [from])))
 
 const aborted = (signal: AbortSignal) => new Promise<void>((r) => { if (signal.aborted) r(); else signal.addEventListener('abort', () => r(), { once: true }) })
+/** Some ms, or less if `until` is aborted. */
+export const pause = (ms: number, until?: AbortSignal) => (until ? Promise.race([Bun.sleep(ms), aborted(until)]) : Bun.sleep(ms))
 /** Waits for a file that another program holds, as long as `again` says so: 10, 20, 40 ms and on. Eight waits are 2.5 s in all; four, 150 ms. Up to `inside` of each is for `fn` to wait. It gives up when `until` is aborted. */
 const patiently = async <T>(waits: 4 | 8, again: (e: unknown) => boolean, fn: (quiet: number) => Promise<T>, inside = 0, until?: AbortSignal): Promise<T> => {
   for (let i = 0, quiet = 0; ; i++) {
@@ -90,7 +92,7 @@ const patiently = async <T>(waits: 4 | 8, again: (e: unknown) => boolean, fn: (q
       if (!again(e) || i === waits) throw e
       const wait = 10 * 2 ** i
       quiet = Math.min(inside, wait)
-      await (until ? Promise.race([Bun.sleep(wait - quiet), aborted(until)]) : Bun.sleep(wait - quiet))
+      await pause(wait - quiet, until)
       if (until?.aborted) throw e
     }
   }
@@ -151,10 +153,11 @@ const identity = async (at: string) => {
 /**
  * The one way of making a folder, with those above it that are missing. It answers when every name from the projects folder down to this one is on the disk:
  * the first time this process writes in a folder it flushes those above, and from then on it only looks whether they are the same. In Windows there is nothing to flush.
+ * `above` is false for a folder inside one that was there: if that one has gone meanwhile it does not come back.
  */
-export const makeFolder = (path: string) => folderAt(path).catch(inWriting(path))
-const folderAt = async (path: string) => {
-  const first = await disk.mkdir(path, { recursive: true })
+export const makeFolder = (path: string, above = true) => folderAt(path, above).catch(inWriting(path))
+const folderAt = async (path: string, recursive: boolean) => {
+  const first = await disk.mkdir(path, { recursive })
   if (process.platform === 'win32') return
   const above = (folder: string) => [...tops].filter((top) => inside(resolve(folder), top))
   if (first && !above(first).length) answerFor(first)
@@ -173,13 +176,14 @@ const folderAt = async (path: string) => {
  * It fails only when the document was not written. Once it is in its place it is written: that its folder could not be flushed is said in the console, since an error would have
  * whoever saves try again over its own save.
  * `later`: whoever writes many in a folder, or needs to know before going on, calls `flush` for it. What each file holds is on the disk before it takes its place, always.
+ * `made`: the folder was there, and if it has gone meanwhile it does not come back.
  */
-export const writeWhole = (path: string, text: string | Uint8Array, later = false) => wholeAt(path, text, later).then(changed).catch(inWriting(path, dirname(path)))
-const wholeAt = async (path: string, text: string | Uint8Array, later: boolean) => {
+export const writeWhole = (path: string, text: string | Uint8Array, later = false, made = false) => wholeAt(path, text, later, made).then(changed).catch(inWriting(path, dirname(path)))
+const wholeAt = async (path: string, text: string | Uint8Array, later: boolean, made: boolean) => {
   const next = `${path}.${crypto.randomUUID().slice(0, 8)}.tmp`, was = await disk.stat(path).catch(() => null)
   // to put another file in its place asks nothing of a document its owner has locked: ask here
   if (was && !(was.mode & 0o200)) await access(path, constants.W_OK).catch(inWriting(path))
-  await makeFolder(dirname(path))
+  if (!made) await makeFolder(dirname(path))
   try {
     // it is another file: from its first moment nobody may read it who could not read the one it replaces
     const f = await disk.open(next, 'wx', was ? was.mode & 0o777 : 0o666)
@@ -250,7 +254,7 @@ export const readText = (path: string) =>
     if (!absent(e)) throw e
   })
 
-export const writeJson = (path: string, data: unknown, later = false) => writeWhole(path, JSON.stringify(data, null, 2), later)
+export const writeJson = (path: string, data: unknown, later = false, made = false) => writeWhole(path, JSON.stringify(data, null, 2), later, made)
 
 /** Whether something is there. */
 export const there = (path: string) => disk.stat(path).then(() => true, (e) => { if (absent(e)) return false; return inReading(path)(e) })

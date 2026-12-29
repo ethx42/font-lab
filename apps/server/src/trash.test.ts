@@ -454,10 +454,12 @@ test('whoever creates does not wait for one that is being erased and that anothe
 
 test('one put back by hand while it goes is erased too, without waiting for what is held, and each is told what stays', async () => {
   const p = await lab.store.create('Devuelta', 'devuelta'), { entry } = await lab.store.remove(p.id), real = disk.rm, was = Object.getOwnPropertyDescriptor(process, 'platform')!, { promise: here, resolve } = Promise.withResolvers<void>()
+  // the other erase may take the folder away while this one makes it again: that is this stand-in's own race, and the last to try leaves it there
+  const taken = (e: { code?: string }) => { if (e.code !== 'EEXIST') throw e }
   const going = async () => (await readdir(at('_papelera'))).filter((f) => f.startsWith(entry))
   await cp(at('_papelera', entry), at('copia-devuelta'), { recursive: true })
   let held = true
-  disk.rm = (async (path: string, how: object) => { if (held && String(path).endsWith(`${entry}.borrando`)) { resolve(); await mkdir(path, { recursive: true }); throw Object.assign(new Error('held'), { code: 'EBUSY' }) } return real(path, how) }) as typeof disk.rm
+  disk.rm = (async (path: string, how: object) => { if (held && String(path).endsWith(`${entry}.borrando`)) { resolve(); await mkdir(path, { recursive: true }).catch(taken); throw Object.assign(new Error('held'), { code: 'EBUSY' }) } return real(path, how) }) as typeof disk.rm
   Object.defineProperty(process, 'platform', { ...was, value: 'win32' })
   const told = { status: 500, message: expect.stringContaining('parte de sus archivos sigue en el disco') }
   try {

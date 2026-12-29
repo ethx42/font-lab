@@ -34,7 +34,7 @@ export const startLab = async (opts: { root?: string; allowAuto?: boolean } = {}
   return { root, url: `http://127.0.0.1:${server.port}`, store: lab.store, stop, remove: () => rm(root, { recursive: true, force: true }) }
 }
 
-export type Answer = { text: string; isError: boolean; images: number }
+export type Answer = { text: string; isError: boolean; images: number; /** what goes beside the words, for a program */ failure?: unknown; meta?: unknown }
 export type Message = { id?: number; method?: string; params?: any; result?: any; error?: { message: string } }
 
 /** `entry`: what is run, if not the server by itself. */
@@ -78,7 +78,7 @@ export const startMcp = async (url: string, env: Record<string, string> = {}, en
   const call = async (name: string, args: object = {}, meta?: object): Promise<Answer> => {
     const { result, error } = await request('tools/call', { name, arguments: args, ...(meta && { _meta: meta }) })
     const content: { type: string; text?: string }[] = result?.content ?? []
-    return { text: error?.message ?? content.flatMap((c) => c.text ?? []).join('\n'), isError: !!error || !!result.isError, images: content.filter((c) => c.type === 'image').length }
+    return { text: error?.message ?? content.flatMap((c) => c.text ?? []).join('\n'), isError: !!error || !!result.isError, images: content.filter((c) => c.type === 'image').length, ...(result?.structuredContent && { failure: result.structuredContent }), ...(result?._meta && { meta: result._meta }) }
   }
   return {
     instructions: hello.instructions as string, notices, call, send, lastId: () => last,

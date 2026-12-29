@@ -4259,7 +4259,7 @@
   {
    "key": "server:app.ts:11980694",
    "text": "Todavía no: {checks}",
-   "at": "apps/server/src/app.ts:148",
+   "at": "apps/server/src/app.ts:149",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4268,7 +4268,7 @@
   {
    "key": "server:app.ts:b6edd731",
    "text": "Nacida de la pieza «{name}»",
-   "at": "apps/server/src/app.ts:149",
+   "at": "apps/server/src/app.ts:150",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4277,7 +4277,7 @@
   {
    "key": "server:app.ts:0c12234f",
    "text": "author: a short name",
-   "at": "apps/server/src/app.ts:168",
+   "at": "apps/server/src/app.ts:169",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4286,7 +4286,7 @@
   {
    "key": "server:app.ts:c89121f2",
    "text": "brief: {z}",
-   "at": "apps/server/src/app.ts:169",
+   "at": "apps/server/src/app.ts:170",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4295,7 +4295,7 @@
   {
    "key": "server:app.ts:2dd93fcb",
    "text": "Empieza en {label}",
-   "at": "apps/server/src/app.ts:171",
+   "at": "apps/server/src/app.ts:172",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4304,7 +4304,7 @@
   {
    "key": "server:app.ts:5301648d",
    "text": "Edit",
-   "at": "apps/server/src/app.ts:177",
+   "at": "apps/server/src/app.ts:178",
    "package": "server",
    "surface": "HTTP API",
    "kind": "history-message",
@@ -4313,7 +4313,7 @@
   {
    "key": "server:app.ts:e70a29f7",
    "text": "project.id does not match the URL",
-   "at": "apps/server/src/app.ts:179",
+   "at": "apps/server/src/app.ts:180",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4322,7 +4322,7 @@
   {
    "key": "server:app.ts:01621ca4",
    "text": "with: a project id",
-   "at": "apps/server/src/app.ts:192",
+   "at": "apps/server/src/app.ts:193",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4331,7 +4331,7 @@
   {
    "key": "server:app.ts:01823e52",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/app.ts:212",
+   "at": "apps/server/src/app.ts:213",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4340,7 +4340,7 @@
   {
    "key": "server:app.ts:9f0c95d1",
    "text": "key: the Idempotency-Key that the {work} was asked with",
-   "at": "apps/server/src/app.ts:259",
+   "at": "apps/server/src/app.ts:260",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4349,7 +4349,7 @@
   {
    "key": "server:app.ts:fd334feb",
    "text": "agent:claude-code",
-   "at": "apps/server/src/app.ts:310",
+   "at": "apps/server/src/app.ts:311",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -4358,7 +4358,7 @@
   {
    "key": "server:app.ts:971c419d",
    "text": "file",
-   "at": "apps/server/src/app.ts:339",
+   "at": "apps/server/src/app.ts:340",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4367,7 +4367,7 @@
   {
    "key": "server:app.ts:971c419d~1",
    "text": "file",
-   "at": "apps/server/src/app.ts:345",
+   "at": "apps/server/src/app.ts:346",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4376,7 +4376,7 @@
   {
    "key": "server:builds.ts:1c071d46",
    "text": "Otro laboratorio abierto sobre esta misma carpeta está usando el release. Vuelve a intentarlo en un momento.",
-   "at": "apps/server/src/builds.ts:57",
+   "at": "apps/server/src/builds.ts:83",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4385,7 +4385,7 @@
   {
    "key": "server:builds.ts:ea2370f3",
    "text": "[font-lab] release: {e}",
-   "at": "apps/server/src/builds.ts:79",
+   "at": "apps/server/src/builds.ts:105",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4394,7 +4394,7 @@
   {
    "key": "server:builds.ts:d102191b",
    "text": "Otro laboratorio abierto sobre esta misma carpeta está haciendo o revisando un release de esta tipografía. Espera a que termine y vuelve a intentarlo.",
-   "at": "apps/server/src/builds.ts:99",
+   "at": "apps/server/src/builds.ts:123",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4403,7 +4403,7 @@
   {
    "key": "server:builds.ts:4829253b",
    "text": "Otro laboratorio abierto sobre esta misma carpeta está recuperando un archivo de esta tipografía. Espera a que termine y vuelve a mirarlo.",
-   "at": "apps/server/src/builds.ts:119",
+   "at": "apps/server/src/builds.ts:143",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4412,7 +4412,7 @@
   {
    "key": "server:builds.ts:a8be9285",
    "text": "release not whole: {name} {0}",
-   "at": "apps/server/src/builds.ts:128",
+   "at": "apps/server/src/builds.ts:152",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4421,7 +4421,7 @@
   {
    "key": "server:builds.ts:b09131e4",
    "text": "has {size} bytes of {bytes}",
-   "at": "apps/server/src/builds.ts:128",
+   "at": "apps/server/src/builds.ts:152",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -4430,7 +4430,7 @@
   {
    "key": "server:builds.ts:ea2370f3~1",
    "text": "[font-lab] release: {e}",
-   "at": "apps/server/src/builds.ts:161",
+   "at": "apps/server/src/builds.ts:189",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4565,7 +4565,7 @@
   {
    "key": "server:disk.ts:4a57e10b",
    "text": "[font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0}",
-   "at": "apps/server/src/disk.ts:199",
+   "at": "apps/server/src/disk.ts:203",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -4601,7 +4601,7 @@
   {
    "key": "server:errors.ts:a792eec4",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos). Da permiso de escritura a esa carpeta y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:51",
+   "at": "apps/server/src/errors.ts:66",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4610,7 +4610,7 @@
   {
    "key": "server:errors.ts:f8eecf8e",
    "text": "el disco está lleno. Libera espacio y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:65",
+   "at": "apps/server/src/errors.ts:81",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4619,7 +4619,7 @@
   {
    "key": "server:errors.ts:8a0b5657",
    "text": "se acabó el espacio que tu usuario tiene asignado en el disco. Borra archivos tuyos o pide más espacio, y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:66",
+   "at": "apps/server/src/errors.ts:82",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4628,7 +4628,7 @@
   {
    "key": "server:errors.ts:bfb5c2bb",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta de proyectos: su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpeta a otro, y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:68",
+   "at": "apps/server/src/errors.ts:84",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4637,7 +4637,7 @@
   {
    "key": "server:errors.ts:fac216e5",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta de esta tipografía («{id}», dentro de la carpeta de proyectos): su disco es de solo lectura. Haz que se pueda escribir en ese disco, o lleva la carpeta de proyectos a otro, y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:69",
+   "at": "apps/server/src/errors.ts:85",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4646,7 +4646,7 @@
   {
    "key": "server:errors.ts:9af3172a",
    "text": "«{name}», dentro de la carpeta de proyectos",
-   "at": "apps/server/src/errors.ts:71",
+   "at": "apps/server/src/errors.ts:87",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4655,7 +4655,7 @@
   {
    "key": "server:errors.ts:a6bfbe90",
    "text": "la carpeta de proyectos",
-   "at": "apps/server/src/errors.ts:71",
+   "at": "apps/server/src/errors.ts:87",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4664,7 +4664,7 @@
   {
    "key": "server:errors.ts:41d53b6f",
    "text": "el laboratorio no pudo leer {place}. Da permiso de lectura en ese lugar y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:72",
+   "at": "apps/server/src/errors.ts:88",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4673,7 +4673,7 @@
   {
    "key": "server:errors.ts:f9409bd1",
    "text": "el sistema dice que el laboratorio no tiene permiso para escribir en {place}, y no dice qué lo impide. Revisa los permisos de ese lugar y que ningún otro programa lo tenga abierto, y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:73",
+   "at": "apps/server/src/errors.ts:89",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4682,7 +4682,7 @@
   {
    "key": "server:errors.ts:3e27fca4",
    "text": "el laboratorio no tiene permiso para cambiar el archivo «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a ese archivo y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:74",
+   "at": "apps/server/src/errors.ts:90",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4691,7 +4691,7 @@
   {
    "key": "server:errors.ts:a9b15869",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:75",
+   "at": "apps/server/src/errors.ts:91",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4700,7 +4700,7 @@
   {
    "key": "server:errors.ts:1f4decb2",
    "text": "el laboratorio no tiene permiso para escribir en la carpeta «{name}», dentro de la carpeta de proyectos. Da permiso de escritura a esa carpeta y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:77",
+   "at": "apps/server/src/errors.ts:93",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4709,7 +4709,7 @@
   {
    "key": "server:errors.ts:6a6296d1",
    "text": "Se guardó solo una parte: {cause} Antes de repetirlo, mira lo que ya quedó.",
-   "at": "apps/server/src/errors.ts:85",
+   "at": "apps/server/src/errors.ts:103",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4718,7 +4718,7 @@
   {
    "key": "server:errors.ts:668dd088",
    "text": "No se guardó: {cause}",
-   "at": "apps/server/src/errors.ts:85",
+   "at": "apps/server/src/errors.ts:103",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4727,7 +4727,7 @@
   {
    "key": "server:errors.ts:8e3cf754",
    "text": "La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces.",
-   "at": "apps/server/src/errors.ts:90",
+   "at": "apps/server/src/errors.ts:108",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4736,7 +4736,7 @@
   {
    "key": "server:errors.ts:5b1a1381",
    "text": "No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo.",
-   "at": "apps/server/src/errors.ts:96",
+   "at": "apps/server/src/errors.ts:114",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -5051,7 +5051,7 @@
   {
    "key": "server:release.ts:e8be64ef",
    "text": "Release bloqueado: faltan {length} letras por dibujar ({owed}{0})",
-   "at": "apps/server/src/release.ts:56",
+   "at": "apps/server/src/release.ts:57",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5060,7 +5060,7 @@
   {
    "key": "server:release.ts:434b99a4",
    "text": "Arial (capsize metrics)",
-   "at": "apps/server/src/release.ts:80",
+   "at": "apps/server/src/release.ts:81",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5069,7 +5069,7 @@
   {
    "key": "server:release.ts:906a5bf7",
    "text": "local({JSON})",
-   "at": "apps/server/src/release.ts:100",
+   "at": "apps/server/src/release.ts:101",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5078,7 +5078,7 @@
   {
    "key": "server:release.ts:b23ee432",
    "text": "{0}. Vuelve a intentarlo; si se repite, deshaz el último cambio.",
-   "at": "apps/server/src/release.ts:201",
+   "at": "apps/server/src/release.ts:202",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5087,7 +5087,7 @@
   {
    "key": "server:release.ts:89c0d2c9",
    "text": "el compilador falló",
-   "at": "apps/server/src/release.ts:201",
+   "at": "apps/server/src/release.ts:202",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5096,7 +5096,7 @@
   {
    "key": "server:release.ts:39f6417f",
    "text": "Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras.",
-   "at": "apps/server/src/release.ts:208",
+   "at": "apps/server/src/release.ts:210",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5105,7 +5105,7 @@
   {
    "key": "server:release.ts:22cfdea8",
    "text": "Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras.",
-   "at": "apps/server/src/release.ts:209",
+   "at": "apps/server/src/release.ts:211",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5114,7 +5114,7 @@
   {
    "key": "server:release.ts:e04b61bd",
    "text": "La orden de detenerlo llegó tarde: el release se terminó.",
-   "at": "apps/server/src/release.ts:212",
+   "at": "apps/server/src/release.ts:214",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5123,7 +5123,7 @@
   {
    "key": "server:release.ts:6e40df57",
    "text": "La orden de detenerlo llegó tarde: el QA se terminó.",
-   "at": "apps/server/src/release.ts:213",
+   "at": "apps/server/src/release.ts:215",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5132,7 +5132,7 @@
   {
    "key": "server:release.ts:1a94b87d",
    "text": " El release anterior (rev {rev}) sigue intacto.",
-   "at": "apps/server/src/release.ts:228",
+   "at": "apps/server/src/release.ts:230",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5141,7 +5141,7 @@
   {
    "key": "server:release.ts:c65a364b",
    "text": " El release que hizo antes de comprobarlo (rev {rev}) sí quedó.",
-   "at": "apps/server/src/release.ts:257",
+   "at": "apps/server/src/release.ts:259",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5150,7 +5150,7 @@
   {
    "key": "server:release.ts:664ff8b0",
    "text": "No hay nada que detener: ese trabajo no está en marcha en este laboratorio.",
-   "at": "apps/server/src/release.ts:273",
+   "at": "apps/server/src/release.ts:275",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5159,7 +5159,7 @@
   {
    "key": "server:release.ts:428e2d41",
    "text": "No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué.",
-   "at": "apps/server/src/release.ts:273",
+   "at": "apps/server/src/release.ts:275",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5168,7 +5168,7 @@
   {
    "key": "server:release.ts:aae00304",
    "text": "El release no se terminó: {causeOf}{kept}",
-   "at": "apps/server/src/release.ts:305",
+   "at": "apps/server/src/release.ts:310",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5177,7 +5177,7 @@
   {
    "key": "server:release.ts:398f6118",
    "text": "release produced no static TTF",
-   "at": "apps/server/src/release.ts:322",
+   "at": "apps/server/src/release.ts:327",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5186,7 +5186,7 @@
   {
    "key": "server:release.ts:eb6d9d66",
    "text": "no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
-   "at": "apps/server/src/release.ts:369",
+   "at": "apps/server/src/release.ts:374",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5195,7 +5195,7 @@
   {
    "key": "server:release.ts:dc45f934",
    "text": "El QA no se terminó: {cause}",
-   "at": "apps/server/src/release.ts:371",
+   "at": "apps/server/src/release.ts:376",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5204,7 +5204,7 @@
   {
    "key": "server:release.ts:316aa5d5",
    "text": "El QA se terminó, pero su resultado no se guardó: {cause}",
-   "at": "apps/server/src/release.ts:396",
+   "at": "apps/server/src/release.ts:401",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5213,7 +5213,7 @@
   {
    "key": "server:release.ts:d2d9acc1",
    "text": "[font-lab] release of {id}: {e}",
-   "at": "apps/server/src/release.ts:404",
+   "at": "apps/server/src/release.ts:409",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "log",
@@ -5562,8 +5562,8 @@
    "reason": "needs-external-failure: a projects folder that the server cannot read"
   },
   {
-   "key": "server:store.ts:17f95d61",
-   "text": "{unsaved} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».",
+   "key": "server:store.ts:c6c8aa5a",
+   "text": "{message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».",
    "at": "apps/server/src/store.ts:164",
    "package": "server",
    "surface": "Projects and history",
@@ -5618,7 +5618,7 @@
   {
    "key": "server:store.ts:d4ae3fbb",
    "text": "changes what is drawn",
-   "at": "apps/server/src/store.ts:345",
+   "at": "apps/server/src/store.ts:352",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5627,7 +5627,7 @@
   {
    "key": "server:store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:356",
+   "at": "apps/server/src/store.ts:363",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5636,7 +5636,7 @@
   {
    "key": "server:store.ts:1cdb66a3~1",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:372",
+   "at": "apps/server/src/store.ts:379",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5690,7 +5690,7 @@
   {
    "key": "server:trash.ts:a43861f9",
    "text": "The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that folder, then try again.",
-   "at": "apps/server/src/trash.ts:100",
+   "at": "apps/server/src/trash.ts:101",
    "package": "server",
    "surface": "Trash API",
    "kind": "other",
@@ -5699,7 +5699,7 @@
   {
    "key": "server:trash.ts:01823e52",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:112",
+   "at": "apps/server/src/trash.ts:113",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5708,7 +5708,7 @@
   {
    "key": "server:trash.ts:52bd2113",
    "text": "«{family}» no se puede abrir, y otra tipografía ocupa su sitio, «{id}». Manda la otra a la papelera y vuelve a intentarlo.",
-   "at": "apps/server/src/trash.ts:117",
+   "at": "apps/server/src/trash.ts:118",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5717,7 +5717,7 @@
   {
    "key": "server:trash.ts:fa98c1fc",
    "text": "not restored",
-   "at": "apps/server/src/trash.ts:121",
+   "at": "apps/server/src/trash.ts:122",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5726,7 +5726,7 @@
   {
    "key": "server:trash.ts:01823e52~1",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:141",
+   "at": "apps/server/src/trash.ts:142",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5744,7 +5744,7 @@
   {
    "key": "server:worker.ts:e6edfd6b",
    "text": "No se pudo detener el proceso que hacía el trabajo ({name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo.",
-   "at": "apps/server/src/worker.ts:16",
+   "at": "apps/server/src/worker.ts:18",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5753,7 +5753,7 @@
   {
    "key": "server:worker.ts:d3648c4b",
    "text": "[{name}] process {pid}, or what it started, could not be ended",
-   "at": "apps/server/src/worker.ts:65",
+   "at": "apps/server/src/worker.ts:67",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5762,7 +5762,7 @@
   {
    "key": "server:worker.ts:5a21f08b",
    "text": "[{name}] non-JSON output: {line}",
-   "at": "apps/server/src/worker.ts:83",
+   "at": "apps/server/src/worker.ts:85",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5771,7 +5771,7 @@
   {
    "key": "server:worker.ts:07852ace",
    "text": "[{name}] output ended",
-   "at": "apps/server/src/worker.ts:99",
+   "at": "apps/server/src/worker.ts:101",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5780,25 +5780,25 @@
   {
    "key": "server:worker.ts:beed361b",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:100",
+   "at": "apps/server/src/worker.ts:102",
    "package": "server",
    "surface": "Drawing processes",
-   "kind": "error",
+   "kind": "other",
    "reason": "needs-external-failure: a compile or drawing process that dies, hangs or is abandoned"
   },
   {
    "key": "server:worker.ts:fda9942b",
    "text": "{name} worker exited with code {code}",
-   "at": "apps/server/src/worker.ts:132",
+   "at": "apps/server/src/worker.ts:134",
    "package": "server",
    "surface": "Drawing processes",
-   "kind": "error",
+   "kind": "other",
    "reason": "needs-external-failure: a compile or drawing process that dies, hangs or is abandoned"
   },
   {
    "key": "server:worker.ts:3fba029c",
    "text": "{name} worker did not start: {e}",
-   "at": "apps/server/src/worker.ts:143",
+   "at": "apps/server/src/worker.ts:145",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5807,7 +5807,7 @@
   {
    "key": "server:worker.ts:4442698b",
    "text": "Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el laboratorio.",
-   "at": "apps/server/src/worker.ts:144",
+   "at": "apps/server/src/worker.ts:146",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5816,7 +5816,7 @@
   {
    "key": "server:worker.ts:913a237c",
    "text": "[{name}] {cmd} exceeded {timeout} ms: restarting",
-   "at": "apps/server/src/worker.ts:154",
+   "at": "apps/server/src/worker.ts:156",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5825,7 +5825,7 @@
   {
    "key": "server:worker.ts:9b0a6872",
    "text": "Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.",
-   "at": "apps/server/src/worker.ts:155",
+   "at": "apps/server/src/worker.ts:157",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5834,25 +5834,25 @@
   {
    "key": "server:worker.ts:282f31d5",
    "text": "{name} worker write failed: {e}",
-   "at": "apps/server/src/worker.ts:162",
+   "at": "apps/server/src/worker.ts:164",
    "package": "server",
    "surface": "Drawing processes",
-   "kind": "error",
+   "kind": "other",
    "reason": "needs-external-failure: a compile or drawing process that dies, hangs or is abandoned"
   },
   {
    "key": "server:worker.ts:beed361b~1",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:170",
+   "at": "apps/server/src/worker.ts:172",
    "package": "server",
    "surface": "Drawing processes",
-   "kind": "error",
+   "kind": "other",
    "reason": "needs-external-failure: a compile or drawing process that dies, hangs or is abandoned"
   },
   {
    "key": "server:worker.ts:7fc48608",
    "text": "Request abandoned",
-   "at": "apps/server/src/worker.ts:173",
+   "at": "apps/server/src/worker.ts:175",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5861,25 +5861,25 @@
   {
    "key": "server:worker.ts:beed361b~2",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:185",
+   "at": "apps/server/src/worker.ts:187",
    "package": "server",
    "surface": "Drawing processes",
-   "kind": "error",
+   "kind": "other",
    "reason": "needs-external-failure: a compile or drawing process that dies, hangs or is abandoned"
   },
   {
    "key": "server:worker.ts:beed361b~3",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:186",
+   "at": "apps/server/src/worker.ts:188",
    "package": "server",
    "surface": "Drawing processes",
-   "kind": "error",
+   "kind": "other",
    "reason": "needs-external-failure: a compile or drawing process that dies, hangs or is abandoned"
   },
   {
    "key": "mcp:index.ts:5d8dfab7",
    "text": "FONTLAB_URL must be an http(s) URL, got \"{BASE}\".",
-   "at": "apps/mcp/src/index.ts:21",
+   "at": "apps/mcp/src/index.ts:22",
    "package": "mcp",
    "surface": "MCP server",
    "kind": "error",
@@ -5888,7 +5888,7 @@
   {
    "key": "mcp:index.ts:70494e31",
    "text": "FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab.",
-   "at": "apps/mcp/src/index.ts:22",
+   "at": "apps/mcp/src/index.ts:23",
    "package": "mcp",
    "surface": "MCP server",
    "kind": "error",
@@ -5897,7 +5897,7 @@
   {
    "key": "mcp:index.ts:a757b00e",
    "text": "font-lab MCP: {refused}",
-   "at": "apps/mcp/src/index.ts:25",
+   "at": "apps/mcp/src/index.ts:26",
    "package": "mcp",
    "surface": "MCP server",
    "kind": "log",
@@ -32718,7 +32718,7 @@
   {
    "key": "server:app.ts:20b77229",
    "text": "Internal server error (see the server log)",
-   "at": "apps/server/src/app.ts:124",
+   "at": "apps/server/src/app.ts:125",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32729,7 +32729,7 @@
   {
    "key": "server:app.ts:5bb17b64",
    "text": "family: {z}",
-   "at": "apps/server/src/app.ts:145",
+   "at": "apps/server/src/app.ts:146",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32741,7 +32741,7 @@
   {
    "key": "server:app.ts:b48c79ec",
    "text": "starting point \"{req}\"",
-   "at": "apps/server/src/app.ts:157",
+   "at": "apps/server/src/app.ts:158",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32752,7 +32752,7 @@
   {
    "key": "server:app.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/app.ts:164",
+   "at": "apps/server/src/app.ts:165",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -32767,7 +32767,7 @@
   {
    "key": "server:app.ts:b168f6dc",
    "text": "start: \"{from}\" is not one of {STARTS}",
-   "at": "apps/server/src/app.ts:166",
+   "at": "apps/server/src/app.ts:167",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32778,7 +32778,7 @@
   {
    "key": "server:app.ts:5bb17b64~1",
    "text": "family: {z}",
-   "at": "apps/server/src/app.ts:167",
+   "at": "apps/server/src/app.ts:168",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32789,7 +32789,7 @@
   {
    "key": "server:app.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/app.ts:177",
+   "at": "apps/server/src/app.ts:178",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -32804,7 +32804,7 @@
   {
    "key": "server:app.ts:4f2665bf",
    "text": "body must be {project, author, message} with project.rev",
-   "at": "apps/server/src/app.ts:178",
+   "at": "apps/server/src/app.ts:179",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32815,7 +32815,7 @@
   {
    "key": "server:app.ts:e5ecc7a5",
    "text": "rev (integer) is required",
-   "at": "apps/server/src/app.ts:228",
+   "at": "apps/server/src/app.ts:229",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32826,7 +32826,7 @@
   {
    "key": "server:app.ts:9b2b03a9",
    "text": "locations",
-   "at": "apps/server/src/app.ts:268",
+   "at": "apps/server/src/app.ts:269",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32837,7 +32837,7 @@
   {
    "key": "server:app.ts:fd7b034e",
    "text": "params",
-   "at": "apps/server/src/app.ts:274",
+   "at": "apps/server/src/app.ts:275",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32848,7 +32848,7 @@
   {
    "key": "server:app.ts:838f4f8a",
    "text": "projectId is required",
-   "at": "apps/server/src/app.ts:309",
+   "at": "apps/server/src/app.ts:310",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -32859,7 +32859,7 @@
   {
    "key": "server:builds.ts:952efeec",
    "text": "project \"{basename}\"",
-   "at": "apps/server/src/builds.ts:30",
+   "at": "apps/server/src/builds.ts:55",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -32870,7 +32870,7 @@
   {
    "key": "server:builds.ts:cf6f06e2",
    "text": "is missing",
-   "at": "apps/server/src/builds.ts:128",
+   "at": "apps/server/src/builds.ts:152",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -33079,7 +33079,7 @@
   {
    "key": "server:errors.ts:b2b93b4e",
    "text": "{what} not found",
-   "at": "apps/server/src/errors.ts:99",
+   "at": "apps/server/src/errors.ts:117",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -33090,7 +33090,7 @@
   {
    "key": "server:errors.ts:99f86c88",
    "text": "Solo lectura — demo pública: este servidor no acepta cambios.",
-   "at": "apps/server/src/errors.ts:101",
+   "at": "apps/server/src/errors.ts:119",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -33445,7 +33445,7 @@
   {
    "key": "server:release.ts:df316e17",
    "text": "…",
-   "at": "apps/server/src/release.ts:56",
+   "at": "apps/server/src/release.ts:57",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33460,7 +33460,7 @@
   {
    "key": "server:release.ts:aeb7aa31",
    "text": "Release bloqueado: {0} el dibujo vacío: {empty}. Dibújalas o quita su dibujo.",
-   "at": "apps/server/src/release.ts:57",
+   "at": "apps/server/src/release.ts:58",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33472,7 +33472,7 @@
   {
    "key": "server:release.ts:9cacfc82",
    "text": "esta letra tiene",
-   "at": "apps/server/src/release.ts:57",
+   "at": "apps/server/src/release.ts:58",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33484,7 +33484,7 @@
   {
    "key": "server:release.ts:3bbe09db",
    "text": "estas letras tienen",
-   "at": "apps/server/src/release.ts:57",
+   "at": "apps/server/src/release.ts:58",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33495,7 +33495,7 @@
   {
    "key": "server:release.ts:75acc575",
    "text": "Release bloqueado: el lienzo está vacío. Dibuja al menos una letra.",
-   "at": "apps/server/src/release.ts:58",
+   "at": "apps/server/src/release.ts:59",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33506,7 +33506,7 @@
   {
    "key": "server:release.ts:e5f525a1",
    "text": "Release bloqueado: la cursiva tiene algún master sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus masters.",
-   "at": "apps/server/src/release.ts:64",
+   "at": "apps/server/src/release.ts:65",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33517,7 +33517,7 @@
   {
    "key": "server:release.ts:0b7e1b45",
    "text": "Release bloqueado: la redonda tiene algún master inclinado, y sus archivos se llamarían como los de la cursiva. Ponlos rectos.",
-   "at": "apps/server/src/release.ts:65",
+   "at": "apps/server/src/release.ts:66",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33528,7 +33528,7 @@
   {
    "key": "server:release.ts:baef6465",
    "text": "Esta cursiva salió sola. El fallo «ital_axis» dice que falta su redonda: los programas enlazan las dos para que el botón de cursiva funcione. Se quita al publicarla junto a su redonda. Hasta entonces el release no está listo.",
-   "at": "apps/server/src/release.ts:69",
+   "at": "apps/server/src/release.ts:70",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33539,7 +33539,7 @@
   {
    "key": "server:release.ts:2f488a88",
    "text": "Arial (system)",
-   "at": "apps/server/src/release.ts:80",
+   "at": "apps/server/src/release.ts:81",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33550,7 +33550,7 @@
   {
    "key": "server:release.ts:299dccd2",
    "text": "/* {replace} — generated by Font Lab */\n{faces}\n\n/* Metric-matched fallback ({reference}): keeps line boxes and text width stable while the web font loads (no CLS) */\n@font-face {\n  font-family: {fallbackName};\n  src: {local};\n  size-adjust: {sizeAdjust}%;\n  ascent-override: {ascentOverride}%;\n  descent-override: {descentOverride}%;\n  line-gap-override: {lineGapOverride}%;\n}\n\n:root {\n  --font-{psSlug}: {fam}, {fallbackName}, system-ui, sans-serif;\n}\n",
-   "at": "apps/server/src/release.ts:94",
+   "at": "apps/server/src/release.ts:95",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33561,7 +33561,7 @@
   {
    "key": "server:release.ts:46737b8c",
    "text": "/* Variable: one file for every weight {min}–{max} */",
-   "at": "apps/server/src/release.ts:140",
+   "at": "apps/server/src/release.ts:141",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33572,7 +33572,7 @@
   {
    "key": "server:release.ts:a61dbc89",
    "text": "\n/* Static fallbacks for engines without variable font support */\n@supports not (font-variation-settings: normal) {\n{staticFaces}\n}",
-   "at": "apps/server/src/release.ts:142",
+   "at": "apps/server/src/release.ts:143",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33583,7 +33583,7 @@
   {
    "key": "server:release.ts:9e02182a",
    "text": "/* Static styles */\n{staticFaces}",
-   "at": "apps/server/src/release.ts:144",
+   "at": "apps/server/src/release.ts:145",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33594,7 +33594,7 @@
   {
    "key": "server:release.ts:108bf6b0",
    "text": "Cursiva",
-   "at": "apps/server/src/release.ts:160",
+   "at": "apps/server/src/release.ts:161",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33609,7 +33609,7 @@
   {
    "key": "server:release.ts:aa95035c",
    "text": "{esc} — specimen",
-   "at": "apps/server/src/release.ts:166",
+   "at": "apps/server/src/release.ts:167",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33620,7 +33620,7 @@
   {
    "key": "server:release.ts:eb9e67eb",
    "text": "v{esc} · {esc2} · {length} glyphs · rev {rev}",
-   "at": "apps/server/src/release.ts:187",
+   "at": "apps/server/src/release.ts:188",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33631,7 +33631,7 @@
   {
    "key": "server:release.ts:4bc952ba",
    "text": "Font Lab",
-   "at": "apps/server/src/release.ts:187",
+   "at": "apps/server/src/release.ts:188",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33646,7 +33646,7 @@
   {
    "key": "server:release.ts:f2655713",
    "text": "Waterfall",
-   "at": "apps/server/src/release.ts:188",
+   "at": "apps/server/src/release.ts:189",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33657,7 +33657,7 @@
   {
    "key": "server:release.ts:94598c9b",
    "text": "Peso",
-   "at": "apps/server/src/release.ts:189",
+   "at": "apps/server/src/release.ts:190",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33672,7 +33672,7 @@
   {
    "key": "server:release.ts:f4fbe3ae",
    "text": "Fallback match (red = metric-matched Arial/Helvetica)",
-   "at": "apps/server/src/release.ts:191",
+   "at": "apps/server/src/release.ts:192",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33683,7 +33683,7 @@
   {
    "key": "server:release.ts:34899bb5",
    "text": "Glyphs",
-   "at": "apps/server/src/release.ts:192",
+   "at": "apps/server/src/release.ts:193",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33694,7 +33694,7 @@
   {
    "key": "server:release.ts:a720f957",
    "text": "el laboratorio falló",
-   "at": "apps/server/src/release.ts:201",
+   "at": "apps/server/src/release.ts:202",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33705,7 +33705,7 @@
   {
    "key": "server:release.ts:97c67ace",
    "text": "Release bloqueado por la {0}:",
-   "at": "apps/server/src/release.ts:296",
+   "at": "apps/server/src/release.ts:301",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33716,7 +33716,7 @@
   {
    "key": "server:release.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/release.ts:296",
+   "at": "apps/server/src/release.ts:301",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33730,7 +33730,7 @@
   {
    "key": "server:release.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/release.ts:296",
+   "at": "apps/server/src/release.ts:301",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33745,7 +33745,7 @@
   {
    "key": "server:release.ts:8fb28f88",
    "text": " ({format})",
-   "at": "apps/server/src/release.ts:369",
+   "at": "apps/server/src/release.ts:374",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33757,7 +33757,7 @@
   {
    "key": "server:release.ts:c5a87f32",
    "text": "{0} más",
-   "at": "apps/server/src/release.ts:369",
+   "at": "apps/server/src/release.ts:374",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -34035,7 +34035,7 @@
   {
    "key": "server:store.ts:4eab06da~3",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:270",
+   "at": "apps/server/src/store.ts:277",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34046,7 +34046,7 @@
   {
    "key": "server:store.ts:ca10da2e",
    "text": "rev {rev} of \"{id}\"",
-   "at": "apps/server/src/store.ts:290",
+   "at": "apps/server/src/store.ts:297",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34061,7 +34061,7 @@
   {
    "key": "server:store.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/server/src/store.ts:294",
+   "at": "apps/server/src/store.ts:301",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34076,7 +34076,7 @@
   {
    "key": "server:store.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/store.ts:296",
+   "at": "apps/server/src/store.ts:303",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34087,7 +34087,7 @@
   {
    "key": "server:store.ts:4f11db2a",
    "text": "proposal \"{pid}\"",
-   "at": "apps/server/src/store.ts:326",
+   "at": "apps/server/src/store.ts:333",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34098,7 +34098,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:362",
+   "at": "apps/server/src/store.ts:369",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34323,7 +34323,7 @@
   {
    "key": "server:worker.ts:9e8365bc",
    "text": "{cmd}: {error}",
-   "at": "apps/server/src/worker.ts:90",
+   "at": "apps/server/src/worker.ts:92",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",

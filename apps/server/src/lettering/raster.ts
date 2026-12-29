@@ -8,12 +8,12 @@ export const RASTER = { maxSide: 4000, maxPixels: 4000 * 4000, timeoutMs: 25_000
 let running = 0
 const waiting: (() => void)[] = []
 /** Nobody waits for this render any more (the tab moved on or closed). */
-export const abandoned = () => new HttpError(503, 'Render abandoned')
+export const abandoned = () => new HttpError(503, 'Render abandoned', null)
 
 const slot = async (signal?: AbortSignal) => {
   if (signal?.aborted) throw abandoned()
   if (running < RASTER.concurrency) return void running++
-  if (waiting.length >= RASTER.queue) throw new HttpError(503, 'Renderer busy, retry shortly')
+  if (waiting.length >= RASTER.queue) throw new HttpError(503, 'Renderer busy, retry shortly', 'busy')
   await new Promise<void>((resolve, reject) => {
     const leave = () => {
       const i = waiting.indexOf(enter)
@@ -48,7 +48,7 @@ export const rasterize = async (input: string, width: number, signal?: AbortSign
     if (proc.signalCode) throw new HttpError(422, `Render exceeded the ${RASTER.timeoutMs / 1000} s budget: lower the canvas, width or growth`)
     if (code !== 0 || !out.length) {
       console.error(`[lettering] rasterizer exited ${code}: ${err.slice(0, 500)}`)
-      throw new HttpError(500, 'Rasterizer failed (see the server log)')
+      throw new HttpError(500, 'Rasterizer failed (see the server log)', null)
     }
     return out
   } finally {
