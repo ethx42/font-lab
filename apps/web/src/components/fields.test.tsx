@@ -437,3 +437,83 @@ test('Enter in a number box of a form is the form’s: the box is not left by it
     expect(set).toEqual([5])
   })
 })
+
+// the address, or the browser's Back, changes what is under a field and no blur is heard first: a value goes to what it was typed for, and with that gone, to nothing
+const another = () => act(async () => useStore.setState({ project: newProject('demo', 'Demo'), past: [], future: [], dirty: false }))
+const meta = (screen: Fake) => fieldOf(() => screen.all('INPUT').find((n) => n.attributes.id === 'meta-designer')!)
+for (const [called, find, typed] of [
+  ['the height of x', (s: Fake) => named(s, 'Altura de x valor'), '600'],
+  ['the designer’s name', meta, 'Ana'],
+  ['the note of a glyph', (s: Fake) => named(s, 'Nota del glifo', 'TEXTAREA'), 'Ojo con el hombro'],
+] as const) test(`${called}, half typed when another typeface is opened by the address, is not written in it`, () =>
+  onScreen(createElement(Inspector), async (screen) => {
+    useStore.setState({ mode: 'glyph' })
+    // the groups that start closed
+    for (const g of screen.all('BUTTON').filter((n) => n.attributes['aria-expanded'] === 'false')) await fieldOf(() => g).click()
+    const field = find(screen)
+    await field.focus()
+    await field.put(typed)
+    await another()
+    const there = S().project
+    await field.blur()
+    expect([S().project === there, S().dirty, S().past]).toEqual([true, false, []])
+  }))
+
+test('a margin half typed when another glyph is opened by the address is for neither', () => {
+  useStore.setState({ mode: 'glyph' })
+  return onScreen(createElement(Inspector), async (screen) => {
+    const field = named(screen, 'Margen izquierdo Δ valor'), before = S().project
+    await field.focus()
+    await field.put('12')
+    await act(async () => useStore.setState({ glyph: 'o' }))
+    await field.blur()
+    expect([S().project === before, S().dirty, field.shown]).toEqual([true, false, '0'])
+  })
+})
+
+test('a number half typed for one master is not written in another chosen by code', () => {
+  useStore.setState({ mode: 'glyph', target: 'regular' })
+  return onScreen(createElement(Inspector), async (screen) => {
+    const field = named(screen, 'Altura de x valor'), before = S().project
+    await field.focus()
+    await field.put('600')
+    await act(async () => useStore.setState({ target: 'bold' }))
+    await field.blur()
+    expect([S().project === before, S().dirty]).toEqual([true, false])
+  })
+})
+
+test('a coordinate or a margin of an outline, half typed when the view goes to another weight, is written in neither master', async () => {
+  useStore.setState({ mode: 'glyph', target: 'regular', location: { wght: 400 } })
+  setGrade('contorno')
+  select(['0:0'])
+  await onScreen(createElement('div', null, createElement(SelectionFields), createElement(DrawnMargins, { name: 'n' })), async (screen) => {
+    const row = (label: string) => fieldOf(() => screen.all('LABEL').find((l) => l.textContent.startsWith(label))!.all('INPUT')[0]!)
+    for (const label of ['X', 'Avance']) {
+      await act(async () => useStore.setState({ location: { wght: 400 } }))
+      const field = row(label), before = S().project
+      await field.focus()
+      await field.put('123')
+      await act(async () => useStore.setState({ location: { wght: 800 } }))
+      // the box of the other master is another box: what was typed went with the first
+      expect(row(label).shown).not.toBe('123')
+      await row(label).blur()
+      expect(S().project).toBe(before)
+    }
+  })
+})
+
+test('a thickness is for the points it was typed for', () => {
+  useStore.setState({ mode: 'glyph', target: S().project.masters[0]!.id, location: { ...S().project.masters[0]!.location } })
+  setGrade('trazo')
+  useDraw.setState({ tool: 'mover', draft: null, fresh: null, loose: new Set(), sel: new Set(['0:0']) })
+  return onScreen(createElement(ContextBar), async (screen) => {
+    const field = named(screen, 'Grosor del trazo en los puntos elegidos'), at = async (k: string) => (await act(async () => useDraw.setState({ sel: new Set([k]) })), field.shown)
+    await field.focus()
+    await field.put('2')
+    await at('0:1')
+    await field.blur()
+    expect([await at('0:1'), await at('0:0')]).toEqual(['1', '2'])
+  })
+})
+
