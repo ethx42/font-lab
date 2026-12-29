@@ -2954,7 +2954,7 @@
   {
    "key": "web:components/DraftField.tsx:e0f88c51",
    "text": "Caben {max} caracteres: el resto queda fuera.",
-   "at": "apps/web/src/components/DraftField.tsx:8",
+   "at": "apps/web/src/components/DraftField.tsx:9",
    "package": "web",
    "surface": "Text and number fields",
    "kind": "error",
@@ -3044,7 +3044,7 @@
   {
    "key": "web:components/LetterFields.tsx:8ae7be30",
    "text": "Cambian en todos los pesos",
-   "at": "apps/web/src/components/LetterFields.tsx:50",
+   "at": "apps/web/src/components/LetterFields.tsx:53",
    "package": "web",
    "surface": "Letter fields",
    "kind": "tooltip",
@@ -17031,7 +17031,7 @@
   {
    "key": "web:components/LetterFields.tsx:2d98bf62",
    "text": "mover puntos",
-   "at": "apps/web/src/components/LetterFields.tsx:30",
+   "at": "apps/web/src/components/LetterFields.tsx:33",
    "package": "web",
    "surface": "Letter fields",
    "kind": "history-message",
@@ -17043,7 +17043,7 @@
   {
    "key": "web:components/LetterFields.tsx:0071e92f",
    "text": "Coordenadas de lo elegido",
-   "at": "apps/web/src/components/LetterFields.tsx:33",
+   "at": "apps/web/src/components/LetterFields.tsx:36",
    "package": "web",
    "surface": "Letter fields",
    "kind": "aria-label",
@@ -17058,7 +17058,7 @@
   {
    "key": "web:components/LetterFields.tsx:c88a90c1",
    "text": "Punto",
-   "at": "apps/web/src/components/LetterFields.tsx:34",
+   "at": "apps/web/src/components/LetterFields.tsx:37",
    "package": "web",
    "surface": "Letter fields",
    "kind": "label",
@@ -17071,7 +17071,7 @@
   {
    "key": "web:components/LetterFields.tsx:a26e6db9",
    "text": "{length} puntos",
-   "at": "apps/web/src/components/LetterFields.tsx:34",
+   "at": "apps/web/src/components/LetterFields.tsx:37",
    "package": "web",
    "surface": "Letter fields",
    "kind": "label",
@@ -17086,7 +17086,7 @@
   {
    "key": "web:components/LetterFields.tsx:c032adc1",
    "text": "X",
-   "at": "apps/web/src/components/LetterFields.tsx:35",
+   "at": "apps/web/src/components/LetterFields.tsx:38",
    "package": "web",
    "surface": "Letter fields",
    "kind": "label",
@@ -17101,7 +17101,7 @@
   {
    "key": "web:components/LetterFields.tsx:23eb4d3f",
    "text": "Y",
-   "at": "apps/web/src/components/LetterFields.tsx:36",
+   "at": "apps/web/src/components/LetterFields.tsx:39",
    "package": "web",
    "surface": "Letter fields",
    "kind": "label",
@@ -17116,7 +17116,7 @@
   {
    "key": "web:components/LetterFields.tsx:ee3d0d23",
    "text": "Ancho y márgenes",
-   "at": "apps/web/src/components/LetterFields.tsx:50",
+   "at": "apps/web/src/components/LetterFields.tsx:53",
    "package": "web",
    "surface": "Letter fields",
    "kind": "aria-label",
@@ -17131,7 +17131,7 @@
   {
    "key": "web:components/LetterFields.tsx:ad82dd67",
    "text": "Valen en todos los pesos",
-   "at": "apps/web/src/components/LetterFields.tsx:50",
+   "at": "apps/web/src/components/LetterFields.tsx:53",
    "package": "web",
    "surface": "Letter fields",
    "kind": "tooltip",
@@ -17146,7 +17146,7 @@
   {
    "key": "web:components/LetterFields.tsx:49af7415",
    "text": "Solo de este peso",
-   "at": "apps/web/src/components/LetterFields.tsx:50",
+   "at": "apps/web/src/components/LetterFields.tsx:53",
    "package": "web",
    "surface": "Letter fields",
    "kind": "tooltip",
@@ -17161,7 +17161,7 @@
   {
    "key": "web:components/LetterFields.tsx:4ee76dea",
    "text": "Avance",
-   "at": "apps/web/src/components/LetterFields.tsx:51",
+   "at": "apps/web/src/components/LetterFields.tsx:54",
    "package": "web",
    "surface": "Letter fields",
    "kind": "label",
@@ -17176,7 +17176,7 @@
   {
    "key": "web:components/LetterFields.tsx:fc6871ff",
    "text": "Ancho total de la letra",
-   "at": "apps/web/src/components/LetterFields.tsx:51",
+   "at": "apps/web/src/components/LetterFields.tsx:54",
    "package": "web",
    "surface": "Letter fields",
    "kind": "tooltip",
@@ -17191,7 +17191,7 @@
   {
    "key": "web:components/LetterFields.tsx:f604e47a",
    "text": "Izq.",
-   "at": "apps/web/src/components/LetterFields.tsx:52",
+   "at": "apps/web/src/components/LetterFields.tsx:55",
    "package": "web",
    "surface": "Letter fields",
    "kind": "label",
@@ -17206,7 +17206,7 @@
   {
    "key": "web:components/LetterFields.tsx:1132d020",
    "text": "Aire a la izquierda",
-   "at": "apps/web/src/components/LetterFields.tsx:52",
+   "at": "apps/web/src/components/LetterFields.tsx:55",
    "package": "web",
    "surface": "Letter fields",
    "kind": "aria-label",
@@ -17221,7 +17221,7 @@
   {
    "key": "web:components/LetterFields.tsx:ae2b7784",
    "text": "Der.",
-   "at": "apps/web/src/components/LetterFields.tsx:53",
+   "at": "apps/web/src/components/LetterFields.tsx:56",
    "package": "web",
    "surface": "Letter fields",
    "kind": "label",
@@ -17236,7 +17236,7 @@
   {
    "key": "web:components/LetterFields.tsx:522af6a5",
    "text": "Aire a la derecha",
-   "at": "apps/web/src/components/LetterFields.tsx:53",
+   "at": "apps/web/src/components/LetterFields.tsx:56",
    "package": "web",
    "surface": "Letter fields",
    "kind": "aria-label",

@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 40352,
+    "literals": 40410,
     "text": 3804,
     "rows": 3762,
     "skipped": {
@@ -16,14 +16,14 @@
       "html-attribute": 12,
       "http-header": 70,
       "identifier": 630,
-      "import-specifier": 1532,
+      "import-specifier": 1533,
       "jsx-whitespace": 1560,
       "known-key": 67,
       "literal-union": 3585,
       "locale-format": 23,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1480,
+      "no-letters": 1482,
       "object-key": 512,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 18968,
+      "test-file": 19023,
       "type-position": 1051,
       "url/path": 213
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 14744,
+      "literals": 14802,
       "text": 1974,
       "rows": 1925,
       "skipped": {
@@ -111,18 +111,18 @@
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 271,
-        "import-specifier": 543,
+        "import-specifier": 544,
         "jsx-whitespace": 1560,
         "known-key": 28,
         "literal-union": 408,
         "locale-format": 21,
         "markup": 6,
-        "no-letters": 409,
+        "no-letters": 411,
         "object-key": 53,
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 6687,
+        "test-file": 6742,
         "type-position": 318,
         "url/path": 47
       },
@@ -246,16 +246,16 @@
           }
         },
         "apps/web/src/components/DraftField.tsx": {
-          "literals": 33,
+          "literals": 35,
           "text": 1,
           "rows": 1,
           "skipped": {
             "comparison-operand": 8,
             "css-class": 3,
             "dom-attribute": 2,
-            "import-specifier": 2,
+            "import-specifier": 3,
             "jsx-whitespace": 3,
-            "no-letters": 2,
+            "no-letters": 3,
             "object-key": 1,
             "string-operation": 1,
             "type-position": 10
@@ -428,7 +428,7 @@
           }
         },
         "apps/web/src/components/LetterFields.tsx": {
-          "literals": 57,
+          "literals": 58,
           "text": 16,
           "rows": 16,
           "skipped": {
@@ -439,7 +439,7 @@
             "import-specifier": 7,
             "jsx-whitespace": 11,
             "literal-union": 5,
-            "no-letters": 2,
+            "no-letters": 3,
             "type-position": 5
           }
         },
@@ -596,11 +596,11 @@
           }
         },
         "apps/web/src/components/fields.test.tsx": {
-          "literals": 270,
+          "literals": 325,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 270
+            "test-file": 325
           }
         },
         "apps/web/src/components/raw-fields.test.ts": {
@@ -4963,7 +4963,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1532,
+      "count": 1533,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5017,7 +5017,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1480,
+      "count": 1482,
       "samples": [
         "../../..",
         "",
@@ -5293,7 +5293,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 18968,
+      "count": 19023,
       "samples": [
         "node:fs",
         "{line}",
