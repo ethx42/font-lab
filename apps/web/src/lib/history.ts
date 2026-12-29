@@ -24,10 +24,11 @@ export const nextStep = (s: State, way: Way, piece = useLettering.getState()) =>
   if (way === 'undo') return inHand ? doc.lastLabel : (views.past.at(-1) ?? doc.past.at(-1))?.label
   return (views.future[0] ?? doc.future[0])?.label
 }
-/** The same for what shows it: told again when either history changes. */
+/** The same for what shows it, told again only when the name changes: each store is read for the name itself. The piece's is read so that its changes are heard; what is
+ * shown is worked out from both as they are when the reader renders */
 export const useNextStep = (way: Way) => {
-  const piece = useLettering()
-  return useStore((s) => nextStep(s, way, piece))
+  useLettering((piece) => nextStep(useStore.getState(), way, piece))
+  return useStore((s) => nextStep(s, way))
 }
 /** The visit is over, whether or not the browser says that a field was left. */
 export const endVisit = () => useStore.setState((s) => (s.views.open ? { views: settled(s.views) } : s))
