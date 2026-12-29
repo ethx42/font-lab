@@ -86,6 +86,20 @@ const wrong = (at: Record<string, string>, keeper: (name: string) => boolean = (
 /** A file's name under `src`, written with `/` on every system: Windows gives it with `\\`. */
 const named = (path: string) => path.replaceAll('\\', '/')
 
+/** A field that writes a design says what its value is for (`of`). `[]` says nothing changes it: that is only so for a field of a form, which writes its own form's
+ * state and nothing else. The forms that have such fields today, and how many. Only taken away from. */
+const FORMS = { 'components/AddGlyph.tsx': 1, 'modes/Lettering.tsx': 2 }
+
+test('only a form’s field says its value is for nothing', async () => {
+  const root = join(import.meta.dir, '..'), found: Record<string, number> = {}
+  for (const f of [...new Bun.Glob('**/*.tsx').scanSync(root)].map(named).sort()) {
+    if (f.includes('.test.')) continue
+    const empty = (await Bun.file(join(root, f)).text()).match(/\bof(=\{|:)\s*\[\s*\]/g)
+    if (empty) found[f] = empty.length
+  }
+  expect(found).toEqual(FORMS)
+})
+
 test('a field with a rule is a DraftField, a DraftArea or a NumberField', async () => {
   const root = join(import.meta.dir, '..'), found: string[] = [], seen = new Set<string>()
   let count = 0

@@ -1,9 +1,10 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import { newProject } from '@lab/engine'
-import '@lab/lettering'
-import { act, createElement, useState } from 'react'
+import { act, createElement, useState, type ReactElement } from 'react'
+import { newComposition } from '@lab/lettering'
 import { closeCriadero } from '../lib/criadero'
+import { useLettering } from '../lib/lettering'
 import { useStore } from '../lib/store'
 import { type Fake, fieldOf, onScreen, toWindow, withActive } from '../lib/dom.fixture'
 import { select, setGrade, useDraw } from '../lib/drawing'
@@ -14,6 +15,7 @@ import { openAddGlyph, AddGlyph } from './AddGlyph'
 import { CommandPalette } from './CommandPalette'
 import { GlyphRail } from './GlyphRail'
 import { Inspector } from './Inspector'
+import { LetteringInspector } from './LetteringInspector'
 import { SkinSection } from './SkinSection'
 import { DrawnMargins, SelectionFields } from './LetterFields'
 import { NumberField } from './DraftField'
@@ -569,3 +571,127 @@ test('Escape in a weight half typed, once another typeface is on the page, leave
     expect([S().location.wght, field.shown]).toEqual([700, '700'])
   }))
 
+test('a number dropped under the keyboard leaves its box as on arriving: the next figure starts another', () => {
+  let set = (_: string) => {}
+  const Row = () => {
+    const [skin, setSkin] = useState('cortes')
+    set = setSkin
+    return createElement(ParamRow, { of: [skin], id: 'n', label: 'n', value: skin === 'cortes' ? 0.1 : 0.5, min: 0, max: 1, step: 0.01, onChange() {}, onCommit() {} })
+  }
+  return onScreen(createElement(Row), async (screen) => {
+    const field = named(screen, 'n valor'), node = screen.all('INPUT')[0]!, select = mock(() => {}), taken = () => select.mock.calls.splice(0).length
+    Object.assign(node, { select })
+    Object.assign(node.ownerDocument, { activeElement: node })
+    await field.focus({ select })
+    await field.put('0.')
+    taken()
+    await act(async () => set('espinas'))
+    expect([field.shown, taken()]).toEqual(['0.50', 1])
+  })
+})
+
+test('Escape in the «Peso» of the Tester, once another typeface is on the page, leaves its view where it is', () =>
+  onScreen(createElement(Tester), async (screen) => {
+    const field = named(screen, 'Peso valor')
+    await field.focus()
+    await field.put('550')
+    await another()
+    await act(async () => useStore.setState({ location: { wght: 700 } }))
+    await field.key('Escape')
+    expect([S().location.wght, field.shown]).toEqual([700, '700'])
+  }))
+
+// what each kind of field that writes a design does with a value half typed when something changes under it with no blur heard: kept, and written to what it was typed
+// for, or dropped, and nothing written. Every box stays on the page where it can, so that only what the field says of its value stands between the two
+const L = useLettering.getState
+type Row = { of: ReactElement; find: (screen: Fake) => Fake | undefined; typed: string; read?: () => unknown; set?: () => void }
+const byName = (name: string, tag = 'INPUT') => (screen: Fake) => screen.all(tag).find((n) => n.attributes['aria-label'] === name)
+const byId = (id: string) => (screen: Fake) => screen.all('INPUT').find((n) => n.attributes.id === id)
+const labelled = (label: string) => (screen: Fake) => screen.all('LABEL').find((l) => l.textContent.startsWith(label))?.all('INPUT')[0]
+const inspector = createElement(Inspector), piece = createElement(LetteringInspector)
+const Outline = () => createElement('div', null, createElement(SelectionFields), createElement(DrawnMargins, { name: useStore((s) => s.glyph) }))
+const outline = createElement(Outline)
+const regular = () => S().project.masters.find((m) => m.id === 'regular')!
+/** `n` drawn that way, a point of it in hand, and `o` drawn the same: its boxes stay when the glyph changes. */
+const drawn = (grade: 'contorno' | 'trazo') => () => {
+  setGrade(grade)
+  useStore.setState({ project: { ...S().project, glyphEdits: { ...S().project.glyphEdits, o: structuredClone(S().project.glyphEdits.n!) } } })
+  useDraw.setState({ tool: 'mover', draft: null, fresh: null, loose: new Set(), sel: new Set(['0:0']) })
+}
+const ROWS: Record<string, Row> = {
+  'a master’s knob': { of: inspector, find: byName('Altura de x valor'), typed: '600', read: () => regular().params.xHeight },
+  'the kerning': { of: inspector, find: byName('Fuerza valor'), typed: '0.5', read: () => S().project.kerning.strength },
+  'a datum of the family': { of: inspector, find: byId('meta-designer'), typed: 'Ana', read: () => S().project.meta.designer },
+  'the note of a glyph': { of: inspector, find: byName('Nota del glifo', 'TEXTAREA'), typed: 'Hombro', read: () => S().project.glyphEdits.n?.note },
+  'a margin Δ': { of: inspector, find: byName('Margen izquierdo Δ valor'), typed: '12', read: () => S().project.glyphEdits.n?.lsb },
+  'a parameter Δ of a glyph': {
+    of: inspector, find: byName('Contraste Δ valor'), typed: '0.2', read: () => S().project.glyphEdits.n?.paramDeltas?.contrast,
+    set: () => useStore.setState({ project: { ...S().project, glyphEdits: { n: { paramDeltas: { contrast: 0.1 } }, o: { paramDeltas: { contrast: 0.1 } } } } }),
+  },
+  'X of an outline': { of: outline, find: labelled('X'), typed: '123', set: drawn('contorno') },
+  '«Avance» of an outline': { of: outline, find: labelled('Avance'), typed: '700', set: drawn('contorno') },
+  'X of a stroke letter': { of: outline, find: labelled('X'), typed: '123', set: drawn('trazo') },
+  '«Grosor»': { of: createElement(ContextBar), find: byName('Grosor del trazo en los puntos elegidos'), typed: '2', set: drawn('trazo') },
+  'a knob of the skin': { of: createElement(SkinSection), find: byName('Azar valor'), typed: '0.9', read: () => S().project.skin?.knobs.azar },
+  // one that no letter has a knob of its own for
+  'a number of the piece': { of: piece, find: byName('Tracking valor'), typed: '0.1', read: () => L().comp!.layout.tracking },
+  'a number of the piece’s finish': { of: piece, find: byName('Intensidad valor'), typed: '0.9', read: () => L().comp!.finish.intensity },
+  'a number of a letter': { of: piece, find: byName('Escala valor'), typed: '1.5', read: () => L().comp!.letters[0]?.scale },
+  // left too small to be given as it is typed, these are the ends of the axis once the box is left
+  '«Valor wght»': { of: createElement(TopBar), find: byName('Valor wght'), typed: '20', read: () => S().location.wght },
+  'the «Peso» of the Tester': { of: createElement(Tester), find: byName('Peso valor'), typed: '20', read: () => S().location.wght },
+}
+const CHANGES = {
+  // the very same content under another name: every box stays
+  typeface: () => (useStore.setState({ project: { ...S().project, id: 'demo' } }), useLettering.setState({ projectId: 'demo', comp: { ...L().comp! } })),
+  glyph: () => useStore.setState({ glyph: 'o' }),
+  master: () => useStore.setState({ target: 'bold' }),
+  'weight on view': () => useStore.setState({ location: { wght: 800 } }),
+  skin: () => useStore.setState({ project: { ...S().project, skin: { id: 'espinas', seed: 1, knobs: {} } } }),
+  finish: () => useLettering.setState((s) => { const comp = { ...s.comp!, finish: { ...s.comp!.finish, kind: 'chrome' as const } }; return { comp, gestureStart: s.gestureStart && comp } }),
+  letter: () => useLettering.setState({ selected: 3 }),
+}
+/** What drops each row's value; every other change keeps it. */
+const DROPPED: Record<keyof typeof ROWS, (keyof typeof CHANGES)[]> = {
+  'a master’s knob': ['typeface', 'master'],
+  'the kerning': ['typeface'],
+  'a datum of the family': ['typeface'],
+  'the note of a glyph': ['typeface', 'glyph'],
+  'a margin Δ': ['typeface', 'glyph'],
+  'a parameter Δ of a glyph': ['typeface', 'glyph'],
+  // another weight on view is another outline
+  'X of an outline': ['typeface', 'glyph', 'weight on view'],
+  '«Avance» of an outline': ['typeface', 'glyph', 'weight on view'],
+  'X of a stroke letter': ['typeface', 'glyph'],
+  '«Grosor»': ['typeface', 'glyph'],
+  'a knob of the skin': ['typeface', 'skin'],
+  'a number of the piece': ['typeface'],
+  'a number of the piece’s finish': ['typeface', 'finish'],
+  'a number of a letter': ['typeface'],
+  '«Valor wght»': ['typeface'],
+  'the «Peso» of the Tester': ['typeface'],
+}
+for (const [called, row] of Object.entries(ROWS)) for (const [under, change] of Object.entries(CHANGES) as [keyof typeof CHANGES, () => unknown][]) {
+  const dropped = DROPPED[called]!.includes(under)
+  test(`${called}, half typed when the ${under} changes: ${dropped ? 'dropped, nothing written' : 'kept, and written to its own'}`, () => {
+    const comp = newComposition('rotulo', 'nasqa'), before = L()
+    useStore.setState({ mode: 'glyph', target: 'regular', project: { ...S().project, skin: { id: 'cortes', seed: 1, knobs: {} } } })
+    useLettering.setState({ projectId: 'espina', comp, saved: comp, selected: 0, gestureStart: null, past: [], future: [] })
+    row.set?.()
+    return onScreen(row.of, async (screen) => {
+      for (const g of screen.all('BUTTON').filter((n) => n.attributes['aria-expanded'] === 'false')) await fieldOf(() => g).click()
+      const box = () => row.find(screen), field = fieldOf(() => box()!)
+      await field.focus()
+      await field.put(row.typed)
+      await act(async () => void change())
+      const there = [S().project, S().location, L().comp] as const
+      if (box()) await field.blur()
+      if (dropped) expect([S().project, S().location, L().comp].map((now, i) => now === there[i])).toEqual([true, true, true])
+      else {
+        // left too small, it is the nearest the axis has
+        const written = /Peso|wght/.test(called) ? 300 : row.typed
+        expect(String(row.read ? row.read() : Number(field.shown))).toBe(String(written))
+      }
+    }).finally(() => useLettering.setState(before, true))
+  })
+}
