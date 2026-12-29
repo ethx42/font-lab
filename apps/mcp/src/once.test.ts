@@ -9,12 +9,16 @@ const open = async (url: string, env?: Record<string, string>) => {
   started.push(own)
   return own
 }
+/** Ends with the test. */
+let over: AbortController
 beforeEach(async () => {
+  over = new AbortController()
   lab = await startLab({ allowAuto: true })
   gate = startGate(lab.url)
   mcp = await open(gate.url)
 })
 afterEach(async () => {
+  over.abort()
   for (const one of started.splice(0)) await one.stop()
   gate.stop()
   await lab.stop()
@@ -29,12 +33,20 @@ const startAgain = async () => {
 }
 const brief = (purpose: string) => ({ brief: { purpose }, rationale: 'test' })
 const proposals = async () => (await lab.store.proposals('demo')).length
-/** A call that the client stops waiting for after the lab did its work and before its answer arrives. */
-const giveUp = async (who: Mcp, name: string, args: object = {}, done: () => Promise<boolean> | boolean = () => true) => {
+/** Waits for what can be seen. A test that ends before it is there says what it waited for. */
+const until = async (what: string, seen: () => boolean | Promise<boolean>) => {
+  const { signal } = over, say = () => console.log(`[once] the test ended while it still waited for ${what}`)
+  signal.addEventListener('abort', say)
+  while (!signal.aborted && !(await seen())) await Bun.sleep(10)
+  signal.removeEventListener('abort', say)
+  signal.throwIfAborted()
+}
+/** A call that the client stops waiting for after the lab did its work and before its answer arrives: the gate has the answer, and holds it. */
+const giveUp = async (who: Mcp, name: string, args: object = {}) => {
+  const heard = gate.answered
   gate.delay = 1500
   void who.call(name, args)
-  await Bun.sleep(400)
-  while (!(await done())) await Bun.sleep(50)
+  await until(`the lab's answer to ${name}`, () => gate.answered > heard)
   who.send({ method: 'notifications/cancelled', params: { requestId: who.lastId(), reason: 'timeout' } })
   gate.delay = 0
 }
@@ -85,8 +97,6 @@ describe('a call that the client stopped waiting for, made again', () => {
     const refused = await auto.call('build_release')
     expect(refused).toMatchObject({ isError: true })
     await giveUp(auto, 'build_release')
-    // the refusal is the lab's answer by now
-    await Bun.sleep(1000)
     await auto.call('set_features', { extra: '', rationale: 'test' })
     expect(await auto.call('build_release')).toMatchObject({ isError: false, text: expect.stringMatching(/^Release built from rev/) })
   }, 120_000)
@@ -210,7 +220,7 @@ test('a client that stops waiting without saying so, or a harness that starts th
   expect(await proposals()).toBe(before + 2)
   before = await proposals()
   const first = await open(gate.url)
-  await giveUp(first, 'set_brief', brief('restarted'), async () => (await proposals()) > before)
+  await giveUp(first, 'set_brief', brief('restarted'))
   await first.stop()
   const next = await open(gate.url)
   expect(next.instructions).toContain('For a change, look first')
@@ -279,7 +289,7 @@ test('a lab from before the keys that is still there is not sent a change again:
 }, 30_000)
 
 test('a project whose answer was owed says so, as a change does', async () => {
-  await giveUp(mcp, 'create_project', { family: 'Tarde', start: 'neutra' }, async () => (await lab.store.list()).some((p) => p.id === 'tarde'))
+  await giveUp(mcp, 'create_project', { family: 'Tarde', start: 'neutra' })
   expect((await mcp.call('create_project', { family: 'Tarde', start: 'neutra' })).text).toMatch(/^This answers the same call .*\nCreated and active: tarde /)
   await mcp.call('use_project', { project: 'demo' })
 }, 30_000)
