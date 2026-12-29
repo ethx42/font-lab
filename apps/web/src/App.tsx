@@ -5,6 +5,7 @@ import { startPreview } from './lib/preview'
 import { TopBar } from './components/TopBar'
 import { GlyphRail } from './components/GlyphRail'
 import { LetterRail } from './components/LetterRail'
+import { step } from './lib/history'
 import { inField, orderedGlyphs, undoesTyping } from './lib/nav'
 import { Inspector } from './components/Inspector'
 import { AgentPanel } from './components/AgentPanel'
@@ -38,10 +39,8 @@ export const useGlobalKeys = () =>
       if (mod && k === 'k') return e.preventDefault(), s.set({ paletteOpen: !s.paletteOpen })
       if (s.paletteOpen) return
       const field = inField(document.activeElement), typing = undoesTyping(document.activeElement)
-      // undo, redo and save follow the mode: lettering keeps its own history
-      const target = s.mode === 'lettering' ? useLettering.getState() : s
-      if (mod && k === 'z' && !typing) return e.preventDefault(), e.shiftKey ? target.redo() : target.undo()
-      if (mod && k === 'y' && !typing) return e.preventDefault(), target.redo()
+      if (mod && k === 'z' && !typing) return e.preventDefault(), step(e.shiftKey ? 'redo' : 'undo')
+      if (mod && k === 'y' && !typing) return e.preventDefault(), step('redo')
       if (mod && k === 's') return e.preventDefault(), void (s.mode === 'lettering' ? saveByHand() : saveNow())
       if (mod && k === 'b') return e.preventDefault(), s.set({ leftOpen: !s.leftOpen })
       if (mod && k === 'j') return e.preventDefault(), s.set({ agentOpen: !s.agentOpen })
