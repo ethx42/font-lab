@@ -161,7 +161,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
       })
       if (!lost.length) return why
       changed()
-      return new HttpError(500, `${unsaved(why, root) ?? 'No se guardó.'} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en ${lost.map((f) => `«${f}»`).join(' y ')}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».`)
+      return new HttpError(500, `${unsaved(why, root)?.message ?? 'No se guardó.'} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en ${lost.map((f) => `«${f}»`).join(' y ')}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».`, 'saved-in-part')
     }
     try {
       await aside(async () => { for (const h of halves) if (h.was) await writeWhole(join(dir(h.id), h.kept), h.was) })

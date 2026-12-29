@@ -3,12 +3,13 @@ import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missing
 import { alone, inBuild, readBuilt, replaceBuild, settleBuild } from './builds'
 import { findArial } from './config'
 import { changed, writeJson, writeWhole } from './disk'
-import { HttpError, diskCause } from './errors'
+import type { What } from '@lab/lettering'
+import { HttpError, diskCause, diskCode } from './errors'
 import { markOf } from './history'
 import { drawRelease } from './ir'
 import type { Store } from './store'
 import type { Half } from './trash'
-import { WorkerError, type Failed, type Worker } from './worker'
+import { WorkerError, WorkerLost, type Failed, type Worker } from './worker'
 
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
 export type Release = { rev: number; /** of the document it was built from: its number alone does not name one */ mark: string; at: string; files: ReleaseFile[]; css: string; specimenUrl: string; fallback: Fallback; /** characters of the set nobody has drawn, left out of the files (empty canvas) */ missing: string[]; /** the other half of the family, built in the same package */ companion?: { id: string; family: string; rev: number; mark: string; half: Half } }
@@ -199,6 +200,7 @@ let arialMetrics: Promise<FontMetrics | undefined> | undefined
 /** What a release died of and the way out. */
 const causeOf = (e: unknown, root: string, id: string) =>
   diskCause(e, root, id) ?? `${e instanceof WorkerError ? 'el compilador falló' : 'el laboratorio falló'}. Vuelve a intentarlo; si se repite, deshaz el último cambio.`
+const codeFor = (e: unknown, root: string, id: string): What => (diskCause(e, root, id) ? diskCode(e) : { code: 'work-failed', again: e instanceof WorkerLost })
 
 /** Names of checks that an answer quotes. */
 const MOST = 5
@@ -300,9 +302,9 @@ export const createReleaser = (store: Store, worker: Worker) => {
     } catch (e) {
       if (signal.aborted && e === signal.reason) throw e
       const kept = intact(await manifestOf(p.id).catch(() => null))
-      if (e instanceof HttpError) throw new HttpError(e.status, kept ? e.message.replace(/[^.!?]$/, '$&.') + kept : e.message, e.extra)
+      if (e instanceof HttpError) throw e.saying(kept ? e.message.replace(/[^.!?]$/, '$&.') + kept : e.message)
       console.error(e)
-      throw new HttpError(500, `El release no se terminó: ${causeOf(e, store.root, p.id)}${kept}`)
+      throw new HttpError(500, `El release no se terminó: ${causeOf(e, store.root, p.id)}${kept}`, codeFor(e, store.root, p.id))
     }
   }
 
@@ -363,12 +365,12 @@ export const createReleaser = (store: Store, worker: Worker) => {
     if (job.signal.aborted && e === job.signal.reason) throw e
     // the result there is, which is of an earlier QA: whoever still shows one can tell whether it is this, and of which document
     const kept: { kept?: { rev: number; mark: string } } = await readBuilt(store.dir(p.id), 'qa.json').then((x) => x && JSON.parse(new TextDecoder().decode(x))).then((x) => (x ? { kept: { rev: x.rev, mark: x.mark } } : {}), () => ({}))
-    if (e instanceof HttpError) throw new HttpError(e.status, e.message, { ...e.extra, ...kept })
+    if (e instanceof HttpError) throw e.saying(e.message, { ...e.extra, ...kept })
     console.error(e)
     // a release that went wrong before has said so: here the worker was checking, and the font may have nothing to do with it
     const undone = e instanceof WorkerError && `no se pudieron hacer todas las comprobaciones${e.unable ? ` (${new Intl.ListFormat('es').format(e.unable.length > MOST ? [...e.unable.slice(0, MOST), `${e.unable.length - MOST} más`] : e.unable)})` : ''}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.`
     const cause = diskCause(e, store.root, p.id) ?? (undone || causeOf(e, store.root, p.id))
-    throw new HttpError(500, `El QA no se terminó: ${cause}`, kept)
+    throw new HttpError(500, `El QA no se terminó: ${cause}`, codeFor(e, store.root, p.id), kept)
   })
   const checking = (p: Project, job: Job) => store.using(p.id, async () => {
     const last = await manifestOf(p.id).catch(() => undefined)
@@ -393,7 +395,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
         const cause = diskCause(e, store.root, p.id)
         // its minutes of work are done, and are not to be done twice by themselves
         changed()
-        throw cause ? new HttpError(500, `El QA se terminó, pero su resultado no se guardó: ${cause}`) : e
+        throw cause ? new HttpError(500, `El QA se terminó, pero su resultado no se guardó: ${cause}`, diskCode(e)) : e
       })
       return out
     }, job.signal))

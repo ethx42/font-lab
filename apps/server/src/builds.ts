@@ -54,7 +54,7 @@ const drop = async (build: string, prev: string, patient: boolean | AbortSignal)
 /** `fn` while nobody else changes the build folder, in this server or in another. */
 const inFolder = <T>(dir: string, fn: () => Promise<T>, signal?: AbortSignal) => inTurn(dir, async () => {
   const lock = await waitTurn(dir, SHORT, 10_000, signal)
-  if (lock === 'busy') throw new HttpError(503, 'Otro laboratorio abierto sobre esta misma carpeta está usando el release. Vuelve a intentarlo en un momento.')
+  if (lock === 'busy') throw new HttpError(503, 'Otro laboratorio abierto sobre esta misma carpeta está usando el release. Vuelve a intentarlo en un momento.', 'busy')
   try {
     await present(dir)
     return await fn()

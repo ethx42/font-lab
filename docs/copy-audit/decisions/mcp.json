@@ -399,5 +399,19 @@
     "en": "Projects in the lab: {ids, list}",
     "es": "Proyectos del laboratorio: {ids, list}",
     "note": "Line after the error that says a typeface is not in the lab: from use_project, and from any call but list_commissions. {ids} = {body}. agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:67ec29ed": {
+    "id": "mcp.error.lab.again",
+    "decision": "keep",
+    "en": "({code}) Nothing was changed. The same call may work if you make it again.",
+    "es": "({code}) No se cambió nada. La misma llamada puede funcionar si la repites.",
+    "note": "Line after a failure of the lab that may pass by itself. {code}: one of FAILURES (packages/lettering/src/refusals.ts). agent-facing: English only under the current rule"
+  },
+  "mcp:index.ts:dd0929a0": {
+    "id": "mcp.error.lab.notAgain",
+    "decision": "keep",
+    "en": "({code}) Do not just make the same call again: tell the designer first.",
+    "es": "({code}) No repitas la llamada sin más: díselo antes al diseñador.",
+    "note": "Line after a failure of the lab that somebody has to look at. {code}: one of FAILURES (packages/lettering/src/refusals.ts). agent-facing: English only under the current rule"
   }
 }

@@ -3,7 +3,7 @@ import { basename, dirname, join } from 'node:path'
 import { isItalic, isLibrary, isSkin, isStatic, type Project } from '@lab/engine'
 import { CompositionSchema, SCHEMA_VERSION, migrate, type Composition } from '@lab/lettering'
 import { absent, aside, readBytes, readHead, readJson, readText, writeWhole } from './disk'
-import { HttpError, Unopenable, diskCause, inReading, notFound, type Choice, type Good, type Recover, type Trouble } from './errors'
+import { HttpError, Unopenable, diskCause, diskCode, inReading, notFound, type Choice, type Good, type Recover, type Trouble } from './errors'
 import { checkProject } from './gate'
 import { appliedIn, changedSince, type Basis, type HistoryEntry } from './history'
 import { move } from './trash'
@@ -342,7 +342,7 @@ export const mend = async <T>(doc: Stored<T>, { digest, rev: chosen }: Told, put
       if (bytes) await rm(copy, { force: true }).catch(() => {})
       for (const [from, to] of moved) await aside(() => move(to, from)).catch((x) => console.error(`[font-lab] ${to}: ${x}`))
       const cause = diskCause(e, doc.root, doc.home)
-      if (cause) throw new HttpError(500, `No se pudo recuperar ${doc.subject(doc.title(back.content))}: ${cause}`)
+      if (cause) throw new HttpError(500, `No se pudo recuperar ${doc.subject(doc.title(back.content))}: ${cause}`, diskCode(e))
     }
     throw e
   }
