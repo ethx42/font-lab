@@ -1797,6 +1797,15 @@ for (const [text, what] of [['nasxa', 'is another'], ['nas', 'is gone']] as cons
       expect<unknown[]>([L().comp!.letters[3], L().gestureStart]).toEqual([undefined, null])
     }))
 
+test('a letter’s number is given in a piece shown in capitals too', () => numbered(async (by) => {
+  await act(async () => useLettering.setState({ selected: 3, comp: { ...L().comp!, layout: { ...L().comp!.layout, case: 'upper' } } }))
+  const field = by('Escala valor')
+  await field.focus()
+  await field.put('1.5')
+  await field.blur()
+  expect(L().comp!.letters[3]?.scale).toBe(1.5)
+}))
+
 for (const first of [true, false])
   test(`B8 what an arrow did stays when a sign is typed ${first ? 'after' : 'before'} the arrow is let go, and the box is left so`, () =>
     numbered(async (by) => {

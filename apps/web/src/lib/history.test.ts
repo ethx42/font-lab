@@ -689,6 +689,17 @@ test('B5 the step named is the step taken, with a slider in hand too', () =>
     expect([said().at(-1), S().tester.size]).toEqual([`Se deshizo: ${name}.`, 60])
   }))
 
+test('while a number is held, undo is named for the last step', () => {
+  const comp = newComposition('rotulo', 'nasqa')
+  useStore.setState({ mode: 'lettering' })
+  useLettering.setState({ comp, saved: comp, past: [], future: [], gestureStart: null })
+  L().edit('Uno', (c) => ({ ...c, seed: 1 }))
+  L().edit('Dos', (c) => ({ ...c, seed: 2 }))
+  L().undo()
+  L().hold()
+  expect(nextStep(S(), 'undo')).toBe('Uno')
+})
+
 test('what shows the name of the next step is told again only when the name changes', async () => {
   let renders = 0, name: string | undefined
   const Reader = () => (renders++, (name = useNextStep('undo')), null)
