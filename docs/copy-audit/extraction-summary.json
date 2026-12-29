@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 40438,
-    "text": 3804,
-    "rows": 3762,
+    "literals": 40492,
+    "text": 3810,
+    "rows": 3768,
     "skipped": {
       "comparison-operand": 1835,
       "css-class": 965,
@@ -16,9 +16,9 @@
       "html-attribute": 12,
       "http-header": 70,
       "identifier": 630,
-      "import-specifier": 1533,
+      "import-specifier": 1532,
       "jsx-whitespace": 1560,
-      "known-key": 67,
+      "known-key": 68,
       "literal-union": 3585,
       "locale-format": 23,
       "markup": 85,
@@ -35,20 +35,20 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 19051,
+      "test-file": 19099,
       "type-position": 1051,
       "url/path": 213
     }
   },
   "inventory": {
-    "rows": 3762,
+    "rows": 3768,
     "byPackage": {
       "engine": 712,
       "lettering": 411,
       "mcp": 57,
       "pipeline": 28,
       "server": 629,
-      "web": 1925
+      "web": 1931
     },
     "byKind": {
       "agent-prompt": 26,
@@ -67,7 +67,7 @@
       "hint": 232,
       "history-message": 216,
       "judge-sentence": 84,
-      "label": 836,
+      "label": 842,
       "log": 84,
       "option": 34,
       "other": 36,
@@ -82,11 +82,11 @@
     "byAudience": {
       "agent": 336,
       "both": 1399,
-      "person": 2027
+      "person": 2033
     },
     "byLanguage": {
-      "en": 847,
-      "es": 2606,
+      "en": 850,
+      "es": 2609,
       "mixed": 8,
       "neutral": 301
     },
@@ -94,13 +94,13 @@
     "logicReads": 250,
     "plural": 94,
     "fragment": 530,
-    "withVariables": 1077
+    "withVariables": 1080
   },
   "packages": {
     "web": {
-      "literals": 14830,
-      "text": 1974,
-      "rows": 1925,
+      "literals": 14884,
+      "text": 1980,
+      "rows": 1931,
       "skipped": {
         "comparison-operand": 783,
         "css-class": 965,
@@ -111,9 +111,9 @@
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 271,
-        "import-specifier": 544,
+        "import-specifier": 543,
         "jsx-whitespace": 1560,
-        "known-key": 28,
+        "known-key": 29,
         "literal-union": 408,
         "locale-format": 21,
         "markup": 6,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 6770,
+        "test-file": 6818,
         "type-position": 318,
         "url/path": 47
       },
@@ -159,9 +159,9 @@
           }
         },
         "apps/web/src/components/AddGlyph.tsx": {
-          "literals": 106,
-          "text": 31,
-          "rows": 30,
+          "literals": 107,
+          "text": 32,
+          "rows": 31,
           "skipped": {
             "comparison-operand": 5,
             "css-class": 17,
@@ -246,16 +246,16 @@
           }
         },
         "apps/web/src/components/DraftField.tsx": {
-          "literals": 35,
+          "literals": 33,
           "text": 1,
           "rows": 1,
           "skipped": {
             "comparison-operand": 8,
             "css-class": 3,
             "dom-attribute": 2,
-            "import-specifier": 3,
+            "import-specifier": 2,
             "jsx-whitespace": 3,
-            "no-letters": 3,
+            "no-letters": 2,
             "object-key": 1,
             "string-operation": 1,
             "type-position": 10
@@ -378,7 +378,7 @@
           }
         },
         "apps/web/src/components/Inspector.tsx": {
-          "literals": 328,
+          "literals": 329,
           "text": 115,
           "rows": 109,
           "skipped": {
@@ -390,7 +390,7 @@
             "import-specifier": 12,
             "jsx-whitespace": 88,
             "literal-union": 9,
-            "no-letters": 12,
+            "no-letters": 13,
             "type-position": 7
           }
         },
@@ -457,9 +457,9 @@
           }
         },
         "apps/web/src/components/LetteringInspector.tsx": {
-          "literals": 360,
-          "text": 105,
-          "rows": 105,
+          "literals": 363,
+          "text": 108,
+          "rows": 108,
           "skipped": {
             "comparison-operand": 12,
             "css-class": 44,
@@ -596,11 +596,11 @@
           }
         },
         "apps/web/src/components/fields.test.tsx": {
-          "literals": 325,
+          "literals": 369,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 325
+            "test-file": 369
           }
         },
         "apps/web/src/components/raw-fields.test.ts": {
@@ -1402,9 +1402,9 @@
           }
         },
         "apps/web/src/modes/Lettering.tsx": {
-          "literals": 314,
-          "text": 77,
-          "rows": 72,
+          "literals": 316,
+          "text": 79,
+          "rows": 74,
           "skipped": {
             "comparison-operand": 35,
             "css-class": 50,
@@ -1424,11 +1424,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 1084,
+          "literals": 1088,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1084
+            "test-file": 1088
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -1476,7 +1476,7 @@
           }
         },
         "apps/web/src/modes/Tester.tsx": {
-          "literals": 420,
+          "literals": 421,
           "text": 118,
           "rows": 117,
           "skipped": {
@@ -1487,6 +1487,7 @@
             "identifier": 3,
             "import-specifier": 12,
             "jsx-whitespace": 137,
+            "known-key": 1,
             "literal-union": 16,
             "no-letters": 12,
             "object-key": 2,
@@ -4963,7 +4964,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1533,
+      "count": 1532,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5173,7 +5174,7 @@
     {
       "rule": "known-key",
       "reason": "a bare word that the code uses elsewhere as a key: type member, object key or comparison",
-      "count": 67,
+      "count": 68,
       "samples": [
         "propose",
         "all",
@@ -5293,7 +5294,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 19051,
+      "count": 19099,
       "samples": [
         "node:fs",
         "{line}",
@@ -5450,13 +5451,13 @@
     },
     {
       "file": "apps/web/src/components/Inspector.tsx",
-      "line": 63,
+      "line": 64,
       "how": "the group’s name is the key that gathers its params",
       "rows": 64
     },
     {
       "file": "apps/web/src/components/Inspector.tsx",
-      "line": 82,
+      "line": 83,
       "how": "the value is the key the project stores; it is shown as it is when DISCRETE_LABEL has no name for it",
       "rows": 11
     },

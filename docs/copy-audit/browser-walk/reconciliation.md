@@ -81,7 +81,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3426 rows: 2801 seen, 625 not seen, 0 of them without a reason.
+3432 rows: 2804 seen, 628 not seen, 3 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -93,13 +93,14 @@ Data rules:
 | export-only | 26 |
 | needs-provider-key | 26 |
 | unreachable | 17 |
+| none | 3 |
 | shown-inside | 1 |
 
 ### By package
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1924 | 1789 | 135 | 0 |
+| web | 1930 | 1792 | 138 | 3 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
 | server | 348 | 149 | 199 | 0 |
@@ -118,15 +119,15 @@ Data rules:
 | Glyph mode | 112 | 107 | 5 | 0 |
 | Banners, status bar and shortcuts help | 110 | 109 | 1 | 0 |
 | Inspector | 109 | 105 | 4 | 0 |
-| Lettering inspector | 105 | 104 | 1 | 0 |
+| Lettering inspector | 108 | 107 | 1 | 0 |
 | Agent panel | 97 | 96 | 1 | 0 |
 | Glyph mode, drawing tools | 95 | 93 | 2 | 0 |
 | Command palette | 88 | 87 | 1 | 0 |
 | Drawing processes | 81 | 12 | 69 | 0 |
 | Breeding room | 78 | 74 | 4 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
+| Lettering mode | 74 | 64 | 10 | 2 |
 | Starting points | 74 | 53 | 21 | 0 |
-| Lettering mode | 72 | 64 | 8 | 0 |
 | Release mode | 65 | 65 | 0 | 0 |
 | Complete alphabet | 64 | 34 | 30 | 0 |
 | Top bar and project menu | 58 | 58 | 0 | 0 |
@@ -145,7 +146,7 @@ Data rules:
 | Breeding room proposal, organic lettering | 37 | 28 | 9 | 0 |
 | Variations mode | 35 | 34 | 1 | 0 |
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
-| Add glyph dialog | 30 | 29 | 1 | 0 |
+| Add glyph dialog | 31 | 29 | 2 | 1 |
 | Projects and history | 30 | 20 | 10 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
 | Modes and undo history | 29 | 25 | 4 | 0 |
@@ -637,7 +638,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| ink | apps/web/src/components/LetteringInspector.tsx:177 |
+| ink | apps/web/src/components/LetteringInspector.tsx:180 |
 | qa | apps/web/src/lib/actions.ts:40 |
 | fontlab-events {BASE} | apps/web/src/lib/api.ts:299 |
 | multi | apps/web/src/modes/Tester.tsx:85 |
@@ -760,7 +761,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| {glyph}: restablecer nodos | apps/web/src/components/Inspector.tsx:201 |
+| {glyph}: restablecer nodos | apps/web/src/components/Inspector.tsx:207 |
 | margen izq. | apps/web/src/modes/Rhythm.tsx:88 |
 | mover un tramo | apps/web/src/modes/glyph/Canvas.tsx:229 |
 | {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:121 |
@@ -774,6 +775,14 @@ Data rules:
 | letras cerradas en una mancha | packages/lettering/src/breed-organic.ts:157 |
 | demasiado trazo para dibujarla | packages/lettering/src/breed-organic.ts:174 |
 | no se pudo dibujar | packages/lettering/src/breed-organic.ts:174 |
+
+#### none (3)
+
+| Text | Source |
+| --- | --- |
+| glifo nuevo | apps/web/src/components/AddGlyph.tsx:56 |
+| pieza nueva | apps/web/src/modes/Lettering.tsx:72 |
+| pieza nueva | apps/web/src/modes/Lettering.tsx:73 |
 
 #### needs-data: the parameter Stroke; written after the walk, which has not been recorded again (3)
 
@@ -804,7 +813,7 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | sin título | apps/web/src/App.tsx:90 |
-| sin título | apps/web/src/modes/Lettering.tsx:386 |
+| sin título | apps/web/src/modes/Lettering.tsx:388 |
 
 #### needs-data: a typeface born from a piece that still owes letters (2)
 
@@ -970,7 +979,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Caben {max} caracteres: el resto queda fuera. | apps/web/src/components/DraftField.tsx:9 |
+| Caben {max} caracteres: el resto queda fuera. | apps/web/src/components/DraftField.tsx:8 |
 
 #### needs-data: a piece with letters owed that passes every other check; the coverage check fails the pieces with commissions tried here (1)
 
@@ -1000,7 +1009,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Editar parámetro | apps/web/src/components/Inspector.tsx:57 |
+| Editar parámetro | apps/web/src/components/Inspector.tsx:58 |
 
 #### needs-data: a retouched letter whose italic form has another structure; the letters retouched here keep theirs (1)
 
@@ -1012,7 +1021,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Cambian en todos los pesos | apps/web/src/components/LetterFields.tsx:53 |
+| Cambian en todos los pesos | apps/web/src/components/LetterFields.tsx:55 |
 
 #### needs-data: a font with no notice of any kind; every sample and fixture has at least one (1)
 
@@ -1324,31 +1333,31 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Fuente aún no cargada | apps/web/src/modes/Lettering.tsx:112 |
+| Fuente aún no cargada | apps/web/src/modes/Lettering.tsx:113 |
 
 #### needs-data: the bar of a piece that takes its letters from a typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| {from} (no está en el laboratorio) | apps/web/src/modes/Lettering.tsx:151 |
+| {from} (no está en el laboratorio) | apps/web/src/modes/Lettering.tsx:153 |
 
 #### needs-data: an open lettering proposal for a piece that exists, in the inspector's list or previewed on the canvas (1)
 
 | Text | Source |
 | --- | --- |
-| Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. | apps/web/src/modes/Lettering.tsx:342 |
+| Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta. | apps/web/src/modes/Lettering.tsx:344 |
 
 #### needs-data: unsaved changes to a piece kept in this browser by a window that closed or moved on before they were saved, then Composición opened again (1)
 
 | Text | Source |
 | --- | --- |
-| «{name}» tiene cambios que no llegaron a guardarse ({hour}). Hay una copia en este navegador. | apps/web/src/modes/Lettering.tsx:350 |
+| «{name}» tiene cambios que no llegaron a guardarse ({hour}). Hay una copia en este navegador. | apps/web/src/modes/Lettering.tsx:352 |
 
 #### needs-data: the offer of unsaved changes kept in this browser for a piece, shown in Composición after a window closed or moved on before they were saved (1)
 
 | Text | Source |
 | --- | --- |
-| Descartar | apps/web/src/modes/Lettering.tsx:351 |
+| Descartar | apps/web/src/modes/Lettering.tsx:353 |
 
 #### not-reached: shows only with an empty sample text (1)
 
