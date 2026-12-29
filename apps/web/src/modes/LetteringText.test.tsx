@@ -1771,3 +1771,41 @@ test('a number half typed for one finish is not written once the piece wears ano
     expect([L().comp!.finish.intensity, L().past.length]).toEqual([there.finish.intensity, 0])
   }))
 
+
+test('B6 what is saved while a number is half typed is called by its own name', () =>
+  numbered(async (by) => {
+    const said: string[] = [], put = api.lettering.put
+    Object.assign(api.lettering, { put: (...a: Parameters<typeof put>) => (said.push(a[2]), put(...a)) })
+    await act(async () => L().edit('Semilla', (c) => ({ ...c, seed: 8 })))
+    await by('Crecimiento valor').focus()
+    await by('Crecimiento valor').put('0.')
+    await act(async () => { await saveLettering(); await sleep(20) })
+    expect(said).toEqual(['Semilla'])
+  }))
+
+for (const [text, what] of [['nasxa', 'is another'], ['nas', 'is gone']] as const)
+  test(`B7 a letter's number is not given once that letter ${what}, whichever is chosen by then`, () =>
+    numbered(async (by, { agent }) => {
+      await act(async () => useLettering.setState({ selected: 3 }))
+      const field = by('Escala valor')
+      await field.focus()
+      await field.put('1.5')
+      await act(async () => useLettering.setState({ selected: 0 }))
+      await agent(text)
+      expect(L().comp!.text).toBe(text)
+      if (L().selected !== null) await field.blur()
+      expect([L().comp!.letters[3], L().gestureStart]).toEqual([undefined, null])
+    }))
+
+for (const first of [true, false])
+  test(`B8 what an arrow did stays when a sign is typed ${first ? 'after' : 'before'} the arrow is let go, and the box is left so`, () =>
+    numbered(async (by) => {
+      const field = by('Crecimiento valor'), had = L().comp!.style.grow
+      await field.focus()
+      await field.key('ArrowUp')
+      if (first) await field.release('ArrowUp')
+      await field.put('-')
+      if (!first) await field.release('ArrowUp')
+      await field.blur()
+      expect([+(L().comp!.style.grow - had).toFixed(4), L().past.map((e) => e.label), L().gestureStart]).toEqual([0.01, ['Crecimiento'], null])
+    }))
