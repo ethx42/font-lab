@@ -77,6 +77,7 @@ const onSlice = (axis: Axis, axes: Axis[], at: Record<string, number>, loc: Reco
 
 const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
   const axes = useStore((s) => s.project.axes)
+  const project = useStore((s) => s.project.id)
   const masters = useStore((s) => s.project.masters)
   const instances = useStore((s) => s.project.instances)
   const target = useStore((s) => s.target)
@@ -149,7 +150,7 @@ const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
         <div className="thumb" style={{ left: `${pct(v)}%` }} />
       </div>
       {!multi && <InstancePicker named={named?.name} label={`${axis.tag} ${v}`} />}
-      <NumberField style={{ width: 52 }} aria-label={`Valor ${axis.tag}`} value={v} min={axis.min} max={axis.max} live onSet={setV} />
+      <NumberField of={[project, axis.tag]} style={{ width: 52 }} aria-label={`Valor ${axis.tag}`} value={v} min={axis.min} max={axis.max} live onSet={setV} />
     </div>
   )
 }

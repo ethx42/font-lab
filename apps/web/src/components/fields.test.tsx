@@ -108,7 +108,7 @@ test('a number field that was only visited gives back nothing: what changed mean
   const Row = () => {
     const [value, setValue] = useState(0.1)
     set = setValue
-    return createElement(ParamRow, { id: 'x', label: 'X', value, min: 0, max: 1, step: 0.01, onChange: (v: number) => (sent.push(v), setValue(Math.min(1, v))), onCommit: done })
+    return createElement(ParamRow, { of: [], id: 'x', label: 'X', value, min: 0, max: 1, step: 0.01, onChange: (v: number) => (sent.push(v), setValue(Math.min(1, v))), onCommit: done })
   }
   await onScreen(createElement(Row), async (screen) => {
     const field = named(screen, 'X valor')
@@ -145,7 +145,7 @@ test('a number half typed when another arrives from outside is never mixed with 
   const Row = () => {
     const [value, setValue] = useState(0.1)
     set = setValue
-    return createElement(ParamRow, { id: 'x', label: 'X', value, min: 0, max: 1, step: 0.01, onChange: (v: number) => (sent.push(v), setValue(v)), onCommit() {} })
+    return createElement(ParamRow, { of: [], id: 'x', label: 'X', value, min: 0, max: 1, step: 0.01, onChange: (v: number) => (sent.push(v), setValue(v)), onCommit() {} })
   }
   await onScreen(createElement(Row), async (screen) => {
     const field = named(screen, 'X valor')
@@ -188,7 +188,7 @@ test('on a number the next figure starts another: on arriving, and when the valu
   const Row = () => {
     const [value, setValue] = useState(0.1)
     set = setValue
-    return createElement(ParamRow, { id: 'n', label: 'n', value, min: 0, max: 1, step: 0.01, onChange: setValue, onCommit() {} })
+    return createElement(ParamRow, { of: [], id: 'n', label: 'n', value, min: 0, max: 1, step: 0.01, onChange: setValue, onCommit() {} })
   }
   return onScreen(createElement(Row), async (screen) => {
     const field = named(screen, 'n valor'), node = screen.all('INPUT')[0], select = mock(() => {}), taken = () => select.mock.calls.splice(0).length
@@ -301,7 +301,7 @@ test('Ctrl+Z after leaving with Tab undoes the whole note, name or number, in wh
 test('beside a slider each press of an arrow is one step, closed when the key is released', async () => {
   const done = mock(() => {}), Row = () => {
     const [value, setValue] = useState(5)
-    return createElement(ParamRow, { id: 'x', label: 'X', value, min: 0, max: 100, step: 1, onChange: setValue, onCommit: done })
+    return createElement(ParamRow, { of: [], id: 'x', label: 'X', value, min: 0, max: 100, step: 1, onChange: setValue, onCommit: done })
   }
   await onScreen(createElement(Row), async (screen) => {
     const field = named(screen, 'X valor')
@@ -429,7 +429,7 @@ test('a coordinate is for the point it was typed for', async () => {
 
 test('Enter in a number box of a form is the form’s: the box is not left by it', async () => {
   const set: number[] = []
-  await onScreen(createElement(NumberField, { value: 1, onSet: (v: number) => void set.push(v), form: 'alta', 'aria-label': 'Cuántos' }), async (screen) => {
+  await onScreen(createElement(NumberField, { of: [], value: 1, onSet: (v: number) => void set.push(v), form: 'alta', 'aria-label': 'Cuántos' }), async (screen) => {
     const field = named(screen, 'Cuántos')
     await field.focus()
     await field.put('5')

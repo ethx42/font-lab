@@ -1647,7 +1647,7 @@ test('a note is brought into view when it appears, once: not again at each key w
 // `ref` is not in the field's type, and an object spread into it carries one past the compiler: the field's own is what its note is brought into view by
 test('a `ref` spread into a field does not take the place of the one the field holds its input by', () => {
   const theirs = { current: null }, extra = { ref: theirs } as object
-  return onScreen(createElement(DraftField, { ...extra, value: '', gesture: { send: () => {} } }), async () => expect(theirs.current).toBeNull())
+  return onScreen(createElement(DraftField, { ...extra, of: [], value: '', gesture: { send: () => {} } }), async () => expect(theirs.current).toBeNull())
 })
 
 // a wrapper with no least width shrank to nothing in a row with no room, and its input, which keeps its own, lay over the field and the button after it
@@ -1668,7 +1668,7 @@ test('a width given to a field is the width of its wrapper, so a row with no roo
   }))
 
 test('a style given to a field says what place it takes, so the wrapper has it and the input has none', () =>
-  onScreen(createElement(DraftField, { value: '', gesture: { send: () => {} }, style: { flex: 'none', marginTop: 4 } }), async (screen) => {
+  onScreen(createElement(DraftField, { of: [], value: '', gesture: { send: () => {} }, style: { flex: 'none', marginTop: 4 } }), async (screen) => {
     const [box] = screen.all('INPUT'), placed = (n: Fake) => { const { flex, marginTop } = n.style as { flex?: string; marginTop?: string }; return [flex, marginTop] }
     expect([placed(box!), placed(box!.parentElement!)]).toEqual([[undefined, undefined], ['none', '4px']])
   }))
@@ -1765,6 +1765,8 @@ test('a number half typed for one finish is not written once the piece wears ano
     // as an agent’s save changes it under the number
     await act(async () => useLettering.setState((s) => { const comp = { ...s.comp!, finish: { ...s.comp!.finish, kind: 'chrome' as const } }; return { comp, gestureStart: comp } }))
     const there = L().comp!
+    // what was half typed is gone there and then, and the step it held is let go: the box shows the piece's, with nothing left in hand
+    expect([field.shown, L().gestureStart]).toEqual([there.finish.intensity.toFixed(2), null])
     await field.blur()
     expect([L().comp!.finish.intensity, L().past.length]).toEqual([there.finish.intensity, 0])
   }))

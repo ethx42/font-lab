@@ -50,6 +50,7 @@ const MasterParams = () => {
 const KnobRows = memo(function KnobRows({ project, viewMasters, drawn }: { project: Project; viewMasters: Project['masters']; drawn: string | null }) {
   const baseline = useStore((s) => s.baseline)
   const target = useStore((s) => s.target)
+  const family = useStore((s) => s.project.id)
   const previewing = viewMasters !== project.masters, viewP = previewing ? { ...project, masters: viewMasters } : project
   const setParam = useStore((s) => s.setParam)
   const endGesture = useStore((s) => s.endGesture)
@@ -90,6 +91,8 @@ const KnobRows = memo(function KnobRows({ project, viewMasters, drawn }: { proje
               return (
                 <ParamRow
                   key={s.key}
+                  // a knob is one master's; one that is not interpolated is the family's
+                  of={[family, s.interpolable ? target : '']}
                   id={`p-${s.key}`}
                   label={s.label}
                   hint={s.hint}
@@ -129,6 +132,7 @@ const GlyphSection = () => {
   const commit = () => endGesture(useStore.getState().lastLabel || `Editar ${glyph}`)
   const deltas = (edit?.paramDeltas ?? {}) as Record<string, number>
   const family = useStore((s) => defaultMaster(s.project).params)
+  const project = useStore((s) => s.project.id)
   const available = NUMERIC_PARAMS.filter((k) => !(k in deltas) && paramApplies(library, family, k) && (grade !== 'contorno' || REACHES.has(k)))
   const count = (!drawn && edit?.lsb ? 1 : 0) + (!drawn && edit?.rsb ? 1 : 0) + Object.keys(deltas).length + (drawn ? 0 : edit?.nudges?.length ?? 0)
   return (
@@ -140,6 +144,7 @@ const GlyphSection = () => {
       {!drawn && (['lsb', 'rsb'] as const).map((k) => (
         <ParamRow
           key={k}
+          of={[project, glyph]}
           id={`g-${k}`}
           label={k === 'lsb' ? 'Margen izquierdo Δ' : 'Margen derecho Δ'}
           hint="Delta sobre el margen calculado por el espaciado paramétrico. Se aplica a todos los masters."
@@ -162,6 +167,7 @@ const GlyphSection = () => {
         return (
           <ParamRow
             key={k}
+            of={[project, glyph]}
             id={`gd-${k}`}
             label={`${s.label} Δ`}
             hint={`Delta sólo para «${glyph}» sobre el ADN del master. ${s.hint}`}
@@ -204,6 +210,7 @@ const GlyphSection = () => {
       <div className="prow" style={{ gridTemplateColumns: '1fr' }}>
         <DraftArea
           key={glyph}
+          of={[project, glyph]}
           className="field"
           rows={2}
           placeholder="Nota para este glifo (la leen también los agentes)"
@@ -224,6 +231,7 @@ const GlyphSection = () => {
 
 const KerningSection = memo(function KerningSection() {
   const k = useStore((s) => s.project.kerning)
+  const project = useStore((s) => s.project.id)
   const edit = useStore((s) => s.edit)
   const endGesture = useStore((s) => s.endGesture)
   const manual = Object.keys(k.manual).length
@@ -237,7 +245,7 @@ const KerningSection = memo(function KerningSection() {
           <button aria-pressed={!k.auto} onClick={() => setK({ auto: false }, 'Kerning automático desactivado')}>No</button>
         </div>
       </div>
-      <ParamRow id="k-strength" label="Fuerza" hint="Multiplicador del kerning automático." value={k.strength} min={0} max={2} step={0.05} onChange={(v, t) => setK({ strength: v }, `Fuerza de kerning ${v.toFixed(2)}`, t)} onCommit={() => endGesture('Fuerza de kerning')} />
+      <ParamRow of={[project]} id="k-strength" label="Fuerza" hint="Multiplicador del kerning automático." value={k.strength} min={0} max={2} step={0.05} onChange={(v, t) => setK({ strength: v }, `Fuerza de kerning ${v.toFixed(2)}`, t)} onCommit={() => endGesture('Fuerza de kerning')} />
       {manual > 0 && (
         <div style={{ padding: '2px 12px 6px' }}>
           <button className="btn sm ghost" onClick={() => setK({ manual: {} }, 'Borrar kerning manual')}>Borrar {manual} pares manuales</button>
@@ -273,6 +281,7 @@ const IntentRow = () => {
 
 const MetaSection = memo(function MetaSection() {
   const meta = useStore((s) => s.project.meta)
+  const project = useStore((s) => s.project.id)
   const edit = useStore((s) => s.edit)
   return (
     <Group title="Familia y metadatos" defaultOpen={false}>
@@ -281,6 +290,7 @@ const MetaSection = memo(function MetaSection() {
         <div className="prow" key={m.key} style={{ gridTemplateColumns: '96px 1fr' }}>
           <label className="plabel" htmlFor={`meta-${m.key}`}>{m.label}</label>
           <DraftField
+            of={[project]}
             id={`meta-${m.key}`}
             className="field"
             value={meta[m.key]}

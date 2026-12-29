@@ -21,7 +21,7 @@ const Knobs = memo(function Knobs({ project }: { project: Project }) {
     <>
       {Object.entries(knobs).map(([k, s]) => (
         <ParamRow
-          key={k} id={`skin-${k}`} label={s.label} hint={s.hint} value={full[k]} min={s.min} max={s.max} step={s.step} base={s.default} modified={full[k] !== s.default}
+          key={k} of={[project.id, skin.id]} id={`skin-${k}`} label={s.label} hint={s.hint} value={full[k]} min={s.min} max={s.max} step={s.step} base={s.default} modified={full[k] !== s.default}
           onChange={(v, t) => turnKnob(k, s, v, t)} onCommit={() => useStore.getState().endGesture(`Piel: ${s.label}`)}
           onReset={() => turnKnob(k, s)} resetTitle={`Volver a ${s.default}, el valor de la piel`}
         />

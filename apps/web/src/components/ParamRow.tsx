@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { NumberField } from './DraftField'
+import { NumberField, type Of } from './DraftField'
 import * as Ic from './Icons'
 
 export const decimals = (step = 1) => (step >= 1 ? 0 : Math.min(4, Math.ceil(-Math.log10(step) - 1e-9)))
@@ -8,6 +8,8 @@ export const fmtNum = (v: number, step = 1) => (Number.isFinite(v) ? v.toFixed(d
 type Props = {
   id: string
   label: string
+  /** what its value is for: see `Of` */
+  of: Of
   hint?: string
   value: number
   min: number
@@ -30,7 +32,7 @@ type Props = {
   inactive?: string
 }
 
-export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, max, step, lo = min, hi = max, base, agent, modified, onChange, onCommit, onHold, onReset, resetTitle, extra, inactive }: Props) {
+export const ParamRow = memo(function ParamRow({ id, of, label, hint, value, min, max, step, lo = min, hi = max, base, agent, modified, onChange, onCommit, onHold, onReset, resetTitle, extra, inactive }: Props) {
   const exp = value < min - 1e-9 || value > max + 1e-9
   const pct = (v: number) => `${((Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * 100}%`
   // a param this project's masters lack (an organic knob in a sans) has no value: its disabled slider rests at the start
@@ -44,6 +46,7 @@ export const ParamRow = memo(function ParamRow({ id, label, hint, value, min, ma
         {exp && <span className="exp-tag">experimental</span>}
       </label>
       <NumberField
+        of={of}
         className={`field num${exp ? ' exp' : ''}`}
         aria-label={`${label} valor`}
         disabled={!!inactive}

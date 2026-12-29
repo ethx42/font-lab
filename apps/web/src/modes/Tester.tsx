@@ -219,7 +219,7 @@ const Num = ({ label, value, min, max, top, step, onChange, suffix }: { label: s
   <label className="ctl">
     {label}
     <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(+e.target.value)} aria-label={label} />
-    <NumberField style={{ width: 48, height: 20 }} value={value} min={min} max={top} step={step} live onSet={onChange} aria-label={`${label} valor`} />
+    <NumberField of={['tester', label]} style={{ width: 48, height: 20 }} value={value} min={min} max={top} step={step} live onSet={onChange} aria-label={`${label} valor`} />
     {suffix && <span className="muted">{suffix}</span>}
   </label>
 )

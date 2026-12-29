@@ -1,12 +1,14 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type TextareaHTMLAttributes } from 'react'
 import { showNote } from '../lib/show-note'
-import { useStore } from '../lib/store'
 
 type Box = HTMLInputElement | HTMLTextAreaElement
 /** What a typed text is worth. `value`: the document can take it as it is typed. `near`: it cannot yet, and gets this if the field is left so. Neither: nothing. `note`: said under the field. */
 export type Reading<T> = { value?: T; near?: T; note?: string }
 /** What a field with a limit takes of what is typed: what fits, and when some does not, a note that says so. The same note however much is over: it is read aloud when it appears, not at every key. */
 export const taking = (text: string, cut: boolean, max: number): Reading<string> => ({ value: text, note: cut ? `Caben ${max} caracteres: el resto queda fuera.` : undefined })
+/** What a field's value is for, in parts: the typeface and the master, the piece and its finish. Each caller says it, and what is on the page is told by it, not read by the
+ * field. A part belongs in it when `send` writes another thing once it changes; what `send` names by itself (a letter, some points) does not, and its value still reaches it */
+export type Of = readonly (string | number)[]
 export type Gesture<T> = {
   /** the document gets this value */
   send: (value: T) => void
@@ -17,6 +19,7 @@ export type Gesture<T> = {
   done?: () => void
 }
 type Rules<T> = {
+  of: Of
   /** the document's value, and how the field shows it */
   value: T
   shown: string
@@ -27,7 +30,7 @@ type Rules<T> = {
   /** leaving the field settles something */
   settles?: boolean
 }
-/** `from`: the value before the typing. `send`: where the typing began, and where a value given on leaving goes. `at`: what was on the page then. `sent`: the document has what is typed. `moved`: it had some of it. `away`: the person is in another window. */
+/** `from`: the value before the typing. `send`: where the typing began, and where a value given on leaving goes. `at`: what it was for. `sent`: the document has what is typed. `moved`: it had some of it. `away`: the person is in another window. */
 type Draft<T> = { text: string; from: T; send: (value: T) => void; at: string; sent?: boolean; moved?: boolean; composing?: boolean; away?: boolean }
 
 /** A key that belongs to an accent or a syllable being composed; 229 is how Safari marks the last one. */
@@ -36,14 +39,11 @@ export const composes = (e: KeyboardEvent) => e.nativeEvent.isComposing || e.key
 /** One comparison for what a field given on leaving may hold: numbers, to what the arithmetic of a step leaves, and texts */
 const same = <T,>(a: T, b: T) => (typeof a === 'number' ? Math.abs(a - (b as number)) <= 1e-12 : a === b)
 
-/** What a setter of the lab writes when it names nothing: this typeface, this glyph, this master. The address and the browser's Back change them with no blur heard first */
-const address = () => { const s = useStore.getState(); return `${s.project.id}\n${s.glyph}\n${s.target}` }
-
 /** The one way a field with rules is typed in. What is typed is the field's until it is left: nobody rewrites it, neither the document's rules nor a change from outside,
  * and the document only gets values it can hold, always whole. A change from outside goes to the document, and shows when the field is left.
  * Where the document gets the value on leaving, the value is for what it was typed for, though the field shows another by then (a letter is chosen as it is pressed,
- * before the field hears it was left), and for nothing once the typeface, the glyph or the master under it is another. And one that is both the value before the typing and the value now changes nothing, so it is not sent: it would be a step, and wipe what could be redone */
-const useField = <T,>({ value, shown, read, gesture, live = true, settles = !live || !!gesture.done }: Rules<T>) => {
+ * before the field hears it was left). Once what the field is for (`of`) is another, what was half typed is dropped there and then: neither it nor Escape touches what came. And a value that is both the value before the typing and the value now changes nothing, so it is not sent: it would be a step, and wipe what could be redone */
+const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = !live || !!gesture.done }: Rules<T>) => {
   const [draft, setDraft] = useState<Draft<T> | null>(null)
   // the blur that a key causes comes before the next render
   const held = useRef(draft), now = useRef(gesture), inside = useRef(false)
@@ -55,9 +55,12 @@ const useField = <T,>({ value, shown, read, gesture, live = true, settles = !liv
   })
   // taken off the page mid-word: no blur is heard, and a gesture left open would never be saved
   useEffect(() => () => { if (held.current) now.current.done?.() }, [])
+  // another target under the field, by the address, the browser's Back or an agent, with no blur heard first. Before the effect above takes the new gesture: the step in hand is the old one's
+  const at = JSON.stringify(of)
+  useLayoutEffect(() => { if (held.current && held.current.at !== at) (put(null), now.current.done?.()) }, [at])
 
   const settle = (text: string) => {
-    const d = held.current, from = d ? d.from : value, send = d ? d.send : gesture.send, at = d ? d.at : address(), v = live ? read(text).value : undefined
+    const d = held.current, from = d ? d.from : value, send = d ? d.send : gesture.send, v = live ? read(text).value : undefined
     let moved = !!d?.moved
     if (v !== undefined) (gesture.send(v), (moved = true))
     else if (live) (back(d), (moved = false))
@@ -66,7 +69,7 @@ const useField = <T,>({ value, shown, read, gesture, live = true, settles = !liv
   }
   const back = (d: Draft<T> | null) => (gesture.hold ? gesture.hold() : d?.moved && gesture.send(d.from))
   const leave = (d: Draft<T>, away: boolean) => {
-    if (d.sent || d.composing || d.text === shown || d.at !== address()) return d.sent
+    if (d.sent || d.composing || d.text === shown) return d.sent
     const r = read(d.text), v = r.value ?? (away ? undefined : r.near)
     if (v === undefined || (!live && same(v, value) && same(v, d.from))) return d.sent
     ;(live ? gesture : d).send(v)
@@ -86,7 +89,7 @@ const useField = <T,>({ value, shown, read, gesture, live = true, settles = !liv
         // the browser's undo, past what was typed in another field: what was left here is a step of the lab's, not letters
         if (!inside.current && native.inputType?.startsWith('history')) return
         // an accent or a syllable still being composed is nobody's text yet
-        if (native.isComposing) put({ from: value, send: gesture.send, at: address(), ...held.current, text, sent: false, composing: true })
+        if (native.isComposing) put({ from: value, send: gesture.send, at, ...held.current, text, sent: false, composing: true })
         else settle(text)
         // changed with nobody in it: no blur will follow
         if (box.ownerDocument && box.ownerDocument.activeElement !== box) (put(null), gesture.done?.())
@@ -124,14 +127,14 @@ const useField = <T,>({ value, shown, read, gesture, live = true, settles = !liv
 }
 
 type Own = 'value' | 'onChange' | 'onFocus' | 'onBlur' | 'onKeyDown' | 'defaultValue'
-type TextRules = { value: string; read?: Rules<string>['read']; gesture: Gesture<string>; live?: boolean }
+type TextRules = { of: Of; value: string; read?: Rules<string>['read']; gesture: Gesture<string>; live?: boolean }
 const asTyped = (typed: string): Reading<string> => ({ value: typed })
 
 /** A text with rules. Where it has something to say about what is typed, it says it once, under the field.
  * The wrapper stands where the field would, so what a caller says of the place the field takes (`style`) is the wrapper's, and the input fills it: a width left on the input
  * holds it wider than a row with no room can give, over what comes next. A style of the text itself would need a way of its own to the input. */
-export const DraftField = ({ value, read = asTyped, gesture, live, style, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, Own> & TextRules) => {
-  const { on, note } = useField({ value, shown: value, read, gesture, live }), noteId = useId(), said = useRef<HTMLSpanElement>(null), box = useRef<HTMLInputElement>(null), says = !!note
+export const DraftField = ({ of, value, read = asTyped, gesture, live, style, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, Own> & TextRules) => {
+  const { on, note } = useField({ of, value, shown: value, read, gesture, live }), noteId = useId(), said = useRef<HTMLSpanElement>(null), box = useRef<HTMLInputElement>(null), says = !!note
   // a note goes under its field, past the edge of what scrolls when the field is at it: a note nobody sees says nothing. Once as it appears, so whoever scrolls away from it is let
   useLayoutEffect(() => { if (says && said.current && box.current) showNote(said.current, box.current) }, [says])
   return (
@@ -143,8 +146,8 @@ export const DraftField = ({ value, read = asTyped, gesture, live, style, ...res
 }
 
 /** The same for several lines. */
-export const DraftArea = ({ value, read = asTyped, gesture, live, ...rest }: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, Own> & TextRules) => {
-  const { on } = useField({ value, shown: value, read, gesture, live })
+export const DraftArea = ({ of, value, read = asTyped, gesture, live, ...rest }: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, Own> & TextRules) => {
+  const { on } = useField({ of, value, shown: value, read, gesture, live })
   return <textarea {...rest} {...on} />
 }
 
@@ -157,6 +160,7 @@ export const readNumber = (typed: string, min = -Infinity, max = Infinity): Read
 }
 
 type NumberProps = Omit<InputHTMLAttributes<HTMLInputElement>, Own | 'min' | 'max' | 'step'> & {
+  of: Of
   value: number
   shown?: string
   min?: number
@@ -170,8 +174,8 @@ type NumberProps = Omit<InputHTMLAttributes<HTMLInputElement>, Own | 'min' | 'ma
   onHold?: () => void
   onDone?: () => void
 }
-export const NumberField = ({ value, shown = String(value), min, max, live = false, onSet, step = 1, onStep, onHold, onDone, className, ...rest }: NumberProps) => {
-  const { draft, drop, on } = useField({ value, shown, live, settles: true, read: (typed) => readNumber(typed, min, max), gesture: { send: onSet, hold: onHold, done: onDone } })
+export const NumberField = ({ of, value, shown = String(value), min, max, live = false, onSet, step = 1, onStep, onHold, onDone, className, ...rest }: NumberProps) => {
+  const { draft, drop, on } = useField({ of, value, shown, live, settles: true, read: (typed) => readNumber(typed, min, max), gesture: { send: onSet, hold: onHold, done: onDone } })
   const box = useRef<HTMLInputElement>(null)
   // visited, and changed from outside or by an arrow: the next figure starts a number, as on arriving
   useLayoutEffect(() => { if (!draft && box.current && box.current.ownerDocument?.activeElement === box.current) box.current.select() }, [shown])

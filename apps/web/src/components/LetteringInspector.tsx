@@ -2,7 +2,7 @@ import { CanvasSchema, FINISH_RESET, FINISHES, FinishSchema, LayoutSchema, LIMIT
 import type { ComponentProps } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useStore } from '../lib/store'
-import { typing, useLettering } from '../lib/lettering'
+import { typing, useLettering, useSeat } from '../lib/lettering'
 import { AcceptNote, setLetter, useViewComposition } from '../modes/Lettering'
 import { acceptLetteringProposal, acceptNoteId, rejectLetteringProposal } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
@@ -83,9 +83,12 @@ const Controls = ({ comp }: { comp: Composition }) => {
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
   const selected = useLettering((s) => s.selected)
-  const row = (k: Slider, value: number, base: number, apply: (c: Composition, v: number) => Composition, section: string) => (
+  const seat = useSeat()
+  // `part`: what the slider is of, when the piece has another in its place under the same name: the knobs of a species, the finish it wears
+  const row = (k: Slider, value: number, base: number, apply: (c: Composition, v: number) => Composition, section: string, part = section) => (
     <ParamRow
       key={k.key}
+      of={[seat, part]}
       id={`lt-${section}-${k.key}`}
       label={k.label}
       hint={k.hint}
@@ -160,10 +163,10 @@ const Controls = ({ comp }: { comp: Composition }) => {
         {section.caption && <Pie section={section} caption={section.caption.read(comp)} />}
       </Knobs>
       <Knobs title="Acabado">
-        {row({ key: 'intensity', label: 'Intensidad', hint: 'Mono: nada. Grabado: más líneas. Plata: contraste y rayado de grafito. Cromo: brillo y bandas. Cromo líquido: más reflejo negro.', min: 0, max: 1, step: 0.01 }, comp.finish.intensity, FINISH_DEFAULTS.intensity, (c, v) => ({ ...c, finish: { ...c.finish, intensity: v } }), 'finish')}
-        {row({ key: 'grain', label: 'Grano', hint: 'Aerógrafo (Plata, Cromo) o papel impreso (Cromo líquido).', min: 0, max: 1, step: 0.01 }, comp.finish.grain, FINISH_DEFAULTS.grain, (c, v) => ({ ...c, finish: { ...c.finish, grain: v } }), 'finish')}
+        {row({ key: 'intensity', label: 'Intensidad', hint: 'Mono: nada. Grabado: más líneas. Plata: contraste y rayado de grafito. Cromo: brillo y bandas. Cromo líquido: más reflejo negro.', min: 0, max: 1, step: 0.01 }, comp.finish.intensity, FINISH_DEFAULTS.intensity, (c, v) => ({ ...c, finish: { ...c.finish, intensity: v } }), 'finish', `finish ${comp.finish.kind}`)}
+        {row({ key: 'grain', label: 'Grano', hint: 'Aerógrafo (Plata, Cromo) o papel impreso (Cromo líquido).', min: 0, max: 1, step: 0.01 }, comp.finish.grain, FINISH_DEFAULTS.grain, (c, v) => ({ ...c, finish: { ...c.finish, grain: v } }), 'finish', `finish ${comp.finish.kind}`)}
         {/* a species that arrives already fused has its own Fusión */}
-        {finish.sliders?.filter((k) => k.key !== 'fusion' || !species.fused).map((k) => row(k, (comp.finish[k.key as 'blacks'] ?? 0), FINISH_RESET[k.key as 'blacks']!, (c, v) => ({ ...c, finish: { ...c.finish, [k.key]: v } }), 'finish'))}
+        {finish.sliders?.filter((k) => k.key !== 'fusion' || !species.fused).map((k) => row(k, (comp.finish[k.key as 'blacks'] ?? 0), FINISH_RESET[k.key as 'blacks']!, (c, v) => ({ ...c, finish: { ...c.finish, [k.key]: v } }), 'finish', `finish ${comp.finish.kind}`))}
         {finish.choices?.map(({ key, label, hint, options }) => (
           <div key={key} className="prow discrete" title={hint}>
             <span className="plabel">{label}</span>
@@ -192,11 +195,13 @@ const Controls = ({ comp }: { comp: Composition }) => {
 
 const Pie = ({ section, caption }: { section: Section; caption: LiquidCaption | null }) => {
   const edit = useLettering((s) => s.edit)
+  const seat = useSeat()
   const { read, fresh } = section.caption!
   const field = (id: string, label: string, value: string, of: (c: LiquidCaption) => string, put: (c: LiquidCaption, v: string) => Partial<LiquidCaption>) => (
     <div className="prow" style={{ gridTemplateColumns: '1fr 1.6fr' }}>
       <label className="plabel" htmlFor={`lt-pie-${id}`}>{label}</label>
       <DraftField
+        of={[seat]}
         id={`lt-pie-${id}`}
         className="field"
         value={value}
@@ -236,6 +241,8 @@ const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
   const hold = useLettering((s) => s.hold)
   const edit = useLettering((s) => s.edit)
   const endGesture = useLettering((s) => s.endGesture)
+  // the letter is not part of it: a letter's number is sent to the letter it was typed for, whichever is chosen by then
+  const seat = useSeat()
   const o: LetterOverride = comp.letters[i] ?? {}
   const ch = shownChars(comp)[i], species = speciesOf(comp)
   const knob = (key: 'scale' | 'rotate' | 'dx' | 'dy' | 'grow' | 'web', label: string, min: number, max: number, step: number, def: number) => {
@@ -243,6 +250,7 @@ const LetterGroup = ({ comp, i }: { comp: Composition; i: number }) => {
     return (
       <ParamRow
         key={key}
+        of={[seat]}
         id={`lt-letter-${key}`}
         label={label}
         value={o[key] ?? def}
