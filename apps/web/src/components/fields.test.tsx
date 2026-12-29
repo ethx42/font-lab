@@ -697,3 +697,14 @@ for (const [called, row] of Object.entries(ROWS)) for (const [under, change] of 
     }).finally(() => useLettering.setState(before, true))
   })
 }
+
+test('B1 two characters in the box of a new glyph are told and refused, not cut in silence', async () => {
+  await act(async () => openAddGlyph())
+  await onScreen(createElement(AddGlyph), async (screen) => {
+    const box = fieldOf(() => screen.all('INPUT').find((n) => n.attributes.placeholder === '₿')!)
+    await box.focus()
+    await box.type('🜁🜂')
+    const go = screen.all('BUTTON').at(-1)!
+    expect([box.shown, fieldOf(() => go).prop('disabled'), screen.textContent.includes('Escribe un solo carácter.')]).toEqual(['🜁🜂', true, true])
+  })
+})
