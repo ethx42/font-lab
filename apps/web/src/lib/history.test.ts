@@ -14,7 +14,7 @@ import { advanceLitter, applyCriadero, clearPicks, openCriadero, pick, useCriade
 import { letteringKind } from './criadero-lettering'
 import { type Fake, fieldOf, onScreen, toWindow, withActive } from './dom.fixture'
 import { useLettering } from './lettering'
-import { nextStep } from './history'
+import { nextStep, useNextStep } from './history'
 import { masterValue, useStore } from './store'
 import { NO_STEPS } from './view'
 
@@ -688,3 +688,37 @@ test('B5 the step named is the step taken, with a slider in hand too', () =>
     await press()
     expect([said().at(-1), S().tester.size]).toEqual([`Se deshizo: ${name}.`, 60])
   }))
+
+test('what shows the name of the next step is told again only when the name changes', async () => {
+  let renders = 0, name: string | undefined
+  const Reader = () => (renders++, (name = useNextStep('undo')), null)
+  const comp = newComposition('rotulo', 'nasqa')
+  useStore.setState({ mode: 'lettering' })
+  useLettering.setState({ comp, saved: comp, past: [], future: [], gestureStart: null })
+  await onScreen(createElement(Reader), async () => {
+    /** How many times it is told over these acts, and the name it is left with. */
+    const told = async (...acts: (() => void)[]) => {
+      const before = renders
+      for (const one of acts) await act(async () => one())
+      return [renders - before, name]
+    }
+    const drag = (seed: number) => () => L().edit('Semilla', (c) => ({ ...c, seed }), { transient: true })
+    expect(await told(drag(1))).toEqual([1, 'Semilla'])
+    // the hand goes on, and then lets go: the same name all along
+    expect(await told(...[2, 3, 4, 5, 6, 7, 8, 9, 10].map(drag), () => L().endGesture('Semilla'))).toEqual([0, 'Semilla'])
+    expect(await told(() => L().edit('Tracking', (c) => ({ ...c, layout: { ...c.layout, tracking: 0.1 } })))).toEqual([1, 'Tracking'])
+
+    // the typeface's modes: the name is that history's, and what the piece does is no news
+    expect(await told(() => useStore.setState({ mode: 'tester' }))).toEqual([1, undefined])
+    const slide = (x: number) => () => S().setParam('xHeight', x, true)
+    const [first, named] = await told(slide(560.0001))
+    expect([first, String(named).startsWith('Altura de x → 560 ')]).toEqual([1, true])
+    // other values under the same name
+    expect(await told(...[2, 3, 4, 5, 6, 7, 8, 9].map((i) => slide(560 + i / 10000)), () => S().endGesture(S().lastLabel))).toEqual([0, named])
+    expect(await told(drag(11), () => L().endGesture('Semilla'))).toEqual([0, named])
+    expect(await told(() => S().setKern('A V', -40))).toEqual([1, 'Kerning A·V -40'])
+    // and back, the piece's name is there at once
+    expect(await told(() => useStore.setState({ mode: 'lettering' }))).toEqual([1, 'Semilla'])
+  })
+})
+
