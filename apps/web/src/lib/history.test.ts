@@ -683,7 +683,7 @@ test('B3 two commands of the palette are two steps, in a browser that does not t
 // A place with a name, an instance's or a master's, may leave an axis out: there it is at the axis's default, so going to it sets that axis too.
 /** A second axis, `GROW` at 100, the person at 700 with it at 0, and one instance that names the weight only. */
 const twoAxes = async (project = S().project) => {
-  await act(async () => useStore.setState({ project: { ...project, axes: [...project.axes, { tag: 'GROW', name: 'Grow', min: 0, default: 100, max: 100 }], instances: [{ name: 'Plain', location: { wght: 400 } }] } }))
+  await act(async () => useStore.setState({ project: { ...project, axes: [...project.axes, { tag: 'GROW', name: 'Grow', min: 0, default: 100, max: 100 }], instances: [{ name: 'Plain', location: { wght: 400 }, weightClass: 400 }] } }))
   await act(async () => useStore.setState({ location: { wght: 700, GROW: 0 } }))
 }
 const picker = (screen: Fake) => fieldOf(() => screen.all('SELECT').find((n) => n.attributes['aria-label'] === 'Instancia')!)
