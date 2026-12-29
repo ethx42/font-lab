@@ -369,12 +369,12 @@ export const SAVE_RETRY = { ms: 5000, max: 3 }
 let retry: ReturnType<typeof setTimeout> | undefined
 /** A word or a drag half way. A step that is held and has changed nothing, as the one Ctrl+S leaves, is not. */
 const midway = ({ gestureStart, comp }: LState) => !!gestureStart && gestureStart !== comp
-// never mid-gesture: the autosave sends it when the gesture ends
 /** A number half typed holds the step, and nothing else is in hand. */
 const onlyDrafted = ({ drafting, gestureStart, comp }: LState) => drafting && !!gestureStart && gestureStart === comp
+// never mid-gesture: the autosave sends it when the gesture ends. A number half typed is no gesture: what was done before it goes out
 const resave = (attempt = 1) => {
   const s = L.getState()
-  if (s.dirty && !s.gestureStart && !s.conflict) void saveLettering(attempt)
+  if (s.dirty && (!s.gestureStart || onlyDrafted(s)) && !s.conflict) void saveLettering(attempt)
 }
 const sameContent = (a: Composition, b: Composition) => {
   const strip = (c: Composition) => JSON.stringify({ ...parseComposition(c), rev: 0, updatedAt: undefined })
