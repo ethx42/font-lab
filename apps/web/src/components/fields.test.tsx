@@ -685,8 +685,8 @@ for (const [called, row] of Object.entries(ROWS)) for (const [under, change] of 
       await field.put(row.typed)
       // the drawing lets its points go with another glyph or typeface, and their boxes with them: they are put back in hand in the same turn, so that here too what the
       // field says of its value is what stands between
-      await act(async () => { const { sel } = useDraw.getState(); change(); useDraw.setState({ sel }) })
-      const there = [S().project, S().location, L().comp] as const
+      let there: unknown[] = []
+      await act(async () => { const { sel } = useDraw.getState(); change(); useDraw.setState({ sel }); there = [S().project, S().location, L().comp] })
       if (box()) await field.blur()
       if (dropped) expect([S().project, S().location, L().comp].map((now, i) => now === there[i])).toEqual([true, true, true])
       else {
