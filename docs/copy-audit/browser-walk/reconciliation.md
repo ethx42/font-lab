@@ -81,7 +81,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3432 rows: 2804 seen, 628 not seen, 3 of them without a reason.
+3426 rows: 2801 seen, 625 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -93,14 +93,13 @@ Data rules:
 | export-only | 26 |
 | needs-provider-key | 26 |
 | unreachable | 17 |
-| none | 3 |
 | shown-inside | 1 |
 
 ### By package
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1930 | 1792 | 138 | 3 |
+| web | 1924 | 1789 | 135 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
 | server | 348 | 149 | 199 | 0 |
@@ -119,15 +118,15 @@ Data rules:
 | Glyph mode | 112 | 107 | 5 | 0 |
 | Banners, status bar and shortcuts help | 110 | 109 | 1 | 0 |
 | Inspector | 109 | 105 | 4 | 0 |
-| Lettering inspector | 108 | 107 | 1 | 0 |
+| Lettering inspector | 105 | 104 | 1 | 0 |
 | Agent panel | 97 | 96 | 1 | 0 |
 | Glyph mode, drawing tools | 95 | 93 | 2 | 0 |
 | Command palette | 88 | 87 | 1 | 0 |
 | Drawing processes | 81 | 12 | 69 | 0 |
 | Breeding room | 78 | 74 | 4 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
-| Lettering mode | 74 | 64 | 10 | 2 |
 | Starting points | 74 | 53 | 21 | 0 |
+| Lettering mode | 72 | 64 | 8 | 0 |
 | Release mode | 65 | 65 | 0 | 0 |
 | Complete alphabet | 64 | 34 | 30 | 0 |
 | Top bar and project menu | 58 | 58 | 0 | 0 |
@@ -146,7 +145,7 @@ Data rules:
 | Breeding room proposal, organic lettering | 37 | 28 | 9 | 0 |
 | Variations mode | 35 | 34 | 1 | 0 |
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
-| Add glyph dialog | 31 | 29 | 2 | 1 |
+| Add glyph dialog | 30 | 29 | 1 | 0 |
 | Projects and history | 30 | 20 | 10 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
 | Modes and undo history | 29 | 25 | 4 | 0 |
@@ -775,14 +774,6 @@ Data rules:
 | letras cerradas en una mancha | packages/lettering/src/breed-organic.ts:157 |
 | demasiado trazo para dibujarla | packages/lettering/src/breed-organic.ts:174 |
 | no se pudo dibujar | packages/lettering/src/breed-organic.ts:174 |
-
-#### none (3)
-
-| Text | Source |
-| --- | --- |
-| glifo nuevo | apps/web/src/components/AddGlyph.tsx:56 |
-| pieza nueva | apps/web/src/modes/Lettering.tsx:72 |
-| pieza nueva | apps/web/src/modes/Lettering.tsx:73 |
 
 #### needs-data: the parameter Stroke; written after the walk, which has not been recorded again (3)
 

@@ -38,8 +38,8 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3432,
-  "seen": 2804,
+  "rows": 3426,
+  "seen": 2801,
   "unseenBy": {
    "agent-only-path": 168,
    "needs-data": 125,
@@ -49,10 +49,9 @@
    "export-only": 26,
    "needs-provider-key": 26,
    "unreachable": 17,
-   "none": 3,
    "shown-inside": 1
   },
-  "lacking": 3
+  "lacking": 0
  },
  "unexplained": [
   {
@@ -2890,15 +2889,6 @@
    "reason": "unreachable: the field keeps only the last character typed (`.slice(-1)` in its onChange), so there is never more than one: candidate for removal"
   },
   {
-   "key": "web:components/AddGlyph.tsx:140692ab",
-   "text": "glifo nuevo",
-   "at": "apps/web/src/components/AddGlyph.tsx:56",
-   "package": "web",
-   "surface": "Add glyph dialog",
-   "kind": "label",
-   "reason": "none"
-  },
-  {
    "key": "web:components/AgentPanel.tsx:6b1fb898",
    "text": "Restaura una revisión anterior o cambia algo que el panel no sabe mostrar.",
    "at": "apps/web/src/components/AgentPanel.tsx:70",
@@ -3932,24 +3922,6 @@
    "surface": "Lettering mode",
    "kind": "hint",
    "reason": "needs-external-failure: no server while the new-piece form is up, in a browser that can keep copies"
-  },
-  {
-   "key": "web:modes/Lettering.tsx:28367ca0",
-   "text": "pieza nueva",
-   "at": "apps/web/src/modes/Lettering.tsx:72",
-   "package": "web",
-   "surface": "Lettering mode",
-   "kind": "label",
-   "reason": "none"
-  },
-  {
-   "key": "web:modes/Lettering.tsx:28367ca0~1",
-   "text": "pieza nueva",
-   "at": "apps/web/src/modes/Lettering.tsx:73",
-   "package": "web",
-   "surface": "Lettering mode",
-   "kind": "label",
-   "reason": "none"
   },
   {
    "key": "web:modes/Lettering.tsx:d7f5c316",
@@ -18269,17 +18241,6 @@
    ]
   },
   {
-   "key": "web:components/LetteringInspector.tsx:38f6ff3a",
-   "text": "finish {kind}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:166",
-   "package": "web",
-   "surface": "Lettering inspector",
-   "kind": "label",
-   "seen": [
-    "mcp:param-description"
-   ]
-  },
-  {
    "key": "web:components/LetteringInspector.tsx:098e653f",
    "text": "Grano",
    "at": "apps/web/src/components/LetteringInspector.tsx:167",
@@ -18307,28 +18268,6 @@
     "fitness",
     "lettering-commissions",
     "lettering-editions"
-   ]
-  },
-  {
-   "key": "web:components/LetteringInspector.tsx:38f6ff3a~1",
-   "text": "finish {kind}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:167",
-   "package": "web",
-   "surface": "Lettering inspector",
-   "kind": "label",
-   "seen": [
-    "mcp:param-description"
-   ]
-  },
-  {
-   "key": "web:components/LetteringInspector.tsx:38f6ff3a~2",
-   "text": "finish {kind}",
-   "at": "apps/web/src/components/LetteringInspector.tsx:169",
-   "package": "web",
-   "surface": "Lettering inspector",
-   "kind": "label",
-   "seen": [
-    "mcp:param-description"
    ]
   },
   {

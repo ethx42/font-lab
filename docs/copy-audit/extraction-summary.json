@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 40492,
-    "text": 3810,
-    "rows": 3768,
+    "literals": 40487,
+    "text": 3804,
+    "rows": 3762,
     "skipped": {
       "comparison-operand": 1835,
       "css-class": 965,
@@ -23,7 +23,7 @@
       "locale-format": 23,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1482,
+      "no-letters": 1483,
       "object-key": 512,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -41,14 +41,14 @@
     }
   },
   "inventory": {
-    "rows": 3768,
+    "rows": 3762,
     "byPackage": {
       "engine": 712,
       "lettering": 411,
       "mcp": 57,
       "pipeline": 28,
       "server": 629,
-      "web": 1931
+      "web": 1925
     },
     "byKind": {
       "agent-prompt": 26,
@@ -67,7 +67,7 @@
       "hint": 232,
       "history-message": 216,
       "judge-sentence": 84,
-      "label": 842,
+      "label": 836,
       "log": 84,
       "option": 34,
       "other": 36,
@@ -82,11 +82,11 @@
     "byAudience": {
       "agent": 336,
       "both": 1399,
-      "person": 2033
+      "person": 2027
     },
     "byLanguage": {
-      "en": 850,
-      "es": 2609,
+      "en": 847,
+      "es": 2606,
       "mixed": 8,
       "neutral": 301
     },
@@ -94,13 +94,13 @@
     "logicReads": 250,
     "plural": 94,
     "fragment": 530,
-    "withVariables": 1080
+    "withVariables": 1077
   },
   "packages": {
     "web": {
-      "literals": 14884,
-      "text": 1980,
-      "rows": 1931,
+      "literals": 14879,
+      "text": 1974,
+      "rows": 1925,
       "skipped": {
         "comparison-operand": 783,
         "css-class": 965,
@@ -117,7 +117,7 @@
         "literal-union": 408,
         "locale-format": 21,
         "markup": 6,
-        "no-letters": 411,
+        "no-letters": 412,
         "object-key": 53,
         "storage-key": 40,
         "string-operation": 20,
@@ -159,9 +159,9 @@
           }
         },
         "apps/web/src/components/AddGlyph.tsx": {
-          "literals": 107,
-          "text": 32,
-          "rows": 31,
+          "literals": 106,
+          "text": 31,
+          "rows": 30,
           "skipped": {
             "comparison-operand": 5,
             "css-class": 17,
@@ -457,9 +457,9 @@
           }
         },
         "apps/web/src/components/LetteringInspector.tsx": {
-          "literals": 363,
-          "text": 108,
-          "rows": 108,
+          "literals": 361,
+          "text": 105,
+          "rows": 105,
           "skipped": {
             "comparison-operand": 12,
             "css-class": 44,
@@ -469,7 +469,7 @@
             "import-specifier": 13,
             "jsx-whitespace": 111,
             "literal-union": 8,
-            "no-letters": 3,
+            "no-letters": 4,
             "type-position": 9
           }
         },
@@ -1402,9 +1402,9 @@
           }
         },
         "apps/web/src/modes/Lettering.tsx": {
-          "literals": 316,
-          "text": 79,
-          "rows": 74,
+          "literals": 314,
+          "text": 77,
+          "rows": 72,
           "skipped": {
             "comparison-operand": 35,
             "css-class": 50,
@@ -5018,7 +5018,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1482,
+      "count": 1483,
       "samples": [
         "../../..",
         "",
