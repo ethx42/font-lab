@@ -6,11 +6,11 @@ import { askDelete, openTrash } from './Trash'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore, MODES } from '../lib/store'
 import { useFont, MOD } from '../lib/hooks'
-import { nextStep, step } from '../lib/history'
+import { endVisit, step, useNextStep } from '../lib/history'
 import { glyphDef } from '../lib/engine'
 import { saveNow, shareUrl } from '../lib/persistence'
 import { compileNow } from '../lib/preview'
-import { saveByHand, switchProject, useLettering } from '../lib/lettering'
+import { saveByHand, switchProject } from '../lib/lettering'
 import { runQa, runRelease, runAgent, copyText } from '../lib/actions'
 import { pinReference } from '../lib/judge'
 import { canReroll, openSkins, reroll, takeOff } from '../lib/skin'
@@ -43,7 +43,7 @@ export const CommandPalette = () => {
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const font = useFont('pal')
-  const s = useStore(), pair = usePair()
+  const s = useStore(), pair = usePair(), undoes = useNextStep('undo'), redoes = useNextStep('redo')
   useEffect(() => {
     if (open) {
       setQ('')
@@ -57,11 +57,11 @@ export const CommandPalette = () => {
     const set = useStore.setState
     const st = useStore.getState
     // like ⌘Z and ⌘S, these act on the space in view
-    const lettering = s.mode === 'lettering', piece = useLettering.getState()
+    const lettering = s.mode === 'lettering'
     const out: Cmd[] = [
       ...MODES.map((m) => ({ id: `mode:${m.id}`, group: 'Modos', label: `Ir a ${m.label}`, keys: m.key, run: () => s.setMode(m.id) })),
-      { id: 'undo', group: 'Edición', label: 'Deshacer', sub: lettering ? piece.past.at(-1)?.label : nextStep(s, 'undo'), keys: `${MOD}Z`, run: () => step('undo') },
-      { id: 'redo', group: 'Edición', label: 'Rehacer', sub: lettering ? piece.future[0]?.label : nextStep(s, 'redo'), keys: `⇧${MOD}Z`, run: () => step('redo') },
+      { id: 'undo', group: 'Edición', label: 'Deshacer', sub: undoes, keys: `${MOD}Z`, run: () => step('undo') },
+      { id: 'redo', group: 'Edición', label: 'Rehacer', sub: redoes, keys: `⇧${MOD}Z`, run: () => step('redo') },
       { id: 'save', group: 'Edición', label: 'Guardar ahora', keys: `${MOD}S`, run: () => void (lettering ? saveByHand() : saveNow()) },
       { id: 'snap', group: 'Edición', label: 'Tomar instantánea para comparar A/B', run: () => { const sn = st().takeSnapshot(); st().setTester({ compare: sn.id }); s.setMode('tester') } },
       { id: 'pin', group: 'Edición', label: 'Fijar ahora: comparar los avisos desde aquí', sub: 'qué empeora y qué mejora a partir de este momento', run: () => void pinReference() },
@@ -93,7 +93,7 @@ export const CommandPalette = () => {
       }),
     ]
     return s.readOnly ? out.filter((c) => !READ_ONLY_HIDDEN.has(c.id)) : out
-  }, [open, s.mode, s.readOnly, s.past, s.future, s.theme, s.leftOpen, s.agentOpen, s.project.masters, s.project.instances, s.project.skin, s.projects, s.project.id, font.names, pair]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, s.mode, s.readOnly, undoes, redoes, s.theme, s.leftOpen, s.agentOpen, s.project.masters, s.project.instances, s.project.skin, s.projects, s.project.id, font.names, pair]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const results = useMemo(() => {
     const scored = cmds.map((c) => ({ c, sc: Math.max(score(q, c.label), score(q, c.sub ?? '') * 0.6, c.glyph && q.length === 1 && glyphDef(c.glyph, s.project)?.unicode === q.codePointAt(0) ? 200 : 0) })).filter((x) => x.sc > 0)
@@ -114,6 +114,8 @@ export const CommandPalette = () => {
   const exec = (c?: Cmd) => {
     if (!c) return
     close()
+    // each command is a step of its own: not every browser says that this box went
+    endVisit()
     c.run()
   }
   let lastGroup = ''

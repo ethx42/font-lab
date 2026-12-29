@@ -1,7 +1,7 @@
 import { useLettering } from './lettering'
 import { undoesTyping } from './nav'
 import { useStore, type State } from './store'
-import { reopened, settled, viewStep } from './view'
+import { NO_STEPS, reopened, settled, viewStep } from './view'
 
 type Way = 'undo' | 'redo'
 
@@ -17,16 +17,25 @@ export const step = (way: Way) => {
   if (done) tell(way, done)
 }
 
-/** The name of the step `step` would take, in the typeface's modes. */
-export const nextStep = (s: State, way: Way) => {
-  const views = settled(s.views)
-  return (way === 'undo' ? views.past.at(-1) ?? s.past.at(-1) : views.future[0] ?? s.future[0])?.label
+/** The name of the step `step` would take. As there, the view waits while something is in hand, and undo ends that first. */
+export const nextStep = (s: State, way: Way, piece = useLettering.getState()) => {
+  const lettering = s.mode === 'lettering', doc = lettering ? piece : s, inHand = !!doc.gestureStart && doc.gestureStart !== (lettering ? piece.comp : s.project)
+  const views = lettering || s.gestureStart ? NO_STEPS : settled(s.views)
+  if (way === 'undo') return inHand ? doc.lastLabel : (views.past.at(-1) ?? doc.past.at(-1))?.label
+  return (views.future[0] ?? doc.future[0])?.label
 }
+/** The same for what shows it: told again when either history changes. */
+export const useNextStep = (way: Way) => {
+  const piece = useLettering()
+  return useStore((s) => nextStep(s, way, piece))
+}
+/** The visit is over, whether or not the browser says that a field was left. */
+export const endVisit = () => useStore.setState((s) => (s.views.open ? { views: settled(s.views) } : s))
 
 /** A field is left, a pointer or an arrow let go: the next value is another step. In a field where something is typed they only move the caret: undo is the browser's there,
  * and the step is what the field holds when it is left. Undone past what was typed in this visit, it goes back into the one before. */
 export const endVisits = () => {
-  const end = () => useStore.setState((s) => (s.views.open ? { views: settled(s.views) } : s))
+  const end = endVisit
   const letGo = () => undoesTyping(document.activeElement) || end()
   const key = (e: KeyboardEvent) => /^(Arrow|Page|Home|End)/.test(e.key) && letGo()
   const undone = (e: InputEvent) => e.inputType === 'historyUndo' && undoesTyping(document.activeElement) && useStore.setState((s) => ({ views: reopened(s.views) }))

@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type PointerEvent as RPE, type KeyboardEvent as RKE } from 'react'
 import type { Axis } from '@lab/engine'
-import { useShallow } from 'zustand/react/shallow'
-import { switchProject, useLettering } from '../lib/lettering'
+import { switchProject } from '../lib/lettering'
 import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
 import { NumberField } from './DraftField'
-import { nextStep, step } from '../lib/history'
+import { step, useNextStep } from '../lib/history'
 import * as Ic from './Icons'
 import { goToPair, usePair } from './Italic'
 import { familiesOf, titleOf } from '../lib/pair'
@@ -201,8 +200,7 @@ export const TopBar = () => {
   const pending = s.proposals.filter((p) => p.status === 'pending').length
   // the buttons follow the mode like ⌘Z does: lettering keeps its own history
   const lettering = s.mode === 'lettering'
-  const lt = useLettering(useShallow((l) => ({ undoLabel: l.past.at(-1)?.label, redoLabel: l.future[0]?.label })))
-  const { undoLabel, redoLabel } = lettering ? lt : { undoLabel: nextStep(s, 'undo'), redoLabel: nextStep(s, 'redo') }
+  const undoLabel = useNextStep('undo'), redoLabel = useNextStep('redo')
   return (
     <header className="topbar">
       <div className="brand">
