@@ -1,13 +1,15 @@
 import { FitnessPanel } from '../components/FitnessPanel'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { DRAWN_SPECIES, enterFinish, FINISHES, LIMITS, mergeComposition, shownChars, type Composition, type LetterOverride, isMaterial, speciesOf } from '@lab/lettering'
+import { DRAWN_SPECIES, enterFinish, FINISHES, LIMITS, mergeComposition, shownChars, type Composition, type LetterOverride, isMaterial, speciesOf, typedText } from '@lab/lettering'
 import { useStore, hour } from '../lib/store'
 import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, acceptNoteId, createComposition, discardLeft, recoverLeft, download, loadLettering, openComposition, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
+  acceptLetteringProposal, acceptNoteId, choosePiece, createComposition, discardLeft, recoverLeft, download, loadLettering, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, typing, useSeat, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
 } from '../lib/lettering'
+import { DraftField, taking, type Reading } from '../components/DraftField'
+import { KeepKeyboard, Seat } from '../components/Seat'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
 import { closeCriadero, openCriadero, useCriadero } from '../lib/criadero'
@@ -16,7 +18,6 @@ import { letteringKind } from '../lib/criadero-lettering'
 /** Select value of a species: the colon keeps it apart from every project id. */
 const speciesValue = (id: string) => `:${id}`
 const finishes = Object.entries(FINISHES) as [Composition['finish']['kind'], (typeof FINISHES)['mono']][]
-const clean = (t: string) => [...t.replace(/[\u0000-\u001f\u007f]/g, '')].slice(0, LIMITS.text).join('')
 const newSeed = () => Math.floor(Math.random() * 2 ** 30)
 
 /** The composition on screen: the working copy, or a lettering proposal being previewed. */
@@ -48,7 +49,7 @@ const Empty = () => {
   // until it is typed over, the suggestion follows the list, which may still be loading
   const [typed, setName] = useState<string | null>(null), [creating, setCreating] = useState(false)
   const name = typed ?? (font ? freeName(family, list.map((x) => x.name)) : 'nasqa')
-  const [text, setText] = useState(font ? clean(family).slice(0, LIMITS.text) : 'nasqa')
+  const [text, setText] = useState(font ? typedText(family).text : 'nasqa')
   const loading = useLettering((s) => s.loading), uncopied = useLettering((s) => s.uncopied)
   const server = useStore((s) => s.server)
   const readOnly = useStore((s) => s.readOnly)
@@ -68,8 +69,8 @@ const Empty = () => {
       <p className="muted">Composiciones únicas (logotipos, títulos): cada letra es irrepetible y las conexiones se resuelven a medida. Las letras salen de cualquier fuente del laboratorio o del pincel orgánico.</p>
       {server !== 'online' && <p className="muted">{uncopied ? 'Sin servidor: la composición se renderiza aquí pero no se guarda.' : 'Sin servidor: la composición se renderiza aquí y se guarda en este navegador.'}</p>}
       <div className="row">
-        <input className="field" value={name} onChange={(e) => setName(e.target.value.toLowerCase())} aria-label="Nombre de la composición" placeholder="nombre" />
-        <input className="field" value={text} maxLength={LIMITS.text} onChange={(e) => setText(clean(e.target.value))} aria-label="Texto" placeholder="texto" />
+        <DraftField className="field" value={name} read={(typed) => ({ value: typed.toLowerCase() })} gesture={{ send: setName }} aria-label="Nombre de la composición" placeholder="nombre" />
+        <DraftField className="field" value={text} read={fitting} gesture={{ send: setText }} aria-label="Texto" placeholder="texto" />
         <button className="btn primary" disabled={!valid || creating} title={readOnly ? 'Solo lectura: no se guarda' : undefined} onClick={() => void create()}><Ic.Plus /> Crear</button>
         {font && hasPiece && <button className="btn" disabled={creating} onClick={() => useLettering.setState({ composeWith: null })}>Cancelar</button>}
       </div>
@@ -77,13 +78,19 @@ const Empty = () => {
   )
 }
 
+const PIECE_TEXT = typing('Texto', (c, text) => (c.text === text ? c : { ...c, text }))
+const fitting = (typed: string): Reading<string> => {
+  const { text, cut } = typedText(typed)
+  return taking(text, cut, LIMITS.text)
+}
+const readText = (typed: string, now: string): Reading<string> => (typedText(typed).blank ? { note: `Escribe al menos una letra. Si sales, queda «${now}».` } : fitting(typed))
+
 const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; heavy: HeavyState }) => {
   // while a typeface of the piece is not in the lab, what needs its letters is off and says why
   const lack = useLacking(comp), why = lack ? lackSays(lack) : undefined
   const kind = useMemo(() => letteringKind(comp), [comp, lack?.id])
   const from = comp.source.kind === 'font' ? comp.source.project : null
   const edit = useLettering((s) => s.edit)
-  const endGesture = useLettering((s) => s.endGesture)
   const list = useLettering((s) => s.list)
   const finishLabel = FINISHES[comp.finish.kind].label
   const projects = useStore((s) => s.projects)
@@ -115,64 +122,62 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
   }
 
   return (
-    <div className="subbar">
-      <select className="field" value={comp.name} disabled={preview} onChange={(e) => {
-        const to = e.target.value
-        void leavePiece().then((safe) => safe && (to === '+' ? useLettering.setState({ comp: null }) : void openComposition(to)))
-      }} aria-label="Composición">
+    <div className="subbar" data-piece>
+      <select id="lt-piece" className="field" value={comp.name} disabled={preview} onChange={(e) => void choosePiece(e.target.value === '+' ? null : e.target.value)} aria-label="Composición">
         {!list.some((x) => x.name === comp.name) && <option value={comp.name}>{comp.name}</option>}
         {list.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
         <option value="+">+ Nueva…</option>
       </select>
-      <input
-        className="field"
-        style={{ width: 150 }}
-        value={comp.text}
-        maxLength={LIMITS.text}
-        disabled={preview}
-        onChange={(e) => clean(e.target.value).trim() && edit('Texto', (c) => ({ ...c, text: clean(e.target.value) }), { transient: true })}
-        onBlur={() => endGesture('Texto')}
-        aria-label="Texto"
-      />
-      <select
-        className="field"
-        disabled={preview}
-        value={from ?? speciesValue(comp.source.kind)}
-        onChange={(e) => edit('Fuente de letras', (c) => mergeComposition(c, { source: e.target.value.startsWith(':') ? { kind: e.target.value.slice(1) } : { kind: 'font', project: e.target.value } }))}
-        aria-label="Fuente de letras"
-      >
-        {DRAWN_SPECIES.map((s) => <option key={s.id} value={speciesValue(s.id)}>{s.label}</option>)}
-        {projects.map((p) => <option key={p.id} value={p.id}>{p.family}</option>)}
-        {/* without an option of its own the select would show the first one, which the piece does not have */}
-        {from !== null && !projects.some((p) => p.id === from) && <option value={from}>{lack ? `${from} (no está en el laboratorio)` : from}</option>}
-      </select>
-      {comp.source.kind === 'font' && !preview && <button className="btn" disabled={!!lack} title={why ?? 'Abrir en Tipografía la fuente de estas letras'} onClick={() => comp.source.kind === 'font' && void openTypeface(comp.source.project)}>Ver tipografía</button>}
-      <div className="seg" role="group" aria-label="Acabado">
-        {finishes.map(([id, f]) => (
-          <button key={id} aria-pressed={comp.finish.kind === id} disabled={preview} onClick={() => edit(`Acabado ${f.label}`, (c) => ({ ...c, finish: enterFinish(c.finish, id) }))}>{f.label}</button>
-        ))}
-      </div>
-      <button
-        className="btn"
-        disabled={preview}
-        onClick={(e) => (typeof kind === 'string' || e.shiftKey || selected !== null ? edit('Nueva semilla', (c) => ({ ...c, seed: newSeed() })) : enter(kind))}
-        title={typeof kind === 'string' ? 'Nueva semilla global (R sin letra elegida)' : 'Camada: variantes de la pieza para elegir (R sin letra elegida) · ⇧clic, o con una letra elegida: una sola semilla nueva al azar (⇧R)'}
-      >
-        <Ic.Dice /> {comp.seed}
-      </button>
-      <button
-        className="btn"
-        disabled={preview || typeof kind === 'string'}
-        onClick={() => typeof kind !== 'string' && enter(kind)}
-        title={typeof kind === 'string' ? kind : 'Criadero: elige entre camadas de variantes y cría la siguiente, sin escribir números (C)'}
-      >
-        <Ic.Brood /> Criadero
-      </button>
-      {comp.source.kind !== 'font' && (
-        <button className="btn" disabled={preview || !!lack || typeof typeface === 'string'} onClick={() => setChecking(true)} title={why ?? (typeof typeface === 'string' ? typeface : 'Comprueba si estas letras pueden vivir como tipografía, y qué les falta')}>
-          Convertir en tipografía…
+      <Seat>
+        <DraftField
+          className="field"
+          style={{ width: 150 }}
+          value={comp.text}
+          read={(typed) => readText(typed, comp.text)}
+          gesture={PIECE_TEXT}
+          disabled={preview}
+          aria-label="Texto"
+        />
+        <select
+          className="field"
+          disabled={preview}
+          value={from ?? speciesValue(comp.source.kind)}
+          onChange={(e) => edit('Fuente de letras', (c) => mergeComposition(c, { source: e.target.value.startsWith(':') ? { kind: e.target.value.slice(1) } : { kind: 'font', project: e.target.value } }))}
+          aria-label="Fuente de letras"
+        >
+          {DRAWN_SPECIES.map((s) => <option key={s.id} value={speciesValue(s.id)}>{s.label}</option>)}
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.family}</option>)}
+          {/* without an option of its own the select would show the first one, which the piece does not have */}
+          {from !== null && !projects.some((p) => p.id === from) && <option value={from}>{lack ? `${from} (no está en el laboratorio)` : from}</option>}
+        </select>
+        {comp.source.kind === 'font' && !preview && <button className="btn" disabled={!!lack} title={why ?? 'Abrir en Tipografía la fuente de estas letras'} onClick={() => comp.source.kind === 'font' && void openTypeface(comp.source.project)}>Ver tipografía</button>}
+        <div className="seg" role="group" aria-label="Acabado">
+          {finishes.map(([id, f]) => (
+            <button key={id} aria-pressed={comp.finish.kind === id} disabled={preview} onClick={() => edit(`Acabado ${f.label}`, (c) => ({ ...c, finish: enterFinish(c.finish, id) }))}>{f.label}</button>
+          ))}
+        </div>
+        <button
+          className="btn"
+          disabled={preview}
+          onClick={(e) => (typeof kind === 'string' || e.shiftKey || selected !== null ? edit('Nueva semilla', (c) => ({ ...c, seed: newSeed() })) : enter(kind))}
+          title={typeof kind === 'string' ? 'Nueva semilla global (R sin letra elegida)' : 'Camada: variantes de la pieza para elegir (R sin letra elegida) · ⇧clic, o con una letra elegida: una sola semilla nueva al azar (⇧R)'}
+        >
+          <Ic.Dice /> {comp.seed}
         </button>
-      )}
+        <button
+          className="btn"
+          disabled={preview || typeof kind === 'string'}
+          onClick={() => typeof kind !== 'string' && enter(kind)}
+          title={typeof kind === 'string' ? kind : 'Criadero: elige entre camadas de variantes y cría la siguiente, sin escribir números (C)'}
+        >
+          <Ic.Brood /> Criadero
+        </button>
+        {comp.source.kind !== 'font' && (
+          <button className="btn" disabled={preview || !!lack || typeof typeface === 'string'} onClick={() => setChecking(true)} title={why ?? (typeof typeface === 'string' ? typeface : 'Comprueba si estas letras pueden vivir como tipografía, y qué les falta')}>
+            Convertir en tipografía…
+          </button>
+        )}
+      </Seat>
       {checking && <FitnessPanel comp={comp} onClose={() => setChecking(false)} />}
       <div style={{ flex: 1 }} />
       <span className="muted tnum" title="Composición + SVG en el navegador">{localMs !== undefined ? `${localMs} ms` : ''}</span>
@@ -256,6 +261,9 @@ const Stage = ({ comp, onStats }: { comp: Composition; onStats: (f: (s: Stats) =
   }
   // the message takes the drawing's place, and the release with it: what was dragged so far is one edit, as after a release
   useEffect(() => { if (lack) onUp() }, [lack?.id])
+  // a letter pressed and not moved yet holds nothing, and this one is of another piece
+  const seat = useSeat()
+  useEffect(onUp, [seat])
 
   const W = comp.canvas.width, H = comp.canvas.height
   return (
@@ -361,9 +369,10 @@ export const Lettering = () => {
   useEffect(() => void (booted && loadLettering(projectId)), [projectId, server, booted])
   const composeWith = useLettering((s) => s.composeWith)
   useKeys()
-  if (!comp || composeWith) return <><LeftFlag /><Empty key={composeWith} /></>
+  if (!comp || composeWith) return <><KeepKeyboard /><LeftFlag /><Empty key={composeWith} /></>
   return (
     <>
+      <KeepKeyboard />
       <LeftFlag />
       {conflict && (
         <div className="proposal-flag" role="alert">
@@ -406,10 +415,11 @@ export const LetteringView = ({ comp }: { comp: Composition }) => {
   const missing = stage ? missingChars(stage) : []
   return (
     <>
-      <Bar comp={comp} localMs={stats.ms} heavy={stats.heavy} />
+      {/* with the other strips, above the bar: right below it the note of its field shows */}
       {missing.length > 0 && (
         <div className="lt-missing" role="status">Sin dibujo todavía: <b>{missing.join(' ')}</b> · No aparecen en la pieza ni al exportarla.</div>
       )}
+      <Bar comp={comp} localMs={stats.ms} heavy={stats.heavy} />
       <Stage comp={comp} onStats={setStats} />
     </>
   )

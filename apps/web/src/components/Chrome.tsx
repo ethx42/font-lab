@@ -6,7 +6,7 @@ import { conflictText, diffProjects } from '../lib/proposals'
 import { MOD } from '../lib/hooks'
 import * as Ic from './Icons'
 import { useShallow } from 'zustand/react/shallow'
-import { composeWithFont, saveLettering, useLettering } from '../lib/lettering'
+import { composeWithFont, saveByHand, useLettering } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
 
 export const Banner = () => {
@@ -92,7 +92,7 @@ export const StatusBar = () => {
       <span className="grow">{hints[criadero ? 'criadero' : mode]}</span>
       <span style={{ color: saveError ? 'var(--red)' : undefined }}>{save}</span>
       {(lettering ? lt.dirty : dirty) && server === 'online' && !readOnly && !(lettering ? lt.saving : saving) && (
-        <button className="btn sm ghost" onClick={() => void (lettering ? saveLettering() : saveNow())} title={`Guardar ahora (${MOD}S)`}>Guardar</button>
+        <button className="btn sm ghost" onClick={() => void (lettering ? saveByHand() : saveNow())} title={`Guardar ahora (${MOD}S)`}>Guardar</button>
       )}
       <span title={events ? 'Recibiendo cambios en vivo (SSE)' : 'Sin canal de eventos'} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span className={`dot ${server === 'online' ? (events ? 'cyan' : 'yellow') : server === 'offline' ? 'yellow' : 'dim'}`} />

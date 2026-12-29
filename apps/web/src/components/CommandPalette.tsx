@@ -9,7 +9,7 @@ import { useFont, MOD } from '../lib/hooks'
 import { glyphDef } from '../lib/engine'
 import { saveNow, shareUrl } from '../lib/persistence'
 import { compileNow } from '../lib/preview'
-import { saveLettering, switchProject, useLettering } from '../lib/lettering'
+import { saveByHand, switchProject, useLettering } from '../lib/lettering'
 import { runQa, runRelease, runAgent, copyText } from '../lib/actions'
 import { pinReference } from '../lib/judge'
 import { canReroll, openSkins, reroll, takeOff } from '../lib/skin'
@@ -60,7 +60,7 @@ export const CommandPalette = () => {
       ...MODES.map((m) => ({ id: `mode:${m.id}`, group: 'Modos', label: `Ir a ${m.label}`, keys: m.key, run: () => s.setMode(m.id) })),
       { id: 'undo', group: 'Edición', label: 'Deshacer', sub: hist.past.at(-1)?.label, keys: `${MOD}Z`, run: hist.undo },
       { id: 'redo', group: 'Edición', label: 'Rehacer', sub: hist.future[0]?.label, keys: `⇧${MOD}Z`, run: hist.redo },
-      { id: 'save', group: 'Edición', label: 'Guardar ahora', keys: `${MOD}S`, run: () => void (lettering ? saveLettering() : saveNow()) },
+      { id: 'save', group: 'Edición', label: 'Guardar ahora', keys: `${MOD}S`, run: () => void (lettering ? saveByHand() : saveNow()) },
       { id: 'snap', group: 'Edición', label: 'Tomar instantánea para comparar A/B', run: () => { const sn = st().takeSnapshot(); st().setTester({ compare: sn.id }); s.setMode('tester') } },
       { id: 'pin', group: 'Edición', label: 'Fijar ahora: comparar los avisos desde aquí', sub: 'qué empeora y qué mejora a partir de este momento', run: () => void pinReference() },
       { id: 'theme', group: 'Vista', label: s.theme === 'dark' ? 'Tema claro' : 'Tema oscuro', run: () => set({ theme: s.theme === 'dark' ? 'light' : 'dark' }) },

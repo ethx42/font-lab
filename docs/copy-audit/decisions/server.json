@@ -1739,7 +1739,7 @@
     "decision": "keep",
     "en": "{message} This request did not say which one it was made on: when you repeat it, send in basedOn the mark of the document you read, which comes in the {header} header of that read.",
     "es": "{message} Esta petición no dijo sobre cuál se hizo: al repetirla, manda en basedOn la marca del documento que leíste, que viene en la cabecera {header} de esa lectura.",
-    "note": "HTTP: a save, an accept or a restore with no basedOn, refused because the history has another document under that number. {message} = server.error.document.changed; {header} = {MARK}. For whoever writes a script: the dashboard does not show it. New wording, awaiting the owner’s approval."
+    "note": "HTTP: a save, an accept or a restore with no basedOn, refused because the history has another document under that number. {message} = server.error.document.changed; {header} = {MARK}. For whoever writes a script: the dashboard does not show it. New wording, approved by the owner on 2026-12-27."
   },
   "server:mark.ts:2ab98a8d": {
     "id": "server.error.invalidInput",
