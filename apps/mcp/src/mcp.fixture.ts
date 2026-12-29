@@ -113,7 +113,7 @@ export const startDoor = async (to: string, only: string) => {
 export type Fault = 'none' | 'cut' | 'half' | 'page' | 'error'
 /** `to` can change: a lab that started again has another port. While it is empty, nobody is there. */
 export const startGate = (to: string) => {
-  const gate = { to, /** called before an answer is cut */ onCut: () => {}, fault: 'none' as Fault, times: Infinity, delay: 0, /** the paths the fault is for */ only: /(?:)/, /** what stands behind is a lab from before the keys */ old: false, /** requests received, but for the health of the lab */ sent: 0, url: '', stop: () => server.stop(true) }
+  const gate = { to, /** called before an answer is cut */ onCut: () => {}, fault: 'none' as Fault, times: Infinity, delay: 0, /** a request waits this long before it reaches the lab, as on a slow machine */ late: 0, /** the paths the fault is for */ only: /(?:)/, /** what stands behind is a lab from before the keys */ old: false, /** requests received, but for the health of the lab */ sent: 0, /** of those, how many the lab has answered, whether the answer is held back or not */ answered: 0, url: '', stop: () => server.stop(true) }
   const server = Bun.listen<{ got: Buffer }>({
     hostname: '127.0.0.1', port: 0,
     socket: {
@@ -127,9 +127,11 @@ export const startGate = (to: string) => {
         const headers = Object.fromEntries(head.split('\r\n').slice(1).map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]).filter(([k]) => !(gate.old ? /^(host|connection|content-length|accept-encoding|idempotency-key|x-lab-run)$/i : /^(host|connection|content-length|accept-encoding)$/i).test(k)))
         const isCall = path !== '/api/health'
         if (isCall) gate.sent++
+        if (isCall) await Bun.sleep(gate.late)
         const r = !gate.to ? null : await fetch(`${gate.to}${path}`, { method, headers, keepalive: false, ...(size > 0 && { body: new Uint8Array(body) }) }).catch(() => null)
         if (!r) return void s.end()
         const bytes = Buffer.from(await r.arrayBuffer()), fault = isCall && gate.times > 0 && gate.only.test(path) ? gate.fault : 'none'
+        if (isCall) gate.answered++
         if (isCall) await Bun.sleep(gate.delay)
         if (fault !== 'none') gate.times--
         if (fault === 'cut') return void (gate.onCut(), s.end())
