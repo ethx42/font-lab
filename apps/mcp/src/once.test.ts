@@ -72,7 +72,10 @@ describe('a call that the client stopped waiting for, made again', () => {
     expect(await proposals()).toBe(before + 2)
     // in auto mode there is a revision to name
     const auto = await open(gate.url, { FONTLAB_MODE: 'auto' })
+    // on a slow machine the lab gets to the work late: it is still waited for
+    gate.late = 1000
     await giveUp(auto, 'set_brief', brief('c'))
+    gate.late = 0
     const { rev } = await lab.store.get('demo')
     expect((await auto.call('set_brief', brief('c'))).text).toContain(`did not reach you. It is of rev ${rev}. The project may have changed since`)
   }, 30_000)
