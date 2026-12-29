@@ -19,7 +19,13 @@ let root: string, lab: ReturnType<typeof createLab>
 const stops: (() => Promise<unknown>)[] = [], dirs: string[] = []
 const at = (...p: string[]) => join(root, ...p)
 const folder = async () => { const d = await mkdtemp(join(tmpdir(), 'fontlab-stop-')); dirs.push(d); return d }
-const builds = async (id: string) => (await readdir(at(id))).filter((f) => f.startsWith('build')).sort()
+/** What is left of a stopped one goes behind its answer. */
+const builds = async (id: string) => {
+  for (let i = 0; ; i++, await Bun.sleep(10)) {
+    const found = (await readdir(at(id))).filter((f) => f.startsWith('build')).sort()
+    if (i === 500 || !found.some((f) => f.startsWith('build.next'))) return found
+  }
+}
 const revOf = async (id: string) => JSON.parse(await readFile(at(id, 'build', 'release.json'), 'utf8')).rev as number
 const until = async (is: () => boolean) => { for (let i = 0; i < 1000 && !is(); i++) await Bun.sleep(10); expect(is()).toBe(true) }
 /** ms, or -1 if it takes longer than `limit`. */
@@ -85,7 +91,7 @@ const hanging = async (deaf = false) => {
 }
 
 describe('while the compiler works', () => {
-  test('its process, its files and its locks are gone when the stop answers, and the lab goes on', async () => {
+  test('its process and its locks are gone when the stop answers, its files right after, and the lab goes on', async () => {
     const batch = await hanging(), { call, ask, stop } = over(batch.worker)
     await lab.store.create('Colgada', 'colgada', oneWeight)
     for (const [i, [work, job, said]] of ([['release', 'build_release', /Se detuvo el release.*no se cambió ningún archivo/], ['qa', 'build_release', /Se detuvo el QA.*no hay resultado nuevo/], ['qa', 'qa', /El release que hizo antes de comprobarlo \(rev 0\) sí quedó/], ['release', 'metrics', /El release anterior \(rev 0\) sigue intacto/]] as const).entries()) {
@@ -274,6 +280,166 @@ test('what is not the compiler of releases goes on: a preview, and a piece being
   await piece
   expect([(await run).body.stopped, (await preview).status, await readFile(at('vecina', 'build', 'lettering', 'logo.svg'), 'utf8')]).toEqual([true, 200, '<svg/>'])
 }, 60_000)
+
+describe('no wait for the disk keeps a stop from answering', () => {
+  type Call = 'open' | 'stat' | 'list' | 'mkdir' | 'rm' | 'json' | 'read'
+  /** The first `call` for a path that `is` does not come back until `go`. */
+  const stuck = (call: Call, is: (path: string) => boolean) => {
+    const { here, go, wait } = gate(), real = disk[call] as (path: string, ...rest: unknown[]) => Promise<unknown>
+    let met = false
+    Object.assign(disk, { [call]: async (path: string, ...rest: unknown[]) => { if (!met && is(String(path).replaceAll('\\', '/'))) { met = true; await wait() } return real(path, ...rest) } })
+    return { here, go, back: () => { go(); Object.assign(disk, { [call]: real }) } }
+  }
+  /** A lab with a typeface and its release, and what a cut one left if `old`. */
+  const own = async (old = false) => {
+    const home = await folder(), lab = createLab({ root: home }), dir = join(home, 'lenta')
+    stops.push(lab.stop)
+    await lab.store.create('Lenta', 'lenta', oneWeight)
+    await createReleaser(lab.store, compiler() as never).release('lenta')
+    if (old) await Bun.write(join(dir, 'build.next-old', 'x'), 'x')
+    const locks = () => (['.release.lock', '.build.lock'] as const).map((kind) => { const lock = tryLock(lockOf(dir, kind)); if (typeof lock === 'object') lock.free(); return typeof lock })
+    return { lab, dir, locks, made: async () => (await readdir(dir)).filter((f) => f.startsWith('build')).sort() }
+  }
+  const next = '/lenta/build\\.next-[0-9a-f]{8}'
+  const both: [string, Call, RegExp][] = [
+    ['the document is read', 'json', /\/lenta\/project\.json$/],
+    ['the other half is looked for', 'json', /\/lenta\/pair\.json$/],
+    ['the folder of the locks is made', 'mkdir', /\/\.locks$/],
+    ['it looks whether the typeface is there still', 'stat', /\/lenta$/],
+    ['it looks for what a cut one left', 'stat', /\/lenta\/build\.prev$/],
+  ]
+  const places: ['release' | 'qa', string, Call, RegExp][] = [
+    ...both.flatMap((x) => [['release', ...x], ['qa', ...x]] as ['release' | 'qa', string, Call, RegExp][]),
+    ['release', 'what others left is listed', 'list', /\/lenta$/],
+    ['release', 'what others left is erased', 'rm', /build\.next-old$/],
+    ['release', 'its folder is made', 'mkdir', new RegExp(`${next}$`)],
+    ['release', 'its styles are written', 'open', new RegExp(`${next}/fonts\\.css`)],
+    ['release', 'its own file is written', 'open', new RegExp(`${next}/release\\.json.*tmp$`)],
+    ['release', 'its files are measured', 'stat', new RegExp(`${next}/static/x-Regular\\.ttf$`)],
+    ['release', 'its files are listed', 'list', new RegExp(`${next}/static$`)],
+    ['release', 'a font goes down to the disk', 'open', new RegExp(`${next}/static/x-Regular\\.ttf$`)],
+    ['release', 'it looks for the one before', 'stat', /\/lenta\/build$/],
+    ['qa', 'the release is read', 'read', /\/lenta\/build\/release\.json$/],
+  ]
+  test.each(places)('a %s, while %s', async (work, _, call, path) => {
+    const old = call === 'rm', { lab, dir, locks, made } = await own(old), before = await readFile(join(dir, 'build', 'release.json'), 'utf8'), s = stuck(call, (p) => path.test(p)), { open } = disk
+    let begun = 0
+    try {
+      const r = createReleaser(lab.store, compiler() as never), run = r[work]('lenta', 'k').catch((e) => e)
+      await Promise.race([s.here, run.then((x) => { throw new Error(`it never got there: ${JSON.stringify(x)}`) })])
+      disk.open = (async (...a: Parameters<typeof open>) => { if (String(a[0]).includes('build.next')) begun++; return open(...a) }) as typeof open
+      const said = r.stop(work, 'lenta', 'k')
+      expect(await within(1000, said)).not.toBe(-1)
+      expect(await said).toMatchObject({ stopped: true, release: { rev: 0 } })
+      expect([(await run).status, locks()]).toEqual([409, ['object', 'object']])
+      // what cannot be cut is counted: a lab that stops waits for it
+      const over = lab.stop()
+      if (/build\.next/.test(path.source)) expect(await within(100, over)).toBe(-1)
+      s.go()
+      await over
+      expect([await made(), await readFile(join(dir, 'build', 'release.json'), 'utf8')]).toEqual([['build'], before])
+      expect(begun).toBe(0)
+    } finally { s.back(); disk.open = open }
+  }, 30_000)
+
+  test('what is left of it is erased, and that is not waited for either', async () => {
+    const { lab, locks, made } = await own(), { here, go, wait } = gate(), s = stuck('rm', (p) => p.includes('build.next'))
+    try {
+      const r = createReleaser(lab.store, compiler((cmd) => (cmd === 'metrics' ? wait() : undefined)) as never), run = r.release('lenta', 'k').catch((e) => e)
+      await here
+      const said = r.stop('release', 'lenta', 'k')
+      go()
+      expect(await within(1000, said)).not.toBe(-1)
+      expect([(await said).stopped, (await run).status, locks()]).toEqual([true, 409, ['object', 'object']])
+      s.go()
+      await lab.stop()
+      expect(await made()).toEqual(['build'])
+    } finally { s.back() }
+  }, 30_000)
+
+  test('a typeface that is deleted meanwhile does not come back with what was under way', async () => {
+    const { lab, dir } = await own(), s = stuck('mkdir', (p) => p.includes('build.next'))
+    try {
+      const r = createReleaser(lab.store, compiler() as never), run = r.release('lenta', 'k').catch((e) => e)
+      await s.here
+      await r.stop('release', 'lenta', 'k')
+      const gone = lab.store.remove('lenta')
+      expect(await within(100, gone)).toBe(-1)
+      s.go()
+      await Promise.all([gone, run])
+      await lab.stop()
+      expect(existsSync(dir)).toBe(false)
+    } finally { s.back() }
+  }, 30_000)
+
+  test('one that never ends keeps only its own typeface from being deleted: others are created and brought back', async () => {
+    const { lab, dir } = await own(), s = stuck('mkdir', (p) => p.includes('build.next'))
+    try {
+      const { entry } = await lab.store.create('Otra', 'otra', oneWeight).then(() => lab.store.remove('otra'))
+      const r = createReleaser(lab.store, compiler() as never), run = r.release('lenta', 'k').catch((e) => e)
+      await s.here
+      await r.stop('release', 'lenta', 'k')
+      const gone = lab.store.remove('lenta')
+      expect(await within(100, gone)).toBe(-1)
+      expect(await within(2000, Promise.all([lab.store.create('Nueva', 'nueva', oneWeight), lab.store.recover(entry)]))).not.toBe(-1)
+      expect(existsSync(join(dir, 'project.json'))).toBe(true)
+      s.go()
+      expect((await gone).id).toBe('lenta')
+      await run
+      expect(existsSync(dir)).toBe(false)
+    } finally { s.back() }
+  }, 30_000)
+
+  test.each([
+    ['its folder was made', 'mkdir', /\/lenta\/build\.next-[^/]*$/],
+    ['its styles were written', 'stat', /\/lenta\/build\.next-[^/]*\/fonts\.css$/],
+    ['its own file was written', 'stat', /\/lenta\/build\.next-[^/]*\/release\.json$/],
+  ] as [string, Call, RegExp][])('a typeface that another lab deletes while %s comes back under its own id, and no empty folder does', async (_, call, path) => {
+    const { lab, dir } = await own(), other = createLab({ root: join(dir, '..') }), s = stuck(call, (p) => path.test(p))
+    stops.push(other.stop)
+    try {
+      const r = createReleaser(lab.store, compiler() as never), run = r.release('lenta', 'k').catch((e) => e)
+      await s.here
+      expect((await r.stop('release', 'lenta', 'k')).stopped).toBe(true)
+      const { entry } = await other.store.remove('lenta')
+      s.go()
+      await run
+      await lab.stop()
+      expect(existsSync(dir)).toBe(false)
+      expect((await other.store.recover(entry)).id).toBe('lenta')
+    } finally { s.back() }
+  }, 30_000)
+
+  test('its turn behind a piece that this lab is exporting there', async () => {
+    const { lab, dir, made } = await own(), { here, go, wait } = gate(), compiled = gate(), piece = inBuild(dir, wait)
+    await here
+    const r = createReleaser(lab.store, compiler((cmd) => { if (cmd === 'metrics') { compiled.go(); void compiled.wait() } }) as never), run = r.release('lenta', 'k').catch((e) => e)
+    await compiled.here
+    await Bun.sleep(200)
+    try {
+      expect(await within(1000, r.stop('release', 'lenta', 'k'))).not.toBe(-1)
+      expect((await run).status).toBe(409)
+    } finally { go() }
+    await piece
+    await lab.stop()
+    expect(await made()).toEqual(['build'])
+  }, 30_000)
+
+  test('the first move of the change, that another program refuses: nothing had moved, and nothing does', async () => {
+    const { lab, dir, made } = await own(), before = await readFile(join(dir, 'build', 'release.json'), 'utf8'), { move } = disk, refused = gate()
+    let tries = 0
+    disk.move = async (from, to) => { if (String(from).endsWith('build')) { if (++tries === 4) void refused.wait(); throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' }) } return move(from, to) }
+    try {
+      const r = createReleaser(lab.store, compiler() as never), run = r.release('lenta', 'k').catch((e) => e)
+      // the next wait is of 800 ms, and the one after of 1600
+      await refused.here
+      expect(await within(500, r.stop('release', 'lenta', 'k'))).not.toBe(-1)
+      expect([(await run).status, tries]).toEqual([409, 4])
+      await lab.stop()
+      expect([await made(), await readFile(join(dir, 'build', 'release.json'), 'utf8')]).toEqual([['build'], before])
+    } finally { disk.move = move }
+  }, 30_000)
+})
 
 describe('in its last steps the answer is what really happened', () => {
   type Step = 'metrics' | 'release written' | 'release in place' | 'release not in place' | 'qa' | 'result in place'

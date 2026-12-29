@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missingChars, owedChars, defsOf, type FontIR, type Project } from '@lab/engine'
-import { alone, inBuild, readBuilt, replaceBuild, settleBuild } from './builds'
+import { alone, inBuild, readBuilt, replaceBuild, settleBuild, unlessBegun, type Leave } from './builds'
 import { findArial } from './config'
 import { changed, writeJson, writeWhole } from './disk'
 import type { What } from '@lab/lettering'
@@ -284,6 +284,9 @@ export const createReleaser = (store: Store, worker: Worker) => {
     return release
   }
 
+  /** What a stop leaves under way still writes in the folder, so whoever deletes the typeface waits for it. */
+  const leaveOf = (id: string, signal: AbortSignal): Leave => ({ signal, later: (run) => void store.using(id, () => run).catch(() => {}) })
+
   const manifestOf = async (id: string): Promise<(Release & { paths: string[] }) | undefined> => {
     const bytes = await readBuilt(store.dir(id), 'release.json')
     return bytes && JSON.parse(new TextDecoder().decode(bytes))
@@ -298,7 +301,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
     const why = releaseProblem(p) ?? (mate && releaseProblem(mate.project)?.replace('Release bloqueado:', `Release bloqueado por la ${mate.half === 'italic' ? 'cursiva' : 'redonda'}:`)) ?? (italic && pairProblem(lead, italic))
     if (why) throw new HttpError(409, why)
     try {
-      return (await replaceBuild(store.dir(p.id), (outDir) => fill(p, lead, italic, mate, outDir, signal), (run) => store.under(p.id, run), signal)).release
+      return (await replaceBuild(store.dir(p.id), (outDir, write) => fill(p, lead, italic, mate, outDir, write, signal), (run) => store.under(p.id, run), leaveOf(p.id, signal))).release
     } catch (e) {
       if (signal.aborted && e === signal.reason) throw e
       const kept = intact(await manifestOf(p.id).catch(() => null))
@@ -308,7 +311,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
     }
   }
 
-  const fill = async (p: Project, lead: Project, italic: Project | undefined, mate: { project: Project; half: Half } | undefined, outDir: string, signal: AbortSignal) => {
+  const fill = async (p: Project, lead: Project, italic: Project | undefined, mate: { project: Project; half: Half } | undefined, outDir: string, write: (call: () => Promise<void>) => Promise<void>, signal: AbortSignal) => {
     const irOf = async (q: Project) => foldCase(q, await drawRelease(releasable(q), signal))
     const make = async (ir: FontIR, sibling?: FontIR) => {
       const { files } = await worker.request<{ files: WorkerFile[] }>('build_release', { ir, sibling, outDir, subsets: true }, undefined, signal, true)
@@ -330,7 +333,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
       { name: 'specimen.html', data: specimenHtml(lead, ir, italic, leaning), kind: 'html' },
     ]
     for (const e of extra) {
-      await writeWhole(join(outDir, e.name), e.data, true)
+      await write(() => writeWhole(join(outDir, e.name), e.data, true, true))
       files.push({ name: e.name, bytes: Buffer.byteLength(e.data), kind: e.kind, url: fileUrl(p.id, e.name) })
     }
     const missing = p.blank || mate?.project.blank ? [...new Set([p, ...(mate ? [mate.project] : [])].flatMap((q) => (q.blank ? missingChars(q) : [])))] : []
@@ -339,28 +342,28 @@ export const createReleaser = (store: Store, worker: Worker) => {
       ...(mate && { companion: { id: mate.project.id, family: mate.project.meta.family, rev: mate.project.rev, mark: markOf(mate.project), half: mate.half } }),
     }
     // where the files will be, not where they are being made
-    await writeJson(join(outDir, 'release.json'), { ...release, paths: raw.map((f) => join(store.dir(p.id), 'build', f.name)) }, true)
+    await write(() => writeJson(join(outDir, 'release.json'), { ...release, paths: raw.map((f) => join(store.dir(p.id), 'build', f.name)) }, true, true))
     return { release, files }
   }
 
   /** One stopped before its turn does not wait for it. */
-  const serial = <T>(id: string, signal: AbortSignal, fn: () => Promise<T>): Promise<T> => {
-    const turn = (running.get(id) ?? Promise.resolve()).catch(() => {}), run = turn.then(() => { signal.throwIfAborted(); begun = true; return fn() })
-    let begun = false
-    run.catch(() => {})
+  const serial = <T>(id: string, signal: AbortSignal, fn: () => Promise<T>) => unlessBegun(signal, (begin) => {
+    const run = (running.get(id) ?? Promise.resolve()).catch(() => {}).then(() => begin(fn))
     running.set(id, run)
-    return orStop(signal, turn).then(() => run, (e) => { if (begun) return run; throw e })
-  }
+    return run
+  })
+  /** `store.using`, which looks whether the typeface is there before it begins. */
+  const using = <T>(id: string, signal: AbortSignal, fn: () => Promise<T>) => unlessBegun(signal, (begin) => store.using(id, () => begin(fn), true))
 
   const releaseOf = async (p: Project, job: Job): Promise<Release> => {
-    const mate = await store.companion(p.id), run = () => store.using(p.id, () => serial(p.id, job.signal, () => build(p, mate ?? undefined, job)), true)
-    return mate ? store.using(mate.project.id, run, true) : run()
+    const mate = await orStop(job.signal, store.companion(p.id)), run = () => using(p.id, job.signal, () => serial(p.id, job.signal, () => build(p, mate ?? undefined, job)))
+    return mate ? using(mate.project.id, job.signal, run) : run()
   }
   /** Of a document, or of the one that a typeface has now. `key`: the name to stop it by. */
-  const release = (what: Project | string, key?: string) => stoppable('release', typeof what === 'string' ? what : what.id, key, async (job) => releaseOf(typeof what === 'string' ? await store.get(what) : what, job))
+  const release = (what: Project | string, key?: string) => stoppable('release', typeof what === 'string' ? what : what.id, key, async (job) => releaseOf(typeof what === 'string' ? await orStop(job.signal, store.get(what)) : what, job))
 
   /** OTS on every release binary (what browsers sanitize is the WOFF2) + Font Bakery on the TTFs (static/ and variable/ are separate families). */
-  const qa = (what: Project | string, key?: string) => stoppable('qa', typeof what === 'string' ? what : what.id, key, async (job) => check(typeof what === 'string' ? await store.get(what) : what, job))
+  const qa = (what: Project | string, key?: string) => stoppable('qa', typeof what === 'string' ? what : what.id, key, async (job) => check(typeof what === 'string' ? await orStop(job.signal, store.get(what)) : what, job))
   const check = (p: Project, job: Job) => checking(p, job).catch(async (e) => {
     if (job.signal.aborted && e === job.signal.reason) throw e
     // the result there is, which is of an earlier QA: whoever still shows one can tell whether it is this, and of which document
@@ -372,14 +375,14 @@ export const createReleaser = (store: Store, worker: Worker) => {
     const cause = diskCause(e, store.root, p.id) ?? (undone || causeOf(e, store.root, p.id))
     throw new HttpError(500, `El QA no se terminó: ${cause}`, codeFor(e, store.root, p.id), kept)
   })
-  const checking = (p: Project, job: Job) => store.using(p.id, async () => {
-    const last = await manifestOf(p.id).catch(() => undefined)
-    const mate = (await store.companion(p.id))?.project
+  const checking = (p: Project, job: Job) => using(p.id, job.signal, async () => {
+    const last = await orStop(job.signal, manifestOf(p.id).catch(() => undefined))
+    const mate = (await orStop(job.signal, store.companion(p.id)))?.project, leave = leaveOf(p.id, job.signal)
     // another document, with the same number or not, or one that left half of the family out, does not answer for this one
     if (last?.mark !== markOf(p) || last.companion?.mark !== (mate && markOf(mate))) job.made = await releaseOf(p, job)
     return serial(p.id, job.signal, () => alone(store.dir(p.id), async () => {
-      await inBuild(store.dir(p.id), async () => {}, job.signal)
-      const manifest = (await manifestOf(p.id))!
+      await inBuild(store.dir(p.id), async () => {}, leave)
+      const manifest = (await orStop(job.signal, manifestOf(p.id)))!
       const { disk: refused, ...result } = await worker.request<{ ots: { pass?: boolean; unable?: boolean }[]; fontbakery: { issues?: { id: string; status: string }[]; error?: string }[]; unable?: string[]; disk?: Failed }>('qa', {
         paths: manifest.paths.filter((x) => x.endsWith('.ttf')),
         otsPaths: manifest.paths.filter((x) => /\.(ttf|woff2)$/.test(x)),
@@ -391,15 +394,15 @@ export const createReleaser = (store: Store, worker: Worker) => {
       if (undone && (!fails || refused)) throw undone
       const single = !manifest.companion && isItalic(p) && result.fontbakery.some((g) => g.issues?.some((i) => i.status === 'FAIL' && i.id.endsWith('ital_axis')))
       const out = { rev: manifest.rev, mark: manifest.mark, companion: manifest.companion, ...(single && { note: ALONE }), ...result }
-      await inBuild(store.dir(p.id), (build) => writeJson(join(build, 'qa.json'), out), job.signal).catch((e) => {
+      await inBuild(store.dir(p.id), (build) => writeJson(join(build, 'qa.json'), out), leave).catch((e) => {
         const cause = diskCause(e, store.root, p.id)
         // its minutes of work are done, and are not to be done twice by themselves
         changed()
         throw cause ? new HttpError(500, `El QA se terminó, pero su resultado no se guardó: ${cause}`, diskCode(e)) : e
       })
       return out
-    }, job.signal))
-  }, true)
+    }, leave))
+  })
 
   /** Puts right what a cut release left behind. */
   const settle = async () => {

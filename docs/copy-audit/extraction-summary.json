@@ -1,15 +1,15 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 40123,
+    "literals": 40298,
     "text": 3802,
     "rows": 3760,
     "skipped": {
-      "comparison-operand": 1849,
+      "comparison-operand": 1850,
       "css-class": 968,
       "css-value": 160,
       "dom-attribute": 221,
-      "dom-event-name": 110,
+      "dom-event-name": 114,
       "dom-selector": 136,
       "env-variable": 9,
       "glyph-data": 2233,
@@ -24,7 +24,7 @@
       "markup": 85,
       "model-id": 5,
       "no-letters": 1489,
-      "object-key": 522,
+      "object-key": 523,
       "opentype-code": 59,
       "pdf-syntax": 40,
       "process-argument": 16,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 18709,
+      "test-file": 18878,
       "type-position": 1050,
       "url/path": 213
     }
@@ -1626,13 +1626,13 @@
       }
     },
     "server": {
-      "literals": 10660,
+      "literals": 10835,
       "text": 622,
       "rows": 629,
       "skipped": {
-        "comparison-operand": 242,
+        "comparison-operand": 243,
         "css-value": 24,
-        "dom-event-name": 36,
+        "dom-event-name": 40,
         "env-variable": 9,
         "glyph-data": 2,
         "http-header": 33,
@@ -1644,14 +1644,14 @@
         "markup": 25,
         "model-id": 5,
         "no-letters": 305,
-        "object-key": 39,
+        "object-key": 40,
         "process-argument": 16,
         "protocol-field": 27,
         "seed-name": 1,
         "storage-key": 10,
         "string-operation": 30,
         "svg-path-data": 4,
-        "test-file": 8406,
+        "test-file": 8575,
         "type-position": 112,
         "url/path": 154
       },
@@ -1733,11 +1733,12 @@
           }
         },
         "apps/server/src/builds.ts": {
-          "literals": 39,
+          "literals": 44,
           "text": 9,
           "rows": 9,
           "skipped": {
-            "comparison-operand": 9,
+            "comparison-operand": 10,
+            "dom-event-name": 4,
             "identifier": 4,
             "import-specifier": 5,
             "no-letters": 1,
@@ -2381,15 +2382,15 @@
           }
         },
         "apps/server/src/stop.test.ts": {
-          "literals": 373,
+          "literals": 541,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 373
+            "test-file": 541
           }
         },
         "apps/server/src/store.ts": {
-          "literals": 102,
+          "literals": 103,
           "text": 30,
           "rows": 30,
           "skipped": {
@@ -2400,6 +2401,7 @@
             "known-key": 3,
             "literal-union": 4,
             "no-letters": 7,
+            "object-key": 1,
             "storage-key": 8,
             "string-operation": 4,
             "type-position": 5,
@@ -2425,11 +2427,11 @@
           }
         },
         "apps/server/src/trash.test.ts": {
-          "literals": 567,
+          "literals": 568,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 567
+            "test-file": 568
           }
         },
         "apps/server/src/trash.ts": {
@@ -4991,7 +4993,7 @@
     {
       "rule": "object-key",
       "reason": "names a property, a map key or an index, never its value",
-      "count": 522,
+      "count": 523,
       "samples": [
         "Content-Type",
         "font-lab/failed",
@@ -5001,7 +5003,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1849,
+      "count": 1850,
       "samples": [
         "http:",
         "https:",
@@ -5075,7 +5077,7 @@
     {
       "rule": "dom-event-name",
       "reason": "an event, message or channel name",
-      "count": 110,
+      "count": 114,
       "samples": [
         "abort",
         "agent:done",
@@ -5301,7 +5303,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 18709,
+      "count": 18878,
       "samples": [
         "node:fs",
         "{line}",
@@ -5318,7 +5320,7 @@
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 371,
+      "line": 374,
       "col": 112,
       "code": "Intl.ListFormat('es')"
     },
@@ -5422,19 +5424,19 @@
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 298,
+      "line": 301,
       "how": "replace \"Release bloqueado:\"",
       "rows": 0
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 298,
+      "line": 301,
       "how": "replaces the opening words to name the other half of the family",
       "rows": 5
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 323,
+      "line": 326,
       "how": "finds the main font of the family by the style in its file name",
       "rows": 20
     },
