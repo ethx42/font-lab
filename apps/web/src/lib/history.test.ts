@@ -15,6 +15,7 @@ import { letteringKind } from './criadero-lettering'
 import { type Fake, fieldOf, onScreen, toWindow, withActive } from './dom.fixture'
 import { useLettering } from './lettering'
 import { nextStep, useNextStep } from './history'
+import { masterAt } from './letter'
 import { masterValue, useStore } from './store'
 import { NO_STEPS } from './view'
 
@@ -677,6 +678,68 @@ test('B3 two commands of the palette are two steps, in a browser that does not t
     for (const name of ['ver instancia bold', 'ver instancia light']) await run(screen, name)
     for (let i = 0; i < 2; i++) (await press(), back.push(S().location.wght!))
     expect(back).toEqual([700, 400])
+  }))
+
+// A place with a name, an instance's or a master's, may leave an axis out: there it is at the axis's default, so going to it sets that axis too.
+/** A second axis, `GROW` at 100, the person at 700 with it at 0, and one instance that names the weight only. */
+const twoAxes = async (project = S().project) => {
+  await act(async () => useStore.setState({ project: { ...project, axes: [...project.axes, { tag: 'GROW', name: 'Grow', min: 0, default: 100, max: 100 }], instances: [{ name: 'Plain', location: { wght: 400 } }] } }))
+  await act(async () => useStore.setState({ location: { wght: 700, GROW: 0 } }))
+}
+const picker = (screen: Fake) => fieldOf(() => screen.all('SELECT').find((n) => n.attributes['aria-label'] === 'Instancia')!)
+
+for (const [from, go] of [
+  ['the palette', (screen: Fake) => run(screen, 'ver instancia plain')],
+  // picked from the top bar, the axis stayed where it was before the palette had the same fault
+  ['the top bar’s picker', (screen: Fake) => picker(screen).put('Plain')],
+] as const)
+  test(`an instance that leaves an axis out, chosen from ${from}, puts that axis at its default, in one step`, () =>
+    onKeys(async (screen) => {
+      await twoAxes()
+      await go(screen)
+      expect([S().location, nextStep(S(), 'undo')]).toEqual([{ wght: 400, GROW: 100 }, 'Weight, Grow'])
+      await press()
+      expect([S().location, nextStep(S(), 'undo')]).toEqual([{ wght: 700, GROW: 0 }, undefined])
+    }))
+
+test('a master that leaves an axis out, chosen on the strip of a letter, is where the page goes', () =>
+  onScreen(createElement(Strip), async (screen) => {
+    await act(async () => useStore.setState({ mode: 'glyph' }))
+    await twoAxes()
+    const master = S().project.masters.find((m) => m.location.wght !== 400)!
+    await fieldOf(() => screen.all('BUTTON').find((n) => n.attributes.title === `Ver en ${master.name}`)!).click()
+    expect([S().location, masterAt(S().project, S().location)?.id]).toEqual([{ ...master.location, GROW: 100 }, master.id])
+  }))
+
+test('and so is one chosen in «Completar»', () =>
+  onScreen(createElement(Complete), async (screen) => {
+    const project = newProject('lienzo'), drawn = { ...project, glyphEdits: Object.fromEntries(['n', 'o'].map((n) => [n, { drawing: outlineOf(project, n) }])) }
+    const found = completeFrom(drawn, { rounds: 1 }), completion = { ...found, letters: found.letters.slice(0, 1) }, master = drawn.masters[1]!
+    Object.assign(globalThis, { Worker: class { onmessage(_: object) {} postMessage() { this.onmessage({ data: { completion } }) } terminate() {} } })
+    await act(async () => useStore.setState({ mode: 'glyphs' }))
+    await twoAxes(drawn)
+    await act(async () => openComplete())
+    await fieldOf(() => screen.all('BUTTON').find((n) => n.textContent === master.name)!).click()
+    expect([S().location, masterAt(S().project, S().location)?.id]).toEqual([{ ...master.location, GROW: 100 }, master.id])
+  }))
+
+test('the control of one axis leaves the others where they are', () =>
+  onKeys(async (screen) => {
+    await twoAxes()
+    const box = named(screen, 'Valor wght')
+    await box.focus()
+    await box.put('500')
+    await box.blur()
+    expect(S().location).toEqual({ wght: 500, GROW: 0 })
+  }))
+
+test('an instance the page is already at makes no step', () =>
+  onKeys(async (screen) => {
+    await twoAxes()
+    await act(async () => useStore.setState({ location: { wght: 400, GROW: 100 } }))
+    await run(screen, 'ver instancia plain')
+    await picker(screen).put('Plain')
+    expect([S().location, nextStep(S(), 'undo')]).toEqual([{ wght: 400, GROW: 100 }, undefined])
   }))
 
 test('B5 the step named is the step taken, with a slider in hand too', () =>
