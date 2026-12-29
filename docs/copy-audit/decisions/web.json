@@ -5063,27 +5063,20 @@
     "note": "Persisted: save code `lettering.history.captionChanged` with {field}; render at display, in the reader’s language. Agent-facing side: English only under the current rule. Same message for the text, the end of the gesture and the switch."
   },
   "web:components/LetteringInspector.tsx:9318d4f6~1": {
-    "id": "lettering.history.captionChanged",
-    "decision": "change",
-    "en": "Caption",
-    "es": "Pie de la pieza",
-    "note": "Persisted: save code `lettering.history.captionChanged` with {field}; render at display, in the reader’s language. Agent-facing side: English only under the current rule. Same message for the text, the end of the gesture and the switch."
-  },
-  "web:components/LetteringInspector.tsx:9318d4f6~2": {
     "id": "lettering.caption.label",
     "decision": "change",
     "en": "Caption",
     "es": "Pie de la pieza",
     "note": "Text under the word. Not a foot, not a serif."
   },
-  "web:components/LetteringInspector.tsx:9318d4f6~3": {
+  "web:components/LetteringInspector.tsx:9318d4f6~2": {
     "id": "lettering.caption.label",
     "decision": "change",
     "en": "Caption",
     "es": "Pie de la pieza",
     "note": "Name of the group of options; same text as its label."
   },
-  "web:components/LetteringInspector.tsx:9318d4f6~4": {
+  "web:components/LetteringInspector.tsx:9318d4f6~3": {
     "id": "lettering.history.captionChanged",
     "decision": "change",
     "en": "Caption",
@@ -10406,13 +10399,6 @@
     "note": "Written to the history of the piece: save code `lettering.history.textChanged`; render at display, in English for agents. Names what was changed; it also follows Undo: / Deshacer:"
   },
   "web:modes/Lettering.tsx:6eeba656~2": {
-    "id": "lettering.history.textChanged",
-    "decision": "change",
-    "en": "Text of the piece",
-    "es": "Texto de la pieza",
-    "note": "Written to the history of the piece: save code `lettering.history.textChanged`; render at display, in English for agents. Names what was changed; it also follows Undo: / Deshacer:"
-  },
-  "web:modes/Lettering.tsx:6eeba656~3": {
     "id": "lettering.piece.text.label",
     "decision": "change",
     "en": "Text of the piece",
@@ -10615,6 +10601,14 @@
     "es": "Abrir la tipografía",
     "note": "Verb. Leaves the piece and opens the typeface its letters come from."
   },
+  "web:modes/Lettering.tsx:d7f5c316": {
+    "id": "lettering.piece.text.empty.error",
+    "decision": "keep",
+    "en": "Type at least one letter. If you leave the field, “{now}” stays.",
+    "es": "Escribe al menos una letra. Si sales, queda «{now}».",
+    "note": "Under the field with the word of the piece, while it is empty or holds only spaces. {now} is the word the piece had before the typing, which is the one drawn.",
+    "kind": "error"
+  },
   "web:modes/Lettering.tsx:d8721cb6": {
     "id": "lettering.history.letterShuffled",
     "decision": "change",
@@ -10649,6 +10643,14 @@
     "en": "Close preview",
     "es": "Cerrar la vista previa",
     "note": "Neither accepts nor rejects."
+  },
+  "web:components/DraftField.tsx:e0f88c51": {
+    "id": "lettering.piece.text.tooLong.error",
+    "decision": "keep",
+    "en": "{max} characters fit: the rest is left out.",
+    "es": "Caben {max} caracteres: el resto queda fuera.",
+    "note": "Under the text of a piece, open or new, or a line of its caption, while a longer one is in the field. The piece already has what fits; {max} is a constant: 40 for the text, 48 for a caption line, today. The same however long the text is: it is read aloud when it appears.",
+    "kind": "error"
   },
   "web:modes/Lettering.tsx:e11fb9c9": {
     "id": "lettering.history.pieceShuffled",
@@ -13334,6 +13336,22 @@
     "es": "Sin guardar",
     "note": "state, without a full stop; for the typeface and for the piece"
   },
+  "web:lib/history.ts:aee2d6e7": {
+    "id": "app.undo.done.toast",
+    "decision": "keep",
+    "en": "Undid: {action}.",
+    "es": "Se deshizo: {action}.",
+    "note": "{action} is the name of the step, as the button of undo names it. One message for every way to undo: keys, button, palette. The next one takes its place. The same verb as history.undone. {action} was {done}.",
+    "kind": "toast"
+  },
+  "web:lib/history.ts:d8e3f1dc": {
+    "id": "app.redo.done.toast",
+    "decision": "keep",
+    "en": "Redid: {action}.",
+    "es": "Se rehízo: {action}.",
+    "note": "{action} is the name of the step, as the button of redo names it. One message for every way to redo: keys, button, palette. The next one takes its place. The same verb as history.redone. {action} was {done}.",
+    "kind": "toast"
+  },
   "web:modes/Lettering.tsx:fd8fe561": {
     "id": "tester.snapshot.unsavedFound.action",
     "decision": "change",
@@ -13524,7 +13542,7 @@
     "decision": "keep",
     "en": "The lab now has another version.",
     "es": "El laboratorio tiene ahora otra versión.",
-    "note": "The reason shown wherever an error of a request is shown, when the lab refused because it has another document: the lab’s own words there are meant for programs. New wording, awaiting the owner’s approval."
+    "note": "The reason shown wherever an error of a request is shown, when the lab refused because it has another document: the lab’s own words there are meant for programs. New wording, approved by the owner on 2026-12-27."
   },
   "web:lib/store.ts:d11aeb2b": {
     "id": "proposals.acceptKind.typefaceThis",
@@ -13541,14 +13559,14 @@
     "decision": "keep",
     "en": "Could not accept: the lab has another version of {kind, select, piece {this piece} other {this typeface}} and it could not be brought here. Try again.",
     "es": "No se pudo aceptar: el laboratorio tiene otra versión de {kind, select, piece {esta pieza} other {esta tipografía}} y no se pudo traer aquí. Vuelve a intentarlo.",
-    "note": "An accept refused because the lab has another document, which did not get here. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, awaiting the owner’s approval."
+    "note": "An accept refused because the lab has another document, which did not get here. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, approved by the owner on 2026-12-27."
   },
   "web:lib/store.ts:1d284de9": {
     "id": "proposals.acceptChangedAgain.toast",
     "decision": "keep",
     "en": "Could not accept: the lab had another version of {kind, select, piece {this piece} other {this typeface}}. It is on screen now: look at it and accept again.",
     "es": "No se pudo aceptar: el laboratorio tenía otra versión de {kind, select, piece {esta pieza} other {esta tipografía}}. Ya está en pantalla: mírala y vuelve a aceptar.",
-    "note": "An accept refused because the lab had another document, which is now on screen. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, awaiting the owner’s approval."
+    "note": "An accept refused because the lab had another document, which is now on screen. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, approved by the owner on 2026-12-27."
   },
   "web:components/Inspector.tsx:5fff0e87": {
     "id": "engine.knob.edge.classic.label",

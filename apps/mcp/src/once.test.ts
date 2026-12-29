@@ -9,12 +9,16 @@ const open = async (url: string, env?: Record<string, string>) => {
   started.push(own)
   return own
 }
+/** Ends with the test. */
+let over: AbortController
 beforeEach(async () => {
+  over = new AbortController()
   lab = await startLab({ allowAuto: true })
   gate = startGate(lab.url)
   mcp = await open(gate.url)
 })
 afterEach(async () => {
+  over.abort()
   for (const one of started.splice(0)) await one.stop()
   gate.stop()
   await lab.stop()
@@ -29,12 +33,20 @@ const startAgain = async () => {
 }
 const brief = (purpose: string) => ({ brief: { purpose }, rationale: 'test' })
 const proposals = async () => (await lab.store.proposals('demo')).length
-/** A call that the client stops waiting for after the lab did its work and before its answer arrives. */
-const giveUp = async (who: Mcp, name: string, args: object = {}, done: () => Promise<boolean> | boolean = () => true) => {
+/** Waits for what can be seen. A test that ends before it is there says what it waited for. */
+const until = async (what: string, seen: () => boolean) => {
+  const { signal } = over, say = () => console.log(`[once] the test ended while it still waited for ${what}`)
+  signal.addEventListener('abort', say)
+  while (!signal.aborted && !seen()) await Bun.sleep(10)
+  signal.removeEventListener('abort', say)
+  signal.throwIfAborted()
+}
+/** A call that the client stops waiting for after the lab did its work and before its answer arrives: the gate has the answer, and holds it. */
+const giveUp = async (who: Mcp, name: string, args: object = {}) => {
+  const heard = gate.answered
   gate.delay = 1500
   void who.call(name, args)
-  await Bun.sleep(400)
-  while (!(await done())) await Bun.sleep(50)
+  await until(`the lab's answer to ${name}`, () => gate.answered > heard)
   who.send({ method: 'notifications/cancelled', params: { requestId: who.lastId(), reason: 'timeout' } })
   gate.delay = 0
 }
@@ -72,7 +84,10 @@ describe('a call that the client stopped waiting for, made again', () => {
     expect(await proposals()).toBe(before + 2)
     // in auto mode there is a revision to name
     const auto = await open(gate.url, { FONTLAB_MODE: 'auto' })
+    // on a slow machine the lab gets to the work late: it is still waited for
+    gate.late = 1000
     await giveUp(auto, 'set_brief', brief('c'))
+    gate.late = 0
     const { rev } = await lab.store.get('demo')
     expect((await auto.call('set_brief', brief('c'))).text).toContain(`did not reach you. It is of rev ${rev}. The project may have changed since`)
   }, 30_000)
@@ -82,8 +97,6 @@ describe('a call that the client stopped waiting for, made again', () => {
     const refused = await auto.call('build_release')
     expect(refused).toMatchObject({ isError: true })
     await giveUp(auto, 'build_release')
-    // the refusal is the lab's answer by now
-    await Bun.sleep(1000)
     await auto.call('set_features', { extra: '', rationale: 'test' })
     expect(await auto.call('build_release')).toMatchObject({ isError: false, text: expect.stringMatching(/^Release built from rev/) })
   }, 120_000)
@@ -107,7 +120,7 @@ describe('a call that the client stopped waiting for, made again', () => {
 test('what was built before is given back only while the project is as it was then', async () => {
   // run_qa takes minutes: a lab that only counts, and says when it did what
   const rev = { demo: 1, cursiva: 1 }
-  let built = 0, slow = true
+  let built = 0, slow = true, asked = 0, latest = ''
   const answers = new Map<string, object>(), seen = new Set<string>()
   const fake = Bun.serve({
     port: 0, hostname: '127.0.0.1', idleTimeout: 0,
@@ -116,6 +129,8 @@ test('what was built before is given back only while the project is as it was th
       if (id) return Response.json({ id, rev: rev[id] }, { headers })
       if (!pathname.startsWith('/api/tools/')) return Response.json({ ok: true }, { headers })
       const key = req.headers.get('idempotency-key')!, before = seen.has(key)
+      asked++
+      latest = key
       if (!answers.has(key)) answers.set(key, { text: `QA ${++built}`, data: { rev: rev.demo, companion: { id: 'cursiva', rev: rev.cursiva } } })
       const answer = answers.get(key)!
       if (slow) await Bun.sleep(700)
@@ -124,34 +139,32 @@ test('what was built before is given back only while the project is as it was th
     },
   })
   const own = await startMcp(`http://127.0.0.1:${fake.port}`)
-  const cancelled = async (after: number) => {
+  /** A call given up once the lab has it. It then waits for the lab to end the work, unless `atWork`. */
+  const cancelled = async (atWork = false, name = 'run_qa', args: object = {}) => {
+    const was = asked
     slow = true
-    void own.call('run_qa')
-    await Bun.sleep(300)
+    void own.call(name, args)
+    await until(`the call of ${name} to reach the lab`, () => asked > was)
+    const key = latest
     own.send({ method: 'notifications/cancelled', params: { requestId: own.lastId(), reason: 'timeout' } })
-    await Bun.sleep(after)
+    if (!atWork) await until(`the lab to end ${name}`, () => seen.has(key))
     slow = false
   }
   try {
-    await cancelled(800)
+    await cancelled()
     expect((await own.call('run_qa')).text).toMatch(/^This answers the same call .* It is of rev 1\. .*\nQA 1$/)
-    await cancelled(800)
+    await cancelled()
     rev.demo++
     expect((await own.call('run_qa')).text).toBe('QA 3')
-    await cancelled(800)
+    await cancelled()
     rev.cursiva++
     expect((await own.call('run_qa')).text).toBe('QA 5')
     // the first is still at work: it is waited for, not done beside it
-    await cancelled(0)
+    await cancelled(true)
     rev.demo++
     expect((await own.call('run_qa')).text).toMatch(/It is of rev 2\. .*\nQA 6$/)
     // the letters of a piece may come from anywhere: it is exported again
-    slow = true
-    void own.call('export_lettering', { name: 'nasqa' })
-    await Bun.sleep(300)
-    own.send({ method: 'notifications/cancelled', params: { requestId: own.lastId(), reason: 'timeout' } })
-    await Bun.sleep(800)
-    slow = false
+    await cancelled(false, 'export_lettering', { name: 'nasqa' })
     expect((await own.call('export_lettering', { name: 'nasqa' })).text).toBe('QA 8')
   } finally {
     await own.stop()
@@ -163,7 +176,7 @@ test('a lab that started again cannot know: nothing is done, and the agent is to
   const before = await proposals()
   Object.assign(gate, { fault: 'cut', times: 1 })
   const asked = mcp.call('set_brief', brief('f'))
-  while (gate.times) await Bun.sleep(10)
+  await until('the gate to cut the answer', () => !gate.times)
   await startAgain()
   const r = await asked
   expect(r.isError).toBe(true)
@@ -199,15 +212,16 @@ test('nothing an agent is told beforehand, or after, has it repeat a change befo
 // the two ways a key does not reach: what is told beforehand is what keeps the work from being done twice
 test('a client that stops waiting without saying so, or a harness that starts this server again, gets an ordinary second answer', async () => {
   let before = await proposals()
+  const heard = gate.answered
   gate.delay = 1500
   void mcp.call('set_brief', brief('silent'))
-  while ((await proposals()) === before) await Bun.sleep(50)
+  await until("the lab's answer to set_brief", () => gate.answered > heard)
   gate.delay = 0
   expect((await mcp.call('set_brief', brief('silent'))).text).toMatch(/^Proposal demo~/)
   expect(await proposals()).toBe(before + 2)
   before = await proposals()
   const first = await open(gate.url)
-  await giveUp(first, 'set_brief', brief('restarted'), async () => (await proposals()) > before)
+  await giveUp(first, 'set_brief', brief('restarted'))
   await first.stop()
   const next = await open(gate.url)
   expect(next.instructions).toContain('For a change, look first')
@@ -216,14 +230,13 @@ test('a client that stops waiting without saying so, or a harness that starts th
 }, 60_000)
 
 test('two equal calls, both given up, are both remembered: made again, neither is done a third time', async () => {
-  const before = await proposals()
+  const before = await proposals(), heard = gate.answered
   gate.delay = 1500
   void mcp.call('set_brief', brief('twice'))
   const one = mcp.lastId()
   void mcp.call('set_brief', brief('twice'))
   const two = mcp.lastId()
-  await Bun.sleep(400)
-  while ((await proposals()) < before + 2) await Bun.sleep(50)
+  await until("the lab's answers to both calls", () => gate.answered >= heard + 2)
   for (const requestId of [one, two]) mcp.send({ method: 'notifications/cancelled', params: { requestId, reason: 'timeout' } })
   gate.delay = 0
   for (let i = 0; i < 2; i++) expect((await mcp.call('set_brief', brief('twice'))).text).toMatch(/^This answers the same call/)
@@ -237,7 +250,7 @@ test('a lab from before the keys that takes the place while a change is asked fo
   const before = await proposals()
   Object.assign(gate, { fault: 'cut', sent: 0 })
   const asked = mcp.call('set_brief', brief('older'))
-  while (!gate.sent) await Bun.sleep(5)
+  await until('the gate to have the change', () => gate.sent > 0)
   gate.old = true
   const { text } = await asked
   expect(await proposals()).toBe(before + 1)
@@ -276,7 +289,7 @@ test('a lab from before the keys that is still there is not sent a change again:
 }, 30_000)
 
 test('a project whose answer was owed says so, as a change does', async () => {
-  await giveUp(mcp, 'create_project', { family: 'Tarde', start: 'neutra' }, async () => (await lab.store.list()).some((p) => p.id === 'tarde'))
+  await giveUp(mcp, 'create_project', { family: 'Tarde', start: 'neutra' })
   expect((await mcp.call('create_project', { family: 'Tarde', start: 'neutra' })).text).toMatch(/^This answers the same call .*\nCreated and active: tarde /)
   await mcp.call('use_project', { project: 'demo' })
 }, 30_000)
@@ -284,6 +297,7 @@ test('a project whose answer was owed says so, as a change does', async () => {
 /** A lab that does a change once, and then says of its key what a lab that no longer has the answer, or the key, says. */
 const forgetful = async (refusal: object, check: (again: Awaited<ReturnType<Mcp['call']>>) => void) => {
   const keys = new Set<string>(), headers = { 'X-Lab-Run': 'one' }
+  let done = false
   const fake = Bun.serve({
     port: 0, hostname: '127.0.0.1', idleTimeout: 0,
     fetch: async (req) => {
@@ -292,15 +306,16 @@ const forgetful = async (refusal: object, check: (again: Awaited<ReturnType<Mcp[
       if (keys.has(key)) return Response.json(refusal, { status: 409, headers })
       keys.add(key)
       await Bun.sleep(700)
+      done = true
       return Response.json({ text: 'Proposal demo~x', data: {} }, { headers })
     },
   })
   const own = await startMcp(`http://127.0.0.1:${fake.port}`)
   try {
     void own.call('set_brief', brief('kept'))
-    await Bun.sleep(300)
+    await until('the call to reach the lab', () => keys.size > 0)
     own.send({ method: 'notifications/cancelled', params: { requestId: own.lastId(), reason: 'timeout' } })
-    await Bun.sleep(800)
+    await until('the lab to end the call', () => done)
     check(await own.call('set_brief', brief('kept')))
     // no new key: the work is not asked for again
     expect(keys.size).toBe(1)

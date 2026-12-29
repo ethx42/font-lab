@@ -45,8 +45,9 @@ type LState = {
   stage: StageDrawing | null
   edit: (label: string, recipe: (c: Composition) => Composition, opts?: { transient?: boolean }) => void
   endGesture: (label?: string) => void
-  undo: () => void
-  redo: () => void
+  /** Give back the name of the step, when there was one. */
+  undo: () => string | undefined
+  redo: () => string | undefined
 }
 
 /** The name of the one step from what had been undone back to what was on screen, made as someone else's save arrives. */
@@ -94,8 +95,10 @@ export const useLettering = create<LState>()((set, get) => ({
   endGesture: (label) => {
     const s = get()
     if (!s.gestureStart) return
-    const changed = s.gestureStart !== s.comp
+    // the piece may be gone from the table
+    const changed = !!s.comp && s.gestureStart !== s.comp
     set({ gestureStart: null, ...(changed ? { past: [...s.past, { comp: s.gestureStart, label: label ?? s.lastLabel }].slice(-200), future: [], dirty: true } : {}) })
+    if (s.comp && !changed && !s.dirty) backAtSaved()
   },
   // behind the «Componer con…» form the piece is out of sight: its keys must not change it
   undo: () => {
@@ -106,6 +109,7 @@ export const useLettering = create<LState>()((set, get) => ({
     if (!e || !comp) return
     set({ comp: e.comp, past: past.slice(0, -1), future: [{ comp, label: e.label }, ...future], dirty: unsaved(e.comp), lastLabel: `Deshacer: ${e.label}` })
     if (!get().dirty) backAtSaved()
+    return e.label
   },
   redo: () => {
     if (get().composeWith) return
@@ -115,12 +119,17 @@ export const useLettering = create<LState>()((set, get) => ({
     if (!e || !comp) return
     set({ comp: e.comp, future: future.slice(1), past: [...past, { comp, label: e.label }], dirty: unsaved(e.comp), lastLabel: `Rehacer: ${e.label}` })
     if (!get().dirty) backAtSaved()
+    return e.label
   },
 }))
 
 const L = useLettering
-/** Undo or redo ends at the saved piece: nothing to keep, and a save by someone else that was ignored meanwhile shows. With no server there is nobody to ask. */
-const backAtSaved = () => (forgetCopy(), online() && void catchUpLettering())
+/** Undo, redo or a gesture that changed nothing ends at the saved piece: nothing to keep, and a save by someone else that was ignored meanwhile shows. With no server there is nobody to ask. */
+const backAtSaved = () => {
+  // a word or a drag half way is in no save yet: this browser's copy of it stays
+  if (!midway(L.getState())) forgetCopy()
+  if (online()) void catchUpLettering()
+}
 /** Whether this state of the piece still has to be saved. A save on its way, or one that failed without an answer, may have left another on the server. */
 const unsaved = (comp: Composition) => ((s) => comp !== s.saved || s.saving || !!s.error || !!s.conflict)(L.getState())
 useStore.subscribe((s, was) => { if (s.mode !== was.mode) L.getState().endGesture() })
@@ -191,15 +200,30 @@ export const freeName = (family: string, taken: string[]) => {
 /** Before another piece or project takes the place of this one: false, and says why, while its edits are not safe on the server. */
 export const leavePiece = async () => {
   L.getState().endGesture()
-  if (useStore.getState().readOnly) return (await backUpPiece()) || confirm(`«${L.getState().comp?.name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos?`)
+  if (useStore.getState().readOnly) {
+    let comp: Composition | null, kept: boolean
+    // what was typed while the copy was written goes in another one
+    do { comp = L.getState().comp; kept = await backUpPiece() } while (kept && L.getState().comp !== comp)
+    return kept || confirm(`«${L.getState().comp?.name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos?`)
+  }
   // with something to choose nothing is sent, so there is nothing to try
-  await threeTries(() => ((s) => !!s.comp && (s.saving || (s.dirty && !s.conflict)))(L.getState()), () => L.getState().saving ? new Promise<void>((done) => {
-    const off = L.subscribe((s) => s.saving || (off(), done()))
-  }) : saveLettering())
-  const { comp, dirty, saving, conflict } = L.getState()
-  if (!comp || !(dirty || saving || conflict)) return true
+  await threeTries(() => ((s) => !!s.comp && (s.saving || ((s.dirty || midway(s)) && !s.conflict)))(L.getState()), () => L.getState().saving ? saveLanded() : saveHeld())
+  const s = L.getState(), { comp, dirty, saving, conflict } = s
+  if (!comp || !(dirty || saving || conflict || midway(s))) return true
   useStore.getState().toast({ text: `«${comp.name}» tiene cambios sin guardar: sigue abierta para no perderlos.`, tone: 'error' })
   return false
+}
+
+/** Somebody is typing or dragging on the open piece: nothing asked for before takes its place, now or later. */
+const inHand = () => !!L.getState().gestureStart
+
+/** What a person chooses in the list: a piece, or none of them, to make another. The last choice wins. */
+export const choosePiece = async (name: string | null) => {
+  openCtrl?.abort()
+  const mine = (openCtrl = new AbortController())
+  if (!(await leavePiece()) || inHand() || mine.signal.aborted) return
+  if (name === null) L.setState({ comp: null })
+  else await openComposition(name)
 }
 
 export const switchProject = async (id: string) => {
@@ -231,7 +255,7 @@ export const openComposition = async (name: string, left?: LeftPiece) => {
     for (;;) {
       const was = L.getState().comp, still = here()
       ;[saved, own] = await Promise.all([api.lettering.get(projectId, name, ctrl.signal), left ? null : ownPiece(projectId, name)])
-      if (ctrl.signal.aborted) return false
+      if (ctrl.signal.aborted || inHand()) return false
       const { comp, dirty, saving, gestureStart } = L.getState()
       // the same piece, saved or replaced while it was read: what was read is the one of before
       if (comp?.name === name && !still() && !(dirty || saving || gestureStart)) continue
@@ -311,6 +335,7 @@ const refreshList = latest((id) => api.lettering.list(id), (list) => L.setState(
 const refreshProposals = latest((id) => api.lettering.proposals(id), (proposals) => L.setState({ proposals }))
 
 export const createComposition = async (name: string, text: string, source?: Composition['source']) => {
+  openCtrl?.abort()
   const { projectId, comp: was, list, composeWith } = L.getState()
   let free = name
   // read-only, a copy is all there is of a piece: a new one never takes the name of one this browser holds
@@ -321,13 +346,15 @@ export const createComposition = async (name: string, text: string, source?: Com
     if (taken.includes(name)) free = freeName(name, taken)
   }
   const comp = newComposition(free, text, { ...(source && { source }), seed: Math.floor(Math.random() * 1e6), canvas: { width: 1600, height: 1000, padding: 0.08 } })
-  L.setState({ comp, saved: null, copied: null, serverRev: 0, serverMark: null, past: [], future: [], dirty: true, selected: null, conflict: null, previewProposal: null, composeWith: null })
+  L.setState({ comp, saved: null, copied: null, serverRev: 0, serverMark: null, past: [], future: [], dirty: true, selected: null, conflict: null, previewProposal: null, composeWith: null, gestureStart: null })
   void saveLettering()
 }
 
 /** A save without an answer (timeout, no connection, 5xx) is sent again after `ms`, up to `max` more times; then it gives up, edits kept. */
 export const SAVE_RETRY = { ms: 5000, max: 3 }
 let retry: ReturnType<typeof setTimeout> | undefined
+/** A word or a drag half way. A step that is held and has changed nothing, as the one Ctrl+S leaves, is not. */
+const midway = ({ gestureStart, comp }: LState) => !!gestureStart && gestureStart !== comp
 // never mid-gesture: the autosave sends it when the gesture ends
 const resave = (attempt = 1) => {
   const s = L.getState()
@@ -342,6 +369,16 @@ const sameContent = (a: Composition, b: Composition) => {
   }
 }
 
+/** Where a piece sits: the same through a change of name, so that the field being typed in stays; another for whatever is called so later. */
+const seats = new Map<string, string>()
+let moves = 0
+const seatOf = (projectId: string, name: string) => seats.get(`${projectId}/${name}`) ?? `${projectId}/${name}`
+export const useSeat = () => useLettering((s) => (s.projectId && s.comp ? seatOf(s.projectId, s.comp.name) : ''))
+const keepSeat = (projectId: string, was: string, now: string) => {
+  seats.set(`${projectId}/${now}`, seatOf(projectId, was))
+  seats.set(`${projectId}/${was}`, `${projectId}/${was}#${++moves}`)
+}
+
 const tellRenamed = (was: string, now: string) => toast(`Ya había otra pieza llamada «${was}»: la tuya ahora se llama «${now}».`)
 
 /** The open piece was never saved, and the server has another of its name: it takes a free one, in all its steps, and is saved under it. */
@@ -350,7 +387,10 @@ const saveRenamed = async (projectId: string, old: string, listed: LetteringSumm
   if (L.getState().projectId !== projectId || L.getState().comp?.name !== old) return L.setState({ saving: false }), resave()
   // the old name counts as taken even by a list that lacks it: the save never goes to it again
   const name = freeName(old, [...listed.map((x) => x.name), old])
-  const as = (c: Composition) => (c.name === old ? { ...c, name } : c), steps = (all: Entry[]) => all.map((e) => ({ ...e, comp: as(e.comp) }))
+  // one renamed piece for each there was: what was one object, as a piece and the start of a gesture that changed nothing are, stays one, and that is how the store tells them apart
+  const renamed = new Map<Composition, Composition>()
+  const as = (c: Composition) => (c.name === old ? (renamed.get(c) ?? renamed.set(c, { ...c, name }).get(c)!) : c), steps = (all: Entry[]) => all.map((e) => ({ ...e, comp: as(e.comp) }))
+  keepSeat(projectId, old, name)
   L.setState((s) => ({ list: listed, comp: s.comp && as(s.comp), gestureStart: s.gestureStart && as(s.gestureStart), past: steps(s.past), future: steps(s.future), copied: null }))
   tellRenamed(old, name)
   // the copy under the old name goes once there is one under the new, or once the piece is saved
@@ -361,19 +401,25 @@ const saveRenamed = async (projectId: string, old: string, listed: LetteringSumm
   if (!kept && !L.getState().dirty) await dropPiece(projectId, old)
 }
 
+/** The sending, which takes nothing that is in hand, and is only the store's own: the autosave and its retry (`resave`), the resend after a clash over the same work or
+ * a name taken, a piece just made, and `saveByHand` once it has ended the step. Whatever a person does that saves asks `saveByHand`: `components/save-door.test.ts`. */
 export const saveLettering = async (attempt = 1): Promise<void> => {
   clearTimeout(retry)
   const s = L.getState()
   // while there is something to choose nothing is sent, as with a typeface: choosing sends it
   if (!s.comp || !s.projectId || s.saving || s.conflict || accepting || !online() || useStore.getState().readOnly || isGone(s.projectId)) return
-  const sent = s.comp, onTable = () => ((now) => now.projectId === s.projectId && now.comp?.name === sent.name)(L.getState())
+  // A save carries everything but what is in hand: that is saved when it is let go, or by a save by hand, which first ends the step. So a save by hand
+  // that had to wait leaves what one that did not leaves. Meant for every caller: today only the save by hand that waited and the resend after a 409
+  // get here with something in hand
+  const sent = s.gestureStart ?? s.comp, onTable = () => ((now) => now.projectId === s.projectId && now.comp?.name === sent.name)(L.getState())
   L.setState({ saving: true })
   const done = (rev: number, mark: string | null) => {
     const now = L.getState(), kept = { ...sent, rev }
     // another piece took its place: this is saved, and says nothing of that one
     if (!onTable()) return L.setState({ saving: false }), resave(), now
-    // edits made while saving stay dirty, and go out next
-    L.setState({ saving: false, serverRev: rev, serverMark: mark, dirty: now.comp !== sent, error: null, saved: kept, ...(now.comp === sent ? { comp: kept } : {}) })
+    const as = <T extends Composition | null>(c: T) => (c === sent ? kept : c)
+    // edits made while saving stay dirty, and go out next; those of a gesture in course count when it ends, if it changes anything
+    L.setState({ saving: false, serverRev: rev, serverMark: mark, dirty: (now.gestureStart ?? now.comp) !== sent, error: null, saved: kept, comp: as(now.comp), gestureStart: as(now.gestureStart) })
     // the copy says which revision its edits were made on
     if (now.comp !== sent) void backUpPiece(), resave()
     else forgetCopy()
@@ -426,8 +472,47 @@ export const resolveLetteringConflict = (keep: 'mine' | 'theirs') => {
   // the other side may have saved again while the strip was open
   if (keep === 'theirs') return replacePiece(conflict, `Usar versión del servidor (rev ${conflict.rev})`), void catchUpLettering()
   L.setState({ serverRev: conflict.rev ?? 0, serverMark: markOf(conflict), saved: conflict, conflict: null, dirty: true })
-  void saveLettering()
+  void saveByHand()
 }
+
+/** Saves by hand, the word being typed and the value being dragged too. The step ends when this is asked, whether or not the sending has to wait:
+ * Escape goes back to here, and undo to what was before. With nothing to save it only looks for what others saved. */
+export const saveByHand = (): Promise<void> => {
+  if (!L.getState().saving) return saveHeld()
+  endStepHeld()
+  asked = openSeat()
+  return (queued ??= afterSave())
+}
+/** The save by hand that waits for the one on its way: pressed again meanwhile, it is the same one. */
+let queued: Promise<void> | undefined, asked: string | null = null
+const openSeat = () => (({ projectId, comp }) => (projectId && comp ? seatOf(projectId, comp.name) : null))(L.getState())
+const afterSave = async () => {
+  // a save on its way does not carry what was done since it left, and nothing else sends it while a step is held
+  while (L.getState().saving) await saveLanded()
+  queued = undefined
+  // only for the piece it was asked for; what goes is what that one has then, less what is in hand
+  if (openSeat() === asked) return send()
+}
+/** What is in hand becomes a step, and whoever held it still does: a new one starts there, so that what others save goes on waiting. */
+const endStepHeld = () => {
+  const { gestureStart, lastLabel } = L.getState()
+  L.getState().endGesture()
+  if (gestureStart) L.getState().edit(lastLabel, (c) => c, { transient: true })
+}
+const send = async (): Promise<void> => (L.getState().dirty ? saveLettering() : void backAtSaved())
+/** What is in hand is saved, and stays in hand. */
+const saveHeld = () => (endStepHeld(), send())
+/** When the save on its way is over, however it ends. */
+const saveLanded = () => new Promise<void>((done) => {
+  const off = L.subscribe((s) => s.saving || (off(), done()))
+})
+
+/** What a text field does to the open piece while it is typed in, as one undo step. `put` gives back the same piece when its text is already that one. */
+export const typing = (label: string, put: (c: Composition, text: string) => Composition) => ({
+  send: (text: string) => L.getState().edit(label, (c) => put(c, text), { transient: true }),
+  hold: () => L.getState().edit(label, (c) => c, { transient: true }),
+  done: () => L.getState().endGesture(label),
+})
 
 // ---- this browser's copy of what is not saved --------------------------------------------------
 
@@ -445,6 +530,8 @@ const forgetCopy = () => {
 export const backUpPiece = async () => {
   const { projectId, comp, serverRev, serverMark, dirty, gestureStart } = L.getState(), before = drops
   if (!projectId || !comp || !(dirty || gestureStart) || isGone(projectId)) return true
+  // a step that has changed nothing over a saved piece holds nothing to lose, and what a copy kept of it has been taken back
+  if (!dirty && gestureStart === comp) return forgetCopy(), true
   const kept = await keepPiece(projectId, { ...comp, rev: serverRev }, serverMark), now = L.getState()
   if (now.projectId !== projectId || now.comp?.name !== comp.name) return kept
   L.setState({ uncopied: !kept, ...(kept && before === drops ? { copied: comp } : {}) })
@@ -528,7 +615,9 @@ export const discardLeft = async (left: LeftPiece) => {
 /** Puts a copy on the table: over the saved piece, or whole when the server does not have it. */
 export const recoverLeft = async (left: LeftPiece) => {
   const { projectId } = L.getState()
-  if (!projectId || !takeAnswer() || !(await leavePiece())) return
+  if (!projectId || !takeAnswer()) return
+  openCtrl?.abort()
+  if (!(await leavePiece()) || inHand()) return
   if (L.getState().projectId !== projectId || (left.project !== projectId && !online())) return
   const { list } = L.getState(), names = list.map((x) => x.name), own = left.project === projectId
   // never saved, so a saved piece of its name is another one: it does not go over it
@@ -640,7 +729,8 @@ export const acceptLetteringProposal = async (pid: string) => {
     preparing = false
   }
   const { comp, serverRev, serverMark, list } = L.getState(), open = comp?.name === prop.name
-  // another typeface took its place; it could not be opened, and the error is already in view; or this is the second click
+  // another typeface took its place; it could not be opened, and the error is already in view; somebody was typing on the open piece when it arrived,
+  // which says nothing and leaves the proposal to be accepted again; or this is the second click
   if (L.getState().projectId !== projectId || accepting || (!open && list.some((x) => x.name === prop.name))) return
   accepting = true
   let refused = false
@@ -649,7 +739,7 @@ export const acceptLetteringProposal = async (pid: string) => {
     const { composition } = await api.lettering.accept(pid, open ? serverRev : 0, open ? serverMark ?? undefined : null), now = L.getState()
     toast('Propuesta de lettering aceptada.')
     // still on the table: another piece opened meanwhile, or this one opened again, is not replaced
-    const same = open ? still() : now.comp === comp && !now.dirty
+    const same = open ? still() : now.comp === comp && !now.dirty && !now.gestureStart
     if (now.projectId !== projectId || !same) return
     if (!open) L.setState({ comp: null })
     replacePiece(composition, `Aceptar: ${prop.title}`)
