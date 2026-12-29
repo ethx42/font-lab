@@ -657,3 +657,34 @@ for (const [name, one, two, now, step] of [['Tamaño valor', '60', '72', () => S
       for (let i = 0; i < 2; i++) (names.push(nextStep(S(), 'undo')), await press(), back.push(now()))
       expect([names, back]).toEqual([[step, step], [Number(one), first]])
     }))
+
+test('B2 the palette names what it undoes, also when a number is settled as the palette takes the keyboard', () =>
+  inTester(async (screen) => {
+    const size = named(screen, 'Tamaño valor')
+    await size.focus()
+    await size.put('2')
+    await act(async () => S().set({ paletteOpen: true }))
+    await size.blur()
+    await left()
+    const undo = screen.all('DIV').find((n) => n.attributes.role === 'option' && n.textContent.includes('Deshacer'))!
+    expect([nextStep(S(), 'undo'), undo.textContent.includes('Tamaño')]).toEqual(['Tamaño', true])
+  }))
+
+test('B3 two commands of the palette are two steps, in a browser that does not tell that its box went', () =>
+  onKeys(async (screen) => {
+    await act(async () => useStore.setState({ location: { wght: 400 } }))
+    const back: number[] = []
+    for (const name of ['ver instancia bold', 'ver instancia light']) await run(screen, name)
+    for (let i = 0; i < 2; i++) (await press(), back.push(S().location.wght!))
+    expect(back).toEqual([700, 400])
+  }))
+
+test('B5 the step named is the step taken, with a slider in hand too', () =>
+  inTester(async () => {
+    await act(async () => S().setTester({ size: 60 }))
+    await left()
+    await act(async () => S().setParam('xHeight', 600, true))
+    const name = nextStep(S(), 'undo')
+    await press()
+    expect([said().at(-1), S().tester.size]).toEqual([`Se deshizo: ${name}.`, 60])
+  }))
