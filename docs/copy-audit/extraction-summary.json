@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 40487,
+    "literals": 40637,
     "text": 3804,
     "rows": 3762,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 19099,
+      "test-file": 19249,
       "type-position": 1051,
       "url/path": 213
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 14879,
+      "literals": 15029,
       "text": 1974,
       "rows": 1925,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 6818,
+        "test-file": 6968,
         "type-position": 318,
         "url/path": 47
       },
@@ -596,19 +596,19 @@
           }
         },
         "apps/web/src/components/fields.test.tsx": {
-          "literals": 369,
+          "literals": 513,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 369
+            "test-file": 513
           }
         },
         "apps/web/src/components/raw-fields.test.ts": {
-          "literals": 109,
+          "literals": 115,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 109
+            "test-file": 115
           }
         },
         "apps/web/src/components/save-door.test.ts": {
@@ -5294,7 +5294,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 19099,
+      "count": 19249,
       "samples": [
         "node:fs",
         "{line}",

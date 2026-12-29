@@ -30096,7 +30096,7 @@
   {
    "key": "web:modes/Tester.tsx:6626f1c3",
    "text": "{label} valor",
-   "at": "apps/web/src/modes/Tester.tsx:222",
+   "at": "apps/web/src/modes/Tester.tsx:224",
    "package": "web",
    "surface": "Tester mode",
    "kind": "aria-label",
@@ -30111,7 +30111,7 @@
   {
    "key": "web:modes/Tester.tsx:eb1cd8b6",
    "text": "Sección del tester",
-   "at": "apps/web/src/modes/Tester.tsx:256",
+   "at": "apps/web/src/modes/Tester.tsx:260",
    "package": "web",
    "surface": "Tester mode",
    "kind": "aria-label",
@@ -30126,7 +30126,7 @@
   {
    "key": "web:modes/Tester.tsx:b2e402b4",
    "text": "Render",
-   "at": "apps/web/src/modes/Tester.tsx:261",
+   "at": "apps/web/src/modes/Tester.tsx:265",
    "package": "web",
    "surface": "Tester mode",
    "kind": "aria-label",
@@ -30141,7 +30141,7 @@
   {
    "key": "web:modes/Tester.tsx:7b02d7f7",
    "text": "Motor: SVG instantáneo del motor paramétrico. Fuente: TTF compilado por el servidor y cargado con FontFace.",
-   "at": "apps/web/src/modes/Tester.tsx:261",
+   "at": "apps/web/src/modes/Tester.tsx:265",
    "package": "web",
    "surface": "Tester mode",
    "kind": "tooltip",
@@ -30156,7 +30156,7 @@
   {
    "key": "web:modes/Tester.tsx:0d612c12",
    "text": "auto",
-   "at": "apps/web/src/modes/Tester.tsx:262",
+   "at": "apps/web/src/modes/Tester.tsx:266",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30167,7 +30167,7 @@
   {
    "key": "web:modes/Tester.tsx:c6403367",
    "text": "engine",
-   "at": "apps/web/src/modes/Tester.tsx:262",
+   "at": "apps/web/src/modes/Tester.tsx:266",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30178,7 +30178,7 @@
   {
    "key": "web:modes/Tester.tsx:4642576d",
    "text": "font",
-   "at": "apps/web/src/modes/Tester.tsx:262",
+   "at": "apps/web/src/modes/Tester.tsx:266",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30189,7 +30189,7 @@
   {
    "key": "web:modes/Tester.tsx:c614ba7c",
    "text": "Auto",
-   "at": "apps/web/src/modes/Tester.tsx:264",
+   "at": "apps/web/src/modes/Tester.tsx:268",
    "package": "web",
    "surface": "Tester mode",
    "kind": "button",
@@ -30204,7 +30204,7 @@
   {
    "key": "web:modes/Tester.tsx:ceaed797",
    "text": "Motor",
-   "at": "apps/web/src/modes/Tester.tsx:264",
+   "at": "apps/web/src/modes/Tester.tsx:268",
    "package": "web",
    "surface": "Tester mode",
    "kind": "button",
@@ -30219,7 +30219,7 @@
   {
    "key": "web:modes/Tester.tsx:1e56ee4b",
    "text": "Fuente real",
-   "at": "apps/web/src/modes/Tester.tsx:264",
+   "at": "apps/web/src/modes/Tester.tsx:268",
    "package": "web",
    "surface": "Tester mode",
    "kind": "button",
@@ -30234,7 +30234,7 @@
   {
    "key": "web:modes/Tester.tsx:d8865584",
    "text": "Los caracteres sin dibujar y las negritas usan la fuente del sistema",
-   "at": "apps/web/src/modes/Tester.tsx:268",
+   "at": "apps/web/src/modes/Tester.tsx:272",
    "package": "web",
    "surface": "Tester mode",
    "kind": "tooltip",
@@ -30245,7 +30245,7 @@
   {
    "key": "web:modes/Tester.tsx:65e494fb",
    "text": "A/B con motor",
-   "at": "apps/web/src/modes/Tester.tsx:269",
+   "at": "apps/web/src/modes/Tester.tsx:273",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30259,7 +30259,7 @@
   {
    "key": "web:modes/Tester.tsx:08d11cb2",
    "text": "Mostrando fuente real",
-   "at": "apps/web/src/modes/Tester.tsx:269",
+   "at": "apps/web/src/modes/Tester.tsx:273",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30274,7 +30274,7 @@
   {
    "key": "web:modes/Tester.tsx:3bf1b1d8",
    "text": "Fuente real (con sustituciones)",
-   "at": "apps/web/src/modes/Tester.tsx:269",
+   "at": "apps/web/src/modes/Tester.tsx:273",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30285,7 +30285,7 @@
   {
    "key": "web:modes/Tester.tsx:a3777f7f",
    "text": "Motor (la fuente real no cubre esta sección)",
-   "at": "apps/web/src/modes/Tester.tsx:269",
+   "at": "apps/web/src/modes/Tester.tsx:273",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30300,7 +30300,7 @@
   {
    "key": "web:modes/Tester.tsx:78a808cb",
    "text": "Mostrando motor",
-   "at": "apps/web/src/modes/Tester.tsx:269",
+   "at": "apps/web/src/modes/Tester.tsx:273",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30315,7 +30315,7 @@
   {
    "key": "web:modes/Tester.tsx:239c020a",
    "text": "A/B",
-   "at": "apps/web/src/modes/Tester.tsx:273",
+   "at": "apps/web/src/modes/Tester.tsx:277",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30330,7 +30330,7 @@
   {
    "key": "web:modes/Tester.tsx:3d80ab07",
    "text": "Comparar con instantánea",
-   "at": "apps/web/src/modes/Tester.tsx:274",
+   "at": "apps/web/src/modes/Tester.tsx:278",
    "package": "web",
    "surface": "Tester mode",
    "kind": "aria-label",
@@ -30345,7 +30345,7 @@
   {
    "key": "web:modes/Tester.tsx:2d12617e",
    "text": "Sin comparar",
-   "at": "apps/web/src/modes/Tester.tsx:275",
+   "at": "apps/web/src/modes/Tester.tsx:279",
    "package": "web",
    "surface": "Tester mode",
    "kind": "option",
@@ -30360,7 +30360,7 @@
   {
    "key": "web:modes/Tester.tsx:fd70ad08",
    "text": "Vuelve a esa instantánea. Se puede deshacer",
-   "at": "apps/web/src/modes/Tester.tsx:281",
+   "at": "apps/web/src/modes/Tester.tsx:285",
    "package": "web",
    "surface": "Tester mode",
    "kind": "tooltip",
@@ -30374,7 +30374,7 @@
   {
    "key": "web:modes/Tester.tsx:fd8fe561",
    "text": "Recuperar",
-   "at": "apps/web/src/modes/Tester.tsx:281",
+   "at": "apps/web/src/modes/Tester.tsx:285",
    "package": "web",
    "surface": "Tester mode",
    "kind": "button",
@@ -30389,7 +30389,7 @@
   {
    "key": "web:modes/Tester.tsx:3a37c685",
    "text": "Guarda el estado actual como A para comparar",
-   "at": "apps/web/src/modes/Tester.tsx:282",
+   "at": "apps/web/src/modes/Tester.tsx:286",
    "package": "web",
    "surface": "Tester mode",
    "kind": "tooltip",
@@ -30404,7 +30404,7 @@
   {
    "key": "web:modes/Tester.tsx:659df4d2",
    "text": "Instantánea",
-   "at": "apps/web/src/modes/Tester.tsx:282",
+   "at": "apps/web/src/modes/Tester.tsx:286",
    "package": "web",
    "surface": "Tester mode",
    "kind": "button",
@@ -30419,7 +30419,7 @@
   {
    "key": "web:modes/Tester.tsx:c2bb706d",
    "text": "Escribe para probar… (/nombre inserta un glifo)",
-   "at": "apps/web/src/modes/Tester.tsx:287",
+   "at": "apps/web/src/modes/Tester.tsx:291",
    "package": "web",
    "surface": "Tester mode",
    "kind": "placeholder",
@@ -30434,7 +30434,7 @@
   {
    "key": "web:modes/Tester.tsx:6394c1ce",
    "text": "Texto de prueba",
-   "at": "apps/web/src/modes/Tester.tsx:287",
+   "at": "apps/web/src/modes/Tester.tsx:291",
    "package": "web",
    "surface": "Tester mode",
    "kind": "aria-label",
@@ -30449,7 +30449,7 @@
   {
    "key": "web:modes/Tester.tsx:0300cfcd",
    "text": "Texto predefinido",
-   "at": "apps/web/src/modes/Tester.tsx:288",
+   "at": "apps/web/src/modes/Tester.tsx:292",
    "package": "web",
    "surface": "Tester mode",
    "kind": "aria-label",
@@ -30464,7 +30464,7 @@
   {
    "key": "web:modes/Tester.tsx:2e5052e5",
    "text": "Textos…",
-   "at": "apps/web/src/modes/Tester.tsx:289",
+   "at": "apps/web/src/modes/Tester.tsx:293",
    "package": "web",
    "surface": "Tester mode",
    "kind": "option",
@@ -30479,7 +30479,7 @@
   {
    "key": "web:modes/Tester.tsx:78c6e9b4",
    "text": "Tamaño",
-   "at": "apps/web/src/modes/Tester.tsx:296",
+   "at": "apps/web/src/modes/Tester.tsx:300",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30494,7 +30494,7 @@
   {
    "key": "web:modes/Tester.tsx:07a65dd6",
    "text": "px",
-   "at": "apps/web/src/modes/Tester.tsx:296",
+   "at": "apps/web/src/modes/Tester.tsx:300",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30509,7 +30509,7 @@
   {
    "key": "web:modes/Tester.tsx:5d807d6c",
    "text": "Interlínea",
-   "at": "apps/web/src/modes/Tester.tsx:297",
+   "at": "apps/web/src/modes/Tester.tsx:301",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30524,7 +30524,7 @@
   {
    "key": "web:modes/Tester.tsx:94598c9b",
    "text": "Peso",
-   "at": "apps/web/src/modes/Tester.tsx:298",
+   "at": "apps/web/src/modes/Tester.tsx:302",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30539,7 +30539,7 @@
   {
    "key": "web:modes/Tester.tsx:e81a151b",
    "text": "Tracking",
-   "at": "apps/web/src/modes/Tester.tsx:299",
+   "at": "apps/web/src/modes/Tester.tsx:303",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30554,7 +30554,7 @@
   {
    "key": "web:modes/Tester.tsx:e4844457",
    "text": "Caracteres sin dibujar: caja punteada u omitidos (nunca con fuente de reserva)",
-   "at": "apps/web/src/modes/Tester.tsx:300",
+   "at": "apps/web/src/modes/Tester.tsx:304",
    "package": "web",
    "surface": "Tester mode",
    "kind": "tooltip",
@@ -30569,7 +30569,7 @@
   {
    "key": "web:modes/Tester.tsx:a10a54ed",
    "text": "Faltantes",
-   "at": "apps/web/src/modes/Tester.tsx:301",
+   "at": "apps/web/src/modes/Tester.tsx:305",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30584,7 +30584,7 @@
   {
    "key": "web:modes/Tester.tsx:83af313b",
    "text": "A · {snapshotName}",
-   "at": "apps/web/src/modes/Tester.tsx:314",
+   "at": "apps/web/src/modes/Tester.tsx:318",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
@@ -30598,7 +30598,7 @@
   {
    "key": "web:modes/Tester.tsx:f3a42923",
    "text": "B · actual",
-   "at": "apps/web/src/modes/Tester.tsx:318",
+   "at": "apps/web/src/modes/Tester.tsx:322",
    "package": "web",
    "surface": "Tester mode",
    "kind": "label",
