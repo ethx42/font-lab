@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 40280,
+    "literals": 40352,
     "text": 3804,
     "rows": 3762,
     "skipped": {
-      "comparison-operand": 1834,
+      "comparison-operand": 1835,
       "css-class": 965,
       "css-value": 160,
       "dom-attribute": 221,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 18897,
+      "test-file": 18968,
       "type-position": 1051,
       "url/path": 213
     }
@@ -98,11 +98,11 @@
   },
   "packages": {
     "web": {
-      "literals": 14672,
+      "literals": 14744,
       "text": 1974,
       "rows": 1925,
       "skipped": {
-        "comparison-operand": 782,
+        "comparison-operand": 783,
         "css-class": 965,
         "css-value": 132,
         "dom-attribute": 221,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 6616,
+        "test-file": 6687,
         "type-position": 318,
         "url/path": 47
       },
@@ -246,11 +246,11 @@
           }
         },
         "apps/web/src/components/DraftField.tsx": {
-          "literals": 32,
+          "literals": 33,
           "text": 1,
           "rows": 1,
           "skipped": {
-            "comparison-operand": 7,
+            "comparison-operand": 8,
             "css-class": 3,
             "dom-attribute": 2,
             "import-specifier": 2,
@@ -596,11 +596,11 @@
           }
         },
         "apps/web/src/components/fields.test.tsx": {
-          "literals": 245,
+          "literals": 270,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 245
+            "test-file": 270
           }
         },
         "apps/web/src/components/raw-fields.test.ts": {
@@ -1424,11 +1424,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 1010,
+          "literals": 1056,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1010
+            "test-file": 1056
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -4993,7 +4993,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1834,
+      "count": 1835,
       "samples": [
         "http:",
         "https:",
@@ -5293,7 +5293,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 18897,
+      "count": 18968,
       "samples": [
         "node:fs",
         "{line}",
