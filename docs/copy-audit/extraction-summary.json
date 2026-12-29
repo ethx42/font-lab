@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 41324,
+    "literals": 41365,
     "text": 3806,
     "rows": 3764,
     "skipped": {
@@ -16,7 +16,7 @@
       "html-attribute": 12,
       "http-header": 70,
       "identifier": 640,
-      "import-specifier": 1534,
+      "import-specifier": 1537,
       "jsx-whitespace": 1560,
       "known-key": 68,
       "literal-union": 3593,
@@ -35,8 +35,8 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 19881,
-      "type-position": 1053,
+      "test-file": 19918,
+      "type-position": 1054,
       "url/path": 213
     }
   },
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 15139,
+      "literals": 15180,
       "text": 1974,
       "rows": 1925,
       "skipped": {
@@ -111,7 +111,7 @@
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 271,
-        "import-specifier": 542,
+        "import-specifier": 545,
         "jsx-whitespace": 1560,
         "known-key": 29,
         "literal-union": 408,
@@ -122,8 +122,8 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 7079,
-        "type-position": 318,
+        "test-file": 7116,
+        "type-position": 319,
         "url/path": 47
       },
       "files": {
@@ -227,7 +227,7 @@
           }
         },
         "apps/web/src/components/Complete.tsx": {
-          "literals": 151,
+          "literals": 152,
           "text": 46,
           "rows": 44,
           "skipped": {
@@ -235,7 +235,7 @@
             "css-class": 33,
             "dom-attribute": 5,
             "identifier": 4,
-            "import-specifier": 11,
+            "import-specifier": 12,
             "jsx-whitespace": 36,
             "literal-union": 5,
             "no-letters": 2,
@@ -555,7 +555,7 @@
           }
         },
         "apps/web/src/components/TopBar.tsx": {
-          "literals": 267,
+          "literals": 268,
           "text": 60,
           "rows": 58,
           "skipped": {
@@ -564,7 +564,7 @@
             "css-value": 6,
             "dom-attribute": 16,
             "dom-event-name": 2,
-            "import-specifier": 12,
+            "import-specifier": 13,
             "jsx-whitespace": 89,
             "literal-union": 7,
             "no-letters": 3
@@ -923,11 +923,11 @@
           }
         },
         "apps/web/src/lib/history.test.ts": {
-          "literals": 448,
+          "literals": 485,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 448
+            "test-file": 485
           }
         },
         "apps/web/src/lib/history.ts": {
@@ -1004,7 +1004,7 @@
           }
         },
         "apps/web/src/lib/letter.ts": {
-          "literals": 74,
+          "literals": 75,
           "text": 0,
           "rows": 0,
           "skipped": {
@@ -1015,7 +1015,7 @@
             "no-letters": 5,
             "object-key": 1,
             "svg-path-data": 2,
-            "type-position": 17
+            "type-position": 18
           }
         },
         "apps/web/src/lib/lettering.test.ts": {
@@ -1571,7 +1571,7 @@
           }
         },
         "apps/web/src/modes/glyph/Strip.tsx": {
-          "literals": 35,
+          "literals": 36,
           "text": 2,
           "rows": 2,
           "skipped": {
@@ -1579,7 +1579,7 @@
             "css-value": 2,
             "dom-attribute": 1,
             "identifier": 2,
-            "import-specifier": 9,
+            "import-specifier": 10,
             "jsx-whitespace": 12,
             "literal-union": 1,
             "no-letters": 1
@@ -4992,7 +4992,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1534,
+      "count": 1537,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5002,7 +5002,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1053,
+      "count": 1054,
       "samples": [
         "answered",
         "lost",
@@ -5322,7 +5322,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 19881,
+      "count": 19918,
       "samples": [
         "node:fs",
         "{line}",
