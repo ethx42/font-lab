@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { newProject, placeAt, projectToIR, sameAt, type Project } from './index'
+import { newProject, placeAt, probesOf, projectToIR, sameAt, type Project } from './index'
 
 const x = newProject('x', 'X'), grow = { tag: 'GROW', name: 'Grow', min: 0, default: 0, max: 100 }
 /** Two axes, a master at each end of the second, and one instance that names only the weight. */
@@ -21,4 +21,14 @@ test('what goes to the compiler says every axis of each instance, and no other: 
 
 test('a place says every axis of the typeface and no other, and two places are compared so', () => {
   expect([placeAt(p.axes, { wght: 1, gone: 2 }), sameAt(p.axes, {}, { wght: 400 }), sameAt(p.axes, { GROW: 1 }, {})]).toEqual([{ wght: 1, GROW: 0 }, true, false])
+})
+
+test('the supports look at an instance that leaves an axis out where it stands: at the default', () => {
+  const q = { ...x, axes: [{ ...x.axes[0]!, default: 550 }], instances: [{ name: 'Mid', location: {}, weightClass: 550 }] }
+  expect([...probesOf(q)[0]!.named]).toEqual([550])
+})
+
+test('a place left out takes the default of its axis, not its start nor zero, and a zero that is said stays', () => {
+  const axes = [{ ...x.axes[0]!, default: 400 }, { ...grow, default: 50 }]
+  expect([placeAt(axes, {}), placeAt(axes, { GROW: 0 })]).toEqual([{ wght: 400, GROW: 50 }, { wght: 400, GROW: 0 }])
 })
