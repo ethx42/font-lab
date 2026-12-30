@@ -30,15 +30,25 @@ export class Fake {
   removeAttribute(name: string) { delete this.attributes[name] }
   hasAttribute(name: string) { return name in this.attributes }
   getBoundingClientRect() { return { left: 0, top: 0, width: 800, height: 600 } }
-  addEventListener() {}
+  /** What the element itself listens to. */
+  readonly hears: Record<string, ((e: object) => void)[]> = {}
+  addEventListener(type: string, on: (e: object) => void) { (this.hears[type] ??= []).push(on) }
   removeEventListener() {}
-  focus() {}
+  focus(_how?: FocusOptions) {}
   /** Tag names and attributes only: `input, [data-x]`. */
   matches(selector: string) { return selector.split(', ').some((s) => (s[0] === '[' ? this.hasAttribute(s.slice(1, -1)) : s === this.tagName.toLowerCase())) }
   closest(selector: string): Fake | null { return this.matches(selector) ? this : this.parentElement?.closest(selector) ?? null }
   scrollTop = 0
   get parentElement(): Fake | null { return this.parentNode?.nodeType === 1 ? this.parentNode : null }
   showModal() {}
+  /** A textarea's first text is its value, as in a browser, until something else is written there. */
+  private first?: string
+  get defaultValue() { return this.first }
+  set defaultValue(text: string | undefined) { this.first = text; if (this.nodeName === 'TEXTAREA') (this as { value?: string }).value ??= text }
+  /** What is selected in it: all of it, or from one place to another. */
+  selected: 'all' | readonly [number, number] | null = null
+  select() { this.selected = 'all' }
+  setSelectionRange(from: number, to: number) { this.selected = [from, to] }
   scrollIntoView() {}
   querySelector() { return null }
 }
@@ -50,39 +60,46 @@ const props = (node: Fake) => (node as unknown as Record<string, Props>)[Object.
 /** A field as a person has it: `shown` is what a controlled input shows, whatever was typed. */
 export const fieldOf = (find: () => Fake) => {
   const get = (name: string) => props(find())[name]
-  const send = (name: string, e: object = {}) => {
+  const send = (names: string | string[], e: object = {}) => {
     const target = { value: get('value'), tagName: find().tagName, form: get('form') ?? null, select() {}, blur: () => (get('onBlur') as ((e: object) => void) | undefined)?.({ target, currentTarget: target }) }
-    return act(async () => void (get(name) as ((e: object) => void) | undefined)?.({ target, currentTarget: target, nativeEvent: {}, preventDefault() {}, stopPropagation() {}, ...e }))
+    return act(async () => [names].flat().forEach((name) => (get(name) as ((e: object) => void) | undefined)?.({ target, currentTarget: target, nativeEvent: {}, preventDefault() {}, stopPropagation() {}, ...e })))
   }
   const put = (value: string, isComposing = false) => {
     // an input never takes more than its maxLength, which counts UTF-16 units
     const target = { value: isComposing ? value : value.slice(0, (get('maxLength') as number | undefined) ?? Infinity) }
-    return send('onChange', { target, currentTarget: target, nativeEvent: { isComposing } })
+    // as a browser does: the one event of the box is heard as input and as change
+    return send(['onInput', 'onChange'], { target, currentTarget: target, nativeEvent: { isComposing } })
   }
   const field = {
     get shown() { return get('value') as string },
     prop: get,
     focus: (more: object = {}) => { const target = { select() {}, ...more }; return send('onFocus', { target, currentTarget: target }) },
     blur: () => send('onBlur'),
+    /** An input event and no change: the same text typed or pasted over itself. */
+    input: () => send('onInput'),
     click: () => send('onClick'),
+    /** Something dragged comes over it. */
+    dragOver: () => send('onDragEnter'),
     /** The window loses the keyboard: a blur is heard, and the field is still the active one. */
     away: () => { const box = { value: get('value'), ownerDocument: { activeElement: null as unknown } }; box.ownerDocument.activeElement = box; return send('onBlur', { target: box, currentTarget: box }) },
     key: (key: string, nativeEvent: object = {}, more: object = {}) => send('onKeyDown', { key, nativeEvent, ...more }),
     put,
     /** The browser's own undo, which reaches the last field typed in: it is already the active one, but the keyboard only gets there afterwards. */
-    browserUndo: (value: string, inputType = 'historyUndo') => { const box = { value, ownerDocument: { activeElement: null as unknown } }; box.ownerDocument.activeElement = box; return send('onChange', { target: box, currentTarget: box, nativeEvent: { inputType } }) },
+    browserUndo: (value: string, inputType = 'historyUndo') => { const box = { value, ownerDocument: { activeElement: null as unknown } }; box.ownerDocument.activeElement = box; return send(['onInput', 'onChange'], { target: box, currentTarget: box, nativeEvent: { inputType } }) },
     /** What the page takes for the element with the keyboard. */
     get active() { return { tagName: find().tagName, type: 'text', dataset: { idle: get('data-idle') } } },
     release: (key: string) => send('onKeyUp', { key }),
     /** The pointer that dragged it is let go. */
     lift: () => send('onPointerUp'),
     /** The browser changes it while another element has the keyboard. */
-    putFromAfar: (value: string) => { const box = { value, ownerDocument: { activeElement: null } }; return send('onChange', { target: box, currentTarget: box }) },
+    putFromAfar: (value: string) => { const box = { value, ownerDocument: { activeElement: null } }; return send(['onInput', 'onChange'], { target: box, currentTarget: box }) },
     /** One keystroke after another, each on what the field shows by then. */
     type: async (text: string) => { for (const ch of text) await put(`${field.shown}${ch}`) },
     backspace: async (times = 1) => { while (times--) await put([...String(field.shown)].slice(0, -1).join('')) },
     /** Left half way, as after the first key of an accent. */
     composing: async (step: string) => { const before = field.shown; await send('onCompositionStart'); await put(before + step, true) },
+    /** The composition ends, and the input that a browser may send for it has not come. */
+    composed: (value: string) => { const target = { value }; return send('onCompositionEnd', { target, currentTarget: target }) },
     compose: async (steps: string[], end: string) => {
       const before = field.shown
       await send('onCompositionStart')
@@ -102,6 +119,26 @@ export const toWindow = (type: string, e: object) =>
     let over = false
     for (const on of heard[type] ?? []) if (!over) on({ preventDefault() {}, stopImmediatePropagation: () => void (over = true), ...e })
   })
+
+/** `run` where `focus()` gives the keyboard, as a browser's: the element is the active one and hears of it. Taken off the page with it, it says so to whoever listens, up to the window. `given`: who was given it, what each showed by then, and whether the page stayed where it was. */
+export const withKeyboard = async (run: (given: { to: Fake; showed: unknown; still: boolean }[]) => Promise<void>) => {
+  const { focus, removeChild } = Fake.prototype, given: { to: Fake; showed: unknown; still: boolean }[] = []
+  Fake.prototype.focus = function (this: Fake & { value?: unknown }, how?: FocusOptions) {
+    given.push({ to: this, showed: this.value, still: !!how?.preventScroll })
+    Object.assign(this.ownerDocument, { activeElement: this })
+    ;(props(this)?.onFocus as ((e: object) => void) | undefined)?.({ target: this, currentTarget: this })
+  }
+  Fake.prototype.removeChild = function (this: Fake, child: Fake) {
+    if ((child.ownerDocument as { activeElement?: unknown }).activeElement === child) {
+      let on = true
+      const e = { target: child, stopPropagation: () => void (on = false) }
+      child.hears.focusout?.forEach((f) => f(e))
+      if (on) heard.focusout?.forEach((f) => f(e))
+    }
+    return removeChild.call(this, child)
+  }
+  try { await run(given) } finally { Object.assign(Fake.prototype, { focus, removeChild }) }
+}
 
 /** `run` with this element as the one that has the keyboard. */
 export const withActive = async (run: (is: (active: object) => void) => Promise<void>) => {

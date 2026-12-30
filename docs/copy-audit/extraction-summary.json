@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 42728,
+    "literals": 43002,
     "text": 3812,
     "rows": 3770,
     "skipped": {
@@ -9,14 +9,14 @@
       "css-class": 965,
       "css-value": 160,
       "dom-attribute": 221,
-      "dom-event-name": 122,
+      "dom-event-name": 123,
       "dom-selector": 137,
       "env-variable": 9,
       "glyph-data": 2233,
       "html-attribute": 12,
       "http-header": 70,
       "identifier": 642,
-      "import-specifier": 1547,
+      "import-specifier": 1548,
       "jsx-whitespace": 1556,
       "known-key": 69,
       "literal-union": 3594,
@@ -35,8 +35,8 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 21221,
-      "type-position": 1067,
+      "test-file": 21490,
+      "type-position": 1070,
       "url/path": 213
     }
   },
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 15922,
+      "literals": 16196,
       "text": 1976,
       "rows": 1927,
       "skipped": {
@@ -106,12 +106,12 @@
         "css-class": 965,
         "css-value": 132,
         "dom-attribute": 221,
-        "dom-event-name": 78,
+        "dom-event-name": 79,
         "dom-selector": 28,
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 273,
-        "import-specifier": 555,
+        "import-specifier": 556,
         "jsx-whitespace": 1556,
         "known-key": 30,
         "literal-union": 409,
@@ -122,8 +122,8 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 7835,
-        "type-position": 326,
+        "test-file": 8104,
+        "type-position": 329,
         "url/path": 47
       },
       "files": {
@@ -255,19 +255,20 @@
           }
         },
         "apps/web/src/components/DraftField.tsx": {
-          "literals": 33,
+          "literals": 38,
           "text": 1,
           "rows": 1,
           "skipped": {
             "comparison-operand": 7,
             "css-class": 3,
             "dom-attribute": 2,
-            "import-specifier": 2,
+            "dom-event-name": 1,
+            "import-specifier": 3,
             "jsx-whitespace": 3,
             "no-letters": 2,
             "object-key": 1,
             "string-operation": 1,
-            "type-position": 11
+            "type-position": 14
           }
         },
         "apps/web/src/components/DrawingNotes.tsx": {
@@ -604,11 +605,11 @@
           }
         },
         "apps/web/src/components/fields.test.tsx": {
-          "literals": 662,
+          "literals": 922,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 662
+            "test-file": 922
           }
         },
         "apps/web/src/components/raw-fields.test.ts": {
@@ -801,11 +802,11 @@
           }
         },
         "apps/web/src/lib/dom.fixture.ts": {
-          "literals": 35,
+          "literals": 44,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 35
+            "test-file": 44
           }
         },
         "apps/web/src/lib/draw.test.ts": {
@@ -5084,7 +5085,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1547,
+      "count": 1548,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5094,7 +5095,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1067,
+      "count": 1070,
       "samples": [
         "answered",
         "lost",
@@ -5188,7 +5189,7 @@
     {
       "rule": "dom-event-name",
       "reason": "an event, message or channel name",
-      "count": 122,
+      "count": 123,
       "samples": [
         "abort",
         "agent:done",
@@ -5414,7 +5415,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 21221,
+      "count": 21490,
       "samples": [
         "node:fs",
         "{line}",

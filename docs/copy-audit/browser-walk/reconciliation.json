@@ -2954,7 +2954,7 @@
   {
    "key": "web:components/DraftField.tsx:e0f88c51",
    "text": "Caben {max} caracteres: el resto queda fuera.",
-   "at": "apps/web/src/components/DraftField.tsx:8",
+   "at": "apps/web/src/components/DraftField.tsx:9",
    "package": "web",
    "surface": "Text and number fields",
    "kind": "error",
@@ -15260,7 +15260,7 @@
   {
    "key": "web:components/Inspector.tsx:35f1ab32",
    "text": "Nota para este glifo (la leen también los agentes)",
-   "at": "apps/web/src/components/Inspector.tsx:216",
+   "at": "apps/web/src/components/Inspector.tsx:215",
    "package": "web",
    "surface": "Inspector",
    "kind": "placeholder",
@@ -15275,7 +15275,7 @@
   {
    "key": "web:components/Inspector.tsx:4dc7e1bf",
    "text": "{glyph}: nota",
-   "at": "apps/web/src/components/Inspector.tsx:219",
+   "at": "apps/web/src/components/Inspector.tsx:218",
    "package": "web",
    "surface": "Inspector",
    "kind": "history-message",
@@ -15286,7 +15286,7 @@
   {
    "key": "web:components/Inspector.tsx:eda80c6b",
    "text": "Nota del glifo",
-   "at": "apps/web/src/components/Inspector.tsx:220",
+   "at": "apps/web/src/components/Inspector.tsx:219",
    "package": "web",
    "surface": "Inspector",
    "kind": "aria-label",
@@ -15301,7 +15301,7 @@
   {
    "key": "web:components/Inspector.tsx:342329f6",
    "text": "{glyph}: quitar todos los ajustes",
-   "at": "apps/web/src/components/Inspector.tsx:225",
+   "at": "apps/web/src/components/Inspector.tsx:224",
    "package": "web",
    "surface": "Inspector",
    "kind": "history-message",
@@ -15313,7 +15313,7 @@
   {
    "key": "web:components/Inspector.tsx:fb9e22f6",
    "text": "Quitar todos los ajustes de {glyph}",
-   "at": "apps/web/src/components/Inspector.tsx:225",
+   "at": "apps/web/src/components/Inspector.tsx:224",
    "package": "web",
    "surface": "Inspector",
    "kind": "button",
@@ -15328,7 +15328,7 @@
   {
    "key": "web:components/Inspector.tsx:9377caf1",
    "text": "Kerning",
-   "at": "apps/web/src/components/Inspector.tsx:240",
+   "at": "apps/web/src/components/Inspector.tsx:239",
    "package": "web",
    "surface": "Inspector",
    "kind": "tooltip",
@@ -15343,7 +15343,7 @@
   {
    "key": "web:components/Inspector.tsx:2b1c050a",
    "text": "{manual} manual{0}",
-   "at": "apps/web/src/components/Inspector.tsx:240",
+   "at": "apps/web/src/components/Inspector.tsx:239",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15358,7 +15358,7 @@
   {
    "key": "web:components/Inspector.tsx:09cd68a2",
    "text": "es",
-   "at": "apps/web/src/components/Inspector.tsx:240",
+   "at": "apps/web/src/components/Inspector.tsx:239",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15373,7 +15373,7 @@
   {
    "key": "web:components/Inspector.tsx:7e62ff45",
    "text": "Automático por clases",
-   "at": "apps/web/src/components/Inspector.tsx:242",
+   "at": "apps/web/src/components/Inspector.tsx:241",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15388,7 +15388,7 @@
   {
    "key": "web:components/Inspector.tsx:bbb9eb7f",
    "text": "Kerning automático activado",
-   "at": "apps/web/src/components/Inspector.tsx:244",
+   "at": "apps/web/src/components/Inspector.tsx:243",
    "package": "web",
    "surface": "Inspector",
    "kind": "history-message",
@@ -15400,7 +15400,7 @@
   {
    "key": "web:components/Inspector.tsx:873caab4",
    "text": "Sí",
-   "at": "apps/web/src/components/Inspector.tsx:244",
+   "at": "apps/web/src/components/Inspector.tsx:243",
    "package": "web",
    "surface": "Inspector",
    "kind": "button",
@@ -15415,7 +15415,7 @@
   {
    "key": "web:components/Inspector.tsx:e8c84410",
    "text": "Kerning automático desactivado",
-   "at": "apps/web/src/components/Inspector.tsx:245",
+   "at": "apps/web/src/components/Inspector.tsx:244",
    "package": "web",
    "surface": "Inspector",
    "kind": "history-message",
@@ -15427,7 +15427,7 @@
   {
    "key": "web:components/Inspector.tsx:816c52fd",
    "text": "No",
-   "at": "apps/web/src/components/Inspector.tsx:245",
+   "at": "apps/web/src/components/Inspector.tsx:244",
    "package": "web",
    "surface": "Inspector",
    "kind": "button",
@@ -15442,7 +15442,7 @@
   {
    "key": "web:components/Inspector.tsx:4ab4a496",
    "text": "Fuerza",
-   "at": "apps/web/src/components/Inspector.tsx:248",
+   "at": "apps/web/src/components/Inspector.tsx:247",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15457,7 +15457,7 @@
   {
    "key": "web:components/Inspector.tsx:e2b105a5",
    "text": "Multiplicador del kerning automático.",
-   "at": "apps/web/src/components/Inspector.tsx:248",
+   "at": "apps/web/src/components/Inspector.tsx:247",
    "package": "web",
    "surface": "Inspector",
    "kind": "hint",
@@ -15472,7 +15472,7 @@
   {
    "key": "web:components/Inspector.tsx:f5eed802",
    "text": "Fuerza de kerning {v}",
-   "at": "apps/web/src/components/Inspector.tsx:248",
+   "at": "apps/web/src/components/Inspector.tsx:247",
    "package": "web",
    "surface": "Inspector",
    "kind": "history-message",
@@ -15484,7 +15484,7 @@
   {
    "key": "web:components/Inspector.tsx:cd98577b",
    "text": "Fuerza de kerning",
-   "at": "apps/web/src/components/Inspector.tsx:248",
+   "at": "apps/web/src/components/Inspector.tsx:247",
    "package": "web",
    "surface": "Inspector",
    "kind": "history-message",
@@ -15495,7 +15495,7 @@
   {
    "key": "web:components/Inspector.tsx:d4aba691",
    "text": "Borrar kerning manual",
-   "at": "apps/web/src/components/Inspector.tsx:251",
+   "at": "apps/web/src/components/Inspector.tsx:250",
    "package": "web",
    "surface": "Inspector",
    "kind": "history-message",
@@ -15506,7 +15506,7 @@
   {
    "key": "web:components/Inspector.tsx:a38a5e31",
    "text": "Borrar {manual} pares manuales",
-   "at": "apps/web/src/components/Inspector.tsx:251",
+   "at": "apps/web/src/components/Inspector.tsx:250",
    "package": "web",
    "surface": "Inspector",
    "kind": "button",
@@ -15519,7 +15519,7 @@
   {
    "key": "web:components/Inspector.tsx:9772bae6",
    "text": "Familia",
-   "at": "apps/web/src/components/Inspector.tsx:259",
+   "at": "apps/web/src/components/Inspector.tsx:258",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15534,7 +15534,7 @@
   {
    "key": "web:components/Inspector.tsx:dfe849d4",
    "text": "Diseño",
-   "at": "apps/web/src/components/Inspector.tsx:259",
+   "at": "apps/web/src/components/Inspector.tsx:258",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15549,7 +15549,7 @@
   {
    "key": "web:components/Inspector.tsx:f24f6a60",
    "text": "Vendor ID",
-   "at": "apps/web/src/components/Inspector.tsx:259",
+   "at": "apps/web/src/components/Inspector.tsx:258",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15564,7 +15564,7 @@
   {
    "key": "web:components/Inspector.tsx:c7c836dd",
    "text": "Versión",
-   "at": "apps/web/src/components/Inspector.tsx:259",
+   "at": "apps/web/src/components/Inspector.tsx:258",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15579,7 +15579,7 @@
   {
    "key": "web:components/Inspector.tsx:f0a828ae",
    "text": "Licencia",
-   "at": "apps/web/src/components/Inspector.tsx:260",
+   "at": "apps/web/src/components/Inspector.tsx:259",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15594,7 +15594,7 @@
   {
    "key": "web:components/Inspector.tsx:c64f8a7e",
    "text": "URL de licencia",
-   "at": "apps/web/src/components/Inspector.tsx:260",
+   "at": "apps/web/src/components/Inspector.tsx:259",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15609,7 +15609,7 @@
   {
    "key": "web:components/Inspector.tsx:7fda3970",
    "text": "Descripción",
-   "at": "apps/web/src/components/Inspector.tsx:260",
+   "at": "apps/web/src/components/Inspector.tsx:259",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15624,7 +15624,7 @@
   {
    "key": "web:components/Inspector.tsx:6eeba656",
    "text": "Texto",
-   "at": "apps/web/src/components/Inspector.tsx:264",
+   "at": "apps/web/src/components/Inspector.tsx:263",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15639,7 +15639,7 @@
   {
    "key": "web:components/Inspector.tsx:492d0990",
    "text": "Para leer seguido: se revisa que las letras se distingan y que no falten caracteres.",
-   "at": "apps/web/src/components/Inspector.tsx:264",
+   "at": "apps/web/src/components/Inspector.tsx:263",
    "package": "web",
    "surface": "Inspector",
    "kind": "hint",
@@ -15654,7 +15654,7 @@
   {
    "key": "web:components/Inspector.tsx:ae80c597",
    "text": "Titulares",
-   "at": "apps/web/src/components/Inspector.tsx:265",
+   "at": "apps/web/src/components/Inspector.tsx:264",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15669,7 +15669,7 @@
   {
    "key": "web:components/Inspector.tsx:003cb750",
    "text": "Para verse grande, en pocas palabras.",
-   "at": "apps/web/src/components/Inspector.tsx:265",
+   "at": "apps/web/src/components/Inspector.tsx:264",
    "package": "web",
    "surface": "Inspector",
    "kind": "hint",
@@ -15684,7 +15684,7 @@
   {
    "key": "web:components/Inspector.tsx:b718f8c3",
    "text": "Experimental",
-   "at": "apps/web/src/components/Inspector.tsx:266",
+   "at": "apps/web/src/components/Inspector.tsx:265",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15699,7 +15699,7 @@
   {
    "key": "web:components/Inspector.tsx:df27c8e2",
    "text": "Sin exigirle que se lea: hay menos avisos sobre cómo se parecen las letras entre sí.",
-   "at": "apps/web/src/components/Inspector.tsx:266",
+   "at": "apps/web/src/components/Inspector.tsx:265",
    "package": "web",
    "surface": "Inspector",
    "kind": "hint",
@@ -15714,7 +15714,7 @@
   {
    "key": "web:components/Inspector.tsx:fdd29156",
    "text": "Para qué es",
-   "at": "apps/web/src/components/Inspector.tsx:273",
+   "at": "apps/web/src/components/Inspector.tsx:272",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15729,7 +15729,7 @@
   {
    "key": "web:components/Inspector.tsx:987fead4",
    "text": "Para qué es: {INTENT}",
-   "at": "apps/web/src/components/Inspector.tsx:275",
+   "at": "apps/web/src/components/Inspector.tsx:274",
    "package": "web",
    "surface": "Inspector",
    "kind": "history-message",
@@ -15740,7 +15740,7 @@
   {
    "key": "web:components/Inspector.tsx:130e87dc",
    "text": "Elige para qué la dibujas y el laboratorio ajusta sus avisos.",
-   "at": "apps/web/src/components/Inspector.tsx:277",
+   "at": "apps/web/src/components/Inspector.tsx:276",
    "package": "web",
    "surface": "Inspector",
    "kind": "hint",
@@ -15755,7 +15755,7 @@
   {
    "key": "web:components/Inspector.tsx:983a5ca7",
    "text": "Familia y metadatos",
-   "at": "apps/web/src/components/Inspector.tsx:287",
+   "at": "apps/web/src/components/Inspector.tsx:286",
    "package": "web",
    "surface": "Inspector",
    "kind": "tooltip",
@@ -15770,7 +15770,7 @@
   {
    "key": "web:components/Inspector.tsx:e0714e9b",
    "text": "{label}: {v}",
-   "at": "apps/web/src/components/Inspector.tsx:298",
+   "at": "apps/web/src/components/Inspector.tsx:297",
    "package": "web",
    "surface": "Inspector",
    "kind": "history-message",
@@ -15781,7 +15781,7 @@
   {
    "key": "web:components/Inspector.tsx:e252c1a9",
    "text": "Los cambios se aplican como",
-   "at": "apps/web/src/components/Inspector.tsx:317",
+   "at": "apps/web/src/components/Inspector.tsx:316",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15794,7 +15794,7 @@
   {
    "key": "web:components/Inspector.tsx:df5a4693",
    "text": "el mismo delta",
-   "at": "apps/web/src/components/Inspector.tsx:317",
+   "at": "apps/web/src/components/Inspector.tsx:316",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15807,7 +15807,7 @@
   {
    "key": "web:components/Inspector.tsx:d52906ff",
    "text": "en todos los masters (valores mostrados: {name}).",
-   "at": "apps/web/src/components/Inspector.tsx:317",
+   "at": "apps/web/src/components/Inspector.tsx:316",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15820,7 +15820,7 @@
   {
    "key": "web:components/Inspector.tsx:f131b59f",
    "text": "Editando el master",
-   "at": "apps/web/src/components/Inspector.tsx:318",
+   "at": "apps/web/src/components/Inspector.tsx:317",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15835,7 +15835,7 @@
   {
    "key": "web:components/Inspector.tsx:857a008f",
    "text": "en {where}",
-   "at": "apps/web/src/components/Inspector.tsx:318",
+   "at": "apps/web/src/components/Inspector.tsx:317",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15850,7 +15850,7 @@
   {
    "key": "web:components/Inspector.tsx:3a52ce78",
    "text": ".",
-   "at": "apps/web/src/components/Inspector.tsx:318",
+   "at": "apps/web/src/components/Inspector.tsx:317",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15865,7 +15865,7 @@
   {
    "key": "web:components/Inspector.tsx:fff0d7c4",
    "text": "Ves {where}{0}; editas el master",
-   "at": "apps/web/src/components/Inspector.tsx:319",
+   "at": "apps/web/src/components/Inspector.tsx:318",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15880,7 +15880,7 @@
   {
    "key": "web:components/Inspector.tsx:7f1e4303",
    "text": " ({name})",
-   "at": "apps/web/src/components/Inspector.tsx:319",
+   "at": "apps/web/src/components/Inspector.tsx:318",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15892,7 +15892,7 @@
   {
    "key": "web:components/Inspector.tsx:8bdc6acf",
    "text": " interpolado",
-   "at": "apps/web/src/components/Inspector.tsx:319",
+   "at": "apps/web/src/components/Inspector.tsx:318",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15907,7 +15907,7 @@
   {
    "key": "web:components/Inspector.tsx:3a52ce78~1",
    "text": ".",
-   "at": "apps/web/src/components/Inspector.tsx:319",
+   "at": "apps/web/src/components/Inspector.tsx:318",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15922,7 +15922,7 @@
   {
    "key": "web:components/Inspector.tsx:a0fad4f8",
    "text": "Inspector de ADN",
-   "at": "apps/web/src/components/Inspector.tsx:322",
+   "at": "apps/web/src/components/Inspector.tsx:321",
    "package": "web",
    "surface": "Inspector",
    "kind": "aria-label",
@@ -15937,7 +15937,7 @@
   {
    "key": "web:components/Inspector.tsx:8e08a9ed",
    "text": "ADN",
-   "at": "apps/web/src/components/Inspector.tsx:325",
+   "at": "apps/web/src/components/Inspector.tsx:324",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15952,7 +15952,7 @@
   {
    "key": "web:components/Inspector.tsx:843437b3",
    "text": "{length} masters",
-   "at": "apps/web/src/components/Inspector.tsx:326",
+   "at": "apps/web/src/components/Inspector.tsx:325",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15967,7 +15967,7 @@
   {
    "key": "web:components/Inspector.tsx:0421e0fe",
    "text": "Master a editar",
-   "at": "apps/web/src/components/Inspector.tsx:328",
+   "at": "apps/web/src/components/Inspector.tsx:327",
    "package": "web",
    "surface": "Inspector",
    "kind": "aria-label",
@@ -15982,7 +15982,7 @@
   {
    "key": "web:components/Inspector.tsx:795fc5f8",
    "text": "Aplicar el mismo delta a todos los masters",
-   "at": "apps/web/src/components/Inspector.tsx:332",
+   "at": "apps/web/src/components/Inspector.tsx:331",
    "package": "web",
    "surface": "Inspector",
    "kind": "tooltip",
@@ -15997,7 +15997,7 @@
   {
    "key": "web:components/Inspector.tsx:a4114a83",
    "text": "Todos",
-   "at": "apps/web/src/components/Inspector.tsx:332",
+   "at": "apps/web/src/components/Inspector.tsx:331",
    "package": "web",
    "surface": "Inspector",
    "kind": "button",
@@ -16012,7 +16012,7 @@
   {
    "key": "web:components/Inspector.tsx:810a5a58",
    "text": "Restablecer vuelve al valor guardado. La franja rayada es zona experimental.",
-   "at": "apps/web/src/components/Inspector.tsx:343",
+   "at": "apps/web/src/components/Inspector.tsx:342",
    "package": "web",
    "surface": "Inspector",
    "kind": "hint",

@@ -1,4 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type TextareaHTMLAttributes } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type FormEvent, type InputHTMLAttributes, type KeyboardEvent, type TextareaHTMLAttributes } from 'react'
+import { flushSync } from 'react-dom'
 import { showNote } from '../lib/show-note'
 
 type Box = HTMLInputElement | HTMLTextAreaElement
@@ -29,9 +30,14 @@ type Rules<T> = {
   live?: boolean
   /** leaving the field settles something */
   settles?: boolean
+  /** what it shows does not tell whose it is, as with a number: every visit gets a box of its own, and the browser undoes no more than the visit */
+  anew?: boolean
 }
 /** `from`: the value before the typing. `send`: where the typing began, and where a value given on leaving goes. `at`: what it was for. `sent`: the document has what is typed. `moved`: it had some of it. `away`: the person is in another window. */
 type Draft<T> = { text: string; from: T; send: (value: T) => void; at: string; sent?: boolean; moved?: boolean; composing?: boolean; away?: boolean }
+
+/** Which box of the field is on the page, and, once it is typed in, what was left there and for what. `leaving`: it is being left. `owed`: a new box, when somebody comes to write in it. */
+type Mark = { nth: number; left: { at: string; text: string; leaving?: boolean; owed?: boolean } | null }
 
 /** A key that belongs to an accent or a syllable being composed; 229 is how Safari marks the last one. */
 export const composes = (e: KeyboardEvent) => e.nativeEvent.isComposing || e.keyCode === 229
@@ -43,10 +49,12 @@ const same = <T,>(a: T, b: T) => (typeof a === 'number' ? Math.abs(a - (b as num
  * and the document only gets values it can hold, always whole. A change from outside goes to the document, and shows when the field is left.
  * Where the document gets the value on leaving, the value is for what it was typed for, though the field shows another by then (a letter is chosen as it is pressed,
  * before the field hears it was left). Once what the field is for (`of`) is another, what was half typed is dropped there and then: neither it nor Escape touches what came. And a value that is both the value before the typing and the value now changes nothing, so it is not sent: it would be a step, and wipe what could be redone */
-const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = !live || !!gesture.done }: Rules<T>) => {
-  const [draft, setDraft] = useState<Draft<T> | null>(null)
+const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = !live || !!gesture.done, anew = false }: Rules<T>) => {
+  // a draft for another subject is not drawn, so that the box of the new one shows its value from the start; the effect below lets it go
+  const at = JSON.stringify(of)
+  const [kept, setDraft] = useState<Draft<T> | null>(null), draft = kept?.at === at ? kept : null
   // the blur that a key causes comes before the next render
-  const held = useRef(draft), now = useRef(gesture), inside = useRef(false)
+  const held = useRef(kept), now = useRef(gesture), inside = useRef(false)
   const put = (d: Draft<T> | null) => ((held.current = d), setDraft(d))
   useEffect(() => {
     now.current = gesture
@@ -56,8 +64,40 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
   // taken off the page mid-word: no blur is heard, and a gesture left open would never be saved
   useEffect(() => () => { if (held.current) now.current.done?.() }, [])
   // another target under the field, by the address, the browser's Back or an agent, with no blur heard first. Before the effect above takes the new gesture: the step in hand is the old one's
-  const at = JSON.stringify(of)
   useLayoutEffect(() => { if (held.current && held.current.at !== at) (put(null), now.current.done?.()) }, [at])
+
+  // The browser's undo and redo are right only in a box that shows what the keyboard left there, for the same subject. So a box typed in is replaced as soon as anything else writes
+  // in it or its subject changes, and the new one has the keyboard if the old one had it. A box left with something else to show waits while its subject is the same, whatever is
+  // written in it: the next Tab starts from it. It is replaced when somebody comes to write in it, with the keyboard or with something dragged over it. A number's box always waits
+  // so: the same number may be another letter's or another point's by then, which no text tells. State, not a ref: what React draws and throws away must take no mark with it
+  const text = draft?.text ?? shown
+  const [mark, setMark] = useState<Mark>({ nth: 0, left: null }), { nth, left } = mark
+  const stale = !!left && (left.at !== at || left.text !== text)
+  if (left?.leaving || (left?.owed && left.at === at && stale)) setMark({ nth, left: { at, text, owed: stale || anew } })
+  else if (stale) setMark({ nth: nth + 1, left: null })
+  // the mark as this drawing has it, never a function of the latest state: React may hand such a function the state of a drawing it threw away
+  const typedIn = (text: string) => (left?.at === at && left.text === text) || setMark({ nth, left: { at, text } })
+  // the box that is owed, before anything of the person's can fall on the old one
+  const give = () => { if (left?.owed) setMark({ nth: nth + 1, left: null }) }
+  const box = useRef<Box | null>(null), had = useRef(false), gone = useRef(false)
+  // the whole field is taken off the page: React runs this before it lets go of the element
+  useLayoutEffect(() => ((gone.current = false), () => void (gone.current = true)), [])
+  const attach = useCallback((el: Box | null) => {
+    box.current = el
+    // read as the element is let go, while it is still on the page
+    if (!el) return
+    // a replaced element says that it lost the keyboard, which goes on to the next one: nobody left the field
+    const mute = (e: Event) => { if (box.current !== el && !gone.current) e.stopPropagation() }
+    el.addEventListener('focusout', mute)
+    return () => { had.current = el.ownerDocument?.activeElement === el; box.current = null }
+  }, [])
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!had.current || !el) return
+    // the caret at the end of a text; then the keyboard, at which a number box selects its number
+    el.setSelectionRange(el.value.length, el.value.length)
+    el.focus({ preventScroll: true })
+  }, [nth])
 
   const settle = (text: string) => {
     const d = held.current, from = d ? d.from : value, send = d ? d.send : gesture.send, v = live ? read(text).value : undefined
@@ -77,13 +117,21 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
   }
   return {
     draft,
+    /** the element of the field: a new one for each `nth`, to be given `attach` */
+    nth,
+    attach,
+    box,
     drop: () => put(null),
     note: draft && !draft.composing ? read(draft.text).note : undefined,
     on: {
-      value: draft?.text ?? shown,
+      value: text,
       // nothing typed: undo is the lab's here, as anywhere else
       'data-idle': draft ? undefined : '',
-      onFocus: () => void (inside.current = true),
+      onFocus: () => { inside.current = true; give() },
+      // drawn at once: the drop can be the next thing heard
+      onDragEnter: () => flushSync(give),
+      // every edit that the browser keeps is heard here; `onChange` is silent when the text ends as it was
+      onInput: (e: FormEvent<Box>) => void typedIn(e.currentTarget.value),
       onChange: (e: ChangeEvent<Box>) => {
         const text = e.target.value, box = e.currentTarget, native = e.nativeEvent as InputEvent
         // the browser's undo, past what was typed in another field: what was left here is a step of the lab's, not letters
@@ -96,7 +144,7 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
       },
       // opens the gesture as it is, so nothing from outside lands under the composition
       onCompositionStart: () => { if (live && gesture.hold) gesture.send(value) },
-      onCompositionEnd: (e: CompositionEvent<Box>) => settle(e.currentTarget.value),
+      onCompositionEnd: (e: CompositionEvent<Box>) => (typedIn(e.currentTarget.value), settle(e.currentTarget.value)),
       onBlur: (e: FocusEvent<Box>) => {
         const d = held.current, box = e.currentTarget
         inside.current = false
@@ -104,6 +152,7 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
         const away = box.ownerDocument?.activeElement === box
         const sent = d ? leave(d, away) : false
         put(away && d ? { ...d, sent, away } : null)
+        if (left && !away) setMark({ nth, left: { ...left, leaving: true } })
         gesture.done?.()
       },
       onKeyDown: (e: KeyboardEvent<Box>) => {
@@ -126,7 +175,7 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
   }
 }
 
-type Own = 'value' | 'onChange' | 'onFocus' | 'onBlur' | 'onKeyDown' | 'defaultValue'
+type Own = 'type' | 'value' | 'onChange' | 'onInput' | 'onFocus' | 'onBlur' | 'onKeyDown' | 'onDragEnter' | 'defaultValue'
 type TextRules = { of: Of; value: string; read?: Rules<string>['read']; gesture: Gesture<string>; live?: boolean }
 const asTyped = (typed: string): Reading<string> => ({ value: typed })
 
@@ -134,12 +183,12 @@ const asTyped = (typed: string): Reading<string> => ({ value: typed })
  * The wrapper stands where the field would, so what a caller says of the place the field takes (`style`) is the wrapper's, and the input fills it: a width left on the input
  * holds it wider than a row with no room can give, over what comes next. A style of the text itself would need a way of its own to the input. */
 export const DraftField = ({ of, value, read = asTyped, gesture, live, style, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, Own> & TextRules) => {
-  const { on, note } = useField({ of, value, shown: value, read, gesture, live }), noteId = useId(), said = useRef<HTMLSpanElement>(null), box = useRef<HTMLInputElement>(null), says = !!note
+  const { on, note, nth, attach, box } = useField({ of, value, shown: value, read, gesture, live }), noteId = useId(), said = useRef<HTMLSpanElement>(null), says = !!note
   // a note goes under its field, past the edge of what scrolls when the field is at it: a note nobody sees says nothing. Once as it appears, so whoever scrolls away from it is let
   useLayoutEffect(() => { if (says && said.current && box.current) showNote(said.current, box.current) }, [says])
   return (
     <span className="draft" style={style}>
-      <input {...rest} {...on} ref={box} aria-invalid={note ? true : undefined} aria-describedby={note ? noteId : undefined} />
+      <input key={nth} {...rest} {...on} ref={attach} aria-invalid={note ? true : undefined} aria-describedby={note ? noteId : undefined} />
       <span ref={said} id={noteId} role="status" className="draft-note">{note}</span>
     </span>
   )
@@ -147,8 +196,8 @@ export const DraftField = ({ of, value, read = asTyped, gesture, live, style, ..
 
 /** The same for several lines. */
 export const DraftArea = ({ of, value, read = asTyped, gesture, live, ...rest }: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, Own> & TextRules) => {
-  const { on } = useField({ of, value, shown: value, read, gesture, live })
-  return <textarea {...rest} {...on} />
+  const { on, nth, attach } = useField({ of, value, shown: value, read, gesture, live })
+  return <textarea key={nth} {...rest} {...on} ref={attach} />
 }
 
 const nearest = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
@@ -177,16 +226,16 @@ type NumberProps = Omit<InputHTMLAttributes<HTMLInputElement>, Own | 'min' | 'ma
   onDone?: () => void
 }
 export const NumberField = ({ of, value, shown = String(value), min, max, live = false, onSet, step = 1, onStep, onHold, onDone, className, ...rest }: NumberProps) => {
-  const { draft, drop, on } = useField({ of, value, shown, live, settles: true, read: (typed) => readNumber(typed, min, max), gesture: { send: onSet, hold: onHold, done: onDone } })
-  const box = useRef<HTMLInputElement>(null)
+  const { draft, drop, on, nth, attach, box } = useField({ of, value, shown, live, settles: true, anew: true, read: (typed) => readNumber(typed, min, max), gesture: { send: onSet, hold: onHold, done: onDone } })
   // visited, and changed from outside, by an arrow or by what was half typed being dropped: the next figure starts a number, as on arriving. The drop leaves `shown` as it
   // came in the render before, which still had the draft: that there is none counts too
   useLayoutEffect(() => { if (!draft && box.current && box.current.ownerDocument?.activeElement === box.current) box.current.select() }, [shown, !draft])
   return (
     <input
+      key={nth}
       {...rest}
       {...on}
-      ref={box}
+      ref={attach}
       className={className ?? 'field num'}
       inputMode="decimal"
       // back from another window, what was half typed goes on
