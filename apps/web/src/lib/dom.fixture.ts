@@ -39,6 +39,10 @@ export class Fake {
   scrollTop = 0
   get parentElement(): Fake | null { return this.parentNode?.nodeType === 1 ? this.parentNode : null }
   showModal() {}
+  /** What is selected in it: all of it, or from one place to another. */
+  selected: 'all' | readonly [number, number] | null = null
+  select() { this.selected = 'all' }
+  setSelectionRange(from: number, to: number) { this.selected = [from, to] }
   scrollIntoView() {}
   querySelector() { return null }
 }
@@ -50,20 +54,23 @@ const props = (node: Fake) => (node as unknown as Record<string, Props>)[Object.
 /** A field as a person has it: `shown` is what a controlled input shows, whatever was typed. */
 export const fieldOf = (find: () => Fake) => {
   const get = (name: string) => props(find())[name]
-  const send = (name: string, e: object = {}) => {
+  const send = (names: string | string[], e: object = {}) => {
     const target = { value: get('value'), tagName: find().tagName, form: get('form') ?? null, select() {}, blur: () => (get('onBlur') as ((e: object) => void) | undefined)?.({ target, currentTarget: target }) }
-    return act(async () => void (get(name) as ((e: object) => void) | undefined)?.({ target, currentTarget: target, nativeEvent: {}, preventDefault() {}, stopPropagation() {}, ...e }))
+    return act(async () => [names].flat().forEach((name) => (get(name) as ((e: object) => void) | undefined)?.({ target, currentTarget: target, nativeEvent: {}, preventDefault() {}, stopPropagation() {}, ...e })))
   }
   const put = (value: string, isComposing = false) => {
     // an input never takes more than its maxLength, which counts UTF-16 units
     const target = { value: isComposing ? value : value.slice(0, (get('maxLength') as number | undefined) ?? Infinity) }
-    return send('onChange', { target, currentTarget: target, nativeEvent: { isComposing } })
+    // as a browser does: the one event of the box is heard as input and as change
+    return send(['onInput', 'onChange'], { target, currentTarget: target, nativeEvent: { isComposing } })
   }
   const field = {
     get shown() { return get('value') as string },
     prop: get,
     focus: (more: object = {}) => { const target = { select() {}, ...more }; return send('onFocus', { target, currentTarget: target }) },
     blur: () => send('onBlur'),
+    /** An input event and no change: the same text typed or pasted over itself. */
+    input: () => send('onInput'),
     click: () => send('onClick'),
     /** The window loses the keyboard: a blur is heard, and the field is still the active one. */
     away: () => { const box = { value: get('value'), ownerDocument: { activeElement: null as unknown } }; box.ownerDocument.activeElement = box; return send('onBlur', { target: box, currentTarget: box }) },
@@ -102,6 +109,17 @@ export const toWindow = (type: string, e: object) =>
     let over = false
     for (const on of heard[type] ?? []) if (!over) on({ preventDefault() {}, stopImmediatePropagation: () => void (over = true), ...e })
   })
+
+/** `run` where `focus()` gives the keyboard, as a browser's: the element is the active one and hears of it. `given`: who was given it, and what each showed by then. */
+export const withKeyboard = async (run: (given: { to: Fake; showed: unknown }[]) => Promise<void>) => {
+  const { focus } = Fake.prototype, given: { to: Fake; showed: unknown }[] = []
+  Fake.prototype.focus = function (this: Fake & { value?: unknown }) {
+    given.push({ to: this, showed: this.value })
+    Object.assign(this.ownerDocument, { activeElement: this })
+    ;(props(this)?.onFocus as ((e: object) => void) | undefined)?.({ target: this, currentTarget: this })
+  }
+  try { await run(given) } finally { Fake.prototype.focus = focus }
+}
 
 /** `run` with this element as the one that has the keyboard. */
 export const withActive = async (run: (is: (active: object) => void) => Promise<void>) => {

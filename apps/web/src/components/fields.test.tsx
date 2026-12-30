@@ -1,12 +1,12 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, mock, spyOn, test } from 'bun:test'
 import { newProject } from '@lab/engine'
-import { act, createElement, useState, type ReactElement } from 'react'
+import { act, createElement, startTransition, Suspense, useState, type ReactElement } from 'react'
 import { newComposition } from '@lab/lettering'
 import { closeCriadero } from '../lib/criadero'
 import { useLettering } from '../lib/lettering'
 import { useStore } from '../lib/store'
-import { type Fake, fieldOf, onScreen, toWindow, withActive } from '../lib/dom.fixture'
+import { Fake, fieldOf, onScreen, toWindow, withActive, withKeyboard } from '../lib/dom.fixture'
 import { select, setGrade, useDraw } from '../lib/drawing'
 import { ContextBar } from '../modes/glyph/Tools'
 import { Tester } from '../modes/Tester'
@@ -18,7 +18,7 @@ import { Inspector } from './Inspector'
 import { LetteringInspector } from './LetteringInspector'
 import { SkinSection } from './SkinSection'
 import { DrawnMargins, SelectionFields } from './LetterFields'
-import { NumberField } from './DraftField'
+import { DraftArea, NumberField } from './DraftField'
 import { ParamRow } from './ParamRow'
 import { TopBar } from './TopBar'
 import { useGlobalKeys } from '../App'
@@ -580,13 +580,17 @@ test('a number dropped under the keyboard leaves its box as on arriving: the nex
   }
   return onScreen(createElement(Row), async (screen) => {
     const field = named(screen, 'n valor'), node = screen.all('INPUT')[0]!, select = mock(() => {}), taken = () => select.mock.calls.splice(0).length
-    Object.assign(node, { select })
-    Object.assign(node.ownerDocument, { activeElement: node })
-    await field.focus({ select })
-    await field.put('0.')
-    taken()
-    await act(async () => set('espinas'))
-    expect([field.shown, taken()]).toEqual(['0.50', 1])
+    // the box that will be on the page is not there yet: what is asked of any element is heard
+    const selects = spyOn(Fake.prototype, 'select').mockImplementation(select)
+    const focuses = spyOn(Fake.prototype, 'focus').mockImplementation(function (this: Fake) { Object.assign(this.ownerDocument, { activeElement: this }) })
+    try {
+      Object.assign(node.ownerDocument, { activeElement: node })
+      await field.focus({ select })
+      await field.put('0.')
+      taken()
+      await act(async () => set('espinas'))
+      expect([field.shown, taken()]).toEqual(['0.50', 1])
+    } finally { (selects.mockRestore(), focuses.mockRestore()) }
   })
 })
 
@@ -921,16 +925,16 @@ test('starting a second axis does not send the first back to the start of its la
   } finally { clock.mockRestore() }
 })
 
-test('the note keeps its box, and the keyboard in it, when the glyph changes by the address: the half note is dropped, and what is typed next is for the note on view, and one undo takes it back', () => {
+test('the note of the glyph come to has the keyboard, when the glyph changes by the address: the half note is dropped, what is typed next is for the note on view, and one undo takes it back', () => {
   useStore.setState({ mode: 'glyph', past: [], future: [], project: { ...S().project, glyphEdits: { o: { note: 'Redonda' } } } })
   const Keys = () => (useGlobalKeys(), createElement(Inspector))
-  return withActive((is) => onScreen(createElement(Keys), async (screen) => {
-    const note = byName('Nota del glifo', 'TEXTAREA'), node = note(screen), field = fieldOf(() => note(screen)!)
-    await field.focus()
+  return withKeyboard((given) => withActive((is) => onScreen(createElement(Keys), async (screen) => {
+    const note = byName('Nota del glifo', 'TEXTAREA'), node = note(screen)!, field = fieldOf(() => note(screen)!)
+    await act(async () => node.focus())
     await field.put('Hom')
     await act(async () => useStore.setState({ glyph: 'o' }))
-    // another box would leave the keyboard on the page, where letters pick tools
-    expect([note(screen) === node, field.shown]).toEqual([true, 'Redonda'])
+    // another box, so that nothing typed for `n` can come back in it; with the keyboard, or the next letters would pick tools
+    expect([note(screen) === node, given.at(-1)!.to === note(screen), field.shown]).toEqual([false, true, 'Redonda'])
     await field.type('!')
     await field.blur()
     const notes = () => [S().project.glyphEdits.n?.note, S().project.glyphEdits.o?.note]
@@ -938,5 +942,141 @@ test('the note keeps its box, and the keyboard in it, when the glyph changes by 
     is({ tagName: 'BODY' })
     await toWindow('keydown', { key: 'z', ctrlKey: true })
     expect([notes(), field.shown, S().past.length]).toEqual([[undefined, 'Redonda'], 'Redonda', 0])
+  })))
+})
+
+// ---- a box and its subject ------------------------------------------------------------------
+// What was typed in a box never outlives its subject. The fault itself, the browser's redo writing old text, needs a browser's history and is not seen here
+
+/** One box on the page, a text or a number, whose subject the test changes. A number is the same under both when `same`. */
+const oneBox = (kind: 'text' | 'number', same = false) => {
+  let go = (_: string) => {}
+  const Row = () => {
+    const [of, set] = useState('a')
+    go = set
+    return kind === 'text'
+      ? createElement(DraftArea, { of: [of], value: `of ${of}`, live: false, gesture: { send() {} } })
+      : createElement(NumberField, { of: [of], value: of === 'a' || same ? 1 : 2, onSet() {} })
+  }
+  const find = (screen: Fake) => screen.all(kind === 'text' ? 'TEXTAREA' : 'INPUT')[0]!
+  return { element: createElement(Row), find, to: (of: string) => act(async () => go(of)) }
+}
+
+for (const kind of ['text', 'number'] as const) for (const typed of [false, true]) for (const keyboard of [false, true])
+  test(`a ${kind} ${typed ? 'typed in' : 'nobody typed in'}, ${keyboard ? 'with' : 'without'} the keyboard, when its subject changes: ${typed ? (keyboard ? 'a new box, which has it' : 'a new box, which does not take it') : 'the same box'}`, () => {
+    const { element, find, to } = oneBox(kind)
+    return withKeyboard((given) => onScreen(element, async (screen) => {
+      const first = find(screen), field = fieldOf(() => find(screen))
+      if (keyboard) await act(async () => first.focus())
+      if (typed) await field.put('7')
+      given.length = 0
+      await to('b')
+      const now = find(screen), shown = kind === 'text' ? 'of b' : '2'
+      expect([now === first, field.shown]).toEqual([!typed, shown])
+      // given once, to the box on the page, which by then shows the new subject's value and never the old text
+      expect(given.map((g) => [g.to === now, g.showed])).toEqual(typed && keyboard ? [[true, shown]] : [])
+      // the caret at the end of a text; a number selected
+      if (typed && keyboard) expect(now.selected).toEqual(kind === 'text' ? [4, 4] : 'all')
+    }))
+  })
+
+test('a number stepped after typing, then given a subject with the same number, is selected in its new box', () => {
+  const { element, find, to } = oneBox('number', true)
+  return withKeyboard(() => onScreen(element, async (screen) => {
+    const first = find(screen), field = fieldOf(() => find(screen))
+    await act(async () => first.focus())
+    await field.put('7')
+    await field.key('ArrowUp')
+    await to('b')
+    expect([find(screen) === first, find(screen).selected]).toEqual([false, 'all'])
   }))
 })
+
+test('the same text typed over itself is typing too: an input event with no change is enough', () => {
+  const { element, find, to } = oneBox('text')
+  return onScreen(element, async (screen) => {
+    const first = find(screen)
+    await fieldOf(() => find(screen)).input()
+    await to('b')
+    expect(find(screen) === first).toBe(false)
+  })
+})
+
+test('a box typed in and then left is replaced at the next subject, and does not take the keyboard back', () => {
+  const { element, find, to } = oneBox('text')
+  return withKeyboard((given) => onScreen(element, async (screen) => {
+    const first = find(screen), field = fieldOf(() => find(screen))
+    await act(async () => first.focus())
+    await field.put('Hom')
+    await field.blur()
+    Object.assign(first.ownerDocument, { activeElement: null })
+    given.length = 0
+    await to('b')
+    expect([find(screen) === first, given.length]).toEqual([false, 0])
+  }))
+})
+
+test('a drawing that React throws away takes no mark with it: the box typed in stays for its subject, and is replaced for the next', () => {
+  let go = (_: string) => {}, waits = true
+  const never = new Promise<never>(() => {})
+  const Waits = ({ of }: { of: string }) => { if (waits && of === 'b') throw never; return null }
+  const Row = () => {
+    const [of, set] = useState('a')
+    go = set
+    return createElement(Suspense, { fallback: null }, createElement(DraftArea, { of: [of], value: of, live: false, gesture: { send() {} } }), createElement(Waits, { of }))
+  }
+  return onScreen(createElement(Row), async (screen) => {
+    const find = () => screen.all('TEXTAREA')[0]!, first = find()
+    await fieldOf(find).put('Hom')
+    // drawn for the next subject and never put on the page
+    await act(async () => startTransition(() => go('b')))
+    await act(async () => go('a'))
+    expect(find() === first).toBe(true)
+    waits = false
+    await act(async () => go('b'))
+    expect(find() === first).toBe(false)
+  })
+})
+
+for (const typed of [false, true])
+  test(`a play of the weight replaces ${typed ? 'the one box that was typed in, once' : 'no box that nobody typed in'}`, () =>
+    onDrawing('contorno', 'regular', (screen) => inFrames(async (frame) => {
+      const boxes = () => screen.all('LABEL').flatMap((l) => l.all('INPUT'))
+      if (typed) {
+        const field = box(screen, 'Avance')
+        await field.focus()
+        await field.put('700')
+        await field.blur()
+      }
+      const seen = new Set(boxes()), shown = seen.size, weights = new Set<number>()
+      await animate(screen).click()
+      for (let i = 1; i <= 60; i++) {
+        await frame((i * 1000) / 60)
+        weights.add(S().location.wght!)
+        for (const n of boxes()) seen.add(n)
+      }
+      await animate(screen).click()
+      expect([shown, weights.size > 30, seen.size - shown]).toEqual([5, true, typed ? 1 : 0])
+    })))
+
+const FIELDS = {
+  note: { find: byName('Nota del glifo', 'TEXTAREA'), typed: 'Hom' },
+  '«Diseñador»': { find: byId('meta-designer'), typed: 'Ana' },
+  '«Margen izquierdo Δ»': { find: byName('Margen izquierdo Δ valor'), typed: '12' },
+}
+for (const [called, subject, shown] of [['note', 'glyph', 'Redonda'], ['note', 'typeface', 'Otra'], ['«Diseñador»', 'typeface', 'Luis'], ['«Margen izquierdo Δ»', 'glyph', '30']] as const)
+  test(`${called}, half typed when the ${subject} changes: a new box with the keyboard, showing the new ${subject}’s, and nothing written`, () => {
+    useStore.setState({ mode: 'glyph', project: { ...S().project, glyphEdits: { o: { note: 'Redonda', lsb: 30 } } } })
+    return withKeyboard((given) => onScreen(inspector, async (screen) => {
+      for (const g of screen.all('BUTTON').filter((n) => n.attributes['aria-expanded'] === 'false')) await fieldOf(() => g).click()
+      const { find, typed } = FIELDS[called], first = find(screen)!, field = fieldOf(() => find(screen)!)
+      await act(async () => first.focus())
+      await field.put(typed)
+      given.length = 0
+      await act(async () => useStore.setState(subject === 'glyph' ? { glyph: 'o' } : { project: { ...S().project, id: 'demo', meta: { ...S().project.meta, designer: 'Luis' }, glyphEdits: { n: { note: 'Otra' } } } }))
+      const there = S().project
+      expect([find(screen) === first, given.map((g) => g.to === find(screen)), field.shown]).toEqual([false, [true], shown])
+      await field.blur()
+      expect(S().project === there).toBe(true)
+    }))
+  })
