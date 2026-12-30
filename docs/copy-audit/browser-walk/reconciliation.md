@@ -81,7 +81,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3434 rows: 2805 seen, 629 not seen, 0 of them without a reason.
+3433 rows: 2804 seen, 629 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -100,7 +100,7 @@ Data rules:
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
 | web | 1926 | 1791 | 135 | 0 |
-| engine | 716 | 523 | 193 | 0 |
+| engine | 715 | 522 | 193 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
 | server | 349 | 150 | 199 | 0 |
 | pipeline | 29 | 21 | 8 | 0 |
@@ -138,8 +138,8 @@ Data rules:
 | Spacing proposal | 48 | 41 | 7 | 0 |
 | Release build and specimen page | 47 | 28 | 19 | 0 |
 | Piece-to-typeface report | 46 | 35 | 11 | 0 |
-| Project validation | 46 | 5 | 41 | 0 |
 | Lettering knobs | 45 | 41 | 4 | 0 |
+| Project validation | 45 | 4 | 41 | 0 |
 | Complete alphabet dialog | 44 | 40 | 4 | 0 |
 | Proposal card | 43 | 37 | 6 | 0 |
 | Breeding room proposal, organic lettering | 37 | 28 | 9 | 0 |
@@ -353,12 +353,12 @@ Data rules:
 | {who} has no place on the axis {tag}, and it names {stray}, which is no axis of this typeface | packages/engine/src/problems.ts:113 |
 | {who} has no place on the axis {tag}, and at the default it would stand where master "{id}" does | packages/engine/src/problems.ts:114 |
 | {who} has no place on the axis {tag} | packages/engine/src/problems.ts:115 |
-| instance "{name}" | packages/engine/src/problems.ts:119 |
-| the drawings add up to more than {chars} characters of path data | packages/engine/src/problems.ts:135 |
-| glyph "{name}": {why} | packages/engine/src/problems.ts:136 |
-| own glyph "{name}": use a name like a.ss01, f_i or a.sc | packages/engine/src/problems.ts:141 |
-| own glyph "{name}" is already in this typeface: draw that one, or give yours another name | packages/engine/src/problems.ts:142 |
-| own glyph "{name}": "{String}" already belongs to "{taken}" | packages/engine/src/problems.ts:144 |
+| instance "{name}" | packages/engine/src/problems.ts:120 |
+| the drawings add up to more than {chars} characters of path data | packages/engine/src/problems.ts:136 |
+| glyph "{name}": {why} | packages/engine/src/problems.ts:137 |
+| own glyph "{name}": use a name like a.ss01, f_i or a.sc | packages/engine/src/problems.ts:142 |
+| own glyph "{name}" is already in this typeface: draw that one, or give yours another name | packages/engine/src/problems.ts:143 |
+| own glyph "{name}": "{String}" already belongs to "{taken}" | packages/engine/src/problems.ts:145 |
 | Unknown glyph library "{library}" | packages/engine/src/project.ts:113 |
 | {key}: a knob needs a number with a range | packages/lettering/src/knobs.ts:18 |
 | colour must be #rrggbb | packages/lettering/src/schema.ts:14 |

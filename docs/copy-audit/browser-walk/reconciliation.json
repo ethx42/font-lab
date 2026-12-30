@@ -38,8 +38,8 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3434,
-  "seen": 2805,
+  "rows": 3433,
+  "seen": 2804,
   "unseenBy": {
    "agent-only-path": 171,
    "needs-data": 125,
@@ -6941,7 +6941,7 @@
   {
    "key": "engine:problems.ts:b9912211",
    "text": "instance \"{name}\"",
-   "at": "packages/engine/src/problems.ts:119",
+   "at": "packages/engine/src/problems.ts:120",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -6950,7 +6950,7 @@
   {
    "key": "engine:problems.ts:e373eab3",
    "text": "the drawings add up to more than {chars} characters of path data",
-   "at": "packages/engine/src/problems.ts:135",
+   "at": "packages/engine/src/problems.ts:136",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -6959,7 +6959,7 @@
   {
    "key": "engine:problems.ts:e5b2c3b0",
    "text": "glyph \"{name}\": {why}",
-   "at": "packages/engine/src/problems.ts:136",
+   "at": "packages/engine/src/problems.ts:137",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -6968,7 +6968,7 @@
   {
    "key": "engine:problems.ts:6b7e7e4c",
    "text": "own glyph \"{name}\": use a name like a.ss01, f_i or a.sc",
-   "at": "packages/engine/src/problems.ts:141",
+   "at": "packages/engine/src/problems.ts:142",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -6977,7 +6977,7 @@
   {
    "key": "engine:problems.ts:cfdd20d9",
    "text": "own glyph \"{name}\" is already in this typeface: draw that one, or give yours another name",
-   "at": "packages/engine/src/problems.ts:142",
+   "at": "packages/engine/src/problems.ts:143",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -6986,7 +6986,7 @@
   {
    "key": "engine:problems.ts:0d0a6b69",
    "text": "own glyph \"{name}\": \"{String}\" already belongs to \"{taken}\"",
-   "at": "packages/engine/src/problems.ts:144",
+   "at": "packages/engine/src/problems.ts:145",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -39658,17 +39658,6 @@
    "key": "engine:problems.ts:fbd4f3e1",
    "text": "master \"{id}\"",
    "at": "packages/engine/src/problems.ts:118",
-   "package": "engine",
-   "surface": "Project validation",
-   "kind": "error",
-   "seen": [
-    "mcp:error"
-   ]
-  },
-  {
-   "key": "engine:problems.ts:fbd4f3e1~1",
-   "text": "master \"{id}\"",
-   "at": "packages/engine/src/problems.ts:129",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",

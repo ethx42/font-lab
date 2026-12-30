@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 43160,
-    "text": 3814,
-    "rows": 3772,
+    "literals": 43159,
+    "text": 3813,
+    "rows": 3771,
     "skipped": {
       "comparison-operand": 1850,
       "css-class": 965,
@@ -41,9 +41,9 @@
     }
   },
   "inventory": {
-    "rows": 3772,
+    "rows": 3771,
     "byPackage": {
-      "engine": 716,
+      "engine": 715,
       "lettering": 411,
       "mcp": 59,
       "pipeline": 29,
@@ -60,7 +60,7 @@
       "description": 170,
       "document-title": 1,
       "empty-state": 5,
-      "error": 430,
+      "error": 429,
       "export": 54,
       "generated-project-data": 189,
       "heading": 32,
@@ -81,11 +81,11 @@
     },
     "byAudience": {
       "agent": 338,
-      "both": 1405,
+      "both": 1404,
       "person": 2029
     },
     "byLanguage": {
-      "en": 855,
+      "en": 854,
       "es": 2608,
       "mixed": 8,
       "neutral": 301
@@ -94,7 +94,7 @@
     "logicReads": 251,
     "plural": 94,
     "fragment": 530,
-    "withVariables": 1086
+    "withVariables": 1085
   },
   "packages": {
     "web": {
@@ -2761,9 +2761,9 @@
       }
     },
     "engine": {
-      "literals": 9407,
-      "text": 716,
-      "rows": 716,
+      "literals": 9406,
+      "text": 715,
+      "rows": 715,
       "skipped": {
         "comparison-operand": 567,
         "css-value": 1,
@@ -3517,9 +3517,9 @@
           }
         },
         "packages/engine/src/problems.ts": {
-          "literals": 70,
-          "text": 43,
-          "rows": 43,
+          "literals": 69,
+          "text": 42,
+          "rows": 42,
           "skipped": {
             "comparison-operand": 5,
             "identifier": 12,
