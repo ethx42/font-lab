@@ -4,7 +4,7 @@ import { App } from '../App'
 import { Fake, onScreen } from '../lib/dom.fixture'
 import { useStore } from '../lib/store'
 import { wayBack } from '../lib/way-back'
-import { Toasts } from './Chrome'
+import { StatusBar, Toasts } from './Chrome'
 
 const S = useStore.getState
 beforeEach(() => void useStore.setState({ toasts: [] }))
@@ -385,6 +385,52 @@ test('the row lasts from the connection to an empty lab, is read aloud, and ther
     useStore.setState({ booted, server, projects })
     for (const [name, was] of Object.entries(had)) was === undefined ? Reflect.deleteProperty(page, name) : (page[name] = was)
   }
+})
+
+test('a button takes no press before the half second is over', () =>
+  messages(async (screen) => {
+    await say('Una.', offer)
+    await pass(450)
+    await press(screen, 'Cerrar')
+    expect(shown(screen)).toEqual(['Una.'])
+    await pass(60)
+    await press(screen, 'Cerrar')
+    expect(shown(screen)).toEqual([])
+  }))
+
+test('a message said again is on show for its whole time from the last saying, and then goes', () =>
+  messages(async (screen) => {
+    await say('No cabe.', error)
+    await pass(10_000)
+    await say('No cabe.', error)
+    await pass(19_900)
+    expect(shown(screen)).toEqual(['No cabe.'])
+    await pass(200)
+    expect(shown(screen)).toEqual([])
+  }))
+
+test('the number says what it counts, to the pointer and to a screen reader', () =>
+  messages(async (screen) => {
+    for (const text of ['Uno.', 'Dos.', 'Tres.']) await say(text, error)
+    const [number] = byClass(screen, 'unread')[0]!.all('B')
+    expect([number!.attributes.role, number!.attributes.title, number!.attributes['aria-label']]).toEqual(['img', 'Errores sin leer: 2', 'Errores sin leer: 2'])
+  }))
+
+test('a save error that the bar cuts can still be read whole, on the save state', async () => {
+  const was = S(), why = 'El disco está lleno y no se pudo escribir nada en la carpeta del proyecto.'
+  try {
+    useStore.setState({ saveError: why, server: 'online', readOnly: false, mode: 'glyph' })
+    await onScreen(createElement(StatusBar), async (screen) => {
+      const [save] = byClass(screen, 'save')
+      expect([save!.textContent, save!.attributes.title]).toEqual([`Error al guardar: ${why}`, why])
+    })
+  } finally { useStore.setState(was, true) }
+})
+
+test('a message that says where work went, and has no button to get it, is kept until it has been read', async () => {
+  const code = await Bun.file(new URL('../lib/persistence.ts', import.meta.url)).text()
+  const where = code.split('\n').filter((line) => /\.toast\(\{ text: .*(instantáneas|papelera)/.test(line) && !line.includes('action:'))
+  expect([where.length, where.filter((line) => !line.includes('keep: true'))]).toEqual([3, []])
 })
 
 test('the stylesheet: the foot lies over nothing, the room for the number is kept, no text is cut and no word widens the page', async () => {
