@@ -239,10 +239,20 @@ test('an instance that leaves an axis out under a mistyped tag is refused with i
   expect([r.status, r.body?.error]).toEqual([400, expect.stringMatching(/Bold.*opzs/)])
 })
 
-test('an instance whose missing axis would put it on another one is refused with both names', async () => {
+test('two instances may stand at one place: that is no fault of a typeface', async () => {
+  await lab.store.create('twins', 'twins', () => corners('twins'))
+  const r = await sendBack('twins', set('Bold', { wght: 400, opsz: 12 }))
+  expect(answered(r)).toEqual([200, undefined])
+  expect([at(r.body, 'Regular'), at(r.body, 'Bold')]).toEqual([WHOLE, WHOLE])
+})
+
+test('a short instance that lands on another is completed all the same, and both stand, each with its name', async () => {
   await lab.store.create('ionto', 'ionto', () => corners('ionto'))
+  const names = corners('ionto').instances.map((i) => i.name)
   const r = await sendBack('ionto', set('Bold', { wght: 400 }))
-  expect([r.status, r.body?.error]).toEqual([400, expect.stringMatching(/Bold.*Regular/)])
+  expect(answered(r)).toEqual([200, undefined])
+  const stored = await onDisk(file('ionto'))
+  expect([at(stored, 'Regular'), at(stored, 'Bold'), stored.instances.map((i: any) => i.name)]).toEqual([WHOLE, WHOLE, names])
 })
 
 test('a tag that is no axis stays beside a whole place, of a master as of an instance', async () => {

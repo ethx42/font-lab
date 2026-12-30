@@ -74,13 +74,20 @@ test('a place that leaves an axis out and names a tag that is no axis is a slip 
   expect([at(wholePlaces(q), 'regular12'), at(wholePlaces(q), 'Bold')]).toEqual([{ wght: 400, opzs: 12 }, { wght: 700, opzs: 12 }])
 })
 
-test('a place whose default is where another one stands stays short, and the others are completed all the same', () => {
+test('a master whose default is where another one stands stays short, and the others are completed all the same', () => {
   const q = moved(moved(moved(corners(), 'regular72', { wght: 400 }), 'bold12', { wght: 800 }), 'Bold', { wght: 400 })
   const w = wholePlaces(q)
-  expect([at(w, 'bold12'), at(w, 'regular72'), at(w, 'Bold')]).toEqual([{ wght: 800, opsz: 12 }, { wght: 400 }, { wght: 400 }])
+  expect([at(w, 'bold12'), at(w, 'regular72')]).toEqual([{ wght: 800, opsz: 12 }, { wght: 400 }])
 })
 
-test('two places that leave the same axis out and would both stand at one point both stay short', () => {
+test('an instance is completed also where another one stands, and so are two that leave the same axis out: each keeps its name', () => {
+  const q = moved(moved(corners(), 'Bold', { wght: 400 }), 'Light', { wght: 500 }), two = moved(q, 'Medium', { wght: 500 })
+  const w = wholePlaces(two)
+  expect([at(w, 'Regular'), at(w, 'Bold'), at(w, 'Light'), at(w, 'Medium')]).toEqual([400, 400, 500, 500].map((wght) => ({ wght, opsz: 12 })))
+  expect(w.instances.map((i) => i.name)).toEqual(two.instances.map((i) => i.name))
+})
+
+test('two masters that leave the same axis out and would both stand at one point both stay short', () => {
   const q = moved(moved(corners(), 'regular12', { wght: 400 }), 'regular72', { wght: 400 })
   expect([at(wholePlaces(q), 'regular12'), at(wholePlaces(q), 'regular72')]).toEqual([{ wght: 400 }, { wght: 400 }])
 })
