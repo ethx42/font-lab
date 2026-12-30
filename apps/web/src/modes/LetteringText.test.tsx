@@ -1901,3 +1901,16 @@ test('a clash found by a second try, with the lab’s version out of reach, is s
     await act(() => sleep(60))
     expect(says()).toBe('Conflicto de revisión')
   }))
+
+test('a save that cannot be sent while a try is due does not cancel that try', () =>
+  withLabDown(async (field, { back, lab, puts }) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    useStore.setState({ server: 'connecting' })
+    await act(async () => void saveByHand())
+    back()
+    useStore.setState({ server: 'online' })
+    await act(() => sleep(60))
+    expect([puts(), lab().text, says()]).toEqual([2, 'nasqax', null])
+  }))
