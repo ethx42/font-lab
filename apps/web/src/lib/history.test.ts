@@ -1,6 +1,6 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, test } from 'bun:test'
-import { completeFrom, newProject, outlineOf, placeAt } from '@lab/engine'
+import { completeFrom, newProject, outlineOf, placeAt, sameAt } from '@lab/engine'
 import { newComposition } from '@lab/lettering'
 import { act, createElement } from 'react'
 import { useGlobalKeys } from '../App'
@@ -1029,4 +1029,44 @@ test('the mark of an instance that leaves an axis out has a position on its trac
     await act(async () => useStore.setState({ location: { wght: 400, GROW: 0 } }))
     const mark = fieldOf(() => screen.all('DIV').find((n) => n.attributes.title?.startsWith('Plain'))!)
     expect((mark.prop('style') as { left: string }).left).toBe('100%')
+  }))
+
+test('a master taken in hand where the page is writes its place: an axis the typeface does not have goes', () =>
+  onPanel(async (screen) => {
+    const before = { wght: 800, opsz: 12 }
+    await act(async () => useStore.setState({ location: before }))
+    await CHOOSE['the panel'](screen, 'Bold')
+    expect([inHand(), nextStep(S(), 'undo')]).toEqual([['bold', { wght: 800 }], 'Master Bold'])
+    await press()
+    // the way back is to the same point, said with the axes of the typeface only: the other one does not come back
+    expect([inHand(), sameAt(S().project.axes, S().location, before)]).toEqual([['regular', { wght: 800 }], true])
+    await press({ shiftKey: true })
+    expect(inHand()).toEqual(['bold', { wght: 800 }])
+  }))
+
+test('a master taken in hand where the page is says the axis the location left out', () =>
+  onPanel(async (screen) => {
+    await twoAxes()
+    await act(async () => useStore.setState({ location: { wght: 800 } }))
+    await CHOOSE['the panel'](screen, 'Bold')
+    expect(inHand()).toEqual(['bold', { wght: 800, GROW: 100 }])
+  }))
+
+test('the master already in hand, chosen again where it is, writes nothing and keeps the earlier steps, whatever else the location holds', () =>
+  onPanel(async (screen) => {
+    await act(async () => useStore.setState({ location: { ...place('regular'), opsz: 12 } }))
+    await act(async () => S().setTester({ size: 60 }))
+    const { location, views } = S()
+    await CHOOSE['the panel'](screen, 'Regular')
+    expect(S().location).toBe(location)
+    expect([S().views.past, nextStep(S(), 'undo')]).toEqual([views.past, 'Tamaño'])
+  }))
+
+test('all the masters taken in hand leave the location as it is', () =>
+  onPanel(async (screen) => {
+    const location = { wght: 400, opsz: 12 }
+    await act(async () => useStore.setState({ location }))
+    await CHOOSE['the panel'](screen, 'Todos')
+    expect(S().location).toBe(location)
+    expect([S().target, nextStep(S(), 'undo')]).toEqual(['all', 'Todos los masters'])
   }))
