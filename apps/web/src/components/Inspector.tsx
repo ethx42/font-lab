@@ -3,7 +3,7 @@ import { INTENTS, PARAM_SPECS, NUMERIC_PARAMS, defaultMaster, paramApplies, libr
 import { useStore, masterValue } from '../lib/store'
 import { useViewProject } from '../lib/hooks'
 import { glyphDef } from '../lib/engine'
-import { gradeOf } from '../lib/letter'
+import { gradeOf, masterAt } from '../lib/letter'
 import { DrawingNotes } from './DrawingNotes'
 import { DrawnMargins, SelectionFields } from './LetterFields'
 import { DraftArea, DraftField } from './DraftField'
@@ -309,12 +309,9 @@ export const Inspector = () => {
   const loc = useStore((s) => s.location)
   const mode = useStore((s) => s.mode)
   const tm = masters.find((m) => m.id === target)
-  const atMaster = masters.find((m) => project.axes.every((a) => (m.location[a.tag] ?? a.default) === (loc[a.tag] ?? a.default)))
+  const atMaster = masterAt(project, loc)
   const where = project.axes.map((a) => `${a.tag} ${Math.round(loc[a.tag] ?? a.default)}`).join(' · ')
-  const pickTarget = (id: string) => {
-    const m = masters.find((x) => x.id === id)
-    useStore.setState({ target: id, ...(m ? { location: { ...m.location } } : {}) })
-  }
+  const pickTarget = useStore((s) => s.setMaster)
   const note = useMemo(() => {
     if (target === 'all') return <>Los cambios se aplican como <b>el mismo delta</b> en todos los masters (valores mostrados: {defaultMaster(project).name}).</>
     if (atMaster?.id === target) return <>Editando el master <b>{tm?.name}</b>{where ? <> en {where}</> : null}.</>
