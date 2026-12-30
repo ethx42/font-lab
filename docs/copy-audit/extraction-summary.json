@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 42144,
-    "text": 3809,
-    "rows": 3767,
+    "literals": 42504,
+    "text": 3812,
+    "rows": 3770,
     "skipped": {
-      "comparison-operand": 1846,
+      "comparison-operand": 1847,
       "css-class": 965,
       "css-value": 160,
       "dom-attribute": 221,
@@ -35,15 +35,15 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 20662,
-      "type-position": 1059,
+      "test-file": 21017,
+      "type-position": 1060,
       "url/path": 213
     }
   },
   "inventory": {
-    "rows": 3767,
+    "rows": 3770,
     "byPackage": {
-      "engine": 712,
+      "engine": 715,
       "lettering": 411,
       "mcp": 59,
       "pipeline": 29,
@@ -60,7 +60,7 @@
       "description": 170,
       "document-title": 1,
       "empty-state": 5,
-      "error": 425,
+      "error": 428,
       "export": 54,
       "generated-project-data": 189,
       "heading": 32,
@@ -81,11 +81,11 @@
     },
     "byAudience": {
       "agent": 338,
-      "both": 1400,
+      "both": 1403,
       "person": 2029
     },
     "byLanguage": {
-      "en": 851,
+      "en": 854,
       "es": 2607,
       "mixed": 8,
       "neutral": 301
@@ -93,12 +93,12 @@
     "persisted": 560,
     "logicReads": 250,
     "plural": 94,
-    "fragment": 530,
-    "withVariables": 1081
+    "fragment": 531,
+    "withVariables": 1084
   },
   "packages": {
     "web": {
-      "literals": 15703,
+      "literals": 15738,
       "text": 1976,
       "rows": 1927,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 7635,
+        "test-file": 7670,
         "type-position": 320,
         "url/path": 47
       },
@@ -1134,6 +1134,14 @@
             "type-position": 22
           }
         },
+        "apps/web/src/lib/places.test.ts": {
+          "literals": 35,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 35
+          }
+        },
         "apps/web/src/lib/play.ts": {
           "literals": 3,
           "text": 0,
@@ -1661,7 +1669,7 @@
       }
     },
     "server": {
-      "literals": 10977,
+      "literals": 11231,
       "text": 622,
       "rows": 629,
       "skipped": {
@@ -1686,7 +1694,7 @@
         "storage-key": 10,
         "string-operation": 30,
         "svg-path-data": 4,
-        "test-file": 8717,
+        "test-file": 8971,
         "type-position": 112,
         "url/path": 154
       },
@@ -2311,11 +2319,11 @@
           }
         },
         "apps/server/src/places.test.ts": {
-          "literals": 22,
+          "literals": 276,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 22
+            "test-file": 276
           }
         },
         "apps/server/src/preview.ts": {
@@ -2716,11 +2724,11 @@
       }
     },
     "engine": {
-      "literals": 9289,
-      "text": 712,
-      "rows": 712,
+      "literals": 9360,
+      "text": 715,
+      "rows": 715,
       "skipped": {
-        "comparison-operand": 566,
+        "comparison-operand": 567,
         "css-value": 1,
         "dom-event-name": 3,
         "glyph-data": 2055,
@@ -2734,8 +2742,8 @@
         "seed-name": 1,
         "string-operation": 46,
         "svg-path-data": 17,
-        "test-file": 2132,
-        "type-position": 447
+        "test-file": 2198,
+        "type-position": 448
       },
       "files": {
         "packages/engine/src/accepted.ts": {
@@ -3456,11 +3464,11 @@
           }
         },
         "packages/engine/src/places.test.ts": {
-          "literals": 17,
+          "literals": 83,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 17
+            "test-file": 83
           }
         },
         "packages/engine/src/problems.test.ts": {
@@ -3472,9 +3480,9 @@
           }
         },
         "packages/engine/src/problems.ts": {
-          "literals": 66,
-          "text": 39,
-          "rows": 39,
+          "literals": 69,
+          "text": 42,
+          "rows": 42,
           "skipped": {
             "comparison-operand": 5,
             "identifier": 12,
@@ -3485,11 +3493,11 @@
           }
         },
         "packages/engine/src/project.ts": {
-          "literals": 103,
+          "literals": 105,
           "text": 21,
           "rows": 21,
           "skipped": {
-            "comparison-operand": 17,
+            "comparison-operand": 18,
             "glyph-data": 9,
             "identifier": 5,
             "import-specifier": 13,
@@ -3497,7 +3505,7 @@
             "no-letters": 19,
             "object-key": 5,
             "string-operation": 2,
-            "type-position": 8
+            "type-position": 9
           }
         },
         "packages/engine/src/skeleton.ts": {
@@ -5050,7 +5058,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1059,
+      "count": 1060,
       "samples": [
         "answered",
         "lost",
@@ -5070,7 +5078,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1846,
+      "count": 1847,
       "samples": [
         "http:",
         "https:",
@@ -5370,7 +5378,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 20662,
+      "count": 21017,
       "samples": [
         "node:fs",
         "{line}",
@@ -5629,13 +5637,13 @@
     },
     {
       "file": "packages/engine/src/project.ts",
-      "line": 397,
+      "line": 422,
       "how": "compare \"Regular\"",
       "rows": 12
     },
     {
       "file": "packages/engine/src/project.ts",
-      "line": 397,
+      "line": 422,
       "how": "tests the name of the style to add «Italic» once",
       "rows": 14
     },

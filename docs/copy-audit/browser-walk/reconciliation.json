@@ -38,10 +38,10 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3429,
+  "rows": 3432,
   "seen": 2803,
   "unseenBy": {
-   "agent-only-path": 168,
+   "agent-only-path": 171,
    "needs-data": 125,
    "needs-external-failure": 109,
    "log-only": 80,
@@ -5564,7 +5564,7 @@
   {
    "key": "server:store.ts:c6c8aa5a",
    "text": "{message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».",
-   "at": "apps/server/src/store.ts:164",
+   "at": "apps/server/src/store.ts:165",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5573,7 +5573,7 @@
   {
    "key": "server:store.ts:2531c822",
    "text": "No se guardó.",
-   "at": "apps/server/src/store.ts:164",
+   "at": "apps/server/src/store.ts:165",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5582,7 +5582,7 @@
   {
    "key": "server:store.ts:2f542f80",
    "text": "invalid project id \"{base}\"",
-   "at": "apps/server/src/store.ts:184",
+   "at": "apps/server/src/store.ts:185",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5591,7 +5591,7 @@
   {
    "key": "server:store.ts:86d3f365",
    "text": "invalid project id \"{id}\"",
-   "at": "apps/server/src/store.ts:188",
+   "at": "apps/server/src/store.ts:189",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5600,7 +5600,7 @@
   {
    "key": "server:store.ts:3a52738a",
    "text": "Una familia no puede ser su propia pareja.",
-   "at": "apps/server/src/store.ts:221",
+   "at": "apps/server/src/store.ts:222",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5609,7 +5609,7 @@
   {
    "key": "server:store.ts:53019bde",
    "text": "Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no.",
-   "at": "apps/server/src/store.ts:223",
+   "at": "apps/server/src/store.ts:224",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5618,7 +5618,7 @@
   {
    "key": "server:store.ts:d4ae3fbb",
    "text": "changes what is drawn",
-   "at": "apps/server/src/store.ts:352",
+   "at": "apps/server/src/store.ts:354",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5627,7 +5627,7 @@
   {
    "key": "server:store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:363",
+   "at": "apps/server/src/store.ts:365",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5636,7 +5636,7 @@
   {
    "key": "server:store.ts:1cdb66a3~1",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:379",
+   "at": "apps/server/src/store.ts:381",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -6912,9 +6912,36 @@
    "reason": "agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts)"
   },
   {
-   "key": "engine:problems.ts:13b3d64e",
-   "text": "master \"{id}\" has no place on the axis {tag}",
+   "key": "engine:problems.ts:77019158",
+   "text": "{who} has no place on the axis {tag}, and it names {stray}, which is no axis of this typeface",
    "at": "packages/engine/src/problems.ts:113",
+   "package": "engine",
+   "surface": "Project validation",
+   "kind": "error",
+   "reason": "agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts)"
+  },
+  {
+   "key": "engine:problems.ts:0e604215",
+   "text": "{who} has no place on the axis {tag}, and at the default it would stand where master \"{id}\" does",
+   "at": "packages/engine/src/problems.ts:114",
+   "package": "engine",
+   "surface": "Project validation",
+   "kind": "error",
+   "reason": "agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts)"
+  },
+  {
+   "key": "engine:problems.ts:cdbded42",
+   "text": "{who} has no place on the axis {tag}",
+   "at": "packages/engine/src/problems.ts:115",
+   "package": "engine",
+   "surface": "Project validation",
+   "kind": "error",
+   "reason": "agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts)"
+  },
+  {
+   "key": "engine:problems.ts:b9912211",
+   "text": "instance \"{name}\"",
+   "at": "packages/engine/src/problems.ts:121",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -6923,7 +6950,7 @@
   {
    "key": "engine:problems.ts:e373eab3",
    "text": "the drawings add up to more than {chars} characters of path data",
-   "at": "packages/engine/src/problems.ts:119",
+   "at": "packages/engine/src/problems.ts:126",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -6932,7 +6959,7 @@
   {
    "key": "engine:problems.ts:e5b2c3b0",
    "text": "glyph \"{name}\": {why}",
-   "at": "packages/engine/src/problems.ts:120",
+   "at": "packages/engine/src/problems.ts:127",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -6941,7 +6968,7 @@
   {
    "key": "engine:problems.ts:6b7e7e4c",
    "text": "own glyph \"{name}\": use a name like a.ss01, f_i or a.sc",
-   "at": "packages/engine/src/problems.ts:125",
+   "at": "packages/engine/src/problems.ts:132",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -6950,7 +6977,7 @@
   {
    "key": "engine:problems.ts:cfdd20d9",
    "text": "own glyph \"{name}\" is already in this typeface: draw that one, or give yours another name",
-   "at": "packages/engine/src/problems.ts:126",
+   "at": "packages/engine/src/problems.ts:133",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -6959,7 +6986,7 @@
   {
    "key": "engine:problems.ts:0d0a6b69",
    "text": "own glyph \"{name}\": \"{String}\" already belongs to \"{taken}\"",
-   "at": "packages/engine/src/problems.ts:128",
+   "at": "packages/engine/src/problems.ts:135",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -33937,7 +33964,7 @@
   {
    "key": "server:store.ts:ae60d245",
    "text": "«{family}» ya tiene {0}.",
-   "at": "apps/server/src/store.ts:142",
+   "at": "apps/server/src/store.ts:143",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33948,7 +33975,7 @@
   {
    "key": "server:store.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/store.ts:142",
+   "at": "apps/server/src/store.ts:143",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33962,7 +33989,7 @@
   {
    "key": "server:store.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/store.ts:142",
+   "at": "apps/server/src/store.ts:143",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33977,7 +34004,7 @@
   {
    "key": "server:store.ts:d9a0f704",
    "text": "«{f}»",
-   "at": "apps/server/src/store.ts:164",
+   "at": "apps/server/src/store.ts:165",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33988,7 +34015,7 @@
   {
    "key": "server:store.ts:95cb0bfd",
    "text": " y ",
-   "at": "apps/server/src/store.ts:164",
+   "at": "apps/server/src/store.ts:165",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34003,7 +34030,7 @@
   {
    "key": "server:store.ts:accf40c8",
    "text": "Created",
-   "at": "apps/server/src/store.ts:181",
+   "at": "apps/server/src/store.ts:182",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34014,7 +34041,7 @@
   {
    "key": "server:store.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/store.ts:181",
+   "at": "apps/server/src/store.ts:182",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34029,7 +34056,7 @@
   {
    "key": "server:store.ts:325ff846",
    "text": "{id}-italica",
-   "at": "apps/server/src/store.ts:217",
+   "at": "apps/server/src/store.ts:218",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34043,7 +34070,7 @@
   {
    "key": "server:store.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/store.ts:217",
+   "at": "apps/server/src/store.ts:218",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34058,7 +34085,7 @@
   {
    "key": "server:store.ts:a889144d",
    "text": "Cursiva de «{family}» (rev {rev})",
-   "at": "apps/server/src/store.ts:217",
+   "at": "apps/server/src/store.ts:218",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34073,7 +34100,7 @@
   {
    "key": "server:store.ts:4eab06da~3",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:277",
+   "at": "apps/server/src/store.ts:278",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34084,7 +34111,7 @@
   {
    "key": "server:store.ts:ca10da2e",
    "text": "rev {rev} of \"{id}\"",
-   "at": "apps/server/src/store.ts:297",
+   "at": "apps/server/src/store.ts:298",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34099,7 +34126,7 @@
   {
    "key": "server:store.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/server/src/store.ts:301",
+   "at": "apps/server/src/store.ts:303",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34114,7 +34141,7 @@
   {
    "key": "server:store.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/store.ts:303",
+   "at": "apps/server/src/store.ts:305",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34125,7 +34152,7 @@
   {
    "key": "server:store.ts:4f11db2a",
    "text": "proposal \"{pid}\"",
-   "at": "apps/server/src/store.ts:333",
+   "at": "apps/server/src/store.ts:335",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34136,7 +34163,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:369",
+   "at": "apps/server/src/store.ts:371",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -39619,7 +39646,7 @@
   {
    "key": "engine:problems.ts:fbd4f3e1",
    "text": "master \"{id}\"",
-   "at": "packages/engine/src/problems.ts:113",
+   "at": "packages/engine/src/problems.ts:120",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -39851,7 +39878,7 @@
   {
    "key": "engine:project.ts:1616e2e5",
    "text": "Italic",
-   "at": "packages/engine/src/project.ts:397",
+   "at": "packages/engine/src/project.ts:422",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -39862,7 +39889,7 @@
   {
    "key": "engine:project.ts:41cbe121",
    "text": "{name} Italic",
-   "at": "packages/engine/src/project.ts:397",
+   "at": "packages/engine/src/project.ts:422",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -39875,7 +39902,7 @@
   {
    "key": "engine:project.ts:8d4e4ef3~2",
    "text": "Regular",
-   "at": "packages/engine/src/project.ts:451",
+   "at": "packages/engine/src/project.ts:476",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
