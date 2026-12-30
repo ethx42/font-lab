@@ -4,6 +4,7 @@ import { useBareFont } from '../lib/hooks'
 import { move, read } from '../lib/draw'
 import { built, gradeOf, pathsOf } from '../lib/letter'
 import { NumberField, type Of } from './DraftField'
+import { still } from '../lib/play'
 import { change, current, letter, onMaster, setMargin, stand, useDraw } from '../lib/drawing'
 
 /** What a number read on a drawing is for: the letter, and the point of the axes it is seen at, since at another one the same line has other numbers. An outline is also for the master it is written on. */
@@ -12,10 +13,10 @@ const useDrawnAt = (name: string): Of => {
   useStore((s) => s.target)
   return [project.id, name, onMaster() ? letter().where.master : '', ...project.axes.map((a) => location[a.tag] ?? a.default)]
 }
-/** Every number read on a drawing at the weight on view is one of these. */
+/** Every number read on a drawing at the weight on view is one of these. Whoever enters it stops the axes: a number that moves can be neither read nor typed. */
 export const DrawnNumber = ({ name, className, title, label, ...box }: { name: string; label: ReactNode } & Omit<ComponentProps<typeof NumberField>, 'of'>) => {
   const of = useDrawnAt(name)
-  return <label className={className} title={title}>{label}<NumberField {...box} of={of} /></label>
+  return <label className={className} title={title} onFocus={still}>{label}<NumberField {...box} of={of} /></label>
 }
 const NumField = ({ name, label, title, value, onSet }: { name: string; label: string; title?: string; value: number; onSet: (v: number) => void }) => (
   <DrawnNumber name={name} className="nfield" title={title} label={<span>{label}</span>} value={value} shown={String(Math.round(value * 10) / 10)} onSet={(v) => Math.abs(v) < 20000 && onSet(v)} onStep={(dir, big) => onSet(Math.round(value) + dir * (big ? 10 : 1))} />

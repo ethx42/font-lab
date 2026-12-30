@@ -5,6 +5,7 @@ import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
 import { leaveField } from '../lib/nav'
+import { play, usePlay } from '../lib/play'
 import { NumberField } from './DraftField'
 import { step, useNextStep } from '../lib/history'
 import * as Ic from './Icons'
@@ -83,8 +84,7 @@ const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
   const target = useStore((s) => s.target)
   const loc = useStore((s) => s.location)
   const trackRef = useRef<HTMLDivElement>(null)
-  const [playing, setPlaying] = useState(false)
-  const raf = useRef(0)
+  const playing = usePlay((s) => axis.tag in s.since)
   const v = loc[axis.tag] ?? axis.default
   const pct = (x: number) => ((x - axis.min) / (axis.max - axis.min)) * 100
   const at = (x: number) => ({ [axis.tag]: Math.round(Math.min(axis.max, Math.max(axis.min, x))) })
@@ -100,26 +100,11 @@ const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
     if (e.key === 'Home') setV(axis.min)
     if (e.key === 'End') setV(axis.max)
   }
-  const toggle = () => {
-    if (playing) {
-      cancelAnimationFrame(raf.current)
-      setPlaying(false)
-      return
-    }
-    setPlaying(true)
-    const t0 = performance.now()
-    const tick = (t: number) => {
-      const ph = ((t - t0) / 4000) % 1
-      useStore.setState({ location: { ...useStore.getState().location, ...at(axis.min + (axis.max - axis.min) * (0.5 - 0.5 * Math.cos(ph * Math.PI * 2))) } })
-      raf.current = requestAnimationFrame(tick)
-    }
-    raf.current = requestAnimationFrame(tick)
-  }
   const named = instances.find((i) => sameAt(axes, i.location, loc))
   return (
     <div className="axis" data-multi={multi}>
       {multi && <span className="axis-tag code" title={axis.name}>{axis.tag}</span>}
-      <button className="btn ghost icon" onClick={toggle} title={playing ? 'Detener animación del eje' : 'Animar el eje'} aria-label={playing ? 'Detener' : 'Animar eje'}>
+      <button className="btn ghost icon" onClick={() => play(axis.tag)} title={playing ? 'Detener animación del eje' : 'Animar el eje'} aria-label={playing ? 'Detener' : 'Animar eje'}>
         {playing ? <Ic.Pause /> : <Ic.Play />}
       </button>
       <div
