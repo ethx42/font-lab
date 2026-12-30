@@ -112,6 +112,43 @@ test('the refusal of a place that is not whole names who it is, the axis, and wh
   expect([why('regular12', { wght: 400 }), why('Bold', { wght: 700, opsz: 12, GONE: 5 })]).toEqual([`master "regular12" ${none}`, null])
 })
 
+/** Each master in the order given and in the other one: what is said of two must not depend on which comes first. */
+const eitherWay = <T,>(q: Project, f: (q: Project) => T): T[] => [q, { ...q, masters: [...q.masters].reverse() }].map(f)
+
+test('a master under a mistyped tag stands nowhere: the one beside it is completed, and the refusal names the mistyped one and its tag', () => {
+  const q = moved(moved(corners(), 'regular12', { wght: 400 }), 'regular72', { wght: 400, opzs: 72 })
+  expect(eitherWay(q, (x) => { const w = wholePlaces(x); return [at(w, 'regular12'), at(w, 'regular72'), projectProblem(w)] })).toEqual(Array(2).fill([
+    { wght: 400, opsz: 12 }, { wght: 400, opzs: 72 }, 'master "regular72" has no place on the axis opsz, and it names opzs, which is no axis of this typeface',
+  ]))
+})
+
+test('beside a mistyped master, two that would stand at one point still keep each other short', () => {
+  const q = moved(moved(moved(corners(), 'light12', { wght: 400, opzs: 12 }), 'regular12', { wght: 400 }), 'regular72', { wght: 400 })
+  expect(eitherWay(q, (x) => { const w = wholePlaces(x); return [at(w, 'regular12'), at(w, 'regular72')] })).toEqual(Array(2).fill([{ wght: 400 }, { wght: 400 }]))
+})
+
+test('a whole master stands where it says, whatever other tag it names', () => {
+  const q = moved(moved(corners(), 'regular12', { wght: 400, opsz: 12, GONE: 5 }), 'regular72', { wght: 400 })
+  expect(eitherWay(q, (x) => { const w = wholePlaces(x); return [at(w, 'regular72'), projectProblem(w)] })).toEqual(Array(2).fill([
+    { wght: 400 }, 'master "regular72" has no place on the axis opsz, and at the default it would stand where master "regular12" does',
+  ]))
+})
+
+test('a master that leaves two axes out gets both, and when it cannot the refusal names the first axis of the typeface', () => {
+  const q = moved(corners(), 'bold12', {}), free = { ...q, masters: q.masters.filter((m) => m.id !== 'regular12') }
+  expect(at(wholePlaces(free), 'bold12')).toEqual({ wght: 400, opsz: 12 })
+  expect(projectProblem(wholePlaces(q))).toBe('master "bold12" has no place on the axis wght, and at the default it would stand where master "regular12" does')
+})
+
+test('with a mistyped tag and another master at its default, the refusal names the tag: that is what to mend', () => {
+  expect(projectProblem(moved(corners(), 'regular72', { wght: 400, opzs: 72 }))).toBe('master "regular72" has no place on the axis opsz, and it names opzs, which is no axis of this typeface')
+})
+
+test('two masters of one name are still two: one does not land on the other', () => {
+  const q = corners(), twin = { ...q, masters: q.masters.map((m) => (m.id === 'regular72' ? { ...m, id: 'regular12', location: { wght: 400 } as Record<string, number> } : m)) }
+  expect(wholePlaces(twin)).toBe(twin)
+})
+
 test('a default that changes after the places were written moves neither a master nor an instance', () => {
   const w = wholePlaces(moved(moved(corners(), 'regular12', { wght: 400 }), 'Bold', { wght: 700 }))
   const later = wholePlaces({ ...w, axes: [w.axes[0]!, { ...size, default: 40 }] })

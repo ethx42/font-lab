@@ -240,6 +240,14 @@ test('a master whose missing axis would put it on another one is refused with bo
   expect([r.status, r.body.error]).toEqual([400, expect.stringMatching(/regular72.*regular12/)])
 })
 
+test('of a short master and a mistyped one beside it, the mistyped one is refused, and mending it is enough', async () => {
+  await lab.store.create('beside', 'beside', () => corners('beside'))
+  const both = (p: any) => { set('regular12', { wght: 400 })(p); set('regular72', { wght: 400, opzs: 72 })(p) }
+  expect(answered(await sendBack('beside', both))).toEqual([400, 'invalid project: master "regular72" has no place on the axis opsz, and it names opzs, which is no axis of this typeface'])
+  const r = await sendBack('beside', (p) => { both(p); set('regular72', { wght: 400, opsz: 72 })(p) })
+  expect([...answered(r), at(r.body, 'regular12')]).toEqual([200, undefined, WHOLE])
+})
+
 test('an instance that leaves an axis out under a mistyped tag is refused with its name and the tag', async () => {
   await lab.store.create('itypo', 'itypo', () => corners('itypo'))
   const r = await sendBack('itypo', set('Bold', { wght: 700, opzs: 12 }))
