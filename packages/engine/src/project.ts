@@ -145,6 +145,33 @@ export const defsOf = (p: Project): GlyphDef[] => (p.blank || p.extra?.length ? 
 export const placeAt = (axes: Project['axes'], at: Record<string, number>): Record<string, number> => Object.fromEntries(axes.map((a) => [a.tag, at[a.tag] ?? a.default]))
 /** Whether two places are one point of the design space: an axis that either leaves out is at its default. */
 export const sameAt = (axes: Project['axes'], a: Record<string, number>, b: Record<string, number>) => axes.every((x) => (a[x.tag] ?? x.default) === (b[x.tag] ?? x.default))
+/** The tag that a place names and is no axis: beside an axis left out, it may be that one, mistyped. */
+export const strayTag = (axes: Project['axes'], at: Record<string, number>) => Object.keys(at).find((tag) => !axes.some((a) => a.tag === tag))
+/** Whether nobody can say where a place is: it leaves an axis out and names a tag that is none, and that tag may be the axis. */
+const mistyped = (axes: Project['axes'], at: Record<string, number>) => axes.some((a) => at[a.tag] === undefined) && strayTag(axes, at) !== undefined
+/** Another master at the point where this one stands, which no typeface can have. One that is mistyped stands nowhere, and is refused for that. */
+export const masterThere = (p: Project, m: Master) => p.masters.find((o) => o !== m && !mistyped(p.axes, o.location) && sameAt(p.axes, o.location, m.location))
+
+const placed = (xs: unknown): boolean => Array.isArray(xs) && xs.every((x) => x?.location && typeof x.location === 'object')
+/**
+ * The typeface with the places of its masters and instances whole: an axis that one leaves out is written, at its default, so that a default moved later moves nobody.
+ * Every way in for a typeface calls it (see AGENTS.md). It only adds, and with nothing to add it gives back the same object.
+ * Left as it is, for the door to refuse (`projectProblem`), is what the default may not be meant for: a place that names a tag that is no axis, and a master that would stand where another does.
+ * It also reads what nobody has checked yet: what has no places in it stays as it came.
+ */
+export const wholePlaces = (p: Project): Project => {
+  if (!Array.isArray(p.axes) || !p.axes.every(Boolean) || !placed(p.masters)) return p
+  const fill = <T extends Master | Instance>(xs: T[], unsure?: (x: T) => unknown): T[] => {
+    const all = xs.map((x) => {
+      const left = p.axes.filter((a) => x.location[a.tag] === undefined)
+      return !left.length || mistyped(p.axes, x.location) || unsure?.(x) ? x : { ...x, location: { ...x.location, ...placeAt(left, {}) } }
+    })
+    return all.some((x, i) => x !== xs[i]) ? all : xs
+  }
+  // two instances may stand at one point: they are names for it
+  const masters = fill(p.masters, (m) => masterThere(p, m)), instances = placed(p.instances) ? fill(p.instances) : p.instances
+  return masters === p.masters && instances === p.instances ? p : { ...p, masters, instances }
+}
 
 export const defaultMaster = (p: Project) => {
   const def = Object.fromEntries(p.axes.map((a) => [a.tag, a.default]))

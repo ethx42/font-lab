@@ -3,7 +3,7 @@ import { glyphCodepoints } from './glyphs/types'
 import { OWN_NAME } from './own-glyphs'
 import { PARAM_SPECS, type Params } from './params'
 import { type Skin, isSkin, skinDef } from './skin'
-import { DOTLESS, type GlyphEdit, type Project, bare, buildMaster, glyphDefs, masterParams } from './project'
+import { DOTLESS, type GlyphEdit, type Project, bare, buildMaster, glyphDefs, masterParams, masterThere, strayTag } from './project'
 
 /** Lowest and highest a value may be. */
 export type Range = readonly [number, number]
@@ -106,13 +106,20 @@ export const skinProblem = ({ id, seed, knobs }: Skin): string | null =>
   : !(Number.isInteger(seed) && fits(seed, SEED)) ? `the seed of the skin is ${shown(seed)}, not a whole number from 0 to ${SEED[1]}`
   : first(Object.entries(knobs), ([k, v]) => { const own = skinDef(id).knobs, s = Object.hasOwn(own, k) && own[k]; return s ? off(`the knob ${k} of the skin`, v, [s.min, s.max]) : null })
 
+/** Why a place is not whole, and what kept `wholePlaces` from completing it. `there`: the master that already stands at its default. */
+const placeProblem = (p: Project, who: string, at: Record<string, number>, there?: { id: string }): string | null => {
+  const tag = p.axes.find((a) => typeof at[a.tag] !== 'number')?.tag, stray = strayTag(p.axes, at)
+  return tag === undefined ? null
+    : stray !== undefined ? `${who} has no place on the axis ${tag}, and it names ${stray}, which is no axis of this typeface`
+    : there ? `${who} has no place on the axis ${tag}, and at the default it would stand where master "${there.id}" does`
+    : `${who} has no place on the axis ${tag}`
+}
+
 /** Why this project cannot be stored or drawn, before anything is built from it; null when it can. */
 export const projectProblem = (p: Project): string | null => {
-  const masters = first(p.masters, (m) => {
-    const adrift = p.axes.find((a) => typeof m.location[a.tag] !== 'number')
-    return adrift ? `master "${m.id}" has no place on the axis ${adrift.tag}` : paramsProblem(p, masterParams(m), `master "${m.id}"`)
-  })
-  if (masters) return masters
+  const member = first(p.masters, (m) => { const who = `master "${m.id}"`; return placeProblem(p, who, m.location, masterThere(p, m)) ?? paramsProblem(p, masterParams(m), who) })
+    ?? first(p.instances, (i) => placeProblem(p, `instance "${i.name}"`, i.location))
+  if (member) return member
   const worn = p.skin && skinProblem(p.skin)
   if (worn) return worn
   const names = Object.keys(p.glyphEdits), chars = names.reduce((n, name) => { const dr = p.glyphEdits[name].drawing; return n + (dr ? pathsOf(dr).reduce((k, d) => k + d.length, 0) : 0) }, 0)

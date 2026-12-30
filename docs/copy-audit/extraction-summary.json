@@ -1,22 +1,22 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 42602,
-    "text": 3809,
-    "rows": 3767,
+    "literals": 42728,
+    "text": 3812,
+    "rows": 3770,
     "skipped": {
-      "comparison-operand": 1849,
+      "comparison-operand": 1850,
       "css-class": 965,
       "css-value": 160,
       "dom-attribute": 221,
-      "dom-event-name": 123,
+      "dom-event-name": 122,
       "dom-selector": 137,
       "env-variable": 9,
       "glyph-data": 2233,
       "html-attribute": 12,
       "http-header": 70,
       "identifier": 642,
-      "import-specifier": 1548,
+      "import-specifier": 1547,
       "jsx-whitespace": 1556,
       "known-key": 69,
       "literal-union": 3594,
@@ -35,15 +35,15 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 21096,
-      "type-position": 1068,
+      "test-file": 21221,
+      "type-position": 1067,
       "url/path": 213
     }
   },
   "inventory": {
-    "rows": 3767,
+    "rows": 3770,
     "byPackage": {
-      "engine": 712,
+      "engine": 715,
       "lettering": 411,
       "mcp": 59,
       "pipeline": 29,
@@ -60,7 +60,7 @@
       "description": 170,
       "document-title": 1,
       "empty-state": 5,
-      "error": 425,
+      "error": 428,
       "export": 54,
       "generated-project-data": 189,
       "heading": 32,
@@ -81,11 +81,11 @@
     },
     "byAudience": {
       "agent": 338,
-      "both": 1400,
+      "both": 1403,
       "person": 2029
     },
     "byLanguage": {
-      "en": 851,
+      "en": 854,
       "es": 2607,
       "mixed": 8,
       "neutral": 301
@@ -93,12 +93,12 @@
     "persisted": 560,
     "logicReads": 250,
     "plural": 94,
-    "fragment": 530,
-    "withVariables": 1081
+    "fragment": 531,
+    "withVariables": 1084
   },
   "packages": {
     "web": {
-      "literals": 16161,
+      "literals": 15922,
       "text": 1976,
       "rows": 1927,
       "skipped": {
@@ -106,12 +106,12 @@
         "css-class": 965,
         "css-value": 132,
         "dom-attribute": 221,
-        "dom-event-name": 79,
+        "dom-event-name": 78,
         "dom-selector": 28,
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 273,
-        "import-specifier": 556,
+        "import-specifier": 555,
         "jsx-whitespace": 1556,
         "known-key": 30,
         "literal-union": 409,
@@ -122,8 +122,8 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 8069,
-        "type-position": 329,
+        "test-file": 7835,
+        "type-position": 326,
         "url/path": 47
       },
       "files": {
@@ -255,20 +255,19 @@
           }
         },
         "apps/web/src/components/DraftField.tsx": {
-          "literals": 38,
+          "literals": 33,
           "text": 1,
           "rows": 1,
           "skipped": {
             "comparison-operand": 7,
             "css-class": 3,
             "dom-attribute": 2,
-            "dom-event-name": 1,
-            "import-specifier": 3,
+            "import-specifier": 2,
             "jsx-whitespace": 3,
             "no-letters": 2,
             "object-key": 1,
             "string-operation": 1,
-            "type-position": 14
+            "type-position": 11
           }
         },
         "apps/web/src/components/DrawingNotes.tsx": {
@@ -605,11 +604,11 @@
           }
         },
         "apps/web/src/components/fields.test.tsx": {
-          "literals": 922,
+          "literals": 662,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 922
+            "test-file": 662
           }
         },
         "apps/web/src/components/raw-fields.test.ts": {
@@ -802,11 +801,11 @@
           }
         },
         "apps/web/src/lib/dom.fixture.ts": {
-          "literals": 44,
+          "literals": 35,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 44
+            "test-file": 35
           }
         },
         "apps/web/src/lib/draw.test.ts": {
@@ -1141,6 +1140,14 @@
             "no-letters": 25,
             "storage-key": 4,
             "type-position": 22
+          }
+        },
+        "apps/web/src/lib/places.test.ts": {
+          "literals": 35,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 35
           }
         },
         "apps/web/src/lib/play.ts": {
@@ -1698,7 +1705,7 @@
       }
     },
     "server": {
-      "literals": 10977,
+      "literals": 11242,
       "text": 622,
       "rows": 629,
       "skipped": {
@@ -1723,7 +1730,7 @@
         "storage-key": 10,
         "string-operation": 30,
         "svg-path-data": 4,
-        "test-file": 8717,
+        "test-file": 8982,
         "type-position": 112,
         "url/path": 154
       },
@@ -2348,11 +2355,11 @@
           }
         },
         "apps/server/src/places.test.ts": {
-          "literals": 22,
+          "literals": 287,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 22
+            "test-file": 287
           }
         },
         "apps/server/src/preview.ts": {
@@ -2753,11 +2760,11 @@
       }
     },
     "engine": {
-      "literals": 9289,
-      "text": 712,
-      "rows": 712,
+      "literals": 9389,
+      "text": 715,
+      "rows": 715,
       "skipped": {
-        "comparison-operand": 566,
+        "comparison-operand": 567,
         "css-value": 1,
         "dom-event-name": 3,
         "glyph-data": 2055,
@@ -2771,8 +2778,8 @@
         "seed-name": 1,
         "string-operation": 46,
         "svg-path-data": 17,
-        "test-file": 2132,
-        "type-position": 447
+        "test-file": 2226,
+        "type-position": 449
       },
       "files": {
         "packages/engine/src/accepted.ts": {
@@ -3493,11 +3500,11 @@
           }
         },
         "packages/engine/src/places.test.ts": {
-          "literals": 17,
+          "literals": 111,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 17
+            "test-file": 111
           }
         },
         "packages/engine/src/problems.test.ts": {
@@ -3509,9 +3516,9 @@
           }
         },
         "packages/engine/src/problems.ts": {
-          "literals": 66,
-          "text": 39,
-          "rows": 39,
+          "literals": 69,
+          "text": 42,
+          "rows": 42,
           "skipped": {
             "comparison-operand": 5,
             "identifier": 12,
@@ -3522,11 +3529,11 @@
           }
         },
         "packages/engine/src/project.ts": {
-          "literals": 103,
+          "literals": 106,
           "text": 21,
           "rows": 21,
           "skipped": {
-            "comparison-operand": 17,
+            "comparison-operand": 18,
             "glyph-data": 9,
             "identifier": 5,
             "import-specifier": 13,
@@ -3534,7 +3541,7 @@
             "no-letters": 19,
             "object-key": 5,
             "string-operation": 2,
-            "type-position": 8
+            "type-position": 10
           }
         },
         "packages/engine/src/skeleton.ts": {
@@ -5077,7 +5084,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1548,
+      "count": 1547,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5087,7 +5094,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1068,
+      "count": 1067,
       "samples": [
         "answered",
         "lost",
@@ -5107,7 +5114,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1849,
+      "count": 1850,
       "samples": [
         "http:",
         "https:",
@@ -5181,7 +5188,7 @@
     {
       "rule": "dom-event-name",
       "reason": "an event, message or channel name",
-      "count": 123,
+      "count": 122,
       "samples": [
         "abort",
         "agent:done",
@@ -5407,7 +5414,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 21096,
+      "count": 21221,
       "samples": [
         "node:fs",
         "{line}",
@@ -5666,13 +5673,13 @@
     },
     {
       "file": "packages/engine/src/project.ts",
-      "line": 397,
+      "line": 424,
       "how": "compare \"Regular\"",
       "rows": 12
     },
     {
       "file": "packages/engine/src/project.ts",
-      "line": 397,
+      "line": 424,
       "how": "tests the name of the style to add «Italic» once",
       "rows": 14
     },
