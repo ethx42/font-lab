@@ -195,6 +195,8 @@ export const DraftArea = ({ of, value, read = asTyped, gesture, live, ...rest }:
 }
 
 const nearest = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
+/** The way a key steps a number; 0: it does not. */
+const stepOf = (key: string) => (key === 'ArrowUp' ? 1 : key === 'ArrowDown' ? -1 : 0)
 /** A typed number; a comma is a point. Under a range, one too small may be the first figures of another: it waits. One too big can only grow, and is the end of the range. */
 export const readNumber = (typed: string, min = -Infinity, max = Infinity): Reading<number> => {
   const v = parseFloat(typed.replace(',', '.')), near = nearest(v, min, max)
@@ -202,7 +204,7 @@ export const readNumber = (typed: string, min = -Infinity, max = Infinity): Read
   return v === near || Math.abs(v) > Math.abs(near) ? { value: near } : { near }
 }
 
-type NumberProps = Omit<InputHTMLAttributes<HTMLInputElement>, Own | 'min' | 'max' | 'step'> & {
+type NumberProps = Omit<InputHTMLAttributes<HTMLInputElement>, Own | 'min' | 'max' | 'step' | 'onKeyUp'> & {
   of: Of
   value: number
   shown?: string
@@ -234,14 +236,16 @@ export const NumberField = ({ of, value, shown = String(value), min, max, live =
       onFocus={(e) => (on.onFocus(), draft || e.currentTarget.select())}
       onKeyDown={(e) => {
         on.onKeyDown(e)
-        if (composes(e) || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
+        const dir = stepOf(e.key)
+        if (composes(e) || !dir) return
         e.preventDefault()
         // counted from the value, not from what was half typed
         drop()
-        const dir = e.key === 'ArrowUp' ? 1 : -1
         if (onStep) onStep(dir, e.shiftKey)
         else onSet(nearest(+(value + dir * step * (e.shiftKey ? 10 : 1)).toFixed(6), min ?? -Infinity, max ?? Infinity))
       }}
+      // the arrow's step ends with the arrow. With a figure typed meanwhile, a field that holds a step while something is typed goes on holding the figure's
+      onKeyUp={(e) => stepOf(e.key) && !(draft && onHold) && onDone?.()}
     />
   )
 }

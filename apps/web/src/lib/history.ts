@@ -1,5 +1,5 @@
 import { useLettering } from './lettering'
-import { undoesTyping } from './nav'
+import { movesSlider, undoesTyping } from './nav'
 import { useStore, type State } from './store'
 import { NO_STEPS, reopened, settled, viewStep } from './view'
 
@@ -38,7 +38,7 @@ export const endVisit = () => useStore.setState((s) => (s.views.open ? { views: 
 export const endVisits = () => {
   const end = endVisit
   const letGo = () => undoesTyping(document.activeElement) || end()
-  const key = (e: KeyboardEvent) => /^(Arrow|Page|Home|End)/.test(e.key) && letGo()
+  const key = (e: KeyboardEvent) => movesSlider(e.key) && letGo()
   const undone = (e: InputEvent) => e.inputType === 'historyUndo' && undoesTyping(document.activeElement) && useStore.setState((s) => ({ views: reopened(s.views) }))
   window.addEventListener('focusout', end)
   window.addEventListener('pointerup', letGo)
