@@ -238,6 +238,21 @@ test('«Encajar» with an outline half drawn and a warning up brings the letter 
     expect([useDraw.getState().draft?.nodes.length, at()]).toEqual([1, fitted])
   }))
 
+test('a zoom by the button is about the middle of the canvas, and the next letter is fitted anew', () =>
+  editor(async ({ at, press }) => {
+    const open = (glyph: string) => act(async () => useStore.setState({ glyph })), first = at()
+    await open('p')
+    const p = at()
+    await open('n')
+    // what of the letter lies in the middle of a canvas of 900 by 700 that starts 100 down
+    const middle = ([tx, ty, s]: number[]) => [(450 - tx!) / s!, (ty! - 450) / s!]
+    await press('+')
+    expect(at()[2]).toBeGreaterThan(first[2]!)
+    middle(at()).forEach((v, i) => expect(v).toBeCloseTo(middle(first)[i]!, 0))
+    await open('p')
+    expect(at()).toEqual(p)
+  }))
+
 test('a warning that comes as another row goes is seen, though the canvas keeps its size and its place', () =>
   editor(async ({ at, page, press }) => {
     const fitted = await page({ warning: 37 })
