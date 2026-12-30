@@ -81,7 +81,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3428 rows: 2803 seen, 625 not seen, 0 of them without a reason.
+3427 rows: 2801 seen, 626 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -90,7 +90,7 @@ Data rules:
 | needs-external-failure | 109 |
 | log-only | 80 |
 | not-reached | 73 |
-| export-only | 26 |
+| export-only | 27 |
 | needs-provider-key | 26 |
 | unreachable | 17 |
 | shown-inside | 1 |
@@ -99,11 +99,11 @@ Data rules:
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1926 | 1791 | 135 | 0 |
+| web | 1924 | 1789 | 135 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
 | server | 348 | 149 | 199 | 0 |
-| pipeline | 28 | 21 | 7 | 0 |
+| pipeline | 29 | 21 | 8 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
 ### By surface
@@ -147,12 +147,12 @@ Data rules:
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
 | Add glyph dialog | 30 | 29 | 1 | 0 |
 | Projects and history | 30 | 20 | 10 | 0 |
+| Font compiler and QA | 29 | 21 | 8 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
 | Modes and undo history | 29 | 25 | 4 | 0 |
-| Dashboard logic | 28 | 19 | 9 | 0 |
-| Font compiler and QA | 28 | 21 | 7 | 0 |
 | Italic dialog | 28 | 27 | 1 | 0 |
 | Breeding room, typefaces | 27 | 22 | 5 | 0 |
+| Dashboard logic | 26 | 17 | 9 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
 | Sagat library | 24 | 15 | 9 | 0 |
@@ -223,15 +223,15 @@ Data rules:
 | [font-lab] auto kerning failed | apps/web/src/lib/engine.ts:226 |
 | [font-lab] judge: | apps/web/src/lib/judge.ts:33 |
 | the worker did not start | apps/web/src/lib/judge.ts:37 |
-| warn | apps/web/src/lib/lettering.ts:457 |
-| save adopted: an earlier attempt had landed | apps/web/src/lib/lettering.ts:457 |
-| warn | apps/web/src/lib/lettering.ts:464 |
-| name taken: saved under another | apps/web/src/lib/lettering.ts:464 |
-| save conflict | apps/web/src/lib/lettering.ts:466 |
-| warn | apps/web/src/lib/lettering.ts:475 |
-| save retry scheduled | apps/web/src/lib/lettering.ts:475 |
-| save gave up | apps/web/src/lib/lettering.ts:477 |
-| [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:585 |
+| warn | apps/web/src/lib/lettering.ts:495 |
+| save adopted: an earlier attempt had landed | apps/web/src/lib/lettering.ts:495 |
+| warn | apps/web/src/lib/lettering.ts:502 |
+| name taken: saved under another | apps/web/src/lib/lettering.ts:502 |
+| save conflict | apps/web/src/lib/lettering.ts:504 |
+| warn | apps/web/src/lib/lettering.ts:512 |
+| save retry scheduled | apps/web/src/lib/lettering.ts:512 |
+| save gave up | apps/web/src/lib/lettering.ts:513 |
+| [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:619 |
 | [font-lab] offline: | apps/web/src/lib/persistence.ts:212 |
 | [font-lab] save refused: | apps/web/src/lib/persistence.ts:361 |
 | save failed | apps/web/src/lib/persistence.ts:366 |
@@ -285,7 +285,7 @@ Data rules:
 | {name}: {0} corner webs hidden inside the strokes | packages/engine/src/styles/organic/organicity.ts:130 |
 | {name}: {contours} contours > {0} | packages/engine/src/styles/organic/organicity.ts:132 |
 | {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
-| removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:279 |
+| removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:306 |
 | [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:64 |
 
 #### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (70)
@@ -554,6 +554,28 @@ Data rules:
 | No se guardó. | apps/server/src/store.ts:164 |
 | Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:159 |
 
+#### export-only (17)
+
+| Text | Source |
+| --- | --- |
+| Arial (capsize metrics) | apps/server/src/release.ts:81 |
+| local({JSON}) | apps/server/src/release.ts:101 |
+| {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:202 |
+| el compilador falló | apps/server/src/release.ts:202 |
+|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:230 |
+| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:374 |
+|  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
+|  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
+|  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
+|  featureNames { name "Ligaduras ramificadas"; }; | packages/engine/src/styles/organic/index.ts:119 |
+| Font Lab lettering | packages/lettering/src/pdf.ts:121 |
+| {what} is {v}, not a number | pipeline/fontlab/compile.py:52 |
+| OpenType features: include() is not allowed | pipeline/fontlab/compile.py:275 |
+| OpenType features do not compile: {0} | pipeline/fontlab/compile.py:278 |
+| no master at the default location | pipeline/fontlab/compile.py:426 |
+| exit {returncode} | pipeline/fontlab/qa.py:164 |
+| unknown cmd {cmd} | pipeline/fontlab/worker.py:108 |
+
 #### agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for (16)
 
 | Text | Source |
@@ -574,27 +596,6 @@ Data rules:
 | Corrientes del crecimiento {0}. | packages/lettering/src/breed-organic.ts:196 |
 | apagadas | packages/lettering/src/breed-organic.ts:196 |
 | G{generation} {picks} ({LEVEL_NAME}) | packages/lettering/src/breed-organic.ts:203 |
-
-#### export-only (16)
-
-| Text | Source |
-| --- | --- |
-| Arial (capsize metrics) | apps/server/src/release.ts:81 |
-| local({JSON}) | apps/server/src/release.ts:101 |
-| {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:202 |
-| el compilador falló | apps/server/src/release.ts:202 |
-|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:230 |
-| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:374 |
-|  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
-|  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
-|  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
-|  featureNames { name "Ligaduras ramificadas"; }; | packages/engine/src/styles/organic/index.ts:119 |
-| Font Lab lettering | packages/lettering/src/pdf.ts:121 |
-| OpenType features: include() is not allowed | pipeline/fontlab/compile.py:248 |
-| OpenType features do not compile: {0} | pipeline/fontlab/compile.py:251 |
-| no master at the default location | pipeline/fontlab/compile.py:399 |
-| exit {returncode} | pipeline/fontlab/qa.py:164 |
-| unknown cmd {cmd} | pipeline/fontlab/worker.py:107 |
 
 #### needs-external-failure: a compile or drawing process that dies, hangs or is abandoned (14)
 
@@ -763,8 +764,8 @@ Data rules:
 | {glyph}: restablecer nodos | apps/web/src/components/Inspector.tsx:207 |
 | margen izq. | apps/web/src/modes/Rhythm.tsx:88 |
 | mover un tramo | apps/web/src/modes/glyph/Canvas.tsx:229 |
-| {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:121 |
-| nodos | apps/web/src/modes/glyph/Tools.tsx:121 |
+| {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
+| nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
 
 #### needs-data: a litter of a brush piece with children turned down for this reason (4)
 
@@ -1012,7 +1013,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Cambian en todos los pesos | apps/web/src/components/LetterFields.tsx:55 |
+| Cambian en todos los pesos | apps/web/src/components/LetterFields.tsx:61 |
 
 #### needs-data: a font with no notice of any kind; every sample and fixture has at least one (1)
 
@@ -1126,91 +1127,91 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Volver atrás | apps/web/src/lib/lettering.ts:58 |
+| Volver atrás | apps/web/src/lib/lettering.ts:61 |
 
 #### needs-external-failure: a save of a piece with no answer until the timeout (1)
 
 | Text | Source |
 | --- | --- |
-| el servidor tardó demasiado | apps/web/src/lib/lettering.ts:158 |
+| el servidor tardó demasiado | apps/web/src/lib/lettering.ts:163 |
 
 #### not-reached: default name of a piece, replaced by its text; shows only when the text has no letter or figure (1)
 
 | Text | Source |
 | --- | --- |
-| pieza | apps/web/src/lib/lettering.ts:205 |
+| pieza | apps/web/src/lib/lettering.ts:210 |
 
 #### needs-external-failure: on a read-only server, leaving an edited piece for another piece or typeface in a browser that cannot keep a copy of it (1)
 
 | Text | Source |
 | --- | --- |
-| «{name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos? | apps/web/src/lib/lettering.ts:218 |
+| «{name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos? | apps/web/src/lib/lettering.ts:223 |
 
 #### needs-data: someone else (an agent or another window) saving the open piece while this window has no unsaved changes to it (1)
 
 | Text | Source |
 | --- | --- |
-| {author} actualizó la pieza (rev {now}). | apps/web/src/lib/lettering.ts:335 |
+| {author} actualizó la pieza (rev {now}). | apps/web/src/lib/lettering.ts:340 |
 
 #### needs-data: someone else saving the open piece while this window was not receiving events, so the save is picked up with no author (1)
 
 | Text | Source |
 | --- | --- |
-| Un agente | apps/web/src/lib/lettering.ts:335 |
+| Un agente | apps/web/src/lib/lettering.ts:340 |
 
 #### needs-data: a piece never saved whose name turns out to be taken: a piece of that name saved by someone else before the first save of this one, or before this one is recovered from its copy (1)
 
 | Text | Source |
 | --- | --- |
-| Ya había otra pieza llamada «{was}»: la tuya ahora se llama «{now}». | apps/web/src/lib/lettering.ts:398 |
+| Ya había otra pieza llamada «{was}»: la tuya ahora se llama «{now}». | apps/web/src/lib/lettering.ts:435 |
 
 #### not-reached: fallback label of an edit without one, sent to the server as the change message (1)
 
 | Text | Source |
 | --- | --- |
-| Editar lettering | apps/web/src/lib/lettering.ts:446 |
+| Editar lettering | apps/web/src/lib/lettering.ts:484 |
 
 #### needs-external-failure: a save of a piece refused as a revision conflict, and the read of the server's copy that follows failing too (1)
 
 | Text | Source |
 | --- | --- |
-| Conflicto de revisión | apps/web/src/lib/lettering.ts:468 |
+| Conflicto de revisión | apps/web/src/lib/lettering.ts:506 |
 
 #### needs-external-failure: the server coming back while a piece made with no server and no typeface has unsaved changes, in a browser that cannot keep a copy of it (1)
 
 | Text | Source |
 | --- | --- |
-| No se cambió de tipografía: la pieza «{name}» solo está en esta ventana. | apps/web/src/lib/lettering.ts:577 |
+| No se cambió de tipografía: la pieza «{name}» solo está en esta ventana. | apps/web/src/lib/lettering.ts:611 |
 
 #### needs-data: recovering unsaved changes kept in this browser over the saved piece; the name of that undo step then shows in the tooltip of the undo button and goes with the save (1)
 
 | Text | Source |
 | --- | --- |
-| Recuperar lo que no se guardó | apps/web/src/lib/lettering.ts:595 |
+| Recuperar lo que no se guardó | apps/web/src/lib/lettering.ts:629 |
 
 #### needs-external-failure: Aceptar on a lettering proposal while the open piece has changes its save cannot store (the save answered with an error, or a revision conflict left open) (1)
 
 | Text | Source |
 | --- | --- |
-| La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez. | apps/web/src/lib/lettering.ts:723 |
+| La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez. | apps/web/src/lib/lettering.ts:757 |
 
 #### not-reached: fallback for a proposal with no author; the server always names one (1)
 
 | Text | Source |
 | --- | --- |
-| Un agente | apps/web/src/lib/lettering.ts:816 |
+| Un agente | apps/web/src/lib/lettering.ts:850 |
 
 #### needs-data: a piece of drawn letters whose caption is set in another typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:887 |
+| El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:921 |
 
 #### needs-data: a piece that takes its letters from another typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:888 |
+| Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:922 |
 
 #### needs-data: a letter with its own knob change and a master moved to the edge of that knob (1)
 
