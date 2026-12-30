@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type FormEvent, type InputHTMLAttributes, type KeyboardEvent, type TextareaHTMLAttributes } from 'react'
+import { flushSync } from 'react-dom'
 import { showNote } from '../lib/show-note'
 
 type Box = HTMLInputElement | HTMLTextAreaElement
@@ -127,7 +128,8 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
       // nothing typed: undo is the lab's here, as anywhere else
       'data-idle': draft ? undefined : '',
       onFocus: () => { inside.current = true; give() },
-      onDragEnter: give,
+      // drawn at once: the drop can be the next thing heard
+      onDragEnter: () => flushSync(give),
       // every edit that the browser keeps is heard here; `onChange` is silent when the text ends as it was
       onInput: (e: FormEvent<Box>) => void typedIn(e.currentTarget.value),
       onChange: (e: ChangeEvent<Box>) => {
