@@ -78,6 +78,8 @@ export const fieldOf = (find: () => Fake) => {
     /** An input event and no change: the same text typed or pasted over itself. */
     input: () => send('onInput'),
     click: () => send('onClick'),
+    /** Something dragged comes over it. */
+    dragOver: () => send('onDragEnter'),
     /** The window loses the keyboard: a blur is heard, and the field is still the active one. */
     away: () => { const box = { value: get('value'), ownerDocument: { activeElement: null as unknown } }; box.ownerDocument.activeElement = box; return send('onBlur', { target: box, currentTarget: box }) },
     key: (key: string, nativeEvent: object = {}, more: object = {}) => send('onKeyDown', { key, nativeEvent, ...more }),

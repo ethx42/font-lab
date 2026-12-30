@@ -1386,3 +1386,53 @@ test('an arrow held on the size of the Tester after typing there is one step wit
     } finally { stop() }
   }))
 })
+
+test('a number left, then written by something else: its box waits, from which the next Tab starts; the keyboard back finds another', () => {
+  const { element, find, write } = written('number')
+  return withKeyboard((given) => onScreen(element, async (screen) => {
+    const first = find(screen), field = fieldOf(() => find(screen))
+    await act(async () => first.focus())
+    await field.put('7')
+    await leaves(field, first)
+    given.length = 0
+    for (const v of [5, 8]) (await write(v), expect([find(screen) === first, field.shown, given.length]).toEqual([true, String(v), 0]))
+    await act(async () => first.focus())
+    expect([find(screen) === first, field.shown, given.at(-1)!.to === find(screen)]).toEqual([false, '8', true])
+  }))
+})
+
+for (const typed of [false, true])
+  test(`something dragged over a number ${typed ? 'typed in' : 'nobody typed in'} and left: ${typed ? 'another box before it is dropped, once' : 'the same box'}, and no keyboard`, () => {
+    const { element, find, page } = written('number')
+    return withKeyboard((given) => onScreen(element, async (screen) => {
+      const first = find(screen), field = fieldOf(() => find(screen))
+      await act(async () => first.focus())
+      if (typed) await field.put('7')
+      await leaves(field, first)
+      given.length = 0
+      await field.dragOver()
+      const second = find(screen)
+      expect([second === first, given.length]).toEqual([!typed, 0])
+      await field.dragOver()
+      expect(find(screen) === second).toBe(true)
+      // dropped: the keyboard, then the text, in the box that is there
+      await act(async () => second.focus())
+      expect(find(screen) === second).toBe(true)
+      await field.put('99')
+      await leaves(field, second)
+      expect(page.value).toBe(99)
+    }))
+  })
+
+test('a text that is rewritten as it is left keeps its box, from which the next Tab starts; the keyboard back finds another', () => {
+  const Tidy = () => { const [v, set] = useState('a'); return createElement(DraftField, { of: [], value: v, read: (typed: string) => ({ value: typed.trim() }), gesture: { send: set } }) }
+  return withKeyboard(() => onScreen(createElement(Tidy), async (screen) => {
+    const find = () => screen.all('INPUT')[0]!, first = find(), field = fieldOf(find)
+    await act(async () => first.focus())
+    await field.put(' é ')
+    await leaves(field, first)
+    expect([find() === first, field.shown]).toEqual([true, 'é'])
+    await act(async () => first.focus())
+    expect(find() === first).toBe(false)
+  }))
+})
