@@ -819,7 +819,7 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | El laboratorio tiene ahora otra versión de «{family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas. | apps/web/src/lib/persistence.ts:142 |
-| Lo que tenías aquí, {hour} | apps/web/src/lib/store.ts:45 |
+| Lo que tenías aquí, {hour} | apps/web/src/lib/store.ts:46 |
 
 #### not-reached: fallback for a save with no author; the server always names one (2)
 
@@ -1283,19 +1283,19 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| esta pieza | apps/web/src/lib/store.ts:55 |
+| esta pieza | apps/web/src/lib/store.ts:56 |
 
 #### needs-data: an accept refused because the lab has another typeface or piece, which does not get here (1)
 
 | Text | Source |
 | --- | --- |
-| No se pudo aceptar: el laboratorio tiene otra versión de {of} y no se pudo traer aquí. Vuelve a intentarlo. | apps/web/src/lib/store.ts:59 |
+| No se pudo aceptar: el laboratorio tiene otra versión de {of} y no se pudo traer aquí. Vuelve a intentarlo. | apps/web/src/lib/store.ts:60 |
 
 #### needs-data: the lab has another document at an accept: saved twice during it for a typeface, once before or during it for a piece (1)
 
 | Text | Source |
 | --- | --- |
-| No se pudo aceptar: el laboratorio tenía otra versión de {of}. Ya está en pantalla: mírala y vuelve a aceptar. | apps/web/src/lib/store.ts:59 |
+| No se pudo aceptar: el laboratorio tenía otra versión de {of}. Ya está en pantalla: mírala y vuelve a aceptar. | apps/web/src/lib/store.ts:60 |
 
 #### unreachable: the wording for a kind of litter without `apply`; both have it (criadero-fuente.ts:143, criadero-lettering.ts:136): candidate for removal (1)
 
