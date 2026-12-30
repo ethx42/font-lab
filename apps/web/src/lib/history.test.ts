@@ -1152,3 +1152,46 @@ test('the weight playing neither makes a step nor ends one: what was done before
     await press({ shiftKey: true })
     expect(inHand()).toEqual(['bold', place('bold')])
   }))
+
+test('a master chosen where the page already was, undone and done again after the weight played: redo goes to its place, as choosing it does', () =>
+  whilePlaying(async (screen, frame) => {
+    await act(async () => { still(); useStore.setState({ location: { wght: 800 } }) })
+    await CHOOSE['the panel'](screen, 'Bold')
+    await left()
+    await act(async () => play('wght'))
+    await frame(1000)
+    await press()
+    expect([plays(), S().target, S().location.wght]).toEqual([true, 'regular', 550])
+    await press({ shiftKey: true })
+    await frame(1100)
+    expect([plays(), inHand()]).toEqual([false, ['bold', place('bold')]])
+  }))
+
+test('sample text typed while the weight plays lets it play and is one step, also when the typeface changes under it', () =>
+  whilePlaying(async (_, frame) => {
+    const { text } = S().tester
+    await act(async () => S().setTester({ text: 's' }))
+    await frame(500)
+    await act(async () => S().setTester({ text: 'so' }))
+    await frame(600)
+    expect([plays(), S().views.past.length, undoes()]).toEqual([true, 1, 'Texto de prueba'])
+    await act(async () => S().replaceProject({ ...S().project }, 'Cambio', { serverRev: 2 }))
+    await frame(700)
+    await act(async () => S().setTester({ text: 'sol' }))
+    await left()
+    await press()
+    await frame(800)
+    expect([plays(), S().tester.text]).toEqual([true, text])
+  }))
+
+test('«Todos» done again while the weight plays lets it play on', () =>
+  whilePlaying(async (screen, frame) => {
+    await frame(500)
+    await CHOOSE['the panel'](screen, 'Todos')
+    await press()
+    await frame(1000)
+    await press({ shiftKey: true })
+    expect([S().target, S().location.wght]).toEqual(['all', 550])
+    await frame(1500)
+    expect([plays(), S().location.wght === 550]).toEqual([true, false])
+  }))
