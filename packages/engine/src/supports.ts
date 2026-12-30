@@ -40,7 +40,7 @@ const HEAVY = 200_000
 export const probesOf = (p: Project, segments = 0) =>
   p.axes.map((a) => {
     const own = uniq(p.masters.map((m) => m.location[a.tag])), lo = own[0], hi = own[own.length - 1], step = (hi - lo) / (DENSITY[p.axes.length - 1] ?? 1)
-    const named = p.instances.map((i) => i.location[a.tag]).filter((v) => v > lo && v < hi)
+    const named = p.instances.map((i) => i.location[a.tag] ?? a.default).filter((v) => v > lo && v < hi)
     const fill = (xs: number[]) => xs.flatMap((x, i) => { const gap = i ? x - xs[i - 1] : 0, n = gap ? Math.max(1, Math.ceil(gap / step - 1e-9)) : 1; return Array.from({ length: n }, (_, k) => x - (gap * (n - 1 - k)) / n) })
     return { tag: a.tag, own, named: new Set(named), at: segments > HEAVY ? uniq([...halved(own), ...named]) : uniq(fill(uniq([...own, ...named]))) }
   })

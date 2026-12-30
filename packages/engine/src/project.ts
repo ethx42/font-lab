@@ -141,6 +141,8 @@ export const isIn = (p: Project, d: GlyphDef): boolean => {
 /** The glyphs of the font: what is built, kerned and compiled. */
 export const defsOf = (p: Project): GlyphDef[] => (p.blank || p.extra?.length ? allDefs(p).filter((d) => isIn(p, d)) : glyphDefs(p.charset, p.library))
 
+/** A place with every axis of the typeface said, and no other: one that it leaves out is at its default. */
+export const placeAt = (axes: Project['axes'], at: Record<string, number>): Record<string, number> => Object.fromEntries(axes.map((a) => [a.tag, at[a.tag] ?? a.default]))
 /** Whether two places are one point of the design space: an axis that either leaves out is at its default. */
 export const sameAt = (axes: Project['axes'], a: Record<string, number>, b: Record<string, number>) => axes.every((x) => (a[x.tag] ?? x.default) === (b[x.tag] ?? x.default))
 
@@ -421,11 +423,11 @@ export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
     kernClasses: groupMembers,
     features: [lib?.features?.(resolve(dm.params), has) ?? '', figureFea(defs), p.extra?.length ? ownFea([...names]) : '', p.features.extra].filter(Boolean).join('\n') || undefined,
     axes: isStatic(p) ? [] : p.axes,
-    instances: p.instances.map((i) => ({ name: styleName(i.name, leans(knobsAt(p, i.location))), location: i.location })),
+    instances: p.instances.map((i) => ({ name: styleName(i.name, leans(knobsAt(p, i.location))), location: placeAt(p.axes, i.location) })),
     masters: sortedMasters.map(({ m, glyphs }) => {
       const idx = built.findIndex((b) => b.m.id === m.id)
       const kmap = new Map(kerns[idx].map((k) => [`${k.left} ${k.right}`, k.value]))
-      const inst = p.instances.find((i) => p.axes.every((a) => i.location[a.tag] === m.location[a.tag]))
+      const inst = p.instances.find((i) => sameAt(p.axes, i.location, m.location))
       return {
         name: m.name,
         style: styleName(inst?.name ?? m.name, leans(m.params)),

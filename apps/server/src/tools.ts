@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import * as engine from '@lab/engine'
-import { PARAM_SPECS, GENES, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, masterParams, paramApplies, paramInapplicable, paramsOf, pathContours, type Drawing, type Params, type Project } from '@lab/engine'
+import { PARAM_SPECS, GENES, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, masterParams, paramApplies, paramInapplicable, paramsOf, pathContours, sameAt, type Drawing, type Params, type Project } from '@lab/engine'
 import { completeAlphabet, defOf, masterOf, ownGlyph, proof, readOutline, retouchFrom, shapeFrom } from './draw'
 import { badRequest } from './errors'
 import { checkProject } from './gate'
@@ -22,7 +22,7 @@ const png = (bytes: Uint8Array) => ({ mimeType: 'image/png' as const, data: Buff
 const compact = (v: unknown) => JSON.stringify(v)
 
 const locLabel = (p: Project, loc: Location) =>
-  p.instances.find((i) => p.axes.every((a) => i.location[a.tag] === loc[a.tag]))?.name ?? p.axes.map((a) => `${a.tag} ${loc[a.tag]}`).join(' ')
+  p.instances.find((i) => sameAt(p.axes, i.location, loc))?.name ?? p.axes.map((a) => `${a.tag} ${loc[a.tag]}`).join(' ')
 
 export type SpecimenOpts = { text?: string; size?: number; locations?: unknown[]; proposalId?: string; params?: Partial<Params>; master?: string; maxWidth?: number }
 
