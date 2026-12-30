@@ -381,6 +381,8 @@ const resave = (attempt = 1) => {
   const s = L.getState()
   if (s.dirty && !midway(s) && !s.conflict) void saveLettering(attempt)
 }
+/** What is on the table is not all in the lab: something waits to be saved, or is still in hand. */
+export const unsent = (s: LState) => s.dirty || midway(s)
 /** `of`: the piece it was a save of (`whose`). */
 type Failure = { why: string; attempt: number; of: string }
 /** What the page says of a save that failed. It is told from what is so, never kept: nothing once that piece has nothing to save, has versions to choose between or is not on the table, and that it is being tried
