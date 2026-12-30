@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test'
-import { newProject, placeAt, probesOf, projectToIR, sameAt, type Project } from './index'
-import * as engine from './index'
+import { newProject, placeAt, probesOf, projectToIR, sameAt, wholePlaces, type Project } from './index'
 
 const x = newProject('x', 'X'), grow = { tag: 'GROW', name: 'Grow', min: 0, default: 0, max: 100 }
 /** Two axes, a master at each end of the second, and one instance that names only the weight. */
@@ -33,9 +32,6 @@ test('a place left out takes the default of its axis, not its start nor zero, an
   const axes = [{ ...x.axes[0]!, default: 400 }, { ...grow, default: 50 }]
   expect([placeAt(axes, {}), placeAt(axes, { GROW: 0 })]).toEqual([{ wght: 400, GROW: 50 }, { wght: 400, GROW: 0 }])
 })
-
-// by name and not imported, so that a lab without it fails on what it gets and not on loading this file
-const wholePlaces = (q: Project): Project => (engine as { wholePlaces?: (q: Project) => Project }).wholePlaces?.(q) ?? q
 
 const size = { tag: 'opsz', name: 'Size', min: 12, default: 12, max: 72 }
 /** A master at each corner of weight and size, and every instance at the small size. */
@@ -96,6 +92,15 @@ test('a typeface without a list of instances has its masters completed all the s
   const { instances: _, ...rest } = moved(corners(), 'regular12', { wght: 400 }), q = rest as Project
   expect(at(wholePlaces(q), 'regular12')).toEqual({ wght: 400, opsz: 12 })
   expect('instances' in wholePlaces(q) ? wholePlaces(q).instances : undefined).toBeUndefined()
+})
+
+test('what nobody has checked yet does not stop it: with no places to read it comes back as it is', () => {
+  const q = moved(corners(), 'regular12', { wght: 400 }), odd = (over: object) => ({ ...q, ...over }) as Project
+  for (const o of [odd({ axes: undefined }), odd({ axes: [null] }), odd({ masters: undefined }), odd({ masters: [{ id: 'a' }, ...q.masters] }), odd({ masters: [null] })]) expect(wholePlaces(o)).toBe(o)
+  for (const instances of [null, {}, [{ name: 'A' }]]) {
+    const w = wholePlaces(odd({ instances }))
+    expect([at({ ...w, instances: [] }, 'regular12'), w.instances as unknown]).toEqual([{ wght: 400, opsz: 12 }, instances])
+  }
 })
 
 test('a default that changes after the places were written moves neither a master nor an instance', () => {
