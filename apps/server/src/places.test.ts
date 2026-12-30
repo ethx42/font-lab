@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newProject, projectProblem, wholePlaces, type Project } from '@lab/engine'
@@ -290,18 +290,30 @@ test('a default changed after the places were written moves neither a master nor
 
 // ---------- the release ----------
 
-/** A release of `id` with a compiler that stands in for the real one: what it was asked, and what was answered. */
-const released = async (id: string, compile: (p: any) => Promise<unknown>) => {
+/** A release of `id`, or its QA, with a compiler that stands in for the real one: what it was asked, and what was answered. */
+const released = async (id: string, compile: (p: any) => Promise<unknown>, work = 'release') => {
   const asked: { cmd: string; p: any }[] = []
   const worker = { request: async (cmd: string, p: any) => { asked.push({ cmd, p }); return compile(p) } }
   const on = createApp({ ...lab, releaser: createReleaser(lab.store, worker as never) }, { readOnly: false })
-  const r = await on.request(`/api/projects/${id}/release`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+  const r = await on.request(`/api/projects/${id}/${work}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
   return { asked, status: r.status, error: ((await r.json()) as any).error as string | undefined }
 }
+const commands = (r: { asked: { cmd: string }[] }) => r.asked.map((a) => a.cmd)
 /** As the real one does with a master that leaves an axis out. */
 const choke = async () => { throw new WorkerError('build_release: KeyError: opsz') }
+/** A compiler that makes one file, and measures it. */
+const works = async (p: any) => {
+  if (p.otsPaths) return { ots: [], fontbakery: [] }
+  if (!p.outDir) return { fonts: [{ path: '', upm: 1000, ascent: 950, descent: -250, lineGap: 0, widths: {} }] }
+  const name = 'static/One-Regular.ttf'
+  await Bun.write(join(p.outDir, name), 'fuente')
+  return { files: [{ name, path: join(p.outDir, name), bytes: 6, kind: 'ttf' }] }
+}
 /** What the door says of the typeface in that file. */
 const doorSays = async (id: string) => projectProblem(wholePlaces(await onDisk(file(id))))!
+/** Refused, and the compiler never started: the status, and the whole text. */
+const refusedWith = (r: { asked: { cmd: string }[]; status: number; error?: string }, text: string) => expect([commands(r), r.status, r.error]).toEqual([[], 409, text])
+const eco = { id: 'eco', seed: 1, knobs: {} }
 
 for (const [id, who, location, why] of [
   ['mistyped', 'regular12', { wght: 400, opzs: 12 }, 'it names opzs, which is no axis'],
@@ -311,30 +323,97 @@ for (const [id, who, location, why] of [
     await byHand(id, set(who, location))
     const sentence = await doorSays(id)
     expect(sentence).toContain(why)
-    const r = await released(id, choke)
-    expect([r.asked.map((a) => a.cmd), r.status, r.error]).toEqual([[], 409, expect.stringContaining(sentence)])
+    refusedWith(await released(id, choke), `Release bloqueado: ${sentence}`)
   })
 }
 
+test('a mistyped instance is refused as a master is: it would go out as another style, with no word', async () => {
+  await byHand('estilo', set('Bold', { wgth: 700 }))
+  const sentence = await doorSays('estilo')
+  expect(sentence).toStartWith('instance "Bold" has no place on the axis wght')
+  refusedWith(await released('estilo', works), `Release bloqueado: ${sentence}`)
+})
+
+test('a mistyped master is refused also under a skin that breaks the axis, where the compiler would not fail', async () => {
+  await lab.store.create('piel', 'piel', () => ({ ...corners('piel'), skin: eco }))
+  await edit(file('piel'), set('regular12', { wght: 400, opzs: 12 }))
+  refusedWith(await released('piel', works), `Release bloqueado: ${await doorSays('piel')}`)
+}, 60_000)
+
+test('a QA that has to make the release first is refused the same way', async () => {
+  await byHand('revisada', set('regular12', { wght: 400, opzs: 12 }))
+  refusedWith(await released('revisada', works, 'qa'), `Release bloqueado: ${await doorSays('revisada')}`)
+})
+
+test('a refusal leaves the release there was as it was, byte for byte', async () => {
+  await lab.store.create('antes', 'antes', () => corners('antes'))
+  expect((await released('antes', works)).status).toBe(200)
+  const build = join(root, 'antes', 'build')
+  const bytes = async () => Object.fromEntries(await Promise.all((await readdir(build, { recursive: true, withFileTypes: true })).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name)).sort().map(async (path) => [path, (await readFile(path)).toString('base64')])))
+  const before = await bytes()
+  expect(Object.keys(before)).toContain(join(build, 'release.json'))
+  await edit(file('antes'), set('regular12', { wght: 400, opzs: 12 }))
+  refusedWith(await released('antes', works), `Release bloqueado: ${await doorSays('antes')}`)
+  expect(await bytes()).toEqual(before)
+}, 60_000)
+
+/** The id of the italic made of `id`, a typeface with four corners. */
+const paired = async (id: string) => {
+  await lab.store.create(id, id, () => corners(id))
+  return (await call('POST', `/api/projects/${id}/italic`)).body.id as string
+}
+
 test('an upright is not compiled either when a master of its italic has no place', async () => {
-  await lab.store.create('pareja', 'pareja', () => corners('pareja'))
-  const italic = (await call('POST', '/api/projects/pareja/italic')).body.id as string
+  const italic = await paired('pareja')
   await edit(file(italic), set('regular12', { wght: 400, opzs: 12 }))
-  const sentence = await doorSays(italic)
-  const r = await released('pareja', choke)
-  expect([r.asked.map((a) => a.cmd), r.status, r.error]).toEqual([[], 409, expect.stringContaining(sentence)])
+  refusedWith(await released('pareja', choke), `Release bloqueado por la cursiva: ${await doorSays(italic)}`)
+})
+
+test('nor an italic when a master of its upright has none', async () => {
+  const italic = await paired('dupla')
+  await edit(file('dupla'), set('regular12', { wght: 400, opzs: 12 }))
+  refusedWith(await released(italic, choke), `Release bloqueado por la redonda: ${await doorSays('dupla')}`)
+})
+
+// what is not a place that nobody knows goes on as before
+
+/** What the compiler was given to build, of a release of `id` that stops there. */
+const sentToCompiler = async (id: string) => {
+  const r = await released(id, choke)
+  expect([commands(r), r.status]).toEqual([['build_release'], 500])
+  return r.asked[0]!.p.ir
+}
+
+test('a parameter past its limit still reaches the compiler', async () => {
+  await byHand('pasada', (p) => { p.masters[0].params.weight = 401 })
+  expect(await doorSays('pasada')).toContain('out of range')
+  await sentToCompiler('pasada')
+})
+
+test('a short master that can be completed still reaches the compiler, with every axis said', async () => {
+  await byHand('corta', short)
+  expect((await sentToCompiler('corta')).masters.map((m: any) => Object.keys(m.location).sort())).toEqual(Array(6).fill(['opsz', 'wght']))
+})
+
+test('two instances at one point still reach the compiler', async () => {
+  await byHand('mismo', set('Bold', { wght: 400, opsz: 12 }))
+  expect((await sentToCompiler('mismo')).instances.filter((i: any) => i.location.wght === 400).map((i: any) => i.name)).toEqual(['Regular', 'Bold'])
+})
+
+test('a file with no instances, or with a master with no place at all, is answered as before', async () => {
+  const failed = [[], 500, 'El release no se terminó: el compilador falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.']
+  for (const [id, change] of [['sin-estilos', (p: any) => { delete p.instances }], ['sin-lugar', (p: any) => { delete p.masters[0].location }]] as const) {
+    await byHand(id, change)
+    const r = await released(id, works)
+    expect([id, [commands(r), r.status, r.error]]).toEqual([id, failed])
+  }
 })
 
 test('a tag that is no axis, beside a whole place, does not reach the compiler through a release, and the cut keeps its family', async () => {
   // the skin breaks the axis: one file per master, and a cut with a family of its own
-  await lab.store.create('suelta', 'suelta', () => ({ ...startOf('prisma')!.make('suelta', 'Suelta'), blank: { kept: ['n'] }, skin: { id: 'eco', seed: 1, knobs: {} } }))
+  await lab.store.create('suelta', 'suelta', () => ({ ...startOf('prisma')!.make('suelta', 'Suelta'), blank: { kept: ['n'] }, skin: eco }))
   await edit(file('suelta'), set('stencil', { wght: 400, STEN: 100, GONE: 5 }))
-  const name = 'static/Suelta-Regular.ttf'
-  const r = await released('suelta', async (p) => {
-    if (!p.outDir) return { fonts: [{ path: '', upm: 1000, ascent: 950, descent: -250, lineGap: 0, widths: {} }] }
-    await Bun.write(join(p.outDir, name), 'fuente')
-    return { files: [{ name, path: join(p.outDir, name), bytes: 6, kind: 'ttf' }] }
-  })
+  const r = await released('suelta', works)
   expect([r.status, r.error]).toEqual([200, undefined])
   const { ir } = r.asked.find((a) => a.cmd === 'build_release')!.p
   expect(ir.masters.map((m: any) => Object.keys(m.location).sort())).toEqual(Array(4).fill(['STEN', 'wght']))
