@@ -115,7 +115,8 @@ const placeProblem = (p: Project, who: string, at: Record<string, number>, there
     : `${who} has no place on the axis ${tag}`
 }
 
-const ofMaster = (p: Project, m: Master) => placeProblem(p, `master "${m.id}"`, m.location, masterThere(p, m))
+const masterName = (m: Master) => `master "${m.id}"`
+const ofMaster = (p: Project, m: Master) => placeProblem(p, masterName(m), m.location, masterThere(p, m))
 const ofInstance = (p: Project, i: Instance) => placeProblem(p, `instance "${i.name}"`, i.location)
 /**
  * Why some place is not known, of a master or of an instance, and nothing else about the project.
@@ -126,7 +127,7 @@ export const placesProblem = (p: Project): string | null =>
 
 /** Why this project cannot be stored or drawn, before anything is built from it; null when it can. */
 export const projectProblem = (p: Project): string | null => {
-  const member = first(p.masters, (m) => ofMaster(p, m) ?? paramsProblem(p, masterParams(m), `master "${m.id}"`))
+  const member = first(p.masters, (m) => ofMaster(p, m) ?? paramsProblem(p, masterParams(m), masterName(m)))
     ?? first(p.instances, (i) => ofInstance(p, i))
   if (member) return member
   const worn = p.skin && skinProblem(p.skin)
