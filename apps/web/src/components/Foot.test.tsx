@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, expect, jest, test } from 'bun:test'
+import { newComposition } from '@lab/lettering'
 import { act, createElement } from 'react'
 import { App } from '../App'
 import { Fake, onScreen } from '../lib/dom.fixture'
+import { useLettering } from '../lib/lettering'
 import { useStore } from '../lib/store'
 import { wayBack } from '../lib/way-back'
 import { StatusBar, Toasts } from './Chrome'
@@ -79,6 +81,22 @@ test('an offer that no longer holds does not come back', () =>
     holds = false
     await closeOne()
     expect(shown(screen)).toEqual([])
+  }))
+
+test('an offer that came while the row was in use is told after it, without its button if it stopped holding meanwhile', () =>
+  messages(async (screen) => {
+    let holds = true
+    await say('Una.', offer)
+    await way.pointer.enter(screen)
+    await say('Otra.', { action: { ...offer.action, can: () => holds } })
+    holds = false
+    // the row is drawn again, still in use
+    await say('Un aviso.')
+    expect(shown(screen)).toEqual(['Una.'])
+    await way.pointer.leave(screen)
+    expect([shown(screen), buttons(screen).length]).toEqual([['Otra.'], 1])
+    await closeOne()
+    expect(shown(screen)).toEqual(['Una.'])
   }))
 
 test('only time on show counts, and an error has more of it', () =>
@@ -427,6 +445,29 @@ test('a save error that the bar cuts can still be read whole, on the save state'
   } finally { useStore.setState(was, true) }
 })
 
+test('only what the app was given can be cut in the save state, and it is whole in its tooltip', async () => {
+  const was = S(), piece = useLettering.getState(), why = 'El disco está lleno y no se pudo escribir nada en la carpeta del proyecto.'
+  try {
+    useStore.setState({ saveError: why, server: 'online', readOnly: false, mode: 'glyph' })
+    await onScreen(createElement(StatusBar), async (screen) => {
+      const state = (): unknown[] => { const [save] = byClass(screen, 'save'); return [save!.textContent, save!.attributes.title, byClass(save!, 'given')[0]?.textContent] }
+      expect(state()).toEqual([`Error al guardar: ${why}`, why, why])
+      // the lab is away: the state does not say the reason, and nothing of it is cut
+      await act(async () => useStore.setState({ server: 'offline' }))
+      expect(state()).toEqual(['Guardado en este navegador', undefined, undefined])
+      await act(async () => useStore.setState({ server: 'online', saveError: null }))
+      expect(state().slice(1)).toEqual([undefined, undefined])
+      // a piece: its own error, and not that of the typeface; then its name
+      await act(async () => { useStore.setState({ saveError: why, mode: 'lettering' }); useLettering.setState({ comp: newComposition('una-pieza', 'x'), dirty: true, error: `No se pudo guardar tras 4 intentos: ${why} Pulsa Guardar.` }) })
+      expect(state()).toEqual([`No se pudo guardar tras 4 intentos: ${why} Pulsa Guardar.`, `${why} Pulsa Guardar.`, `${why} Pulsa Guardar.`])
+      await act(async () => useLettering.setState({ error: 'Conflicto de revisión' }))
+      expect(state()).toEqual(['Conflicto de revisión', undefined, undefined])
+      await act(async () => useLettering.setState({ error: null, dirty: false, serverRev: 3 }))
+      expect(state()).toEqual(['una-pieza · rev 3', 'una-pieza', 'una-pieza'])
+    })
+  } finally { useStore.setState(was, true); useLettering.setState(piece, true) }
+})
+
 test('a message that says where work went, and has no button to get it, is kept until it has been read', async () => {
   const code = await Bun.file(new URL('../lib/persistence.ts', import.meta.url)).text()
   const where = code.split('\n').filter((line) => /\.toast\(\{ text: .*(instantáneas|papelera)/.test(line) && !line.includes('action:'))
@@ -438,6 +479,16 @@ test('the stylesheet: the foot lies over nothing, the room for the number is kep
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1]!.trim(), m[2]!] as const), of = (at: RegExp) => rules.filter(([s]) => at.test(s)).map(([, r]) => r)
   expect(of(/\.foot\b/).length).toBeGreaterThan(0)
   expect(of(/\.(foot|toasts?)\b/).filter((r) => /position|z-index|transform|margin/.test(r))).toEqual([])
+  // the message has its width first; the state is never narrower than the app's own words and its buttons, whatever it was given to say
+  expect(of(/^\.foot$/).join()).toMatch(/display: grid; grid-template-columns: minmax\(0, max-content\) minmax\(min-content, 1fr\);/)
+  expect(of(/^\.save$/)).toEqual([' display: flex; white-space: pre; '])
+  expect(of(/^\.given$/)).toEqual([' display: grid; grid-template-columns: minmax(2em, max-content); '])
+  expect(of(/^\.given > span$/)).toEqual([' overflow: hidden; text-overflow: ellipsis; '])
+  expect(of(/\.(save|statusbar|foot|toasts?)\b/).filter((r) => /max-width|\dvw/.test(r))).toEqual([])
+  expect(of(/^\.statusbar \.grow$/).join()).toMatch(/width: 0;/)
+  // an error is red, and what is said again comes up again
+  expect(of(/^\.toast\.error$/).join()).toMatch(/background: var\(--red\)/)
+  expect(of(/^\.toast \.again$/).join()).toMatch(/animation: again /)
   expect(of(/^\.unread$/)).toEqual([' flex: none; width: 20px; '])
   expect(of(/\.toasts?\b(?!.*statusbar)/).filter((r) => /ellipsis|nowrap|overflow:|height: \d+px;.*overflow/.test(r))).toEqual([])
   expect(of(/^\.toast \.grow$/).join()).toMatch(/min-width: 0;.*overflow-wrap: anywhere/)
