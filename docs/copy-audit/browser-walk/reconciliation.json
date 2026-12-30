@@ -5078,7 +5078,7 @@
   {
    "key": "server:release.ts:b23ee432",
    "text": "{0}. Vuelve a intentarlo; si se repite, deshaz el último cambio.",
-   "at": "apps/server/src/release.ts:202",
+   "at": "apps/server/src/release.ts:204",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5087,7 +5087,7 @@
   {
    "key": "server:release.ts:89c0d2c9",
    "text": "el compilador falló",
-   "at": "apps/server/src/release.ts:202",
+   "at": "apps/server/src/release.ts:204",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5096,7 +5096,7 @@
   {
    "key": "server:release.ts:39f6417f",
    "text": "Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras.",
-   "at": "apps/server/src/release.ts:210",
+   "at": "apps/server/src/release.ts:212",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5105,7 +5105,7 @@
   {
    "key": "server:release.ts:22cfdea8",
    "text": "Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras.",
-   "at": "apps/server/src/release.ts:211",
+   "at": "apps/server/src/release.ts:213",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5114,7 +5114,7 @@
   {
    "key": "server:release.ts:e04b61bd",
    "text": "La orden de detenerlo llegó tarde: el release se terminó.",
-   "at": "apps/server/src/release.ts:214",
+   "at": "apps/server/src/release.ts:216",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5123,7 +5123,7 @@
   {
    "key": "server:release.ts:6e40df57",
    "text": "La orden de detenerlo llegó tarde: el QA se terminó.",
-   "at": "apps/server/src/release.ts:215",
+   "at": "apps/server/src/release.ts:217",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5132,7 +5132,7 @@
   {
    "key": "server:release.ts:1a94b87d",
    "text": " El release anterior (rev {rev}) sigue intacto.",
-   "at": "apps/server/src/release.ts:230",
+   "at": "apps/server/src/release.ts:232",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5141,7 +5141,7 @@
   {
    "key": "server:release.ts:c65a364b",
    "text": " El release que hizo antes de comprobarlo (rev {rev}) sí quedó.",
-   "at": "apps/server/src/release.ts:259",
+   "at": "apps/server/src/release.ts:261",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5150,7 +5150,7 @@
   {
    "key": "server:release.ts:664ff8b0",
    "text": "No hay nada que detener: ese trabajo no está en marcha en este laboratorio.",
-   "at": "apps/server/src/release.ts:275",
+   "at": "apps/server/src/release.ts:277",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5159,7 +5159,7 @@
   {
    "key": "server:release.ts:428e2d41",
    "text": "No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué.",
-   "at": "apps/server/src/release.ts:275",
+   "at": "apps/server/src/release.ts:277",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5168,7 +5168,7 @@
   {
    "key": "server:release.ts:aae00304",
    "text": "El release no se terminó: {causeOf}{kept}",
-   "at": "apps/server/src/release.ts:310",
+   "at": "apps/server/src/release.ts:312",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5177,7 +5177,7 @@
   {
    "key": "server:release.ts:398f6118",
    "text": "release produced no static TTF",
-   "at": "apps/server/src/release.ts:327",
+   "at": "apps/server/src/release.ts:329",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5186,7 +5186,7 @@
   {
    "key": "server:release.ts:eb6d9d66",
    "text": "no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
-   "at": "apps/server/src/release.ts:374",
+   "at": "apps/server/src/release.ts:376",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5195,7 +5195,7 @@
   {
    "key": "server:release.ts:dc45f934",
    "text": "El QA no se terminó: {cause}",
-   "at": "apps/server/src/release.ts:376",
+   "at": "apps/server/src/release.ts:378",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5204,7 +5204,7 @@
   {
    "key": "server:release.ts:316aa5d5",
    "text": "El QA se terminó, pero su resultado no se guardó: {cause}",
-   "at": "apps/server/src/release.ts:401",
+   "at": "apps/server/src/release.ts:403",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5213,7 +5213,7 @@
   {
    "key": "server:release.ts:d2d9acc1",
    "text": "[font-lab] release of {id}: {e}",
-   "at": "apps/server/src/release.ts:409",
+   "at": "apps/server/src/release.ts:411",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "log",
@@ -33561,7 +33561,7 @@
   {
    "key": "server:release.ts:46737b8c",
    "text": "/* Variable: one file for every weight {min}–{max} */",
-   "at": "apps/server/src/release.ts:141",
+   "at": "apps/server/src/release.ts:143",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33572,7 +33572,7 @@
   {
    "key": "server:release.ts:a61dbc89",
    "text": "\n/* Static fallbacks for engines without variable font support */\n@supports not (font-variation-settings: normal) {\n{staticFaces}\n}",
-   "at": "apps/server/src/release.ts:143",
+   "at": "apps/server/src/release.ts:145",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33583,7 +33583,7 @@
   {
    "key": "server:release.ts:9e02182a",
    "text": "/* Static styles */\n{staticFaces}",
-   "at": "apps/server/src/release.ts:145",
+   "at": "apps/server/src/release.ts:147",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33594,7 +33594,7 @@
   {
    "key": "server:release.ts:108bf6b0",
    "text": "Cursiva",
-   "at": "apps/server/src/release.ts:161",
+   "at": "apps/server/src/release.ts:163",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33609,7 +33609,7 @@
   {
    "key": "server:release.ts:aa95035c",
    "text": "{esc} — specimen",
-   "at": "apps/server/src/release.ts:167",
+   "at": "apps/server/src/release.ts:169",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33620,7 +33620,7 @@
   {
    "key": "server:release.ts:eb9e67eb",
    "text": "v{esc} · {esc2} · {length} glyphs · rev {rev}",
-   "at": "apps/server/src/release.ts:188",
+   "at": "apps/server/src/release.ts:190",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33631,7 +33631,7 @@
   {
    "key": "server:release.ts:4bc952ba",
    "text": "Font Lab",
-   "at": "apps/server/src/release.ts:188",
+   "at": "apps/server/src/release.ts:190",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33646,7 +33646,7 @@
   {
    "key": "server:release.ts:f2655713",
    "text": "Waterfall",
-   "at": "apps/server/src/release.ts:189",
+   "at": "apps/server/src/release.ts:191",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33657,7 +33657,7 @@
   {
    "key": "server:release.ts:94598c9b",
    "text": "Peso",
-   "at": "apps/server/src/release.ts:190",
+   "at": "apps/server/src/release.ts:192",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33672,7 +33672,7 @@
   {
    "key": "server:release.ts:f4fbe3ae",
    "text": "Fallback match (red = metric-matched Arial/Helvetica)",
-   "at": "apps/server/src/release.ts:192",
+   "at": "apps/server/src/release.ts:194",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33683,7 +33683,7 @@
   {
    "key": "server:release.ts:34899bb5",
    "text": "Glyphs",
-   "at": "apps/server/src/release.ts:193",
+   "at": "apps/server/src/release.ts:195",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33694,7 +33694,7 @@
   {
    "key": "server:release.ts:a720f957",
    "text": "el laboratorio falló",
-   "at": "apps/server/src/release.ts:202",
+   "at": "apps/server/src/release.ts:204",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33705,7 +33705,7 @@
   {
    "key": "server:release.ts:97c67ace",
    "text": "Release bloqueado por la {0}:",
-   "at": "apps/server/src/release.ts:301",
+   "at": "apps/server/src/release.ts:303",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33716,7 +33716,7 @@
   {
    "key": "server:release.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/release.ts:301",
+   "at": "apps/server/src/release.ts:303",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33730,7 +33730,7 @@
   {
    "key": "server:release.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/release.ts:301",
+   "at": "apps/server/src/release.ts:303",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -33745,7 +33745,7 @@
   {
    "key": "server:release.ts:8fb28f88",
    "text": " ({format})",
-   "at": "apps/server/src/release.ts:374",
+   "at": "apps/server/src/release.ts:376",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33757,7 +33757,7 @@
   {
    "key": "server:release.ts:c5a87f32",
    "text": "{0} más",
-   "at": "apps/server/src/release.ts:374",
+   "at": "apps/server/src/release.ts:376",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",

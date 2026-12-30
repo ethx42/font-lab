@@ -250,7 +250,7 @@ Data rules:
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:111 |
 | [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
-| [font-lab] release of {id}: {e} | apps/server/src/release.ts:409 |
+| [font-lab] release of {id}: {e} | apps/server/src/release.ts:411 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:254 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:343 |
 | [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:67 |
@@ -548,8 +548,8 @@ Data rules:
 | No se guardó: {cause} | apps/server/src/errors.ts:103 |
 | La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces. | apps/server/src/errors.ts:108 |
 | No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo. | apps/server/src/errors.ts:114 |
-| El QA no se terminó: {cause} | apps/server/src/release.ts:376 |
-| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:401 |
+| El QA no se terminó: {cause} | apps/server/src/release.ts:378 |
+| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:403 |
 | {message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:164 |
 | No se guardó. | apps/server/src/store.ts:164 |
 | Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:159 |
@@ -581,10 +581,10 @@ Data rules:
 | --- | --- |
 | Arial (capsize metrics) | apps/server/src/release.ts:81 |
 | local({JSON}) | apps/server/src/release.ts:101 |
-| {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:202 |
-| el compilador falló | apps/server/src/release.ts:202 |
-|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:230 |
-| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:374 |
+| {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:204 |
+| el compilador falló | apps/server/src/release.ts:204 |
+|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:232 |
+| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:376 |
 |  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
 |  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
 |  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
@@ -700,13 +700,13 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | key: the Idempotency-Key that the {work} was asked with | apps/server/src/app.ts:260 |
-| Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:210 |
-| Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:211 |
-| La orden de detenerlo llegó tarde: el release se terminó. | apps/server/src/release.ts:214 |
-| La orden de detenerlo llegó tarde: el QA se terminó. | apps/server/src/release.ts:215 |
-|  El release que hizo antes de comprobarlo (rev {rev}) sí quedó. | apps/server/src/release.ts:259 |
-| No hay nada que detener: ese trabajo no está en marcha en este laboratorio. | apps/server/src/release.ts:275 |
-| No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué. | apps/server/src/release.ts:275 |
+| Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:212 |
+| Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:213 |
+| La orden de detenerlo llegó tarde: el release se terminó. | apps/server/src/release.ts:216 |
+| La orden de detenerlo llegó tarde: el QA se terminó. | apps/server/src/release.ts:217 |
+|  El release que hizo antes de comprobarlo (rev {rev}) sí quedó. | apps/server/src/release.ts:261 |
+| No hay nada que detener: ese trabajo no está en marcha en este laboratorio. | apps/server/src/release.ts:277 |
+| No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué. | apps/server/src/release.ts:277 |
 
 #### needs-data: a litter of a font with children turned down for this reason (8)
 
@@ -1408,13 +1408,13 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| El release no se terminó: {causeOf}{kept} | apps/server/src/release.ts:310 |
+| El release no se terminó: {causeOf}{kept} | apps/server/src/release.ts:312 |
 
 #### needs-external-failure: a compile that ends well without a file (1)
 
 | Text | Source |
 | --- | --- |
-| release produced no static TTF | apps/server/src/release.ts:327 |
+| release produced no static TTF | apps/server/src/release.ts:329 |
 
 #### needs-external-failure: a projects folder that the server cannot read (1)
 

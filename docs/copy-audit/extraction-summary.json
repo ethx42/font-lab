@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 41418,
+    "literals": 41447,
     "text": 3806,
     "rows": 3764,
     "skipped": {
@@ -35,8 +35,8 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 19973,
-      "type-position": 1055,
+      "test-file": 20000,
+      "type-position": 1057,
       "url/path": 213
     }
   },
@@ -1645,7 +1645,7 @@
       }
     },
     "server": {
-      "literals": 10857,
+      "literals": 10886,
       "text": 622,
       "rows": 629,
       "skipped": {
@@ -1670,8 +1670,8 @@
         "storage-key": 10,
         "string-operation": 30,
         "svg-path-data": 4,
-        "test-file": 8597,
-        "type-position": 112,
+        "test-file": 8624,
+        "type-position": 114,
         "url/path": 154
       },
       "files": {
@@ -2252,11 +2252,11 @@
           }
         },
         "apps/server/src/new-skin.test.ts": {
-          "literals": 106,
+          "literals": 133,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 106
+            "test-file": 133
           }
         },
         "apps/server/src/off-thread.test.ts": {
@@ -2325,7 +2325,7 @@
           }
         },
         "apps/server/src/release.ts": {
-          "literals": 186,
+          "literals": 188,
           "text": 43,
           "rows": 50,
           "skipped": {
@@ -2341,7 +2341,7 @@
             "object-key": 1,
             "process-argument": 3,
             "string-operation": 4,
-            "type-position": 6,
+            "type-position": 8,
             "url/path": 9
           }
         },
@@ -5018,7 +5018,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1055,
+      "count": 1057,
       "samples": [
         "answered",
         "lost",
@@ -5338,7 +5338,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 19973,
+      "count": 20000,
       "samples": [
         "node:fs",
         "{line}",
@@ -5349,13 +5349,13 @@
   "localeFixes": [
     {
       "file": "apps/server/src/release.ts",
-      "line": 166,
+      "line": 168,
       "col": 7,
       "code": "lang=\"es\""
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 374,
+      "line": 376,
       "col": 112,
       "code": "Intl.ListFormat('es')"
     },
@@ -5459,19 +5459,19 @@
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 301,
+      "line": 303,
       "how": "replace \"Release bloqueado:\"",
       "rows": 0
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 301,
+      "line": 303,
       "how": "replaces the opening words to name the other half of the family",
       "rows": 5
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 326,
+      "line": 328,
       "how": "finds the main font of the family by the style in its file name",
       "rows": 20
     },
