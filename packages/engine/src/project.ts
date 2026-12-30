@@ -9,7 +9,7 @@ import type { GlyphDef } from './glyphs/types'
 import { OWN_NAME, type OwnGlyph, ownDef, ownFea } from './own-glyphs'
 import { GLYPHS, CHARSETS, type CharsetId, figureFea } from './glyphs'
 import { autoKern, kernGroups, type KernPair } from './kerning'
-import { glyphToIR, cmapOf, type FontIR } from './ir'
+import { glyphToIR, kerningToIR, metricsToIR, cmapOf, type FontIR } from './ir'
 import './styles'
 
 export type Axis = { tag: string; name: string; min: number; default: number; max: number }
@@ -417,7 +417,7 @@ export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
     description: p.meta.description,
     upm: 1000,
     slant: lib?.upright ? 0 : dm.params.slant,
-    metrics: { ...vertical, xHeight: Math.round(dm.params.xHeight), capHeight: Math.round(home.capHeight), stem: Math.round(dm.params.weight) },
+    metrics: metricsToIR({ ...vertical, xHeight: dm.params.xHeight, capHeight: home.capHeight, stem: dm.params.weight }),
     glyphOrder: glyphOrder(built[0].glyphs),
     cmap: cmapOf(built[0].glyphs),
     kernClasses: groupMembers,
@@ -431,13 +431,13 @@ export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
       return {
         name: m.name,
         style: styleName(inst?.name ?? m.name, leans(m.params)),
-        weightClass: inst?.weightClass ?? m.location.wght ?? 400,
+        weightClass: Math.round(inst?.weightClass ?? m.location.wght ?? 400),
         location: m.location,
         italic: leans(m.params),
         glyphs: Object.fromEntries(glyphs.map((g) => [g.name, glyphToIR(g)])),
         kerning: [...keys].map((key) => {
           const [l, r] = key.split(' ')
-          return [l, r, kmap.get(key) ?? 0] as [string, string, number]
+          return kerningToIR(l, r, kmap.get(key) ?? 0)
         }),
       }
     }),
