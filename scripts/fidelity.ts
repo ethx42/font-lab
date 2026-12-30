@@ -5,7 +5,7 @@
  * `--between` reads halfway between the places the supports were chosen on.
  */
 import '@lab/lettering/src/libraries'
-import { type Contour, FAITHFUL, buildMaster, buildWithParams, defsOf, flatten, isStatic, kernFor, kernGroups, kernPairLookup, paramsAt, probesOf, projectToIR, segmentsOf, releaseIR, type Glyph, type Project, type Pt } from '@lab/engine'
+import { type Contour, FAITHFUL, buildMaster, buildWithParams, defsOf, flatten, isStatic, kernFor, kernGroups, kernPairLookup, paramsAt, probesOf, projectToIR, segmentsOf, releaseIR, wholePlaces, type Glyph, type Project, type Pt } from '@lab/engine'
 import { STARTS } from '@lab/lettering/src/starts'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -109,7 +109,7 @@ if (import.meta.main) {
   const worker = createWorker('fidelity')
   for (const id of ids.length ? ids : STARTS.map((s) => s.id)) {
     const file = join(PROJECTS_DIR, id, 'project.json')
-    const p: Project = STARTS.find((s) => s.id === id)?.make('x', id) ?? (existsSync(file) ? await Bun.file(file).json() : null)
+    const p = STARTS.find((s) => s.id === id)?.make('x', id) ?? (existsSync(file) ? wholePlaces(await Bun.file(file).json()) : null)
     if (!p) throw new Error(`no starting point or project "${id}"`)
     if (!p.axes.length || p.masters.length < 2 || isStatic(p)) { console.log(`${id}: no axis, no variable font`); continue }
     const t0 = performance.now(), ir = before ? projectToIR(p) : releaseIR(p), t1 = performance.now()

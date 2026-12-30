@@ -1,6 +1,6 @@
 import { lstat, readdir, rm } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import { isItalic, isLibrary, isSkin, isStatic, type Project } from '@lab/engine'
+import { isItalic, isLibrary, isSkin, isStatic, wholePlaces, type Project } from '@lab/engine'
 import { CompositionSchema, SCHEMA_VERSION, migrate, type Composition } from '@lab/lettering'
 import { absent, aside, readBytes, readHead, readJson, readText, writeWhole } from './disk'
 import { HttpError, Unopenable, diskCause, diskCode, inReading, notFound, type Choice, type Good, type Recover, type Trouble } from './errors'
@@ -23,7 +23,7 @@ const unfit = (fields: string[]) => new Foreign('unclear', [...new Set(fields)].
 
 /** The lists ask these two of every typeface, and one that has no answer would leave them without the others. */
 const drawable = (p: any) => { try { isItalic(p); isStatic(p); return true } catch { return false } }
-/** Only what opening it needs, so that what opened yesterday opens today: the rest of the schema is asked at the door (`checkProject`). */
+/** Only what opening it needs, so that what opened yesterday opens today: the rest of the schema is asked at the door (`checkProject`). A place that leaves an axis out is whole here, and stays short in the file. */
 const project: Reading<Project> = (raw) => {
   if (holdsNone(raw)) return null
   const { library, skin } = raw
@@ -31,7 +31,7 @@ const project: Reading<Project> = (raw) => {
   if (typeof skin?.id === 'string' && !isSkin(skin.id)) return new Foreign('newer', `lleva la piel ${shown(skin.id)}, que este laboratorio no tiene`)
   const fits = { id: typeof raw.id === 'string', rev: Number.isInteger(raw.rev), 'meta.family': typeof raw.meta?.family === 'string', masters: Array.isArray(raw.masters) && raw.masters.length > 0 && drawable(raw) }
   const wrong = Object.entries(fits).flatMap(([field, ok]) => (ok ? [] : [field]))
-  return wrong.length ? unfit(wrong) : (raw as Project)
+  return wrong.length ? unfit(wrong) : wholePlaces(raw as Project)
 }
 /** A save is only worth going back to if it could be saved again. */
 const savedProject: Reading<Project> = (raw) => {

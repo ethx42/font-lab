@@ -10,7 +10,7 @@
 import { rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { releaseIR, type Project } from '@lab/engine'
+import { releaseIR, wholePlaces, type Project } from '@lab/engine'
 import { startOf } from '@lab/lettering'
 import { PROJECTS_DIR, REPO } from '../apps/server/src/config'
 import { createWorker, WorkerError } from '../apps/server/src/worker'
@@ -39,7 +39,7 @@ const typeface = async (id: string): Promise<Project> => {
   if (own) return own.make()
   if (start) return start.make(id, start.label)
   if (!existsSync(file)) throw new Error(`no starting point or project "${id}"`)
-  return Bun.file(file).json()
+  return wholePlaces(await Bun.file(file).json())
 }
 
 const worker = createWorker('ci')
