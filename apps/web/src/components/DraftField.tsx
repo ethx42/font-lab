@@ -108,7 +108,8 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
       'data-idle': draft ? undefined : '',
       onFocus: () => void (inside.current = true),
       // every edit that the browser keeps is heard here; `onChange` is silent when the text ends as it was
-      onInput: () => setMark((m) => (m.typedFor === at ? m : { ...m, typedFor: at })),
+      // the mark as this drawing has it, never a function of the latest state: React may hand such a function the state of a drawing it threw away
+      onInput: () => mark.typedFor === at || setMark({ nth: mark.nth, typedFor: at }),
       onChange: (e: ChangeEvent<Box>) => {
         const text = e.target.value, box = e.currentTarget, native = e.nativeEvent as InputEvent
         // the browser's undo, past what was typed in another field: what was left here is a step of the lab's, not letters
