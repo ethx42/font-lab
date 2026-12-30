@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type TextareaHTMLAttributes } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type FormEvent, type InputHTMLAttributes, type KeyboardEvent, type TextareaHTMLAttributes } from 'react'
 import { showNote } from '../lib/show-note'
 
 type Box = HTMLInputElement | HTMLTextAreaElement
@@ -29,9 +29,14 @@ type Rules<T> = {
   live?: boolean
   /** leaving the field settles something */
   settles?: boolean
+  /** what it shows does not tell whose it is, as with a number: every visit gets a box of its own, and the browser undoes no more than the visit */
+  anew?: boolean
 }
 /** `from`: the value before the typing. `send`: where the typing began, and where a value given on leaving goes. `at`: what it was for. `sent`: the document has what is typed. `moved`: it had some of it. `away`: the person is in another window. */
 type Draft<T> = { text: string; from: T; send: (value: T) => void; at: string; sent?: boolean; moved?: boolean; composing?: boolean; away?: boolean }
+
+/** Which box of the field is on the page, and, once it is typed in, what was left there and for what. `leaving`: it is being left. `owed`: a new box, when the keyboard is back. */
+type Mark = { nth: number; left: { at: string; text: string; leaving?: boolean; owed?: boolean } | null }
 
 /** A key that belongs to an accent or a syllable being composed; 229 is how Safari marks the last one. */
 export const composes = (e: KeyboardEvent) => e.nativeEvent.isComposing || e.keyCode === 229
@@ -43,7 +48,7 @@ const same = <T,>(a: T, b: T) => (typeof a === 'number' ? Math.abs(a - (b as num
  * and the document only gets values it can hold, always whole. A change from outside goes to the document, and shows when the field is left.
  * Where the document gets the value on leaving, the value is for what it was typed for, though the field shows another by then (a letter is chosen as it is pressed,
  * before the field hears it was left). Once what the field is for (`of`) is another, what was half typed is dropped there and then: neither it nor Escape touches what came. And a value that is both the value before the typing and the value now changes nothing, so it is not sent: it would be a step, and wipe what could be redone */
-const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = !live || !!gesture.done }: Rules<T>) => {
+const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = !live || !!gesture.done, anew = false }: Rules<T>) => {
   // a draft for another subject is not drawn, so that the box of the new one shows its value from the start; the effect below lets it go
   const at = JSON.stringify(of)
   const [kept, setDraft] = useState<Draft<T> | null>(null), draft = kept?.at === at ? kept : null
@@ -60,15 +65,27 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
   // another target under the field, by the address, the browser's Back or an agent, with no blur heard first. Before the effect above takes the new gesture: the step in hand is the old one's
   useLayoutEffect(() => { if (held.current && held.current.at !== at) (put(null), now.current.done?.()) }, [at])
 
-  // What was typed in a box never outlives its subject: the browser's undo and redo would write it in the next one. So a box typed in is replaced when its subject changes,
-  // and the new one has the keyboard if the old one had it. State, not a ref: what React draws and throws away must take no mark with it
-  const [mark, setMark] = useState<{ nth: number; typedFor: string | null }>({ nth: 0, typedFor: null })
-  if (mark.typedFor !== null && mark.typedFor !== at) setMark({ nth: mark.nth + 1, typedFor: null })
-  const box = useRef<Box | null>(null), had = useRef(false)
+  // The browser's undo and redo are right only in a box that shows what the keyboard left there, for the same subject. So a box typed in is replaced as soon as anything else writes
+  // in it or its subject changes, and the new one has the keyboard if the old one had it. What it shows on being left waits until the keyboard is back: the next Tab starts from the
+  // box that was left. A number's box always waits so: the same number may be another letter's or another point's by then, which no text tells. State, not a ref: what React draws and throws away must take no mark with it
+  const text = draft?.text ?? shown
+  const [mark, setMark] = useState<Mark>({ nth: 0, left: null }), { nth, left } = mark
+  const stale = !!left && (left.at !== at || left.text !== text)
+  if (left?.leaving) setMark({ nth, left: { at, text, owed: left.owed || stale || anew } })
+  else if (stale) setMark({ nth: nth + 1, left: null })
+  // the mark as this drawing has it, never a function of the latest state: React may hand such a function the state of a drawing it threw away
+  const typedIn = (text: string) => (left?.at === at && left.text === text) || setMark({ nth, left: { at, text } })
+  const box = useRef<Box | null>(null), had = useRef(false), gone = useRef(false)
+  // the whole field is taken off the page: React runs this before it lets go of the element
+  useLayoutEffect(() => ((gone.current = false), () => void (gone.current = true)), [])
   const attach = useCallback((el: Box | null) => {
     box.current = el
     // read as the element is let go, while it is still on the page
-    if (el) return () => { had.current = el.ownerDocument?.activeElement === el; box.current = null }
+    if (!el) return
+    // a replaced element says that it lost the keyboard, which goes on to the next one: nobody left the field
+    const mute = (e: Event) => { if (box.current !== el && !gone.current) e.stopPropagation() }
+    el.addEventListener('focusout', mute)
+    return () => { had.current = el.ownerDocument?.activeElement === el; box.current = null }
   }, [])
   useLayoutEffect(() => {
     const el = box.current
@@ -76,7 +93,7 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
     // the caret at the end of a text; then the keyboard, at which a number box selects its number
     el.setSelectionRange(el.value.length, el.value.length)
     el.focus({ preventScroll: true })
-  }, [mark.nth])
+  }, [nth])
 
   const settle = (text: string) => {
     const d = held.current, from = d ? d.from : value, send = d ? d.send : gesture.send, v = live ? read(text).value : undefined
@@ -97,19 +114,18 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
   return {
     draft,
     /** the element of the field: a new one for each `nth`, to be given `attach` */
-    nth: mark.nth,
+    nth,
     attach,
     box,
     drop: () => put(null),
     note: draft && !draft.composing ? read(draft.text).note : undefined,
     on: {
-      value: draft?.text ?? shown,
+      value: text,
       // nothing typed: undo is the lab's here, as anywhere else
       'data-idle': draft ? undefined : '',
-      onFocus: () => void (inside.current = true),
+      onFocus: () => { inside.current = true; if (left?.owed) setMark({ nth: nth + 1, left: null }) },
       // every edit that the browser keeps is heard here; `onChange` is silent when the text ends as it was
-      // the mark as this drawing has it, never a function of the latest state: React may hand such a function the state of a drawing it threw away
-      onInput: () => mark.typedFor === at || setMark({ nth: mark.nth, typedFor: at }),
+      onInput: (e: FormEvent<Box>) => void typedIn(e.currentTarget.value),
       onChange: (e: ChangeEvent<Box>) => {
         const text = e.target.value, box = e.currentTarget, native = e.nativeEvent as InputEvent
         // the browser's undo, past what was typed in another field: what was left here is a step of the lab's, not letters
@@ -122,7 +138,7 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
       },
       // opens the gesture as it is, so nothing from outside lands under the composition
       onCompositionStart: () => { if (live && gesture.hold) gesture.send(value) },
-      onCompositionEnd: (e: CompositionEvent<Box>) => settle(e.currentTarget.value),
+      onCompositionEnd: (e: CompositionEvent<Box>) => (typedIn(e.currentTarget.value), settle(e.currentTarget.value)),
       onBlur: (e: FocusEvent<Box>) => {
         const d = held.current, box = e.currentTarget
         inside.current = false
@@ -130,6 +146,7 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
         const away = box.ownerDocument?.activeElement === box
         const sent = d ? leave(d, away) : false
         put(away && d ? { ...d, sent, away } : null)
+        if (left && !away) setMark({ nth, left: { ...left, leaving: true } })
         gesture.done?.()
       },
       onKeyDown: (e: KeyboardEvent<Box>) => {
@@ -152,7 +169,7 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
   }
 }
 
-type Own = 'value' | 'onChange' | 'onInput' | 'onFocus' | 'onBlur' | 'onKeyDown' | 'defaultValue'
+type Own = 'type' | 'value' | 'onChange' | 'onInput' | 'onFocus' | 'onBlur' | 'onKeyDown' | 'defaultValue'
 type TextRules = { of: Of; value: string; read?: Rules<string>['read']; gesture: Gesture<string>; live?: boolean }
 const asTyped = (typed: string): Reading<string> => ({ value: typed })
 
@@ -201,7 +218,7 @@ type NumberProps = Omit<InputHTMLAttributes<HTMLInputElement>, Own | 'min' | 'ma
   onDone?: () => void
 }
 export const NumberField = ({ of, value, shown = String(value), min, max, live = false, onSet, step = 1, onStep, onHold, onDone, className, ...rest }: NumberProps) => {
-  const { draft, drop, on, nth, attach, box } = useField({ of, value, shown, live, settles: true, read: (typed) => readNumber(typed, min, max), gesture: { send: onSet, hold: onHold, done: onDone } })
+  const { draft, drop, on, nth, attach, box } = useField({ of, value, shown, live, settles: true, anew: true, read: (typed) => readNumber(typed, min, max), gesture: { send: onSet, hold: onHold, done: onDone } })
   // visited, and changed from outside, by an arrow or by what was half typed being dropped: the next figure starts a number, as on arriving. The drop leaves `shown` as it
   // came in the render before, which still had the draft: that there is none counts too
   useLayoutEffect(() => { if (!draft && box.current && box.current.ownerDocument?.activeElement === box.current) box.current.select() }, [shown, !draft])
