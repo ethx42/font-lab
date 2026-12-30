@@ -473,7 +473,7 @@ export const saveLettering = async (attempt = 1): Promise<void> => {
     // edits made while saving stay dirty, and go out next; those of a gesture in course count when it ends, if it changes anything
     L.setState({ saving: false, serverRev: rev, serverMark: mark, dirty: (now.gestureStart ?? now.comp) !== sent, error: null, failure: null, saved: kept, comp: as(now.comp), gestureStart: as(now.gestureStart) })
     // the copy says which revision its edits were made on
-    if (now.comp !== sent) void backUpPiece(), resave()
+    if (now.comp !== sent) void backUpPiece(), (queued && openSeat() === asked) || resave()
     else forgetCopy()
     return now
   }
