@@ -8,7 +8,7 @@ import { StatusBar } from '../components/Chrome'
 import { CommandPalette } from '../components/CommandPalette'
 import { LetteringInspector } from '../components/LetteringInspector'
 import { api, ApiError } from '../lib/api'
-import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, choosePiece, createComposition, leavePiece, loadLettering, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
+import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, choosePiece, createComposition, leavePiece, loadLettering, onLetteringEvent, resolveLetteringConflict, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
 import { advanceLitter, litterOf, openCriadero, pick, saveCriadero, useCriadero } from '../lib/criadero'
 import { letteringKind } from '../lib/criadero-lettering'
 import { disk } from '../lib/copies'
@@ -1914,3 +1914,100 @@ test('a save that cannot be sent while a try is due does not cancel that try', (
     await act(() => sleep(60))
     expect([puts(), lab().text, says()]).toEqual([2, 'nasqax', null])
   }))
+
+test('a save that fails again is told again, over what was said meanwhile of something else', () =>
+  withLabDown(async (field, { puts }) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    await act(async () => useLettering.setState({ error: 'No se pudo cargar el lettering: no hay conexión con el servidor.' }))
+    await act(async () => { for (let i = 0; i < 100 && puts() < 2; i++) await sleep(2); await sleep(5) })
+    expect([puts() > 1, L().dirty, says()]).toEqual([true, true, 'trying'])
+  }))
+
+test('while the last try is on its way the page still says it is trying', () =>
+  withLabDown(async (field) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    const { promise, resolve } = Promise.withResolvers<void>()
+    api.lettering.put = async () => { await promise; throw new ApiError(502, null, 'down') }
+    await act(() => sleep(60))
+    expect([L().saving, says()]).toEqual([true, 'trying'])
+    resolve()
+    await act(() => sleep(5))
+  }))
+
+test('a save that goes in with more done meanwhile is not told as one that failed', () =>
+  withLabDown(async (field, { back, hold }) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    back()
+    const free = hold()
+    await act(async () => void saveByHand())
+    await field.type('y')
+    await field.blur()
+    const said: (string | null)[] = [], off = useLettering.subscribe((s) => { if (s.serverRev === 4) said.push(s.error) })
+    free()
+    await act(() => sleep(5))
+    off()
+    expect([said.length > 0, said.filter(Boolean), L().dirty]).toEqual([true, [], false])
+  }))
+
+test('waiting for the lab spends no try: once it is back they are all there', () =>
+  withLabDown(async (field, { puts }) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    useStore.setState({ server: 'connecting' })
+    await act(() => sleep(130))
+    useStore.setState({ server: 'online' })
+    await act(async () => { for (let i = 0; i < 300 && says() !== 'gave up'; i++) await sleep(2) })
+    expect([puts(), L().error?.includes(`tras ${SAVE_RETRY.max + 1} intentos`)]).toEqual([SAVE_RETRY.max + 1, true])
+  }))
+
+test('a try that was due for one piece does not send another', () =>
+  withLabDown(async (field, { puts }) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    await act(async () => useLettering.setState({ comp: { ...piece, name: 'otra' }, dirty: true }))
+    await act(() => sleep(60))
+    expect(puts()).toBe(1)
+  }))
+
+test('a save that fails with a clash on screen leaves no try due', () =>
+  withLabDown(async (field, { puts }) => {
+    await field.type('x')
+    await field.blur()
+    await act(async () => { const sent = saveLettering(); useLettering.setState({ conflict: { ...piece, text: 'agente' } }); await sent })
+    await act(async () => { resolveLetteringConflict('theirs'); L().edit('Texto', (c) => ({ ...c, text: 'sol' })) })
+    await act(() => sleep(60))
+    expect(puts()).toBe(1)
+  }))
+
+for (const [how, leave] of [['with the field held', false], ['with the field left', true]] as const)
+  test(`asked to save twice, ${how}: the first goes in, and the second, failing, is sent again only after the wait`, () =>
+    withAgent(async (field, { lab }) => {
+      const { put } = api.lettering, { ms } = SAVE_RETRY, sent: { text: string; at: number }[] = [], texts = () => sent.map((s) => s.text)
+      const { promise: landing, resolve: land } = Promise.withResolvers<void>()
+      SAVE_RETRY.ms = 100
+      api.lettering.put = (async (...a: Parameters<typeof put>) => {
+        if (sent.push({ text: a[1].text, at: performance.now() }) > 1) throw new ApiError(502, null, 'down')
+        await landing
+        return put(...a)
+      }) as typeof put
+      try {
+        await field.type('x')
+        await act(async () => void saveByHand())
+        await field.type('y')
+        if (leave) await field.blur()
+        await act(async () => void saveByHand())
+        land()
+        await act(() => sleep(30))
+        expect([texts(), lab().text, says()]).toEqual([['nasqax', 'nasqaxy'], 'nasqax', 'trying'])
+        await act(() => sleep(110))
+        expect([texts(), sent[2]!.at - sent[1]!.at >= 90]).toEqual([['nasqax', 'nasqaxy', 'nasqaxy'], true])
+      } finally { SAVE_RETRY.ms = ms }
+    }))
