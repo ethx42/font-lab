@@ -3,6 +3,7 @@ import { useStore } from '../../lib/store'
 import { useFont } from '../../lib/hooks'
 import { useDressed } from '../../lib/dress'
 import { fontAt, type RGlyph } from '../../lib/engine'
+import { sameAt } from '../../lib/letter'
 import { FontDefs, GlyphShape, TextLine } from '../../components/EngineText'
 import { LetterNote } from '../../components/Judge'
 import { useWarmFirst } from '../../lib/warm'
@@ -10,7 +11,7 @@ import type { Project } from '@lab/engine'
 
 const Weight = memo(function Weight({ g, label, asc, desc, here, location }: { g: RGlyph | null; label: string; asc: number; desc: number; here: boolean; location: Record<string, number> }) {
   return (
-    <button className="m" aria-pressed={here} onClick={() => useStore.setState({ location: { ...location } })} title={`Ver en ${label}`}>
+    <button className="m" aria-pressed={here} onClick={() => useStore.getState().setPlace(location)} title={`Ver en ${label}`}>
       <GlyphShape g={g} asc={asc} desc={desc} pad={40} className="mini" />
       <span>{label}</span>
     </button>
@@ -28,7 +29,7 @@ export const Strip = () => {
     <div className="masters-strip">
       {p.masters.map((m) => {
         const f = fontAt(`ms-${m.id}`, p, m.location)
-        return <Weight key={m.id} g={f.glyph(name)} label={m.name} asc={f.metrics.asc} desc={f.metrics.desc} here={Object.entries(m.location).every(([k, v]) => loc[k] === v)} location={m.location} />
+        return <Weight key={m.id} g={f.glyph(name)} label={m.name} asc={f.metrics.asc} desc={f.metrics.desc} here={sameAt(p.axes, m.location, loc)} location={m.location} />
       })}
       <div className="context-line">
         {ready ? (

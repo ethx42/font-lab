@@ -1,14 +1,14 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import { newProject } from '@lab/engine'
-import { LiquidCaptionSchema, newComposition, parseComposition, type Composition } from '@lab/lettering'
+import { LIMITS, LiquidCaptionSchema, newComposition, parseComposition, type Composition } from '@lab/lettering'
 import { act, createElement, Fragment } from 'react'
 import { DraftField } from '../components/DraftField'
 import { StatusBar } from '../components/Chrome'
 import { CommandPalette } from '../components/CommandPalette'
 import { LetteringInspector } from '../components/LetteringInspector'
 import { api, ApiError } from '../lib/api'
-import { ACCEPT_HOLD, backUpPiece, createComposition, leavePiece, loadLettering, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
+import { ACCEPT_HOLD, backUpPiece, choosePiece, createComposition, leavePiece, loadLettering, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
 import { advanceLitter, litterOf, openCriadero, pick, saveCriadero, useCriadero } from '../lib/criadero'
 import { letteringKind } from '../lib/criadero-lettering'
 import { disk } from '../lib/copies'
@@ -637,6 +637,96 @@ test('… and a drag left as Ctrl+S saved it shows what an agent saved meanwhile
     expect([L().comp!.text, L().conflict, L().past.length]).toEqual(['agente', null, 2])
   })))
 
+/** The bar and the inspector of the piece in the lab, and its number boxes. */
+const numbered = (run: (by: (name: string) => ReturnType<typeof fieldOf>, lab: Lab) => Promise<void>) =>
+  inLab((lab) => onScreen(createElement(Fragment, null, createElement(Lettering), createElement(LetteringInspector)), (screen) =>
+    run((name) => fieldOf(() => screen.all('INPUT').find((n) => n.attributes['aria-label'] === name)!), lab)))
+const held = () => [L().gestureStart, L().conflict]
+
+test('a number is for the letter it was typed for, whichever is chosen by the time the box is left, and so is the name of its step', () =>
+  numbered(async (by) => {
+    await act(async () => useLettering.setState({ selected: 0 }))
+    const field = by('Escala valor')
+    await field.focus()
+    await field.put('1.5')
+    // a letter is chosen as it is pressed, before the box hears that it was left
+    await act(async () => useLettering.setState({ selected: 3 }))
+    await field.blur()
+    expect([L().comp!.letters[0]?.scale, L().comp!.letters[3]?.scale, L().past.map((e) => e.label)]).toEqual([1.5, undefined, ['Escala: letra 1']])
+  }))
+
+test('the number of a piece typed again another way is no step, nothing to save, and what could be redone stays', () =>
+  numbered(async (by, { sent }) => {
+    const field = by('Crecimiento valor'), before = field.shown
+    await field.focus()
+    await field.put(`${before}0`)
+    await field.blur()
+    expect([L().past.length, L().dirty, sent.length, ...held()]).toEqual([0, false, 0, null, null])
+    await field.put('0.1')
+    await field.blur()
+    await act(async () => void L().undo())
+    await field.focus()
+    await field.put(`${field.shown}0`)
+    await field.blur()
+    await act(async () => void L().redo())
+    expect(field.shown).toBe('0.10')
+  }))
+
+test('a number of a letter half typed holds its piece: an agent’s save leaves the letter chosen, and the number is there on leaving', () =>
+  numbered(async (by, { agent }) => {
+    await act(async () => useLettering.setState({ selected: 0 }))
+    const field = by('Escala valor')
+    await field.focus()
+    await field.put('1.5')
+    await agent('nasqo')
+    expect([L().selected, field.shown]).toEqual([0, '1.5'])
+    await field.blur()
+    expect([L().comp!.letters[0]?.scale, field.shown]).toEqual([1.5, '1.50'])
+  }))
+
+test('a number half typed is nothing in the piece: an agent’s save of it is taken under it, and the number goes on top, with no question', () =>
+  numbered(async (by, { agent, lab }) => {
+    const field = by('Crecimiento valor')
+    await field.focus()
+    await field.put('0.1')
+    await agent('agente')
+    expect([L().comp!.text, field.shown]).toEqual(['agente', '0.1'])
+    await leaveAndSave(field)
+    expect([lab().text, lab().style.grow, L().comp!.text, ...held(), L().past.map((e) => e.label)]).toEqual(['agente', 0.1, 'agente', null, null, ['Cambio remoto (agente)', 'Crecimiento']])
+  }))
+
+test('… a number of a letter the agent’s save no longer has goes with the letter: nothing is sent, asked or held', () =>
+  numbered(async (by, { agent, lab, sent }) => {
+    await act(async () => useLettering.setState({ selected: 3 }))
+    const field = by('Escala valor')
+    await field.focus()
+    await field.put('1.5')
+    await agent('nas')
+    await act(() => sleep(20))
+    expect([L().selected, lab().text, lab().letters.filter(Boolean), sent.length, ...held(), L().past.map((e) => e.label)]).toEqual([null, 'nas', [], 0, null, null, ['Cambio remoto (agente)']])
+  }))
+
+test('… and Ctrl+S with the number half typed puts none of it in the piece: the agent’s save that comes next is taken under it too', () =>
+  numbered(async (by, { agent, lab }) => {
+    const field = by('Crecimiento valor')
+    await field.focus()
+    await field.put('0.1')
+    await ctrlS()
+    await agent('agente')
+    expect([L().comp!.text, field.shown]).toEqual(['agente', '0.1'])
+    await leaveAndSave(field)
+    expect([lab().text, lab().style.grow, ...held()]).toEqual(['agente', 0.1, null, null])
+  }))
+
+test('… and an arrow still held is in the piece: the agent’s save waits, as for a drag', () =>
+  numbered(async (by, { agent }) => {
+    const field = by('Crecimiento valor')
+    await field.focus()
+    await field.key('ArrowUp')
+    await agent('agente')
+    expect(L().comp!.text).toBe('nasqa')
+  }))
+
 /** Two pieces of the same typeface in a lab, «uno» open in the whole page. `pick` asks for the other in the list; `land` lets its read arrive. */
 type Two = { pick: (name: string) => Promise<void>; land: () => Promise<void>; there: Map<string, Composition>; sent: string[]; slowSave: () => () => void; screen: Fake; by: (id: string) => ReturnType<typeof fieldOf>; on: () => string | undefined }
 const between = async (run: (two: Two) => Promise<void>, kind: 'liquid' | 'organic' = 'liquid') => {
@@ -693,6 +783,27 @@ test('a piece that arrives while a word is being typed in another does not take 
     await field.type('x')
     await field.blur()
     expect(line(L().comp!)).toBe('B-unox')
+  }))
+
+test('a number half typed holds its piece: the other one does not open under it, and the number is this one’s once it is let go', () =>
+  between(async ({ pick, land, there, screen, on }) => {
+    // «Lienzo» starts closed
+    await button(screen, 'Lienzo').click()
+    const named = (tag: string, called: string) => fieldOf(() => screen.all(tag).find((n) => n.attributes['aria-label'] === called)!)
+    const field = named('INPUT', 'Ancho valor'), list = named('SELECT', 'Composición'), width = there.get('dos')!.canvas.width
+    await pick('dos')
+    await field.focus()
+    // nothing yet: the narrowest canvas is wider
+    await field.put('12')
+    await land()
+    expect([on(), list.shown, field.shown, there.get('dos')!.canvas.width]).toEqual(['uno', 'uno', '12', width])
+    await field.blur()
+    await land()
+    expect([on(), L().comp!.canvas.width, there.get('dos')!.canvas.width, L().past.map((e) => e.label)]).toEqual(['uno', LIMITS.minCanvas, width, ['Ancho']])
+    // nothing is left in hand: the other piece opens when chosen
+    await pick('dos')
+    await land()
+    expect([on(), L().gestureStart, there.get('uno')!.canvas.width]).toEqual(['dos', null, LIMITS.minCanvas])
   }))
 
 test('Ctrl+S in the middle of that word is not letting go of it', () =>
@@ -1536,7 +1647,7 @@ test('a note is brought into view when it appears, once: not again at each key w
 // `ref` is not in the field's type, and an object spread into it carries one past the compiler: the field's own is what its note is brought into view by
 test('a `ref` spread into a field does not take the place of the one the field holds its input by', () => {
   const theirs = { current: null }, extra = { ref: theirs } as object
-  return onScreen(createElement(DraftField, { ...extra, value: '', gesture: { send: () => {} } }), async () => expect(theirs.current).toBeNull())
+  return onScreen(createElement(DraftField, { ...extra, of: [], value: '', gesture: { send: () => {} } }), async () => expect(theirs.current).toBeNull())
 })
 
 // a wrapper with no least width shrank to nothing in a row with no room, and its input, which keeps its own, lay over the field and the button after it
@@ -1557,7 +1668,7 @@ test('a width given to a field is the width of its wrapper, so a row with no roo
   }))
 
 test('a style given to a field says what place it takes, so the wrapper has it and the input has none', () =>
-  onScreen(createElement(DraftField, { value: '', gesture: { send: () => {} }, style: { flex: 'none', marginTop: 4 } }), async (screen) => {
+  onScreen(createElement(DraftField, { of: [], value: '', gesture: { send: () => {} }, style: { flex: 'none', marginTop: 4 } }), async (screen) => {
     const [box] = screen.all('INPUT'), placed = (n: Fake) => { const { flex, marginTop } = n.style as { flex?: string; marginTop?: string }; return [flex, marginTop] }
     expect([placed(box!), placed(box!.parentElement!)]).toEqual([[undefined, undefined], ['none', '4px']])
   }))
@@ -1591,4 +1702,119 @@ for (const [how, typed, kept] of [['pasted', 'a'.repeat(55), 'a'.repeat(48)], ['
         await act(async () => { await saveByHand(); await sleep(20) })
         expect([field.shown, lab().liquid!.caption!.lines[0], refused.length, L().dirty, L().error]).toEqual([kept, kept, 0, false, null])
       })
+    }))
+
+test('… and an edit made just before is saved while the number waits: the agent’s save that comes next asks nothing', () =>
+  numbered(async (by, { agent, lab }) => {
+    const stop = startLetteringAutosave()
+    await act(async () => L().edit('Semilla', (c) => ({ ...c, seed: c.seed + 1 })))
+    const field = by('Crecimiento valor'), { seed } = L().comp!
+    await field.focus()
+    await field.put('0.1')
+    await act(() => sleep(1000))
+    expect([lab().seed, L().dirty]).toEqual([seed, false])
+    await agent('agente')
+    await leaveAndSave(field)
+    expect([lab().text, lab().seed, lab().style.grow, ...held()]).toEqual(['agente', seed, 0.1, null, null])
+    stop()
+  }))
+
+test('a text emptied after a number was typed still makes the agent’s save wait', () =>
+  numbered(async (by, { agent }) => {
+    const number = by('Crecimiento valor'), text = by('Texto')
+    await number.focus()
+    await number.put('0.1')
+    await leaveAndSave(number)
+    await text.focus()
+    await text.put('')
+    await agent('agente')
+    expect(L().comp!.text).toBe('nasqa')
+  }))
+
+test('a number typed for a letter is sent to it also when the letter pressed next has that very number', () =>
+  numbered(async (by) => {
+    await act(async () => L().edit('Escala', (c) => ({ ...c, letters: [{}, {}, {}, { scale: 1.5 }] })))
+    await act(async () => useLettering.setState({ selected: 0 }))
+    const field = by('Escala valor')
+    await field.focus()
+    await field.put('1.5')
+    await act(async () => useLettering.setState({ selected: 3 }))
+    await field.blur()
+    expect(L().comp!.letters[0]?.scale).toBe(1.5)
+  }))
+
+// by hand the box is left before another piece is chosen: it is a choice already being read that the number holds back
+test('an agent saves under a number half typed while another piece is on its way: the number still holds its piece', () =>
+  numbered(async (by, { agent }) => {
+    const field = by('Crecimiento valor'), { get } = api.lettering, read = Promise.withResolvers<void>()
+    api.lettering.get = async (...args) => (args[1] === 'otra' ? (await read.promise, { ...newComposition('otra', 'mar'), rev: 9 }) : get(...args))
+    const opening = choosePiece('otra')
+    await act(() => sleep(5))
+    await field.focus()
+    await field.put('0.1')
+    await agent('agente')
+    await act(async () => (read.resolve(), await opening))
+    expect([L().comp!.name, L().comp!.text, field.shown]).toEqual(['rotulo', 'agente', '0.1'])
+  }))
+
+test('a number half typed for one finish is not written once the piece wears another', () =>
+  numbered(async (by) => {
+    const field = by('Intensidad valor')
+    await field.focus()
+    await field.put('0.9')
+    // as an agent’s save changes it under the number
+    await act(async () => useLettering.setState((s) => { const comp = { ...s.comp!, finish: { ...s.comp!.finish, kind: 'chrome' as const } }; return { comp, gestureStart: comp } }))
+    const there = L().comp!
+    // what was half typed is gone there and then, and the step it held is let go: the box shows the piece's, with nothing left in hand
+    expect([field.shown, L().gestureStart]).toEqual([there.finish.intensity.toFixed(2), null])
+    await field.blur()
+    expect([L().comp!.finish.intensity, L().past.length]).toEqual([there.finish.intensity, 0])
+  }))
+
+
+test('B6 what is saved while a number is half typed is called by its own name', () =>
+  numbered(async (by) => {
+    const said: string[] = [], put = api.lettering.put
+    Object.assign(api.lettering, { put: (...a: Parameters<typeof put>) => (said.push(a[2]), put(...a)) })
+    await act(async () => L().edit('Semilla', (c) => ({ ...c, seed: 8 })))
+    await by('Crecimiento valor').focus()
+    await by('Crecimiento valor').put('0.')
+    await act(async () => { await saveLettering(); await sleep(20) })
+    expect(said).toEqual(['Semilla'])
+  }))
+
+for (const [text, what] of [['nasxa', 'is another'], ['nas', 'is gone']] as const)
+  test(`B7 a letter's number is not given once that letter ${what}, whichever is chosen by then`, () =>
+    numbered(async (by, { agent }) => {
+      await act(async () => useLettering.setState({ selected: 3 }))
+      const field = by('Escala valor')
+      await field.focus()
+      await field.put('1.5')
+      await act(async () => useLettering.setState({ selected: 0 }))
+      await agent(text)
+      expect(L().comp!.text).toBe(text)
+      if (L().selected !== null) await field.blur()
+      expect<unknown[]>([L().comp!.letters[3], L().gestureStart]).toEqual([undefined, null])
+    }))
+
+test('a letter’s number is given in a piece shown in capitals too', () => numbered(async (by) => {
+  await act(async () => useLettering.setState({ selected: 3, comp: { ...L().comp!, layout: { ...L().comp!.layout, case: 'upper' } } }))
+  const field = by('Escala valor')
+  await field.focus()
+  await field.put('1.5')
+  await field.blur()
+  expect(L().comp!.letters[3]?.scale).toBe(1.5)
+}))
+
+for (const first of [true, false])
+  test(`B8 what an arrow did stays when a sign is typed ${first ? 'after' : 'before'} the arrow is let go, and the box is left so`, () =>
+    numbered(async (by) => {
+      const field = by('Crecimiento valor'), had = L().comp!.style.grow
+      await field.focus()
+      await field.key('ArrowUp')
+      if (first) await field.release('ArrowUp')
+      await field.put('-')
+      if (!first) await field.release('ArrowUp')
+      await field.blur()
+      expect([+(L().comp!.style.grow - had).toFixed(4), L().past.map((e) => e.label), L().gestureStart]).toEqual([0.01, ['Crecimiento'], null])
     }))

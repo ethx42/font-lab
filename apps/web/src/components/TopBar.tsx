@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type PointerEvent as RPE, type KeyboardEvent as RKE } from 'react'
 import type { Axis } from '@lab/engine'
-import { useShallow } from 'zustand/react/shallow'
-import { switchProject, useLettering } from '../lib/lettering'
+import { sameAt } from '../lib/letter'
+import { switchProject } from '../lib/lettering'
 import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
-import { step } from '../lib/history'
+import { NumberField } from './DraftField'
+import { step, useNextStep } from '../lib/history'
 import * as Ic from './Icons'
 import { goToPair, usePair } from './Italic'
 import { familiesOf, titleOf } from '../lib/pair'
@@ -76,6 +77,7 @@ const onSlice = (axis: Axis, axes: Axis[], at: Record<string, number>, loc: Reco
 
 const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
   const axes = useStore((s) => s.project.axes)
+  const project = useStore((s) => s.project.id)
   const masters = useStore((s) => s.project.masters)
   const instances = useStore((s) => s.project.instances)
   const target = useStore((s) => s.target)
@@ -85,7 +87,8 @@ const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
   const raf = useRef(0)
   const v = loc[axis.tag] ?? axis.default
   const pct = (x: number) => ((x - axis.min) / (axis.max - axis.min)) * 100
-  const setV = (x: number) => useStore.setState({ location: { ...useStore.getState().location, [axis.tag]: Math.round(Math.min(axis.max, Math.max(axis.min, x))) } })
+  const at = (x: number) => ({ [axis.tag]: Math.round(Math.min(axis.max, Math.max(axis.min, x))) })
+  const setV = (x: number) => useStore.getState().setLocation(at(x))
   const fromPointer = (e: RPE) => {
     const r = trackRef.current!.getBoundingClientRect()
     setV(axis.min + ((e.clientX - r.left) / r.width) * (axis.max - axis.min))
@@ -107,12 +110,12 @@ const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
     const t0 = performance.now()
     const tick = (t: number) => {
       const ph = ((t - t0) / 4000) % 1
-      setV(axis.min + (axis.max - axis.min) * (0.5 - 0.5 * Math.cos(ph * Math.PI * 2)))
+      useStore.setState({ location: { ...useStore.getState().location, ...at(axis.min + (axis.max - axis.min) * (0.5 - 0.5 * Math.cos(ph * Math.PI * 2))) } })
       raf.current = requestAnimationFrame(tick)
     }
     raf.current = requestAnimationFrame(tick)
   }
-  const named = instances.find((i) => axes.every((a) => (i.location[a.tag] ?? a.default) === (loc[a.tag] ?? a.default)))
+  const named = instances.find((i) => sameAt(axes, i.location, loc))
   return (
     <div className="axis" data-multi={multi}>
       {multi && <span className="axis-tag code" title={axis.name}>{axis.tag}</span>}
@@ -147,7 +150,7 @@ const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
         <div className="thumb" style={{ left: `${pct(v)}%` }} />
       </div>
       {!multi && <InstancePicker named={named?.name} label={`${axis.tag} ${v}`} />}
-      <input className="field num" style={{ width: 52 }} aria-label={`Valor ${axis.tag}`} value={v} onChange={(e) => Number.isFinite(+e.target.value) && setV(+e.target.value)} />
+      <NumberField of={[project, axis.tag]} style={{ width: 52 }} aria-label={`Valor ${axis.tag}`} value={v} min={axis.min} max={axis.max} live onSet={setV} />
     </div>
   )
 }
@@ -157,7 +160,7 @@ const InstancePicker = ({ named, label }: { named?: string; label: string }) => 
   return (
     <select className="field" style={{ width: 104 }} value={named ?? ''} onChange={(e) => {
       const i = instances.find((x) => x.name === e.target.value)
-      if (i) useStore.setState({ location: { ...useStore.getState().location, ...i.location } })
+      if (i) useStore.getState().setPlace(i.location)
     }} aria-label="Instancia">
       {!named && <option value="">{label}</option>}
       {instances.map((i) => (
@@ -173,7 +176,7 @@ const Axes = () => {
   const loc = useStore((s) => s.location)
   if (!axes.length) return null
   if (axes.length === 1) return <AxisScrubber axis={axes[0]} multi={false} />
-  const named = instances.find((i) => axes.every((a) => (i.location[a.tag] ?? a.default) === (loc[a.tag] ?? a.default)))
+  const named = instances.find((i) => sameAt(axes, i.location, loc))
   return (
     <>
       {axes.map((a) => <AxisScrubber key={a.tag} axis={a} multi />)}
@@ -198,8 +201,7 @@ export const TopBar = () => {
   const pending = s.proposals.filter((p) => p.status === 'pending').length
   // the buttons follow the mode like ⌘Z does: lettering keeps its own history
   const lettering = s.mode === 'lettering'
-  const lt = useLettering(useShallow((l) => ({ undoLabel: l.past.at(-1)?.label, redoLabel: l.future[0]?.label })))
-  const { undoLabel, redoLabel } = lettering ? lt : { undoLabel: s.past.at(-1)?.label, redoLabel: s.future[0]?.label }
+  const undoLabel = useNextStep('undo'), redoLabel = useNextStep('redo')
   return (
     <header className="topbar">
       <div className="brand">

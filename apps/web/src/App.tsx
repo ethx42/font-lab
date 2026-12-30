@@ -5,7 +5,7 @@ import { startPreview } from './lib/preview'
 import { TopBar } from './components/TopBar'
 import { GlyphRail } from './components/GlyphRail'
 import { LetterRail } from './components/LetterRail'
-import { step } from './lib/history'
+import { endVisits, step } from './lib/history'
 import { inField, orderedGlyphs, undoesTyping } from './lib/nav'
 import { Inspector } from './components/Inspector'
 import { AgentPanel } from './components/AgentPanel'
@@ -57,7 +57,8 @@ export const useGlobalKeys = () =>
       if (e.key === '?') return s.set({ helpOpen: !s.helpOpen })
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    const stop = endVisits()
+    return () => (window.removeEventListener('keydown', onKey), stop())
   }, [])
 
 const ModeView = memo(function ModeView({ mode }: { mode: Mode }) {

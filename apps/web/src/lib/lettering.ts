@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { create } from 'zustand'
 import type { Project } from '@lab/engine'
-import { ACCEPT_OUTDATED, compose, FINISHES, fontSource, isMaterial, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene } from '@lab/lettering'
+import { ACCEPT_OUTDATED, compose, FINISHES, fontSource, isMaterial, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene, shownChars } from '@lab/lettering'
 import { api, ApiError, isAbort, isReplaced, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
 import { canKeep, dropPiece, keepPiece, leftPieces, ownPiece, windowId, type LeftPiece } from './copies'
 import { type Basis, asking, markOf, marked } from './mark'
@@ -45,6 +45,10 @@ type LState = {
   stage: StageDrawing | null
   edit: (label: string, recipe: (c: Composition) => Composition, opts?: { transient?: boolean }) => void
   endGesture: (label?: string) => void
+  /** Holds a step for a number half typed: none of it is in the piece. */
+  hold: () => void
+  /** the step held is for such a number, and nothing of it is in the piece: what others save of the piece is taken under it */
+  drafting: boolean
   /** Give back the name of the step, when there was one. */
   undo: () => string | undefined
   redo: () => string | undefined
@@ -63,6 +67,7 @@ export const useLettering = create<LState>()((set, get) => ({
   past: [],
   future: [],
   gestureStart: null,
+  drafting: false,
   lastLabel: '',
   dirty: false,
   saving: false,
@@ -84,13 +89,19 @@ export const useLettering = create<LState>()((set, get) => ({
     if (!s.comp) return
     if (opts?.transient) {
       const start = s.gestureStart ?? s.comp
-      return set({ gestureStart: start, comp: recipe(start), lastLabel: label })
+      return set({ gestureStart: start, comp: recipe(start), lastLabel: label, drafting: false })
     }
     if (s.gestureStart) get().endGesture()
     const cur = get().comp!
     const next = recipe(cur)
     if (next === cur) return
     set({ comp: next, past: [...get().past, { comp: cur, label }].slice(-200), future: [], dirty: true, lastLabel: label })
+  },
+  hold: () => {
+    // what an arrow still down has changed is a step of its own, and ends here
+    if (midway(get())) get().endGesture()
+    const { comp } = get()
+    if (comp) set({ gestureStart: comp, drafting: true })
   },
   endGesture: (label) => {
     const s = get()
@@ -284,9 +295,12 @@ let preparing = false
 
 /** Another piece in the place of the open one, as one undo step: undoing it makes the old one the piece again, and saves it. */
 const replacePiece = (next: Composition, label: string) => {
+  // a number half typed stays in hand over the piece that comes, and its letter stays chosen while it is the same letter there
+  const before = L.getState(), drafted = onlyDrafted(before), i = before.selected
+  const letter = drafted && i !== null && !!before.comp && shownChars(next)[i] === shownChars(before.comp)[i] ? i : null
   L.getState().endGesture()
   const { comp, past } = L.getState()
-  L.setState({ comp: next, saved: next, serverRev: next.rev ?? 0, serverMark: markOf(next), past: comp ? [...past, { comp, label }].slice(-200) : [], future: [], dirty: false, conflict: null, error: null, selected: null, previewProposal: null })
+  L.setState({ comp: next, saved: next, serverRev: next.rev ?? 0, serverMark: markOf(next), past: comp ? [...past, { comp, label }].slice(-200) : [], future: [], dirty: false, conflict: null, error: null, selected: letter, previewProposal: null, gestureStart: drafted ? next : null })
   forgetCopy()
 }
 
@@ -297,12 +311,12 @@ const adoptSaved = async (name: string, rev: number, author = '', mark?: string,
   const { projectId, comp, serverRev, serverMark } = L.getState(), still = here()
   // what is here already, as far as it can be told: a lab that sends no marks has only numbers
   if (mark ? mark === serverMark : !serverMark && rev <= serverRev) return
-  const idle = () => !accepting && still() && ((s) => s.comp === comp && !s.dirty && !s.saving && !s.gestureStart)(L.getState())
+  const idle = () => !accepting && still() && ((s) => s.comp === comp && !s.dirty && !s.saving && (!s.gestureStart || onlyDrafted(s)))(L.getState())
   if (!projectId || comp?.name !== name || !idle()) return
   const saved = read ?? (await api.lettering.get(projectId, name).catch(() => null))
   if (!saved) return
   // another one was brought while this one was read, and which is the later cannot be told from here: it is read again
-  if (!still() && ((s) => !accepting && s.projectId === projectId && s.comp?.name === name && !s.dirty && !s.saving && !s.gestureStart)(L.getState())) return adoptSaved(name, rev, author, mark)
+  if (!still() && ((s) => !accepting && s.projectId === projectId && s.comp?.name === name && !s.dirty && !s.saving && (!s.gestureStart || onlyDrafted(s)))(L.getState())) return adoptSaved(name, rev, author, mark)
   if (!idle()) return
   const now = saved.rev ?? rev, its = markOf(saved)
   if (its && its === serverMark) return
@@ -355,10 +369,12 @@ export const SAVE_RETRY = { ms: 5000, max: 3 }
 let retry: ReturnType<typeof setTimeout> | undefined
 /** A word or a drag half way. A step that is held and has changed nothing, as the one Ctrl+S leaves, is not. */
 const midway = ({ gestureStart, comp }: LState) => !!gestureStart && gestureStart !== comp
-// never mid-gesture: the autosave sends it when the gesture ends
+/** A number half typed holds the step, and nothing else is in hand. */
+const onlyDrafted = ({ drafting, gestureStart, comp }: LState) => drafting && !!gestureStart && gestureStart === comp
+// never mid-gesture: the autosave sends it when the gesture ends. A number half typed is no gesture: what was done before it goes out
 const resave = (attempt = 1) => {
   const s = L.getState()
-  if (s.dirty && !s.gestureStart && !s.conflict) void saveLettering(attempt)
+  if (s.dirty && (!s.gestureStart || onlyDrafted(s)) && !s.conflict) void saveLettering(attempt)
 }
 const sameContent = (a: Composition, b: Composition) => {
   const strip = (c: Composition) => JSON.stringify({ ...parseComposition(c), rev: 0, updatedAt: undefined })
@@ -495,9 +511,11 @@ const afterSave = async () => {
 }
 /** What is in hand becomes a step, and whoever held it still does: a new one starts there, so that what others save goes on waiting. */
 const endStepHeld = () => {
-  const { gestureStart, lastLabel } = L.getState()
-  L.getState().endGesture()
-  if (gestureStart) L.getState().edit(lastLabel, (c) => c, { transient: true })
+  const s = L.getState(), { gestureStart, lastLabel } = s
+  s.endGesture()
+  if (!gestureStart) return
+  if (onlyDrafted(s)) L.getState().hold()
+  else L.getState().edit(lastLabel, (c) => c, { transient: true })
 }
 const send = async (): Promise<void> => (L.getState().dirty ? saveLettering() : void backAtSaved())
 /** What is in hand is saved, and stays in hand. */

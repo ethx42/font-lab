@@ -26,7 +26,9 @@ const pure = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).fi
 const place = (p: Project, name: string, e: GlyphEdit): Project => ({ ...p, glyphEdits: { ...p.glyphEdits, [name]: e } })
 const paramsFor = (p: Project, name: string, m: Master) => applyDeltas(paramsOf(p, m), p.glyphEdits[name]?.paramDeltas)
 
-export const masterAt = (p: Project, loc: Record<string, number>) => p.masters.find((m) => p.axes.every((a) => (m.location[a.tag] ?? a.default) === (loc[a.tag] ?? a.default)))
+/** Whether two places are one point of the design space: an axis that either leaves out is at its default. */
+export const sameAt = (axes: Project['axes'], a: Record<string, number>, b: Record<string, number>) => axes.every((x) => (a[x.tag] ?? x.default) === (b[x.tag] ?? x.default))
+export const masterAt = (p: Project, loc: Record<string, number>) => p.masters.find((m) => sameAt(p.axes, m.location, loc))
 export const nearestMaster = (p: Project, loc: Record<string, number>) => {
   const far = (m: Master) => Math.hypot(...p.axes.map((a) => ((m.location[a.tag] ?? a.default) - (loc[a.tag] ?? a.default)) / (a.max - a.min || 1)))
   return p.masters.reduce((b, m) => (far(m) < far(b) ? m : b))

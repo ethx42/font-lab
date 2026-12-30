@@ -7,6 +7,7 @@ import { isEnd, nodesIn, segsIn } from '../../lib/draw'
 import { gradeOf, pathsOf } from '../../lib/letter'
 import { TOOLS, erase, isSmoothSel, mirror, setEnd, setGrade, setKind, setSmooth, setThickness, setTool, turn, useDraw, type Tool } from '../../lib/drawing'
 import { addSketch, setSketch, useSketch } from '../../lib/sketch'
+import { NumberField, type Of } from '../../components/DraftField'
 import * as Ic from '../../components/Icons'
 
 const ICON: Record<Tool, () => React.JSX.Element> = { mover: Ic.Cursor, pluma: Ic.Pen, trazo: Ic.Stroke, rect: Ic.Rect, elipse: Ic.Ellipse, boceto: Ic.Image }
@@ -31,12 +32,10 @@ export const Toolbar = () => {
 const ENDS: [StrokeEnd, string][] = [['auto', 'Automático'], ['flat', 'Plano'], ['round', 'Redondo'], ['serif', 'Serifa'], ['serif-l', 'Serifa izquierda'], ['serif-r', 'Serifa derecha']]
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-const Thickness = ({ value }: { value: number }) => {
-  const [text, setText] = useState<string | null>(null)
-  const send = () => { const v = parseFloat((text ?? '').replace(',', '.')); setText(null); if (Number.isFinite(v) && v !== value) setThickness(v) }
+const Thickness = ({ of, value, sel }: { of: Of; value: number; sel: ReadonlySet<string> }) => {
   return (
     <label className="ctl" title="Cuánto aprieta la pluma aquí: 1 es el grosor de las perillas. También se arrastra en el lienzo">
-      Grosor ×<input className="field num" aria-label="Grosor del trazo en los puntos elegidos" value={text ?? String(value)} onFocus={(e) => (setText(String(value)), e.target.select())} onChange={(e) => setText(e.target.value)} onBlur={send} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+      Grosor ×<NumberField of={of} aria-label="Grosor del trazo en los puntos elegidos" value={value} min={0.1} max={4} step={0.1} onSet={(v) => setThickness(v, false, sel)} />
     </label>
   )
 }
@@ -85,7 +84,7 @@ export const ContextBar = () => {
           <button aria-pressed={kinds.size === 1 && kinds.has('C')} onClick={() => setKind('C')}>Curva</button>
         </div>
       )}
-      {grade === 'trazo' && <Thickness value={ws.length === 1 ? ws[0] : 1} />}
+      {grade === 'trazo' && <Thickness of={[project.id, name]} value={ws.length === 1 ? ws[0] : 1} sel={sel} />}
       {only && (
         <select className="field" aria-label="Cómo termina el trazo" title="Cómo termina el trazo aquí" value={paths[only[0]].ends?.[which] ?? 'auto'} onChange={(e) => setEnd(only[0], which, e.target.value as StrokeEnd)}>
           {ENDS.map(([id, label]) => <option key={id} value={id} disabled={id.startsWith('serif') && !slab}>{id === 'auto' ? 'Final automático' : label}{id === 'serif' && !slab ? ' (elige antes una serifa en Remates)' : ''}</option>)}
