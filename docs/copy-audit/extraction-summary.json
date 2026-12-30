@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 41527,
+    "literals": 41540,
     "text": 3806,
     "rows": 3764,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 20082,
+      "test-file": 20095,
       "type-position": 1055,
       "url/path": 213
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 15301,
+      "literals": 15314,
       "text": 1974,
       "rows": 1925,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 7241,
+        "test-file": 7254,
         "type-position": 318,
         "url/path": 47
       },
@@ -1424,11 +1424,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 1210,
+          "literals": 1223,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1210
+            "test-file": 1223
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -5338,7 +5338,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 20082,
+      "count": 20095,
       "samples": [
         "node:fs",
         "{line}",
