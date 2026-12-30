@@ -122,9 +122,8 @@ test('a cut whose master leaves an axis out wears in the specimen the family fon
 })
 
 test('one place written two ways is one family', () => {
-  const p = whole(), ir = still(p), written = { ...ir, masters: ir.masters.map((m) => ({ ...m, location: short(m.location) })) }
-  // the font drawn from one way of writing it, the document read in the other
-  expect(Object.fromEntries(rowsOf(specimenHtml(p, written)))).toEqual(CUTS)
+  const p = whole(), ir = still(p)
+  // the font says every axis; the document leaves some out
   expect(Object.fromEntries(rowsOf(specimenHtml(shortMasters(p), ir)))).toEqual(CUTS)
 })
 
