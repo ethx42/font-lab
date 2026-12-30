@@ -147,8 +147,10 @@ export const placeAt = (axes: Project['axes'], at: Record<string, number>): Reco
 export const sameAt = (axes: Project['axes'], a: Record<string, number>, b: Record<string, number>) => axes.every((x) => (a[x.tag] ?? x.default) === (b[x.tag] ?? x.default))
 /** The tag that a place names and is no axis: beside an axis left out, it may be that one, mistyped. */
 export const strayTag = (axes: Project['axes'], at: Record<string, number>) => Object.keys(at).find((tag) => !axes.some((a) => a.tag === tag))
-/** Another master at the point where this one stands, which no typeface can have. */
-export const masterThere = (p: Project, m: Master) => p.masters.find((o) => o !== m && sameAt(p.axes, o.location, m.location))
+/** Whether nobody can say where a place is: it leaves an axis out and names a tag that is none, and that tag may be the axis. */
+const mistyped = (axes: Project['axes'], at: Record<string, number>) => axes.some((a) => at[a.tag] === undefined) && strayTag(axes, at) !== undefined
+/** Another master at the point where this one stands, which no typeface can have. One that is mistyped stands nowhere, and is refused for that. */
+export const masterThere = (p: Project, m: Master) => p.masters.find((o) => o !== m && !mistyped(p.axes, o.location) && sameAt(p.axes, o.location, m.location))
 
 const placed = (xs: unknown): boolean => Array.isArray(xs) && xs.every((x) => x?.location && typeof x.location === 'object')
 /**
@@ -162,7 +164,7 @@ export const wholePlaces = (p: Project): Project => {
   const fill = <T extends Master | Instance>(xs: T[], unsure?: (x: T) => unknown): T[] => {
     const all = xs.map((x) => {
       const left = p.axes.filter((a) => x.location[a.tag] === undefined)
-      return !left.length || strayTag(p.axes, x.location) !== undefined || unsure?.(x) ? x : { ...x, location: { ...x.location, ...placeAt(left, {}) } }
+      return !left.length || mistyped(p.axes, x.location) || unsure?.(x) ? x : { ...x, location: { ...x.location, ...placeAt(left, {}) } }
     })
     return all.some((x, i) => x !== xs[i]) ? all : xs
   }
