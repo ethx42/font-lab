@@ -401,6 +401,8 @@ L.subscribe((s, was) => {
 const tryLater = (attempt: number) => {
   const { failure } = L.getState()
   clearTimeout(retry)
+  // over as it was said: a clash is on screen
+  if (!failure) return
   retry = setTimeout(() => {
     if (L.getState().failure !== failure) return
     if (accepting || !online()) return tryLater(attempt)
