@@ -920,3 +920,23 @@ test('starting a second axis does not send the first back to the start of its la
     }))
   } finally { clock.mockRestore() }
 })
+
+test('the note keeps its box, and the keyboard in it, when the glyph changes by the address: the half note is dropped, and what is typed next is for the note on view, and one undo takes it back', () => {
+  useStore.setState({ mode: 'glyph', past: [], future: [], project: { ...S().project, glyphEdits: { o: { note: 'Redonda' } } } })
+  const Keys = () => (useGlobalKeys(), createElement(Inspector))
+  return withActive((is) => onScreen(createElement(Keys), async (screen) => {
+    const note = byName('Nota del glifo', 'TEXTAREA'), node = note(screen), field = fieldOf(() => note(screen)!)
+    await field.focus()
+    await field.put('Hom')
+    await act(async () => useStore.setState({ glyph: 'o' }))
+    // another box would leave the keyboard on the page, where letters pick tools
+    expect([note(screen) === node, field.shown]).toEqual([true, 'Redonda'])
+    await field.type('!')
+    await field.blur()
+    const notes = () => [S().project.glyphEdits.n?.note, S().project.glyphEdits.o?.note]
+    expect([notes(), S().past.length]).toEqual([[undefined, 'Redonda!'], 1])
+    is({ tagName: 'BODY' })
+    await toWindow('keydown', { key: 'z', ctrlKey: true })
+    expect([notes(), field.shown, S().past.length]).toEqual([[undefined, 'Redonda'], 'Redonda', 0])
+  }))
+})

@@ -209,7 +209,6 @@ const GlyphSection = () => {
       )}
       <div className="prow" style={{ gridTemplateColumns: '1fr' }}>
         <DraftArea
-          key={glyph}
           of={[project, glyph]}
           className="field"
           rows={2}
