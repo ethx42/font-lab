@@ -81,12 +81,12 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3432 rows: 2803 seen, 629 not seen, 0 of them without a reason.
+3434 rows: 2803 seen, 631 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 171 |
-| needs-data | 125 |
+| needs-data | 127 |
 | needs-external-failure | 109 |
 | log-only | 80 |
 | not-reached | 73 |
@@ -99,7 +99,7 @@ Data rules:
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1926 | 1791 | 135 | 0 |
+| web | 1928 | 1791 | 137 | 0 |
 | engine | 715 | 522 | 193 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
 | server | 348 | 149 | 199 | 0 |
@@ -115,8 +115,8 @@ Data rules:
 | Library presets | 130 | 73 | 57 | 0 |
 | Parameters | 130 | 128 | 2 | 0 |
 | Tester mode | 117 | 116 | 1 | 0 |
+| Banners, status bar and shortcuts help | 112 | 109 | 3 | 0 |
 | Glyph mode | 112 | 107 | 5 | 0 |
-| Banners, status bar and shortcuts help | 110 | 109 | 1 | 0 |
 | Inspector | 109 | 105 | 4 | 0 |
 | Lettering inspector | 105 | 104 | 1 | 0 |
 | Agent panel | 97 | 96 | 1 | 0 |
@@ -810,6 +810,13 @@ Data rules:
 | sin título | apps/web/src/App.tsx:92 |
 | sin título | apps/web/src/modes/Lettering.tsx:388 |
 
+#### needs-data: an error waiting behind the message on show; written after the walk, which has not been recorded again (2)
+
+| Text | Source |
+| --- | --- |
+| Errores sin leer: {errors} | apps/web/src/components/Chrome.tsx:166 |
+| Errores sin leer: {errors} | apps/web/src/components/Chrome.tsx:166 |
+
 #### needs-data: a typeface born from a piece that still owes letters (2)
 
 | Text | Source |
@@ -938,7 +945,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| esas {length} letras | apps/web/src/components/Chrome.tsx:47 |
+| esas {length} letras | apps/web/src/components/Chrome.tsx:49 |
 
 #### needs-data: an upright and an italic of one family that both exist and are not tied (1)
 
