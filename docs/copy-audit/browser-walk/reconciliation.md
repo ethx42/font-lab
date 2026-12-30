@@ -232,9 +232,9 @@ Data rules:
 | save retry scheduled | apps/web/src/lib/lettering.ts:512 |
 | save gave up | apps/web/src/lib/lettering.ts:513 |
 | [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:619 |
-| [font-lab] offline: | apps/web/src/lib/persistence.ts:212 |
-| [font-lab] save refused: | apps/web/src/lib/persistence.ts:361 |
-| save failed | apps/web/src/lib/persistence.ts:366 |
+| [font-lab] offline: | apps/web/src/lib/persistence.ts:218 |
+| [font-lab] save refused: | apps/web/src/lib/persistence.ts:367 |
+| save failed | apps/web/src/lib/persistence.ts:372 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
 | [font-lab] release: {e} | apps/server/src/builds.ts:105 |
@@ -828,7 +828,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Un agente | apps/web/src/lib/persistence.ts:535 |
+| Un agente | apps/web/src/lib/persistence.ts:541 |
 | Un agente | apps/web/src/lib/proposals.ts:152 |
 
 #### needs-external-failure: the breeding worker stops (2)
@@ -1244,31 +1244,31 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana. | apps/web/src/lib/persistence.ts:249 |
+| No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana. | apps/web/src/lib/persistence.ts:255 |
 
 #### needs-data: a read-only server with no typefaces (1)
 
 | Text | Source |
 | --- | --- |
-| no projects on a read-only server | apps/web/src/lib/persistence.ts:293 |
+| no projects on a read-only server | apps/web/src/lib/persistence.ts:299 |
 
 #### not-reached: fallback message of a save without a label, sent to the server (1)
 
 | Text | Source |
 | --- | --- |
-| Edición del diseñador | apps/web/src/lib/persistence.ts:323 |
+| Edición del diseñador | apps/web/src/lib/persistence.ts:329 |
 
 #### not-reached: needs a 409 with no project in it and a second request that fails too (1)
 
 | Text | Source |
 | --- | --- |
-| Conflicto de revisión | apps/web/src/lib/persistence.ts:355 |
+| Conflicto de revisión | apps/web/src/lib/persistence.ts:361 |
 
 #### not-reached: name of a local copy; shows in the list of copies only after another window deletes a font with unsaved changes (1)
 
 | Text | Source |
 | --- | --- |
-| Antes de eliminarse | apps/web/src/lib/persistence.ts:448 |
+| Antes de eliminarse | apps/web/src/lib/persistence.ts:454 |
 
 #### needs-data: a proposal that rewrites the edit of a letter without changing anything (1)
 
