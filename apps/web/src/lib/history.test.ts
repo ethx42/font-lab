@@ -1,6 +1,6 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, test } from 'bun:test'
-import { completeFrom, newProject, outlineOf } from '@lab/engine'
+import { completeFrom, newProject, outlineOf, placeAt } from '@lab/engine'
 import { newComposition } from '@lab/lettering'
 import { act, createElement } from 'react'
 import { useGlobalKeys } from '../App'
@@ -981,4 +981,52 @@ test('the mark of an instance that leaves an axis out sits at the default of tha
     await act(async () => useStore.setState({ location: { wght: 400, GROW: 0 } }))
     const marks = screen.all('DIV').filter((n) => n.attributes.title?.startsWith('Plain'))
     expect(marks.map((n) => n.attributes.title)).toEqual(['Plain · 100'])
+  }))
+
+test('a weight moved and put back leaves no step, also when the address has an axis the typeface does not', () =>
+  onKeys(async (screen) => {
+    await act(async () => useStore.setState({ location: { wght: 400, opsz: 12 } }))
+    const box = named(screen, 'Valor wght')
+    await box.focus()
+    await box.put('500')
+    await box.put('400')
+    await box.blur()
+    await left()
+    expect(nextStep(S(), 'undo')).toBeUndefined()
+  }))
+
+test('a master taken in hand where the page is, with an axis left out, is kept as a step and goes back and forward at the same place', () =>
+  onPanel(async (screen) => {
+    await twoAxes()
+    await act(async () => useStore.setState({ location: { wght: 400 } }))
+    const stands = () => [S().target, placeAt(S().project.axes, S().location)], here = { wght: 400, GROW: 100 }
+    await CHOOSE['the panel'](screen, 'Todos')
+    await left()
+    expect([stands(), nextStep(S(), 'undo')]).toEqual([['all', here], 'Todos los masters'])
+    await press()
+    expect([stands(), nextStep(S(), 'redo')]).toEqual([['regular', here], 'Todos los masters'])
+    await press({ shiftKey: true })
+    expect(stands()).toEqual(['all', here])
+  }))
+
+test('a master seen from the strip of a letter is not taken in hand', () =>
+  onScreen(createElement(Strip), async (screen) => {
+    await act(async () => useStore.setState({ mode: 'glyph', location: { wght: 400 } }))
+    await fieldOf(() => screen.all('BUTTON').find((n) => n.attributes.title === 'Ver en Bold')!).click()
+    expect([S().location.wght, S().target, nextStep(S(), 'undo')]).toEqual([800, 'regular', 'Weight'])
+  }))
+
+test('a value of the Tester taken back leaves the master in hand', () =>
+  onKeys(async () => {
+    await act(async () => { useStore.setState({ target: 'bold' }); S().setTester({ size: 60 }) })
+    await press()
+    expect([S().target, nextStep(S(), 'redo')]).toEqual(['bold', 'Tamaño'])
+  }))
+
+test('the mark of an instance that leaves an axis out has a position on its track', () =>
+  onKeys(async (screen) => {
+    await twoAxes()
+    await act(async () => useStore.setState({ location: { wght: 400, GROW: 0 } }))
+    const mark = fieldOf(() => screen.all('DIV').find((n) => n.attributes.title?.startsWith('Plain'))!)
+    expect((mark.prop('style') as { left: string }).left).toBe('100%')
   }))
