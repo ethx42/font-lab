@@ -24,13 +24,14 @@ export const lookedAt = ({ tester, views }: State, partial: Partial<TesterState>
   const key = (Object.keys(partial) as (keyof TesterState)[]).find((k) => VALUES[k] && partial[k] !== tester[k])
   return { tester: { ...tester, ...partial }, ...(key && { views: stepped(views, VALUES[key]!.label, { tester: { [key]: tester[key] } }, { tester: { [key]: partial[key] } }) }) }
 }
-/** The point of the axes the person goes to, as it is given, and the master they take in hand there: one step, named for the master when that is what changes. */
+/** The point of the axes the person goes to and the master they take in hand there: one step, named for the master when that is what changes.
+ * The place is written as it is given whenever the location does not hold it key for key, also where the page already is. */
 export const goneTo = ({ location, project: { axes, masters }, target: was, views }: State, to: Record<string, number>, target = was): Partial<State> => {
   const moves = !sameAt(axes, location, to)
   if (!moves && target === was) return {}
   const here = placeAt(axes, location), there = placeAt(axes, to), taken = masters.find((m) => m.id === target)
   const label = target === was ? axes.filter((a) => there[a.tag] !== here[a.tag]).map((a) => a.name).join(', ') : taken ? `Master ${taken.name}` : 'Todos los masters'
-  return { ...(moves && { location: to }), target, views: stepped(views, label, { location: here, target: was }, { location: there, target }) }
+  return { ...((changed(location, to) || changed(to, location)) && { location: to }), target, views: stepped(views, label, { location: here, target: was }, { location: there, target }) }
 }
 
 /** The visit is over. One that ended where it began leaves nothing to take back. */
