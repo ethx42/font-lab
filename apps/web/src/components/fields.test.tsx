@@ -1031,7 +1031,9 @@ test('a drawing that React throws away takes no mark with it: the box typed in s
     // drawn for the next subject and never put on the page
     await act(async () => startTransition(() => go('b')))
     await act(async () => go('a'))
-    expect(find() === first).toBe(true)
+    // and the box is drawn again for its own subject
+    await fieldOf(find).put('Homb')
+    expect([find() === first, fieldOf(find).shown]).toEqual([true, 'Homb'])
     waits = false
     await act(async () => go('b'))
     expect(find() === first).toBe(false)
