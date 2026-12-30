@@ -946,25 +946,25 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| No se pudo completar | apps/web/src/components/Complete.tsx:36 |
+| No se pudo completar | apps/web/src/components/Complete.tsx:35 |
 
 #### not-reached: needs every new letter unticked and only the ones already in the font left (1)
 
 | Text | Source |
 | --- | --- |
-| {letters} al día | apps/web/src/components/Complete.tsx:86 |
+| {letters} al día | apps/web/src/components/Complete.tsx:85 |
 
 #### needs-external-failure: the completion worker stops (1)
 
 | Text | Source |
 | --- | --- |
-| No se pudo completar: {error} | apps/web/src/components/Complete.tsx:143 |
+| No se pudo completar: {error} | apps/web/src/components/Complete.tsx:142 |
 
 #### needs-data: an empty canvas where every letter is drawn (1)
 
 | Text | Source |
 | --- | --- |
-| Ya están todas las letras: no queda ninguna por completar. | apps/web/src/components/Complete.tsx:145 |
+| Ya están todas las letras: no queda ninguna por completar. | apps/web/src/components/Complete.tsx:144 |
 
 #### not-reached: the note under the text of a piece, or of a new one, with more characters than a piece holds; the recorded walk was made before the note existed (1)
 
