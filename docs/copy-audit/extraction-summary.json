@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 41540,
+    "literals": 41629,
     "text": 3806,
     "rows": 3764,
     "skipped": {
@@ -10,21 +10,21 @@
       "css-value": 160,
       "dom-attribute": 221,
       "dom-event-name": 122,
-      "dom-selector": 136,
+      "dom-selector": 137,
       "env-variable": 9,
       "glyph-data": 2233,
       "html-attribute": 12,
       "http-header": 70,
       "identifier": 640,
-      "import-specifier": 1534,
+      "import-specifier": 1537,
       "jsx-whitespace": 1560,
       "known-key": 68,
       "literal-union": 3593,
       "locale-format": 23,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1487,
-      "object-key": 523,
+      "no-letters": 1486,
+      "object-key": 524,
       "opentype-code": 59,
       "pdf-syntax": 40,
       "process-argument": 16,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 20095,
+      "test-file": 20180,
       "type-position": 1055,
       "url/path": 213
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 15314,
+      "literals": 15403,
       "text": 1974,
       "rows": 1925,
       "skipped": {
@@ -107,22 +107,22 @@
         "css-value": 132,
         "dom-attribute": 221,
         "dom-event-name": 78,
-        "dom-selector": 27,
+        "dom-selector": 28,
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 271,
-        "import-specifier": 542,
+        "import-specifier": 545,
         "jsx-whitespace": 1560,
         "known-key": 29,
         "literal-union": 408,
         "locale-format": 21,
         "markup": 6,
-        "no-letters": 411,
-        "object-key": 53,
+        "no-letters": 410,
+        "object-key": 54,
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 7254,
+        "test-file": 7339,
         "type-position": 318,
         "url/path": 47
       },
@@ -136,7 +136,7 @@
           }
         },
         "apps/web/src/App.tsx": {
-          "literals": 116,
+          "literals": 117,
           "text": 8,
           "rows": 8,
           "skipped": {
@@ -145,7 +145,7 @@
             "dom-attribute": 2,
             "dom-event-name": 2,
             "dom-selector": 1,
-            "import-specifier": 29,
+            "import-specifier": 30,
             "jsx-whitespace": 33,
             "literal-union": 3
           }
@@ -1169,6 +1169,24 @@
             "type-position": 15
           }
         },
+        "apps/web/src/lib/room.test.ts": {
+          "literals": 5,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 5
+          }
+        },
+        "apps/web/src/lib/room.ts": {
+          "literals": 3,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "dom-selector": 1,
+            "import-specifier": 1,
+            "object-key": 1
+          }
+        },
         "apps/web/src/lib/safety.test.ts": {
           "literals": 877,
           "text": 0,
@@ -1623,6 +1641,14 @@
             "literal-union": 3
           }
         },
+        "apps/web/src/modes/glyph/useViewport.test.tsx": {
+          "literals": 80,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 80
+          }
+        },
         "apps/web/src/modes/glyph/useViewport.ts": {
           "literals": 6,
           "text": 0,
@@ -1630,8 +1656,7 @@
           "skipped": {
             "dom-event-name": 2,
             "dom-selector": 1,
-            "import-specifier": 2,
-            "no-letters": 1
+            "import-specifier": 3
           }
         },
         "apps/web/src/styles.css": {
@@ -5008,7 +5033,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1534,
+      "count": 1537,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5028,7 +5053,7 @@
     {
       "rule": "object-key",
       "reason": "names a property, a map key or an index, never its value",
-      "count": 523,
+      "count": 524,
       "samples": [
         "Content-Type",
         "font-lab/failed",
@@ -5062,7 +5087,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1487,
+      "count": 1486,
       "samples": [
         "../../..",
         "",
@@ -5122,7 +5147,7 @@
     {
       "rule": "dom-selector",
       "reason": "a selector, tag or namespace for the DOM",
-      "count": 136,
+      "count": 137,
       "samples": [
         "glyph-search",
         "[aria-selected=\"true\"]",
@@ -5338,7 +5363,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 20095,
+      "count": 20180,
       "samples": [
         "node:fs",
         "{line}",

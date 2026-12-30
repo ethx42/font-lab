@@ -2873,7 +2873,7 @@
   {
    "key": "web:App.tsx:333a3085",
    "text": "sin título",
-   "at": "apps/web/src/App.tsx:90",
+   "at": "apps/web/src/App.tsx:92",
    "package": "web",
    "surface": "App shell",
    "kind": "status",
@@ -4043,7 +4043,7 @@
   {
    "key": "web:modes/glyph/Canvas.tsx:0d4c70f2",
    "text": "mover un tramo",
-   "at": "apps/web/src/modes/glyph/Canvas.tsx:229",
+   "at": "apps/web/src/modes/glyph/Canvas.tsx:235",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "history-message",
@@ -4052,7 +4052,7 @@
   {
    "key": "web:modes/glyph/Canvas.tsx:12c0f1fb",
    "text": "left",
-   "at": "apps/web/src/modes/glyph/Canvas.tsx:295",
+   "at": "apps/web/src/modes/glyph/Canvas.tsx:301",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "label",
@@ -4061,7 +4061,7 @@
   {
    "key": "web:modes/glyph/Canvas.tsx:d27a1f11",
    "text": "right",
-   "at": "apps/web/src/modes/glyph/Canvas.tsx:295",
+   "at": "apps/web/src/modes/glyph/Canvas.tsx:301",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "label",
@@ -8515,7 +8515,7 @@
   {
    "key": "web:App.tsx:86967b63",
    "text": "Lienzo",
-   "at": "apps/web/src/App.tsx:86",
+   "at": "apps/web/src/App.tsx:87",
    "package": "web",
    "surface": "App shell",
    "kind": "aria-label",
@@ -8530,7 +8530,7 @@
   {
    "key": "web:App.tsx:8dd61888",
    "text": "Vista previa de la propuesta: {title}",
-   "at": "apps/web/src/App.tsx:90",
+   "at": "apps/web/src/App.tsx:92",
    "package": "web",
    "surface": "App shell",
    "kind": "status",
@@ -8545,7 +8545,7 @@
   {
    "key": "web:App.tsx:54ff41ec",
    "text": "Salir (esc)",
-   "at": "apps/web/src/App.tsx:91",
+   "at": "apps/web/src/App.tsx:93",
    "package": "web",
    "surface": "App shell",
    "kind": "button",
@@ -8560,7 +8560,7 @@
   {
    "key": "web:App.tsx:65f1c87d",
    "text": "Solo lectura — demo pública",
-   "at": "apps/web/src/App.tsx:92",
+   "at": "apps/web/src/App.tsx:94",
    "package": "web",
    "surface": "App shell",
    "kind": "tooltip",
@@ -8571,7 +8571,7 @@
   {
    "key": "web:App.tsx:8f9f7399",
    "text": "Aceptar",
-   "at": "apps/web/src/App.tsx:92",
+   "at": "apps/web/src/App.tsx:94",
    "package": "web",
    "surface": "App shell",
    "kind": "button",
@@ -8586,7 +8586,7 @@
   {
    "key": "web:App.tsx:36c79141",
    "text": "Conectando con el laboratorio",
-   "at": "apps/web/src/App.tsx:119",
+   "at": "apps/web/src/App.tsx:121",
    "package": "web",
    "surface": "App shell",
    "kind": "aria-label",
@@ -8601,7 +8601,7 @@
   {
    "key": "web:App.tsx:d230084e",
    "text": "Conectando con el laboratorio…",
-   "at": "apps/web/src/App.tsx:122",
+   "at": "apps/web/src/App.tsx:124",
    "package": "web",
    "surface": "App shell",
    "kind": "status",
@@ -31082,7 +31082,7 @@
   {
    "key": "web:modes/glyph/Canvas.tsx:2d98bf62",
    "text": "mover puntos",
-   "at": "apps/web/src/modes/glyph/Canvas.tsx:227",
+   "at": "apps/web/src/modes/glyph/Canvas.tsx:233",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "history-message",
@@ -31094,7 +31094,7 @@
   {
    "key": "web:modes/glyph/Canvas.tsx:aa56a368",
    "text": "dibujar un rectángulo",
-   "at": "apps/web/src/modes/glyph/Canvas.tsx:260",
+   "at": "apps/web/src/modes/glyph/Canvas.tsx:266",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "history-message",
@@ -31105,7 +31105,7 @@
   {
    "key": "web:modes/glyph/Canvas.tsx:9b0160bd",
    "text": "dibujar una elipse",
-   "at": "apps/web/src/modes/glyph/Canvas.tsx:260",
+   "at": "apps/web/src/modes/glyph/Canvas.tsx:266",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "history-message",
@@ -31116,7 +31116,7 @@
   {
    "key": "web:modes/glyph/Canvas.tsx:8e012fd8",
    "text": "Lienzo de {name}. ↵ elige un punto, Tab pasa al siguiente, las flechas lo mueven.",
-   "at": "apps/web/src/modes/glyph/Canvas.tsx:283",
+   "at": "apps/web/src/modes/glyph/Canvas.tsx:289",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "aria-label",
@@ -31131,7 +31131,7 @@
   {
    "key": "web:modes/glyph/Canvas.tsx:a5095f55",
    "text": "Glifo {name}",
-   "at": "apps/web/src/modes/glyph/Canvas.tsx:288",
+   "at": "apps/web/src/modes/glyph/Canvas.tsx:294",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "aria-label",
@@ -31146,7 +31146,7 @@
   {
    "key": "web:modes/glyph/Canvas.tsx:977850f3",
    "text": "Ascendente",
-   "at": "apps/web/src/modes/glyph/Canvas.tsx:322",
+   "at": "apps/web/src/modes/glyph/Canvas.tsx:328",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "label",
@@ -31161,7 +31161,7 @@
   {
    "key": "web:modes/glyph/Canvas.tsx:1d3eabdd",
    "text": "Mayúsculas",
-   "at": "apps/web/src/modes/glyph/Canvas.tsx:322",
+   "at": "apps/web/src/modes/glyph/Canvas.tsx:328",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "label",
@@ -31176,7 +31176,7 @@
   {
    "key": "web:modes/glyph/Canvas.tsx:2b163604",
    "text": "Altura x",
-   "at": "apps/web/src/modes/glyph/Canvas.tsx:322",
+   "at": "apps/web/src/modes/glyph/Canvas.tsx:328",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "label",
@@ -31191,7 +31191,7 @@
   {
    "key": "web:modes/glyph/Canvas.tsx:5bb98c3f",
    "text": "Línea base",
-   "at": "apps/web/src/modes/glyph/Canvas.tsx:322",
+   "at": "apps/web/src/modes/glyph/Canvas.tsx:328",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "label",
@@ -31206,7 +31206,7 @@
   {
    "key": "web:modes/glyph/Canvas.tsx:a12960c0",
    "text": "Descendente",
-   "at": "apps/web/src/modes/glyph/Canvas.tsx:322",
+   "at": "apps/web/src/modes/glyph/Canvas.tsx:328",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "label",
