@@ -19,7 +19,7 @@ import { Inspector } from './Inspector'
 import { LetteringInspector } from './LetteringInspector'
 import { SkinSection } from './SkinSection'
 import { DrawnMargins, SelectionFields } from './LetterFields'
-import { DraftArea, NumberField } from './DraftField'
+import { DraftArea, DraftField, NumberField } from './DraftField'
 import { ParamRow } from './ParamRow'
 import { TopBar } from './TopBar'
 import { useGlobalKeys } from '../App'
@@ -1165,6 +1165,20 @@ test('two subjects with the same text: another box, with the keyboard, though it
     await act(async () => to('b'))
     expect([find() === first, field.shown, given.map((g) => g.to === find())]).toEqual([false, 'x', [true]])
   }))
+})
+
+test('no field takes a type: the caret is placed in a new box, which a number input does not allow', () => {
+  const number: Parameters<typeof NumberField>[0] = {
+    of: [], value: 0, onSet() {},
+    // @ts-expect-error the types are what forbid it, and `tsc` is what runs this test
+    type: 'number',
+  }
+  const text: Parameters<typeof DraftField>[0] = {
+    of: [], value: '', gesture: { send() {} },
+    // @ts-expect-error the same
+    type: 'email',
+  }
+  expect([number.of, text.of]).toEqual([[], []])
 })
 
 test('a number half typed goes on in its box when the window comes back', () => {
