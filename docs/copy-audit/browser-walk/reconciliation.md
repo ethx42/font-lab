@@ -642,8 +642,8 @@ Data rules:
 | qa | apps/web/src/lib/actions.ts:40 |
 | fontlab-events {BASE} | apps/web/src/lib/api.ts:299 |
 | multi | apps/web/src/modes/Tester.tsx:85 |
-| left | apps/web/src/modes/glyph/Canvas.tsx:303 |
-| right | apps/web/src/modes/glyph/Canvas.tsx:303 |
+| left | apps/web/src/modes/glyph/Canvas.tsx:295 |
+| right | apps/web/src/modes/glyph/Canvas.tsx:295 |
 | batch | apps/server/src/lab.ts:25 |
 | construction | packages/engine/src/checks.ts:112 |
 | edge | packages/engine/src/checks.ts:112 |
@@ -763,7 +763,7 @@ Data rules:
 | --- | --- |
 | {glyph}: restablecer nodos | apps/web/src/components/Inspector.tsx:207 |
 | margen izq. | apps/web/src/modes/Rhythm.tsx:88 |
-| mover un tramo | apps/web/src/modes/glyph/Canvas.tsx:237 |
+| mover un tramo | apps/web/src/modes/glyph/Canvas.tsx:229 |
 | {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
 | nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
 
@@ -804,7 +804,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| sin título | apps/web/src/App.tsx:92 |
+| sin título | apps/web/src/App.tsx:90 |
 | sin título | apps/web/src/modes/Lettering.tsx:388 |
 
 #### needs-data: a typeface born from a piece that still owes letters (2)
@@ -935,7 +935,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| esas {length} letras | apps/web/src/components/Chrome.tsx:47 |
+| esas {length} letras | apps/web/src/components/Chrome.tsx:41 |
 
 #### needs-data: an upright and an italic of one family that both exist and are not tied (1)
 
