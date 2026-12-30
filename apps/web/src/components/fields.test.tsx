@@ -1231,6 +1231,22 @@ test('an arrow after typing writes the number: another box, with the keyboard an
   }))
 })
 
+test('a field taken off the page with the keyboard says so to the window, as any element does: only a box that was replaced keeps quiet', () => {
+  let close = () => {}
+  const Row = () => {
+    const [open, set] = useState(true)
+    close = () => set(false)
+    return open ? createElement(NumberField, { of: ['a'], value: 1, onSet() {} }) : null
+  }
+  return withKeyboard(() => onScreen(createElement(Row), async (screen) => {
+    await act(async () => screen.all('INPUT')[0]!.focus())
+    let left = 0
+    window.addEventListener('focusout', () => void left++)
+    await act(async () => close())
+    expect([screen.all('INPUT').length, left]).toEqual([0, 1])
+  }))
+})
+
 test('nothing is replaced in the middle of a composition, whoever writes meanwhile', () => {
   const { element, find, write } = written('text')
   return onScreen(element, async (screen) => {
