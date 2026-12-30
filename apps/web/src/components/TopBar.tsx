@@ -5,7 +5,7 @@ import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
 import { leaveField } from '../lib/nav'
-import { play, usePlay } from '../lib/play'
+import { play, still, usePlay } from '../lib/play'
 import { NumberField } from './DraftField'
 import { step, useNextStep } from '../lib/history'
 import * as Ic from './Icons'
@@ -120,6 +120,7 @@ const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
         onKeyDown={onKey}
         onPointerDown={(e) => {
           leaveField(e.currentTarget)
+          still()
           e.currentTarget.setPointerCapture(e.pointerId)
           fromPointer(e)
         }}
