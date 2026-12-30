@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 42144,
+    "literals": 42394,
     "text": 3809,
     "rows": 3767,
     "skipped": {
@@ -9,7 +9,7 @@
       "css-class": 965,
       "css-value": 160,
       "dom-attribute": 221,
-      "dom-event-name": 122,
+      "dom-event-name": 123,
       "dom-selector": 136,
       "env-variable": 9,
       "glyph-data": 2233,
@@ -35,8 +35,8 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 20662,
-      "type-position": 1059,
+      "test-file": 20909,
+      "type-position": 1061,
       "url/path": 213
     }
   },
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 15703,
+      "literals": 15953,
       "text": 1976,
       "rows": 1927,
       "skipped": {
@@ -106,7 +106,7 @@
         "css-class": 965,
         "css-value": 132,
         "dom-attribute": 221,
-        "dom-event-name": 78,
+        "dom-event-name": 79,
         "dom-selector": 27,
         "html-attribute": 12,
         "http-header": 33,
@@ -122,8 +122,8 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 7635,
-        "type-position": 320,
+        "test-file": 7882,
+        "type-position": 322,
         "url/path": 47
       },
       "files": {
@@ -247,19 +247,20 @@
           }
         },
         "apps/web/src/components/DraftField.tsx": {
-          "literals": 33,
+          "literals": 36,
           "text": 1,
           "rows": 1,
           "skipped": {
             "comparison-operand": 7,
             "css-class": 3,
             "dom-attribute": 2,
+            "dom-event-name": 1,
             "import-specifier": 2,
             "jsx-whitespace": 3,
             "no-letters": 2,
             "object-key": 1,
             "string-operation": 1,
-            "type-position": 11
+            "type-position": 13
           }
         },
         "apps/web/src/components/DrawingNotes.tsx": {
@@ -596,11 +597,11 @@
           }
         },
         "apps/web/src/components/fields.test.tsx": {
-          "literals": 662,
+          "literals": 901,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 662
+            "test-file": 901
           }
         },
         "apps/web/src/components/raw-fields.test.ts": {
@@ -793,11 +794,11 @@
           }
         },
         "apps/web/src/lib/dom.fixture.ts": {
-          "literals": 35,
+          "literals": 43,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 35
+            "test-file": 43
           }
         },
         "apps/web/src/lib/draw.test.ts": {
@@ -5050,7 +5051,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1059,
+      "count": 1061,
       "samples": [
         "answered",
         "lost",
@@ -5144,7 +5145,7 @@
     {
       "rule": "dom-event-name",
       "reason": "an event, message or channel name",
-      "count": 122,
+      "count": 123,
       "samples": [
         "abort",
         "agent:done",
@@ -5370,7 +5371,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 20662,
+      "count": 20909,
       "samples": [
         "node:fs",
         "{line}",
