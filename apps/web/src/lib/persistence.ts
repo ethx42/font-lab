@@ -195,7 +195,11 @@ export const expect = { accepting: false, quiet: false }
 let healthTimer: ReturnType<typeof setInterval> | undefined
 let stopEvents: (() => void) | null = null
 /** The line to the lab, and the search for one that went away, end here: a boot or a reconnection begins them again. */
-export const stopListening = () => {}
+export const stopListening = () => {
+  clearInterval(healthTimer)
+  stopEvents?.()
+  stopEvents = null
+}
 
 export const goOffline = async (reason?: string) => {
   if (!S.getState().booted) {
@@ -666,7 +670,7 @@ export const startPersistence = () => {
     if (s.agentOpen !== prev.agentOpen) ls.set('fontlab:agentOpen', s.agentOpen)
     if (s.tester !== prev.tester || s.mode !== prev.mode || s.location !== prev.location || s.glyph !== prev.glyph || s.project.id !== prev.project.id) writeUrl()
   })
-  return () => (stop(), document.removeEventListener('visibilitychange', hidden), window.removeEventListener('beforeunload', leaving), window.removeEventListener('hashchange', followUrl), ends.forEach((e) => window.removeEventListener(e, closeGesture)))
+  return () => (stop(), stopListening(), document.removeEventListener('visibilitychange', hidden), window.removeEventListener('beforeunload', leaving), window.removeEventListener('hashchange', followUrl), ends.forEach((e) => window.removeEventListener(e, closeGesture)))
 }
 
 // ---------- shareable URL ----------
