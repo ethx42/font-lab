@@ -1,30 +1,30 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 42144,
+    "literals": 42328,
     "text": 3809,
     "rows": 3767,
     "skipped": {
-      "comparison-operand": 1846,
+      "comparison-operand": 1849,
       "css-class": 965,
       "css-value": 160,
       "dom-attribute": 221,
       "dom-event-name": 122,
-      "dom-selector": 136,
+      "dom-selector": 137,
       "env-variable": 9,
       "glyph-data": 2233,
       "html-attribute": 12,
       "http-header": 70,
       "identifier": 642,
-      "import-specifier": 1543,
+      "import-specifier": 1547,
       "jsx-whitespace": 1556,
       "known-key": 69,
-      "literal-union": 3590,
+      "literal-union": 3594,
       "locale-format": 23,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1487,
-      "object-key": 523,
+      "no-letters": 1486,
+      "object-key": 525,
       "opentype-code": 59,
       "pdf-syntax": 40,
       "process-argument": 16,
@@ -35,8 +35,8 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 20662,
-      "type-position": 1059,
+      "test-file": 20827,
+      "type-position": 1065,
       "url/path": 213
     }
   },
@@ -98,32 +98,32 @@
   },
   "packages": {
     "web": {
-      "literals": 15703,
+      "literals": 15887,
       "text": 1976,
       "rows": 1927,
       "skipped": {
-        "comparison-operand": 783,
+        "comparison-operand": 786,
         "css-class": 965,
         "css-value": 132,
         "dom-attribute": 221,
         "dom-event-name": 78,
-        "dom-selector": 27,
+        "dom-selector": 28,
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 273,
-        "import-specifier": 551,
+        "import-specifier": 555,
         "jsx-whitespace": 1556,
         "known-key": 30,
-        "literal-union": 405,
+        "literal-union": 409,
         "locale-format": 21,
         "markup": 6,
-        "no-letters": 411,
-        "object-key": 53,
+        "no-letters": 410,
+        "object-key": 55,
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 7635,
-        "type-position": 320,
+        "test-file": 7800,
+        "type-position": 326,
         "url/path": 47
       },
       "files": {
@@ -136,7 +136,7 @@
           }
         },
         "apps/web/src/App.tsx": {
-          "literals": 116,
+          "literals": 117,
           "text": 8,
           "rows": 8,
           "skipped": {
@@ -145,7 +145,7 @@
             "dom-attribute": 2,
             "dom-event-name": 2,
             "dom-selector": 1,
-            "import-specifier": 29,
+            "import-specifier": 30,
             "jsx-whitespace": 33,
             "literal-union": 3
           }
@@ -193,12 +193,20 @@
             "type-position": 2
           }
         },
+        "apps/web/src/components/Banner.test.tsx": {
+          "literals": 35,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 35
+          }
+        },
         "apps/web/src/components/Chrome.tsx": {
-          "literals": 253,
+          "literals": 256,
           "text": 110,
           "rows": 110,
           "skipped": {
-            "comparison-operand": 16,
+            "comparison-operand": 19,
             "css-class": 43,
             "css-value": 3,
             "dom-attribute": 6,
@@ -1177,6 +1185,26 @@
             "type-position": 15
           }
         },
+        "apps/web/src/lib/room.test.ts": {
+          "literals": 6,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 6
+          }
+        },
+        "apps/web/src/lib/room.ts": {
+          "literals": 12,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "dom-selector": 1,
+            "import-specifier": 1,
+            "literal-union": 4,
+            "object-key": 2,
+            "type-position": 4
+          }
+        },
         "apps/web/src/lib/safety.test.ts": {
           "literals": 877,
           "text": 0,
@@ -1639,15 +1667,23 @@
             "literal-union": 3
           }
         },
+        "apps/web/src/modes/glyph/useViewport.test.tsx": {
+          "literals": 124,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 124
+          }
+        },
         "apps/web/src/modes/glyph/useViewport.ts": {
-          "literals": 6,
+          "literals": 9,
           "text": 0,
           "rows": 0,
           "skipped": {
             "dom-event-name": 2,
             "dom-selector": 1,
-            "import-specifier": 2,
-            "no-letters": 1
+            "import-specifier": 4,
+            "type-position": 2
           }
         },
         "apps/web/src/styles.css": {
@@ -5040,7 +5076,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1543,
+      "count": 1547,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5050,7 +5086,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1059,
+      "count": 1065,
       "samples": [
         "answered",
         "lost",
@@ -5060,7 +5096,7 @@
     {
       "rule": "object-key",
       "reason": "names a property, a map key or an index, never its value",
-      "count": 523,
+      "count": 525,
       "samples": [
         "Content-Type",
         "font-lab/failed",
@@ -5070,7 +5106,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1846,
+      "count": 1849,
       "samples": [
         "http:",
         "https:",
@@ -5094,7 +5130,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1487,
+      "count": 1486,
       "samples": [
         "../../..",
         "",
@@ -5154,7 +5190,7 @@
     {
       "rule": "dom-selector",
       "reason": "a selector, tag or namespace for the DOM",
-      "count": 136,
+      "count": 137,
       "samples": [
         "glyph-search",
         "[aria-selected=\"true\"]",
@@ -5240,7 +5276,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3590,
+      "count": 3594,
       "samples": [
         "base64",
         "reads",
@@ -5370,7 +5406,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 20662,
+      "count": 20827,
       "samples": [
         "node:fs",
         "{line}",
