@@ -71,7 +71,7 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
   const text = draft?.text ?? shown
   const [mark, setMark] = useState<Mark>({ nth: 0, left: null }), { nth, left } = mark
   const stale = !!left && (left.at !== at || left.text !== text)
-  if (left?.leaving) setMark({ nth, left: { at, text, owed: left.owed || stale || anew } })
+  if (left?.leaving) setMark({ nth, left: { at, text, owed: stale || anew } })
   else if (stale) setMark({ nth: nth + 1, left: null })
   // the mark as this drawing has it, never a function of the latest state: React may hand such a function the state of a drawing it threw away
   const typedIn = (text: string) => (left?.at === at && left.text === text) || setMark({ nth, left: { at, text } })
