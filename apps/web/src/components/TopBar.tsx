@@ -4,6 +4,7 @@ import { switchProject } from '../lib/lettering'
 import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
 import { MOD } from '../lib/hooks'
+import { leaveField } from '../lib/nav'
 import { NumberField } from './DraftField'
 import { step, useNextStep } from '../lib/history'
 import * as Ic from './Icons'
@@ -133,10 +134,12 @@ const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
         aria-valuetext={named ? `${named.name} ${v}` : String(v)}
         onKeyDown={onKey}
         onPointerDown={(e) => {
+          leaveField(e.currentTarget)
           e.currentTarget.setPointerCapture(e.pointerId)
           fromPointer(e)
         }}
-        onPointerMove={(e) => e.buttons && fromPointer(e)}
+        // a pointer pressed elsewhere may cross it: it moves only for the one it holds
+        onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && fromPointer(e)}
       >
         <div className="rule" />
         <div className="fill" style={{ width: `${pct(v)}%` }} />
