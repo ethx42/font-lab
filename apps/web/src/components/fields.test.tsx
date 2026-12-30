@@ -1436,3 +1436,19 @@ test('a text that is rewritten as it is left keeps its box, from which the next 
     expect(find() === first).toBe(false)
   }))
 })
+
+test('the box owed to a drag is there as soon as the drag is heard of: the drop can follow before anything else is drawn', () => {
+  const { element, find } = written('number')
+  return withKeyboard(() => onScreen(element, async (screen) => {
+    const first = find(screen), field = fieldOf(() => find(screen))
+    await act(async () => first.focus())
+    await field.put('7')
+    await leaves(field, first)
+    // heard as in a browser, with no `act` to draw for it afterwards; `onScreen` puts the setting back
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: false })
+    ;(field.prop('onDragEnter') as () => void)()
+    const now = find(screen)
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+    expect(now === first).toBe(false)
+  }))
+})
