@@ -81,7 +81,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3427 rows: 2801 seen, 626 not seen, 0 of them without a reason.
+3429 rows: 2803 seen, 626 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -99,7 +99,7 @@ Data rules:
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1924 | 1789 | 135 | 0 |
+| web | 1926 | 1791 | 135 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
 | server | 348 | 149 | 199 | 0 |
@@ -150,9 +150,9 @@ Data rules:
 | Font compiler and QA | 29 | 21 | 8 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
 | Modes and undo history | 29 | 25 | 4 | 0 |
+| Dashboard logic | 28 | 19 | 9 | 0 |
 | Italic dialog | 28 | 27 | 1 | 0 |
 | Breeding room, typefaces | 27 | 22 | 5 | 0 |
-| Dashboard logic | 26 | 17 | 9 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
 | Sagat library | 24 | 15 | 9 | 0 |
