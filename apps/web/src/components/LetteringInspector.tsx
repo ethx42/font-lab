@@ -2,7 +2,7 @@ import { CanvasSchema, FINISH_RESET, FINISHES, FinishSchema, LayoutSchema, LIMIT
 import type { ComponentProps } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useStore } from '../lib/store'
-import { typing, useLettering, useSeat } from '../lib/lettering'
+import { typing, unsent, useLettering, useSeat } from '../lib/lettering'
 import { AcceptNote, setLetter, useViewComposition } from '../modes/Lettering'
 import { acceptLetteringProposal, acceptNoteId, rejectLetteringProposal } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
@@ -27,7 +27,7 @@ export const LetteringInspector = () => {
   const comp = useViewComposition()
   const working = useLettering((s) => s.comp)
   const saved = useLettering((s) => s.serverRev)
-  const dirty = useLettering((s) => s.dirty)
+  const dirty = useLettering(unsent)
   const saving = useLettering((s) => s.saving)
   const error = useLettering((s) => s.error)
   const preview = useLettering((s) => !!s.previewProposal)

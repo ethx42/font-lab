@@ -12,6 +12,10 @@ export const inField = (el: Element | null) => {
 /** Undo and redo are the browser's while something is typed in a field; on a list, or in a field nobody has typed in, they are the lab's. */
 export const undoesTyping = (el: Element | null) => inField(el) && el!.tagName !== 'SELECT' && (el as HTMLElement).dataset?.idle === undefined
 
+/** What acts as it is pressed, and not when it is let go, runs before the browser takes the keyboard away: it leaves the field first, so that what is half typed goes to what it was typed for.
+ * Only leaves it: the browser gives the keyboard to what was pressed, and draws no ring for a press. */
+export const leaveField = (pressed: Element) => { const el = pressed.ownerDocument.activeElement; if (inField(el)) (el as HTMLElement).blur() }
+
 export const orderedGlyphs = () => {
   const s = useStore.getState()
   return groupGlyphs(fontAt('order', s.project, s.location)).flatMap((g) => g.names)

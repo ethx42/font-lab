@@ -6,7 +6,7 @@ import { conflictText, diffProjects } from '../lib/proposals'
 import { MOD } from '../lib/hooks'
 import * as Ic from './Icons'
 import { useShallow } from 'zustand/react/shallow'
-import { composeWithFont, saveByHand, useLettering } from '../lib/lettering'
+import { composeWithFont, saveByHand, unsent, useLettering } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
 
 export const Banner = () => {
@@ -64,7 +64,7 @@ export const StatusBar = () => {
   const readOnly = useStore((s) => s.readOnly)
   const rev = useStore((s) => s.serverRev)
   const dragging = useStore((s) => !!s.gestureStart)
-  const lt = useLettering(useShallow((s) => ({ dirty: s.dirty, saving: s.saving, error: s.error, rev: s.serverRev, uncopied: s.uncopied, copied: !!s.comp && s.copied === s.comp, name: s.comp?.name, preview: !!s.previewProposal })))
+  const lt = useLettering(useShallow((s) => ({ dirty: unsent(s), saving: s.saving, error: s.error, rev: s.serverRev, uncopied: s.uncopied, copied: !!s.comp && s.copied === s.comp, name: s.comp?.name, preview: !!s.previewProposal })))
   const open = useCriadero((s) => s.open)
   const criadero = (open === 'lettering' && mode === 'lettering' && !lt.preview) || (open === 'fuente' && mode === 'variations')
   const hints: Record<string, string> = {

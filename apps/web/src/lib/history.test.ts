@@ -899,3 +899,14 @@ test('what shows the name of the next step is told again only when the name chan
   })
 })
 
+test('with a change in hand there is nothing to redo, in either space, and no step is named', () =>
+  onKeys(async () => {
+    const comp = newComposition('rotulo', 'nasqa', { seed: 7, finish: { kind: 'mono' } }), first = S().project
+    await act(async () => { S().setParam('xHeight', 560); S().undo(); S().setParam('ascender', 800, true) })
+    const dragged = S().project
+    expect(nextStep(S(), 'redo')).toBeUndefined()
+    await press({ shiftKey: true })
+    expect([S().project === dragged, S().gestureStart, S().past.map((e) => e.project === first), S().future]).toEqual([true, null, [true], []])
+    await act(async () => { useLettering.setState({ projectId: 'espina', comp, past: [], future: [], composeWith: null }); S().setMode('lettering'); L().edit('Texto', (c) => ({ ...c, text: 'sol' })); L().undo(); L().edit('Tinta', (c) => ({ ...c, seed: 9 }), { transient: true }) })
+    expect(nextStep(S(), 'redo')).toBeUndefined()
+  }))
