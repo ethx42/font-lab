@@ -235,6 +235,13 @@ test('no number of newer messages drops an error, the row says how many wait, an
     expect([shown(screen), unread(screen)]).toEqual([['Falló.'], ''])
   }))
 
+test('errors and what was asked to be kept have no limit', () =>
+  messages(async (screen) => {
+    for (const n of [1, 2, 3, 4, 5, 6]) await say(`Falló ${n}.`, error)
+    for (const n of [1, 2, 3, 4, 5, 6]) await say(`Guardado aparte ${n}.`, { keep: true })
+    expect([S().toasts.length, unread(screen)]).toEqual([12, '6'])
+  }))
+
 test('a message of a kind nobody has thought of waits', () =>
   messages(async (screen) => {
     await say('Algo nuevo.', { tone: 'raro' })
