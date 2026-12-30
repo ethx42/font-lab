@@ -1,6 +1,6 @@
 import type { Glyph } from './build'
 import type { Contour } from './geometry'
-import { glyphToIR, kerningToIR, type FontIR, type IRSupport } from './ir'
+import { glyphToIR, type FontIR, type IRSupport } from './ir'
 import { type Project, buildMaster, buildWithParams, isStatic, kernFor, paramsAt, projectToIR } from './project'
 
 /**
@@ -282,7 +282,7 @@ export const supportsOf = (p: Project, only?: Set<string>, masters = p.masters.m
     room -= cost
     for (const l of ls) {
       if (it.kind === 'glyph') at(places[l]).glyphs[it.name] = glyphToIR(drawn[l].glyphs.find((g) => g.name === it.name)!)
-      else at(places[l]).kerning.push(kerningToIR(...(it.name.split(' ') as [string, string]), drawn[l].kern.get(it.name) ?? 0))
+      else at(places[l]).kerning.push([...(it.name.split(' ') as [string, string]), drawn[l].kern.get(it.name) ?? 0])
     }
   }
   const order = (l: Loc) => axes.map((a) => l[a.tag])

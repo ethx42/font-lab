@@ -54,14 +54,13 @@ export const contourToIR = (c: Contour): IRContour => [
 ]
 
 /*
- * What the font file stores as a whole number is whole in the IR, halves going up: the compiler cannot pack a fraction, and the blend of a
- * preview gives 859.9999999999999. Coordinates keep two decimals, and the slant and the places of the design space are fractions in the file.
+ * The heights and the stem are whole in the IR, halves going up: the blend of a preview gives 859.9999999999999. Kerning goes as it is stored:
+ * the compiler rounds it after it has given every support its pairs. Coordinates keep two decimals, and the slant and the places of the design
+ * space are fractions in the file.
  */
 export const metricsToIR = (m: FontIR['metrics']): FontIR['metrics'] => ({
   ascender: Math.round(m.ascender), descender: Math.round(m.descender), xHeight: Math.round(m.xHeight), capHeight: Math.round(m.capHeight), stem: Math.round(m.stem),
 })
-
-export const kerningToIR = (left: string, right: string, value: number): [string, string, number] => [left, right, Math.round(value)]
 
 export const glyphToIR = (g: Glyph): IRGlyph => ({ advance: Math.round(g.advance), contours: g.contours.map(contourToIR) })
 

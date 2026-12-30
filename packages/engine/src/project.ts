@@ -9,7 +9,7 @@ import type { GlyphDef } from './glyphs/types'
 import { OWN_NAME, type OwnGlyph, ownDef, ownFea } from './own-glyphs'
 import { GLYPHS, CHARSETS, type CharsetId, figureFea } from './glyphs'
 import { autoKern, kernGroups, type KernPair } from './kerning'
-import { glyphToIR, kerningToIR, metricsToIR, cmapOf, type FontIR } from './ir'
+import { glyphToIR, metricsToIR, cmapOf, type FontIR } from './ir'
 import './styles'
 
 export type Axis = { tag: string; name: string; min: number; default: number; max: number }
@@ -437,7 +437,7 @@ export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
         glyphs: Object.fromEntries(glyphs.map((g) => [g.name, glyphToIR(g)])),
         kerning: [...keys].map((key) => {
           const [l, r] = key.split(' ')
-          return kerningToIR(l, r, kmap.get(key) ?? 0)
+          return [l, r, kmap.get(key) ?? 0] as [string, string, number]
         }),
       }
     }),
