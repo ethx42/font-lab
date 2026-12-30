@@ -17,15 +17,15 @@ type Box = { w: number; h: number; /** from the top of the window */ top: number
 export type Place = { size: Box; free: Box; room: Box }
 
 const rows = (kind: 'passing' | 'standing') => [...document.querySelectorAll<HTMLElement>(`[data-${kind}]`)]
-/** `box` with these rows at rest. */
-const without = (box: Box, kind: 'passing' | 'standing') =>
+/** `box` with these rows at rest. `line`: where the canvas starts on the screen, which tells the rows above it from those below. */
+const without = (box: Box, kind: 'passing' | 'standing', line: number) =>
   rows(kind).reduce((to, row) => {
     const at = row.getBoundingClientRect(), more = at.height - Number(row.dataset[kind])
-    return { w: to.w, h: to.h + more, top: at.top < box.top ? to.top - more : to.top }
+    return { w: to.w, h: to.h + more, top: at.top < line ? to.top - more : to.top }
   }, box)
 const measure = (canvas: HTMLElement): Place => {
-  const { width: w, height: h, top } = canvas.getBoundingClientRect(), size = { w, h, top }, free = without(size, 'passing')
-  return { size, free, room: without(free, 'standing') }
+  const { width: w, height: h, top } = canvas.getBoundingClientRect(), size = { w, h, top }, free = without(size, 'passing', top)
+  return { size, free, room: without(free, 'standing', top) }
 }
 
 /** Tells where a canvas is, now and at each change of it or of a marked row: one row may go as another comes. What is told is drawn in the same frame. */
