@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 41486,
-    "text": 3806,
-    "rows": 3764,
+    "literals": 41584,
+    "text": 3807,
+    "rows": 3765,
     "skipped": {
       "comparison-operand": 1847,
       "css-class": 965,
@@ -29,24 +29,24 @@
       "pdf-syntax": 40,
       "process-argument": 16,
       "protocol-field": 32,
-      "python-data": 561,
-      "python-docstring": 35,
+      "python-data": 582,
+      "python-docstring": 36,
       "seed-name": 46,
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 20039,
+      "test-file": 20114,
       "type-position": 1057,
       "url/path": 213
     }
   },
   "inventory": {
-    "rows": 3764,
+    "rows": 3765,
     "byPackage": {
       "engine": 712,
       "lettering": 411,
       "mcp": 59,
-      "pipeline": 28,
+      "pipeline": 29,
       "server": 629,
       "web": 1925
     },
@@ -60,7 +60,7 @@
       "description": 170,
       "document-title": 1,
       "empty-state": 5,
-      "error": 427,
+      "error": 428,
       "export": 54,
       "generated-project-data": 189,
       "heading": 32,
@@ -81,11 +81,11 @@
     },
     "byAudience": {
       "agent": 338,
-      "both": 1399,
+      "both": 1400,
       "person": 2027
     },
     "byLanguage": {
-      "en": 849,
+      "en": 850,
       "es": 2606,
       "mixed": 8,
       "neutral": 301
@@ -94,7 +94,7 @@
     "logicReads": 250,
     "plural": 94,
     "fragment": 530,
-    "withVariables": 1079
+    "withVariables": 1080
   },
   "packages": {
     "web": {
@@ -1645,7 +1645,7 @@
       }
     },
     "server": {
-      "literals": 10885,
+      "literals": 10933,
       "text": 622,
       "rows": 629,
       "skipped": {
@@ -1670,7 +1670,7 @@
         "storage-key": 10,
         "string-operation": 30,
         "svg-path-data": 4,
-        "test-file": 8625,
+        "test-file": 8673,
         "type-position": 112,
         "url/path": 154
       },
@@ -2507,11 +2507,11 @@
           }
         },
         "apps/server/src/whole-units-file.test.ts": {
-          "literals": 28,
+          "literals": 76,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 28
+            "test-file": 76
           }
         },
         "apps/server/src/worker-ends.test.ts": {
@@ -2700,7 +2700,7 @@
       }
     },
     "engine": {
-      "literals": 9265,
+      "literals": 9288,
       "text": 712,
       "rows": 712,
       "skipped": {
@@ -2718,7 +2718,7 @@
         "seed-name": 1,
         "string-operation": 46,
         "svg-path-data": 17,
-        "test-file": 2108,
+        "test-file": 2131,
         "type-position": 447
       },
       "files": {
@@ -3980,17 +3980,17 @@
           }
         },
         "packages/engine/src/whole-units.test.ts": {
-          "literals": 38,
+          "literals": 61,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 38
+            "test-file": 61
           }
         }
       }
     },
     "lettering": {
-      "literals": 4359,
+      "literals": 4363,
       "text": 411,
       "rows": 411,
       "skipped": {
@@ -4009,7 +4009,7 @@
         "seed-name": 44,
         "string-operation": 6,
         "svg-path-data": 8,
-        "test-file": 1200,
+        "test-file": 1204,
         "type-position": 177
       },
       "files": {
@@ -4429,11 +4429,11 @@
           }
         },
         "packages/lettering/src/menguante/library.test.ts": {
-          "literals": 95,
+          "literals": 99,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 95
+            "test-file": 99
           }
         },
         "packages/lettering/src/menguante/library.ts": {
@@ -4949,12 +4949,12 @@
       }
     },
     "pipeline": {
-      "literals": 624,
-      "text": 28,
-      "rows": 28,
+      "literals": 647,
+      "text": 29,
+      "rows": 29,
       "skipped": {
-        "python-data": 561,
-        "python-docstring": 35
+        "python-data": 582,
+        "python-docstring": 36
       },
       "files": {
         "pipeline/fontlab/__init__.py": {
@@ -4964,12 +4964,12 @@
           "skipped": {}
         },
         "pipeline/fontlab/compile.py": {
-          "literals": 307,
-          "text": 24,
-          "rows": 24,
+          "literals": 328,
+          "text": 25,
+          "rows": 25,
           "skipped": {
-            "python-data": 269,
-            "python-docstring": 14
+            "python-data": 288,
+            "python-docstring": 15
           }
         },
         "pipeline/fontlab/disk.py": {
@@ -5009,11 +5009,11 @@
           }
         },
         "pipeline/fontlab/worker.py": {
-          "literals": 120,
+          "literals": 122,
           "text": 2,
           "rows": 2,
           "skipped": {
-            "python-data": 115,
+            "python-data": 117,
             "python-docstring": 3
           }
         }
@@ -5334,7 +5334,7 @@
     {
       "rule": "python-data",
       "reason": "a key, path, table tag, flag or format of the font compiler; what it raises, prints or writes in the name table is inventoried",
-      "count": 561,
+      "count": 582,
       "samples": [
         "Regular",
         "Italic",
@@ -5344,17 +5344,17 @@
     {
       "rule": "python-docstring",
       "reason": "documentation in the source of the pipeline",
-      "count": 35,
+      "count": 36,
       "samples": [
         "Compile Font Lab IR (JSON) into production TrueType fonts. IR contour encoding: ",
-        "Build one TT glyph per master with jointly converted quadratic curves.",
-        "The weight an italic style leans: \"Bold Italic\" → \"Bold\", \"Italic\" → \"Regular\"."
+        "The door every IR goes through, whoever made it: what is packed, or computed wit",
+        "Build one TT glyph per master with jointly converted quadratic curves."
       ]
     },
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 20039,
+      "count": 20114,
       "samples": [
         "node:fs",
         "{line}",
@@ -5649,7 +5649,7 @@
     },
     {
       "file": "pipeline/fontlab/compile.py",
-      "line": 36,
+      "line": 37,
       "how": "the style’s name decides how the family is grouped, and « Italic» at its end which upright it goes with",
       "rows": 28
     }
