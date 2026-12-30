@@ -6009,12 +6009,12 @@
     "es": "Solo lectura: puedes probar, pero nada se guarda en el laboratorio",
     "note": ""
   },
-  "web:components/TopBar.tsx:31e4711a": {
+  "web:components/TopBar.tsx:9edb3d3d": {
     "id": "app.axis.instanceMark.hint",
     "decision": "keep",
     "en": "{instance} · {value}",
     "es": "{instance} · {value}",
-    "note": "{instance} was {name}, the name of the style as written in the font; {value} was {location}. Data, not translated. L379 adds for the plan a description of the slider, `app.axis.marks.description`: Masters at {masters, list}; instances at {instances, list} / Másteres en {masters, list}; instancias en {instances, list}."
+    "note": "{instance} was {name}, the name of the style as written in the font; {value} was {at}. Data, not translated. L379 adds for the plan a description of the slider, `app.axis.marks.description`: Masters at {masters, list}; instances at {instances, list} / Másteres en {masters, list}; instancias en {instances, list}."
   },
   "web:components/TopBar.tsx:36472cc7": {
     "id": "app.compile.state.ready",
@@ -13602,6 +13602,20 @@
     "en": "Size",
     "es": "Tamaño",
     "note": "Name of a step of the view, in the tooltip of undo and redo and in the palette. The same text as the field it comes from."
+  },
+  "web:lib/view.ts:9c029da9": {
+    "id": "history.masterChosen",
+    "decision": "change",
+    "en": "Master {master}",
+    "es": "Máster {master}",
+    "note": "Name of a step of the view, in the tooltip of undo and redo and in the palette: a master was taken in hand. {master} was {name}, as written in the font. The lab says «Master {master}», new wording approved by the owner on 2026-12-30; `es` has the spelling of the glossary."
+  },
+  "web:lib/view.ts:ba6086f1": {
+    "id": "history.allMastersChosen",
+    "decision": "change",
+    "en": "All masters",
+    "es": "Todos los másteres",
+    "note": "Name of a step of the view, in the tooltip of undo and redo and in the palette: all the masters were taken in hand. The lab says «Todos los masters», new wording approved by the owner on 2026-12-30; `es` has the spelling of the glossary."
   },
   "web:lib/view.ts:e81a151b": {
     "id": "tester.tracking.label",

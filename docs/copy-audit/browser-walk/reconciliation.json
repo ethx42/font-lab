@@ -38,8 +38,8 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3427,
-  "seen": 2801,
+  "rows": 3429,
+  "seen": 2803,
   "unseenBy": {
    "agent-only-path": 168,
    "needs-data": 125,
@@ -3809,7 +3809,7 @@
   {
    "key": "web:lib/store.ts:4196aac2",
    "text": "Lo que tenías aquí, {hour}",
-   "at": "apps/web/src/lib/store.ts:45",
+   "at": "apps/web/src/lib/store.ts:46",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -3818,7 +3818,7 @@
   {
    "key": "web:lib/store.ts:9d7e2bc6",
    "text": "esta pieza",
-   "at": "apps/web/src/lib/store.ts:55",
+   "at": "apps/web/src/lib/store.ts:56",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -3827,7 +3827,7 @@
   {
    "key": "web:lib/store.ts:9043aaf9",
    "text": "No se pudo aceptar: el laboratorio tiene otra versión de {of} y no se pudo traer aquí. Vuelve a intentarlo.",
-   "at": "apps/web/src/lib/store.ts:59",
+   "at": "apps/web/src/lib/store.ts:60",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -3836,7 +3836,7 @@
   {
    "key": "web:lib/store.ts:1d284de9",
    "text": "No se pudo aceptar: el laboratorio tenía otra versión de {of}. Ya está en pantalla: mírala y vuelve a aceptar.",
-   "at": "apps/web/src/lib/store.ts:59",
+   "at": "apps/web/src/lib/store.ts:60",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -15754,7 +15754,7 @@
   {
    "key": "web:components/Inspector.tsx:e252c1a9",
    "text": "Los cambios se aplican como",
-   "at": "apps/web/src/components/Inspector.tsx:320",
+   "at": "apps/web/src/components/Inspector.tsx:317",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15767,7 +15767,7 @@
   {
    "key": "web:components/Inspector.tsx:df5a4693",
    "text": "el mismo delta",
-   "at": "apps/web/src/components/Inspector.tsx:320",
+   "at": "apps/web/src/components/Inspector.tsx:317",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15780,7 +15780,7 @@
   {
    "key": "web:components/Inspector.tsx:d52906ff",
    "text": "en todos los masters (valores mostrados: {name}).",
-   "at": "apps/web/src/components/Inspector.tsx:320",
+   "at": "apps/web/src/components/Inspector.tsx:317",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15793,7 +15793,7 @@
   {
    "key": "web:components/Inspector.tsx:f131b59f",
    "text": "Editando el master",
-   "at": "apps/web/src/components/Inspector.tsx:321",
+   "at": "apps/web/src/components/Inspector.tsx:318",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15808,7 +15808,7 @@
   {
    "key": "web:components/Inspector.tsx:857a008f",
    "text": "en {where}",
-   "at": "apps/web/src/components/Inspector.tsx:321",
+   "at": "apps/web/src/components/Inspector.tsx:318",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15823,7 +15823,7 @@
   {
    "key": "web:components/Inspector.tsx:3a52ce78",
    "text": ".",
-   "at": "apps/web/src/components/Inspector.tsx:321",
+   "at": "apps/web/src/components/Inspector.tsx:318",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15838,7 +15838,7 @@
   {
    "key": "web:components/Inspector.tsx:fff0d7c4",
    "text": "Ves {where}{0}; editas el master",
-   "at": "apps/web/src/components/Inspector.tsx:322",
+   "at": "apps/web/src/components/Inspector.tsx:319",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15853,7 +15853,7 @@
   {
    "key": "web:components/Inspector.tsx:7f1e4303",
    "text": " ({name})",
-   "at": "apps/web/src/components/Inspector.tsx:322",
+   "at": "apps/web/src/components/Inspector.tsx:319",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15865,7 +15865,7 @@
   {
    "key": "web:components/Inspector.tsx:8bdc6acf",
    "text": " interpolado",
-   "at": "apps/web/src/components/Inspector.tsx:322",
+   "at": "apps/web/src/components/Inspector.tsx:319",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15880,7 +15880,7 @@
   {
    "key": "web:components/Inspector.tsx:3a52ce78~1",
    "text": ".",
-   "at": "apps/web/src/components/Inspector.tsx:322",
+   "at": "apps/web/src/components/Inspector.tsx:319",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15895,7 +15895,7 @@
   {
    "key": "web:components/Inspector.tsx:a0fad4f8",
    "text": "Inspector de ADN",
-   "at": "apps/web/src/components/Inspector.tsx:325",
+   "at": "apps/web/src/components/Inspector.tsx:322",
    "package": "web",
    "surface": "Inspector",
    "kind": "aria-label",
@@ -15910,7 +15910,7 @@
   {
    "key": "web:components/Inspector.tsx:8e08a9ed",
    "text": "ADN",
-   "at": "apps/web/src/components/Inspector.tsx:328",
+   "at": "apps/web/src/components/Inspector.tsx:325",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15925,7 +15925,7 @@
   {
    "key": "web:components/Inspector.tsx:843437b3",
    "text": "{length} masters",
-   "at": "apps/web/src/components/Inspector.tsx:329",
+   "at": "apps/web/src/components/Inspector.tsx:326",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15940,7 +15940,7 @@
   {
    "key": "web:components/Inspector.tsx:0421e0fe",
    "text": "Master a editar",
-   "at": "apps/web/src/components/Inspector.tsx:331",
+   "at": "apps/web/src/components/Inspector.tsx:328",
    "package": "web",
    "surface": "Inspector",
    "kind": "aria-label",
@@ -15955,7 +15955,7 @@
   {
    "key": "web:components/Inspector.tsx:795fc5f8",
    "text": "Aplicar el mismo delta a todos los masters",
-   "at": "apps/web/src/components/Inspector.tsx:335",
+   "at": "apps/web/src/components/Inspector.tsx:332",
    "package": "web",
    "surface": "Inspector",
    "kind": "tooltip",
@@ -15970,7 +15970,7 @@
   {
    "key": "web:components/Inspector.tsx:a4114a83",
    "text": "Todos",
-   "at": "apps/web/src/components/Inspector.tsx:335",
+   "at": "apps/web/src/components/Inspector.tsx:332",
    "package": "web",
    "surface": "Inspector",
    "kind": "button",
@@ -15985,7 +15985,7 @@
   {
    "key": "web:components/Inspector.tsx:810a5a58",
    "text": "Restablecer vuelve al valor guardado. La franja rayada es zona experimental.",
-   "at": "apps/web/src/components/Inspector.tsx:346",
+   "at": "apps/web/src/components/Inspector.tsx:343",
    "package": "web",
    "surface": "Inspector",
    "kind": "hint",
@@ -20270,8 +20270,8 @@
    ]
   },
   {
-   "key": "web:components/TopBar.tsx:31e4711a",
-   "text": "{name} · {location}",
+   "key": "web:components/TopBar.tsx:9edb3d3d",
+   "text": "{name} · {at}",
    "at": "apps/web/src/components/TopBar.tsx:133",
    "package": "web",
    "surface": "Top bar and project menu",
@@ -25251,7 +25251,7 @@
   {
    "key": "web:lib/store.ts:9264a677",
    "text": "Tester",
-   "at": "apps/web/src/lib/store.ts:13",
+   "at": "apps/web/src/lib/store.ts:14",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -25266,7 +25266,7 @@
   {
    "key": "web:lib/store.ts:685f60b5",
    "text": "Glifos",
-   "at": "apps/web/src/lib/store.ts:14",
+   "at": "apps/web/src/lib/store.ts:15",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -25281,7 +25281,7 @@
   {
    "key": "web:lib/store.ts:094e160f",
    "text": "Glifo",
-   "at": "apps/web/src/lib/store.ts:15",
+   "at": "apps/web/src/lib/store.ts:16",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -25296,7 +25296,7 @@
   {
    "key": "web:lib/store.ts:2b3a4f83",
    "text": "Ritmo",
-   "at": "apps/web/src/lib/store.ts:16",
+   "at": "apps/web/src/lib/store.ts:17",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -25311,7 +25311,7 @@
   {
    "key": "web:lib/store.ts:8ea98668",
    "text": "Variaciones",
-   "at": "apps/web/src/lib/store.ts:17",
+   "at": "apps/web/src/lib/store.ts:18",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -25326,7 +25326,7 @@
   {
    "key": "web:lib/store.ts:d41f56ce",
    "text": "Release",
-   "at": "apps/web/src/lib/store.ts:18",
+   "at": "apps/web/src/lib/store.ts:19",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -25341,7 +25341,7 @@
   {
    "key": "web:lib/store.ts:7275e7a5",
    "text": "Composición",
-   "at": "apps/web/src/lib/store.ts:19",
+   "at": "apps/web/src/lib/store.ts:20",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -25356,7 +25356,7 @@
   {
    "key": "web:lib/store.ts:bc1584ef",
    "text": "Sin guardar, {hour}",
-   "at": "apps/web/src/lib/store.ts:45",
+   "at": "apps/web/src/lib/store.ts:46",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -25369,7 +25369,7 @@
   {
    "key": "web:lib/store.ts:815cf4e8",
    "text": "Instantánea {hour}",
-   "at": "apps/web/src/lib/store.ts:45",
+   "at": "apps/web/src/lib/store.ts:46",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "label",
@@ -25383,7 +25383,7 @@
   {
    "key": "web:lib/store.ts:d11aeb2b",
    "text": "esta tipografía",
-   "at": "apps/web/src/lib/store.ts:55",
+   "at": "apps/web/src/lib/store.ts:56",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "description",
@@ -25394,7 +25394,7 @@
   {
    "key": "web:lib/store.ts:906deada",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/store.ts:201",
+   "at": "apps/web/src/lib/store.ts:203",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "generated-project-data",
@@ -25409,7 +25409,7 @@
   {
    "key": "web:lib/store.ts:c1c11e7c",
    "text": "Handgloves Hamburgefonstiv",
-   "at": "apps/web/src/lib/store.ts:235",
+   "at": "apps/web/src/lib/store.ts:237",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "sample-text",
@@ -25424,7 +25424,7 @@
   {
    "key": "web:lib/store.ts:eefe19f1",
    "text": "{refused}: {why}",
-   "at": "apps/web/src/lib/store.ts:261",
+   "at": "apps/web/src/lib/store.ts:263",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25435,7 +25435,7 @@
   {
    "key": "web:lib/store.ts:00de2288",
    "text": "No se hizo",
-   "at": "apps/web/src/lib/store.ts:261",
+   "at": "apps/web/src/lib/store.ts:263",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25447,7 +25447,7 @@
   {
    "key": "web:lib/store.ts:f08a0a34",
    "text": "No se hizo: {why}",
-   "at": "apps/web/src/lib/store.ts:270",
+   "at": "apps/web/src/lib/store.ts:272",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25458,7 +25458,7 @@
   {
    "key": "web:lib/store.ts:ae9ef189",
    "text": "Deshacer: {label}",
-   "at": "apps/web/src/lib/store.ts:282",
+   "at": "apps/web/src/lib/store.ts:284",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25470,7 +25470,7 @@
   {
    "key": "web:lib/store.ts:5adac45b",
    "text": "Rehacer: {label}",
-   "at": "apps/web/src/lib/store.ts:291",
+   "at": "apps/web/src/lib/store.ts:293",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25481,7 +25481,7 @@
   {
    "key": "web:lib/store.ts:187a048b",
    "text": "{label} va de {range} a {range2}: se queda en el extremo.",
-   "at": "apps/web/src/lib/store.ts:297",
+   "at": "apps/web/src/lib/store.ts:299",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25493,7 +25493,7 @@
   {
    "key": "web:lib/store.ts:ed8b9e35",
    "text": "todos los masters",
-   "at": "apps/web/src/lib/store.ts:299",
+   "at": "apps/web/src/lib/store.ts:301",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25507,7 +25507,7 @@
   {
    "key": "web:lib/store.ts:497137d0",
    "text": "{label} → {0} ({who})",
-   "at": "apps/web/src/lib/store.ts:300",
+   "at": "apps/web/src/lib/store.ts:302",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25519,7 +25519,7 @@
   {
    "key": "web:lib/store.ts:c9428f2d",
    "text": "Restablecer {label}",
-   "at": "apps/web/src/lib/store.ts:305",
+   "at": "apps/web/src/lib/store.ts:307",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25534,7 +25534,7 @@
   {
    "key": "web:lib/store.ts:fac82f09",
    "text": "Kerning {pair} {0}{Math}",
-   "at": "apps/web/src/lib/store.ts:315",
+   "at": "apps/web/src/lib/store.ts:317",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25549,7 +25549,7 @@
   {
    "key": "web:lib/store.ts:a979ef10",
    "text": "+",
-   "at": "apps/web/src/lib/store.ts:315",
+   "at": "apps/web/src/lib/store.ts:317",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25564,7 +25564,7 @@
   {
    "key": "web:lib/store.ts:c4b5e582",
    "text": "La instantánea dura lo que esta ventana: este navegador no pudo guardarla.",
-   "at": "apps/web/src/lib/store.ts:355",
+   "at": "apps/web/src/lib/store.ts:363",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25576,7 +25576,7 @@
   {
    "key": "web:lib/store.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/store.ts:355",
+   "at": "apps/web/src/lib/store.ts:363",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "button",
@@ -25949,7 +25949,7 @@
   {
    "key": "web:lib/view.ts:6394c1ce",
    "text": "Texto de prueba",
-   "at": "apps/web/src/lib/view.ts:4",
+   "at": "apps/web/src/lib/view.ts:5",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -25964,7 +25964,7 @@
   {
    "key": "web:lib/view.ts:78c6e9b4",
    "text": "Tamaño",
-   "at": "apps/web/src/lib/view.ts:4",
+   "at": "apps/web/src/lib/view.ts:5",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -25979,7 +25979,7 @@
   {
    "key": "web:lib/view.ts:5d807d6c",
    "text": "Interlínea",
-   "at": "apps/web/src/lib/view.ts:4",
+   "at": "apps/web/src/lib/view.ts:5",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -25994,7 +25994,7 @@
   {
    "key": "web:lib/view.ts:e81a151b",
    "text": "Tracking",
-   "at": "apps/web/src/lib/view.ts:4",
+   "at": "apps/web/src/lib/view.ts:5",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -26004,6 +26004,35 @@
     "bin",
     "blank-canvas",
     "boot-offline"
+   ]
+  },
+  {
+   "key": "web:lib/view.ts:9c029da9",
+   "text": "Master {name}",
+   "at": "apps/web/src/lib/view.ts:33",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "label",
+   "seen": [
+    "drawing-notices",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "web:lib/view.ts:ba6086f1",
+   "text": "Todos los masters",
+   "at": "apps/web/src/lib/view.ts:33",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "label",
+   "seen": [
+    "glyph-notes",
+    "inspector-knobs",
+    "judge",
+    "last-corners"
    ]
   },
   {

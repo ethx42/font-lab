@@ -1,11 +1,12 @@
 /// <reference types="bun" />
-import { afterEach, beforeEach, expect, test } from 'bun:test'
-import { completeFrom, newProject, outlineOf } from '@lab/engine'
+import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
+import { completeFrom, newProject, outlineOf, placeAt, sameAt } from '@lab/engine'
 import { newComposition } from '@lab/lettering'
 import { act, createElement } from 'react'
 import { useGlobalKeys } from '../App'
 import { CommandPalette } from '../components/CommandPalette'
 import { Complete, openComplete } from '../components/Complete'
+import { Inspector } from '../components/Inspector'
 import { TopBar } from '../components/TopBar'
 import { Strip } from '../modes/glyph/Strip'
 import { Tester } from '../modes/Tester'
@@ -16,6 +17,7 @@ import { type Fake, fieldOf, onScreen, toWindow, withActive } from './dom.fixtur
 import { useLettering } from './lettering'
 import { nextStep, useNextStep } from './history'
 import { masterAt } from './letter'
+import { play, still, usePlay } from './play'
 import { masterValue, useStore } from './store'
 import { NO_STEPS } from './view'
 
@@ -899,6 +901,177 @@ test('what shows the name of the next step is told again only when the name chan
   })
 })
 
+
+const Panel = () => (useGlobalKeys(), createElement('div', null, createElement(TopBar), createElement(Inspector), createElement(CommandPalette)))
+const onPanel = (run: (screen: Fake) => Promise<void>) => withActive((is) => onScreen(createElement(Panel), async (screen) => (is({ tagName: 'BODY' }), await run(screen))))
+const CHOOSE = {
+  'the panel': (screen: Fake, name: string) => fieldOf(() => screen.all('BUTTON').find((n) => n.textContent === name && 'aria-pressed' in n.attributes)!).click(),
+  'the palette': (screen: Fake, name: string) => run(screen, name === 'Todos' ? 'editar todos los masters' : `editar master ${name.toLowerCase()}`),
+}
+const inHand = () => [S().target, S().location], xh = () => masterValue(S().project, 'regular', 'xHeight')
+const place = (id: string) => S().project.masters.find((m) => m.id === id)!.location
+
+for (const [from, choose] of Object.entries(CHOOSE)) {
+  test(`a master taken in hand from ${from} is one step, and going back gives back the master and the place`, () =>
+    onPanel(async (screen) => {
+      await act(async () => useStore.setState({ location: { wght: 400 } }))
+      await choose(screen, 'Bold')
+      expect([inHand(), nextStep(S(), 'undo')]).toEqual([['bold', place('bold')], 'Master Bold'])
+      await press()
+      expect([inHand(), nextStep(S(), 'undo'), nextStep(S(), 'redo')]).toEqual([['regular', { wght: 400 }], undefined, 'Master Bold'])
+      await press({ shiftKey: true })
+      expect(inHand()).toEqual(['bold', place('bold')])
+    }))
+  for (const [name, id] of [['Bold', 'bold'], ['Todos', 'all']] as const)
+    test(`«${name}» taken in hand from ${from} where the page already is: undo takes back the choice, not the design before it`, () =>
+      onPanel(async (screen) => {
+        await act(async () => { useStore.setState({ location: { ...place('bold') } }); S().setParam('xHeight', 560) })
+        await choose(screen, name)
+        expect([inHand(), nextStep(S(), 'undo')]).toEqual([[id, place('bold')], id === 'all' ? 'Todos los masters' : 'Master Bold'])
+        await press()
+        expect([inHand(), xh()]).toEqual([['regular', place('bold')], 560])
+        await press()
+        expect(xh()).not.toBe(560)
+      }))
+  test(`the master already in hand, chosen again from ${from} where it is, makes no step`, () =>
+    onPanel(async (screen) => {
+      await act(async () => useStore.setState({ location: { ...place('regular') } }))
+      await choose(screen, 'Regular')
+      expect(nextStep(S(), 'undo')).toBeUndefined()
+    }))
+  test(`a master that leaves an axis out, chosen from ${from}, says every axis, and the way back too`, () =>
+    onPanel(async (screen) => {
+      await twoAxes()
+      await choose(screen, 'Bold')
+      expect(inHand()).toEqual(['bold', { ...place('bold'), GROW: 100 }])
+      await press()
+      expect(inHand()).toEqual(['regular', { wght: 700, GROW: 0 }])
+    }))
+}
+
+test('all the masters taken in hand where the page is stay a step once the visit is over', () =>
+  onPanel(async (screen) => {
+    await act(async () => useStore.setState({ location: { wght: 400 } }))
+    await CHOOSE['the panel'](screen, 'Todos')
+    await left()
+    expect([S().views.open, nextStep(S(), 'undo')]).toEqual([false, 'Todos los masters'])
+  }))
+
+test('the panel tells the master by all its axes, not by its weight', () =>
+  onPanel(async (screen) => {
+    await twoAxes()
+    await act(async () => useStore.setState({ target: 'regular', location: { wght: 400, GROW: 0 } }))
+    const says = () => screen.textContent.includes('Editando el master Regular')
+    expect(says()).toBe(false)
+    await act(async () => useStore.setState({ location: { wght: 400 } }))
+    expect(says()).toBe(true)
+  }))
+
+test('a place with a name is where the page is then: an axis the typeface no longer has does not stay', () =>
+  onKeys(async (screen) => {
+    await act(async () => useStore.setState({ location: { wght: 700, GROW: 30 }, project: { ...S().project, instances: [{ name: 'Plain', location: { wght: 400 }, weightClass: 400 }] } }))
+    await run(screen, 'ver instancia plain')
+    expect(S().location).toEqual({ wght: 400 })
+    await press()
+    expect(S().location).toEqual({ wght: 700 })
+  }))
+
+test('the mark of an instance that leaves an axis out sits at the default of that axis', () =>
+  onKeys(async (screen) => {
+    await twoAxes()
+    await act(async () => useStore.setState({ location: { wght: 400, GROW: 0 } }))
+    const marks = screen.all('DIV').filter((n) => n.attributes.title?.startsWith('Plain'))
+    expect(marks.map((n) => n.attributes.title)).toEqual(['Plain · 100'])
+  }))
+
+test('a weight moved and put back leaves no step, also when the address has an axis the typeface does not', () =>
+  onKeys(async (screen) => {
+    await act(async () => useStore.setState({ location: { wght: 400, opsz: 12 } }))
+    const box = named(screen, 'Valor wght')
+    await box.focus()
+    await box.put('500')
+    await box.put('400')
+    await box.blur()
+    await left()
+    expect(nextStep(S(), 'undo')).toBeUndefined()
+  }))
+
+test('a master taken in hand where the page is, with an axis left out, is kept as a step and goes back and forward at the same place', () =>
+  onPanel(async (screen) => {
+    await twoAxes()
+    await act(async () => useStore.setState({ location: { wght: 400 } }))
+    const stands = () => [S().target, placeAt(S().project.axes, S().location)], here = { wght: 400, GROW: 100 }
+    await CHOOSE['the panel'](screen, 'Todos')
+    await left()
+    expect([stands(), nextStep(S(), 'undo')]).toEqual([['all', here], 'Todos los masters'])
+    await press()
+    expect([stands(), nextStep(S(), 'redo')]).toEqual([['regular', here], 'Todos los masters'])
+    await press({ shiftKey: true })
+    expect(stands()).toEqual(['all', here])
+  }))
+
+test('a master seen from the strip of a letter is not taken in hand', () =>
+  onScreen(createElement(Strip), async (screen) => {
+    await act(async () => useStore.setState({ mode: 'glyph', location: { wght: 400 } }))
+    await fieldOf(() => screen.all('BUTTON').find((n) => n.attributes.title === 'Ver en Bold')!).click()
+    expect([S().location.wght, S().target, nextStep(S(), 'undo')]).toEqual([800, 'regular', 'Weight'])
+  }))
+
+test('a value of the Tester taken back leaves the master in hand', () =>
+  onKeys(async () => {
+    await act(async () => { useStore.setState({ target: 'bold' }); S().setTester({ size: 60 }) })
+    await press()
+    expect([S().target, nextStep(S(), 'redo')]).toEqual(['bold', 'Tamaño'])
+  }))
+
+test('the mark of an instance that leaves an axis out has a position on its track', () =>
+  onKeys(async (screen) => {
+    await twoAxes()
+    await act(async () => useStore.setState({ location: { wght: 400, GROW: 0 } }))
+    const mark = fieldOf(() => screen.all('DIV').find((n) => n.attributes.title?.startsWith('Plain'))!)
+    expect((mark.prop('style') as { left: string }).left).toBe('100%')
+  }))
+
+test('a master taken in hand where the page is writes its place: an axis the typeface does not have goes', () =>
+  onPanel(async (screen) => {
+    const before = { wght: 800, opsz: 12 }
+    await act(async () => useStore.setState({ location: before }))
+    await CHOOSE['the panel'](screen, 'Bold')
+    expect([inHand(), nextStep(S(), 'undo')]).toEqual([['bold', { wght: 800 }], 'Master Bold'])
+    await press()
+    // the way back is to the same point, said with the axes of the typeface only: the other one does not come back
+    expect([inHand(), sameAt(S().project.axes, S().location, before)]).toEqual([['regular', { wght: 800 }], true])
+    await press({ shiftKey: true })
+    expect(inHand()).toEqual(['bold', { wght: 800 }])
+  }))
+
+test('a master taken in hand where the page is says the axis the location left out', () =>
+  onPanel(async (screen) => {
+    await twoAxes()
+    await act(async () => useStore.setState({ location: { wght: 800 } }))
+    await CHOOSE['the panel'](screen, 'Bold')
+    expect(inHand()).toEqual(['bold', { wght: 800, GROW: 100 }])
+  }))
+
+test('the master already in hand, chosen again where it is, writes nothing and keeps the earlier steps, whatever else the location holds', () =>
+  onPanel(async (screen) => {
+    await act(async () => useStore.setState({ location: { ...place('regular'), opsz: 12 } }))
+    await act(async () => S().setTester({ size: 60 }))
+    const { location, views } = S()
+    await CHOOSE['the panel'](screen, 'Regular')
+    expect(S().location).toBe(location)
+    expect([S().views.past, nextStep(S(), 'undo')]).toEqual([views.past, 'Tamaño'])
+  }))
+
+test('all the masters taken in hand leave the location as it is', () =>
+  onPanel(async (screen) => {
+    const location = { wght: 400, opsz: 12 }
+    await act(async () => useStore.setState({ location }))
+    await CHOOSE['the panel'](screen, 'Todos')
+    expect(S().location).toBe(location)
+    expect([S().target, nextStep(S(), 'undo')]).toEqual(['all', 'Todos los masters'])
+  }))
+
 test('with a change in hand there is nothing to redo, in either space, and no step is named', () =>
   onKeys(async () => {
     const comp = newComposition('rotulo', 'nasqa', { seed: 7, finish: { kind: 'mono' } }), first = S().project
@@ -909,4 +1082,116 @@ test('with a change in hand there is nothing to redo, in either space, and no st
     expect([S().project === dragged, S().gestureStart, S().past.map((e) => e.project === first), S().future]).toEqual([true, null, [true], []])
     await act(async () => { useLettering.setState({ projectId: 'espina', comp, past: [], future: [], composeWith: null }); S().setMode('lettering'); L().edit('Texto', (c) => ({ ...c, text: 'sol' })); L().undo(); L().edit('Tinta', (c) => ({ ...c, seed: 9 }), { transient: true }) })
     expect(nextStep(S(), 'redo')).toBeUndefined()
+  }))
+
+/** The page with a change of the typeface behind and the weight playing. `frame` lets one go by, at that time of the lap: at 1000 the weight is between masters, at 2000 it is at the last. */
+const whilePlaying = (run: (screen: Fake, frame: (ms: number) => Promise<void>) => Promise<void>) =>
+  onPanel(async (screen) => {
+    let next: ((t: number) => void) | null = null
+    const clock = spyOn(performance, 'now').mockImplementation(() => 0)
+    Object.assign(globalThis, { requestAnimationFrame: (f: (t: number) => void) => ((next = f), 1), cancelAnimationFrame: () => void (next = null) })
+    try {
+      await act(async () => { useStore.setState({ location: { wght: 400 } }); S().setParam('xHeight', 560); play('wght') })
+      await run(screen, (ms) => act(async () => { const f = next; next = null; f?.(ms) }))
+    } finally { await act(async () => still()); clock.mockRestore() }
+  })
+const plays = () => 'wght' in usePlay.getState().since, undoes = () => nextStep(S(), 'undo')
+
+for (const from of ['the panel', 'the palette'] as const) {
+  test(`«Todos» taken in hand from ${from} while the weight plays: it plays on, and undo gives back the master and nothing else`, () =>
+    whilePlaying(async (screen, frame) => {
+      await frame(1000)
+      await CHOOSE[from](screen, 'Todos')
+      await frame(1100)
+      await frame(1200)
+      expect([plays(), S().target, undoes()]).toEqual([true, 'all', 'Todos los masters'])
+      const { location } = S()
+      await press()
+      expect([plays(), inHand(), xh(), undoes(), nextStep(S(), 'redo')]).toEqual([true, ['regular', location], 560, expect.stringMatching(/^Altura de x/), 'Todos los masters'])
+      await frame(1300)
+      expect([S().location.wght === location.wght, nextStep(S(), 'redo')]).toEqual([false, 'Todos los masters'])
+    }))
+  for (const ms of [1000, 2000])
+    test(`«Bold» taken in hand from ${from} while the weight plays${ms === 2000 ? ', just as it passes there' : ''}: it stops there, and undo gives back the master and the place`, () =>
+      whilePlaying(async (screen, frame) => {
+        await frame(ms)
+        const { location } = S()
+        expect(location.wght === 800).toBe(ms === 2000)
+        await CHOOSE[from](screen, 'Bold')
+        await frame(ms + 100)
+        await frame(ms + 200)
+        expect([plays(), inHand(), undoes()]).toEqual([false, ['bold', place('bold')], 'Master Bold'])
+        await press()
+        expect([plays(), inHand(), xh()]).toEqual([false, ['regular', location], 560])
+      }))
+}
+for (const [what, go] of [['the master in hand', () => S().setMaster('bold')], ['a place with a name', () => S().setPlace({ wght: 800 })], ['a weight', () => S().setLocation({ wght: 800 })]] as const)
+  test(`${what} chosen just as the weight passes there stops it, and makes no step`, () =>
+    whilePlaying(async (_, frame) => {
+      await act(async () => useStore.setState({ target: 'bold' }))
+      await frame(2000)
+      await act(async () => go())
+      await frame(2100)
+      expect([plays(), S().location.wght, undoes()]).toEqual([false, 800, expect.stringMatching(/^Altura de x/)])
+    }))
+
+test('the weight playing neither makes a step nor ends one: what was done before it is still taken back, and stops it only if it moves the page', () =>
+  whilePlaying(async (screen, frame) => {
+    await act(async () => still())
+    await CHOOSE['the panel'](screen, 'Bold')
+    await act(async () => { S().setTester({ size: 60 }); play('wght') })
+    await frame(500)
+    await frame(1000)
+    expect([S().views.past.length, undoes()]).toEqual([2, 'Tamaño'])
+    await press()
+    expect([S().tester.size === 60, plays(), undoes()]).toEqual([false, true, 'Master Bold'])
+    await frame(1100)
+    await press()
+    await frame(1200)
+    expect([plays(), inHand(), xh()]).toEqual([false, ['regular', { wght: 400 }], 560])
+    await press({ shiftKey: true })
+    expect(inHand()).toEqual(['bold', place('bold')])
+  }))
+
+test('a master chosen where the page already was, undone and done again after the weight played: redo goes to its place, as choosing it does', () =>
+  whilePlaying(async (screen, frame) => {
+    await act(async () => { still(); useStore.setState({ location: { wght: 800 } }) })
+    await CHOOSE['the panel'](screen, 'Bold')
+    await left()
+    await act(async () => play('wght'))
+    await frame(1000)
+    await press()
+    expect([plays(), S().target, S().location.wght]).toEqual([true, 'regular', 550])
+    await press({ shiftKey: true })
+    await frame(1100)
+    expect([plays(), inHand()]).toEqual([false, ['bold', place('bold')]])
+  }))
+
+test('sample text typed while the weight plays lets it play and is one step, also when the typeface changes under it', () =>
+  whilePlaying(async (_, frame) => {
+    const { text } = S().tester
+    await act(async () => S().setTester({ text: 's' }))
+    await frame(500)
+    await act(async () => S().setTester({ text: 'so' }))
+    await frame(600)
+    expect([plays(), S().views.past.length, undoes()]).toEqual([true, 1, 'Texto de prueba'])
+    await act(async () => S().replaceProject({ ...S().project }, 'Cambio', { serverRev: 2 }))
+    await frame(700)
+    await act(async () => S().setTester({ text: 'sol' }))
+    await left()
+    await press()
+    await frame(800)
+    expect([plays(), S().tester.text]).toEqual([true, text])
+  }))
+
+test('«Todos» done again while the weight plays lets it play on', () =>
+  whilePlaying(async (screen, frame) => {
+    await frame(500)
+    await CHOOSE['the panel'](screen, 'Todos')
+    await press()
+    await frame(1000)
+    await press({ shiftKey: true })
+    expect([S().target, S().location.wght]).toEqual(['all', 550])
+    await frame(1500)
+    expect([plays(), S().location.wght === 550]).toEqual([true, false])
   }))
