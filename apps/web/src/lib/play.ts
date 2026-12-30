@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { useStore } from './store'
+import { drifted } from './view'
 
 /** The axes that move by themselves, each with when it began. */
 export const usePlay = create<{ since: Record<string, number> }>()(() => ({ since: {} }))
@@ -18,7 +19,7 @@ const move = (now: number) => {
   // the person, the address or another typeface has taken the view somewhere: it stays there
   if (location !== last || !axes.length) return still()
   last = { ...location, ...Object.fromEntries(axes.map((a) => [a.tag, Math.round(a.min + (a.max - a.min) * (0.5 - 0.5 * Math.cos((((now - since[a.tag]!) / LAP) % 1) * Math.PI * 2)))])) }
-  useStore.setState({ location: last })
+  useStore.setState(drifted(useStore.getState(), last))
   frame = requestAnimationFrame(move)
 }
 /** Sets an axis going, or stops it. */

@@ -81,7 +81,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3427 rows: 2801 seen, 626 not seen, 0 of them without a reason.
+3429 rows: 2803 seen, 626 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -99,7 +99,7 @@ Data rules:
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1924 | 1789 | 135 | 0 |
+| web | 1926 | 1791 | 135 | 0 |
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
 | server | 348 | 149 | 199 | 0 |
@@ -150,9 +150,9 @@ Data rules:
 | Font compiler and QA | 29 | 21 | 8 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
 | Modes and undo history | 29 | 25 | 4 | 0 |
+| Dashboard logic | 28 | 19 | 9 | 0 |
 | Italic dialog | 28 | 27 | 1 | 0 |
 | Breeding room, typefaces | 27 | 22 | 5 | 0 |
-| Dashboard logic | 26 | 17 | 9 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
 | In-app agent | 24 | 8 | 16 | 0 |
 | Sagat library | 24 | 15 | 9 | 0 |
@@ -642,8 +642,8 @@ Data rules:
 | qa | apps/web/src/lib/actions.ts:40 |
 | fontlab-events {BASE} | apps/web/src/lib/api.ts:299 |
 | multi | apps/web/src/modes/Tester.tsx:85 |
-| left | apps/web/src/modes/glyph/Canvas.tsx:303 |
-| right | apps/web/src/modes/glyph/Canvas.tsx:303 |
+| left | apps/web/src/modes/glyph/Canvas.tsx:295 |
+| right | apps/web/src/modes/glyph/Canvas.tsx:295 |
 | batch | apps/server/src/lab.ts:25 |
 | construction | packages/engine/src/checks.ts:112 |
 | edge | packages/engine/src/checks.ts:112 |
@@ -763,7 +763,7 @@ Data rules:
 | --- | --- |
 | {glyph}: restablecer nodos | apps/web/src/components/Inspector.tsx:207 |
 | margen izq. | apps/web/src/modes/Rhythm.tsx:88 |
-| mover un tramo | apps/web/src/modes/glyph/Canvas.tsx:237 |
+| mover un tramo | apps/web/src/modes/glyph/Canvas.tsx:229 |
 | {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
 | nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
 
@@ -804,7 +804,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| sin título | apps/web/src/App.tsx:92 |
+| sin título | apps/web/src/App.tsx:90 |
 | sin título | apps/web/src/modes/Lettering.tsx:388 |
 
 #### needs-data: a typeface born from a piece that still owes letters (2)
@@ -819,7 +819,7 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | El laboratorio tiene ahora otra versión de «{family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas. | apps/web/src/lib/persistence.ts:142 |
-| Lo que tenías aquí, {hour} | apps/web/src/lib/store.ts:45 |
+| Lo que tenías aquí, {hour} | apps/web/src/lib/store.ts:46 |
 
 #### not-reached: fallback for a save with no author; the server always names one (2)
 
@@ -935,7 +935,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| esas {length} letras | apps/web/src/components/Chrome.tsx:47 |
+| esas {length} letras | apps/web/src/components/Chrome.tsx:41 |
 
 #### needs-data: an upright and an italic of one family that both exist and are not tied (1)
 
@@ -1283,19 +1283,19 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| esta pieza | apps/web/src/lib/store.ts:55 |
+| esta pieza | apps/web/src/lib/store.ts:56 |
 
 #### needs-data: an accept refused because the lab has another typeface or piece, which does not get here (1)
 
 | Text | Source |
 | --- | --- |
-| No se pudo aceptar: el laboratorio tiene otra versión de {of} y no se pudo traer aquí. Vuelve a intentarlo. | apps/web/src/lib/store.ts:59 |
+| No se pudo aceptar: el laboratorio tiene otra versión de {of} y no se pudo traer aquí. Vuelve a intentarlo. | apps/web/src/lib/store.ts:60 |
 
 #### needs-data: the lab has another document at an accept: saved twice during it for a typeface, once before or during it for a piece (1)
 
 | Text | Source |
 | --- | --- |
-| No se pudo aceptar: el laboratorio tenía otra versión de {of}. Ya está en pantalla: mírala y vuelve a aceptar. | apps/web/src/lib/store.ts:59 |
+| No se pudo aceptar: el laboratorio tenía otra versión de {of}. Ya está en pantalla: mírala y vuelve a aceptar. | apps/web/src/lib/store.ts:60 |
 
 #### unreachable: the wording for a kind of litter without `apply`; both have it (criadero-fuente.ts:143, criadero-lettering.ts:136): candidate for removal (1)
 

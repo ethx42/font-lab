@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent } from 'react'
-import { type Pt, add, flatten, len, mul, sub } from '@lab/engine'
+import { type Pt, add, flatten, len, mul, sameAt, sub } from '@lab/engine'
 import { closeGesture, useStore } from '../../lib/store'
 import { useBareFont, useGestureEnd, useViewProject } from '../../lib/hooks'
 import { applyDeltas, bareOf, fontAt, glyphDef, hasInk, knobsProject, skeletonOf, stageOf } from '../../lib/engine'
@@ -49,7 +49,7 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
   const worn = !!viewP.skin && skin && inked
   const showBones = bones && grade === 'perillas' && !touching && !def?.base && !fresh && inked
   const skeleton = useMemo(() => (showBones ? skeletonOf(viewP, font.params, name) : []), [showBones, viewP, font.params, name])
-  const others = useMemo(() => (weights && inked ? viewP.masters.filter((m) => !Object.entries(m.location).every(([k, v]) => loc[k] === v)).map((m) => fontAt(`gh-${m.id}`, bareOf(viewP), m.location).glyph(name)?.d) : []), [weights, inked, viewP, loc, name])
+  const others = useMemo(() => (weights && inked ? viewP.masters.filter((m) => !sameAt(viewP.axes, m.location, loc)).map((m) => fontAt(`gh-${m.id}`, bareOf(viewP), m.location).glyph(name)?.d) : []), [weights, inked, viewP, loc, name])
   const params = useMemo(() => applyDeltas(font.params, edit?.paramDeltas), [font.params, edit])
   const real = useMemo(() => (previewing ? fontAt('real', bareOf(project), loc).glyph(name) : null), [previewing, project, loc, name])
   const { asc, desc, xh, cap } = font.metrics, over = Math.round((params.overshoot ?? 0.012) * xh)
