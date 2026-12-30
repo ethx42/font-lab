@@ -763,8 +763,8 @@ Data rules:
 | {glyph}: restablecer nodos | apps/web/src/components/Inspector.tsx:207 |
 | margen izq. | apps/web/src/modes/Rhythm.tsx:88 |
 | mover un tramo | apps/web/src/modes/glyph/Canvas.tsx:229 |
-| {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:121 |
-| nodos | apps/web/src/modes/glyph/Tools.tsx:121 |
+| {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
+| nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
 
 #### needs-data: a litter of a brush piece with children turned down for this reason (4)
 
@@ -1012,7 +1012,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Cambian en todos los pesos | apps/web/src/components/LetterFields.tsx:55 |
+| Cambian en todos los pesos | apps/web/src/components/LetterFields.tsx:61 |
 
 #### needs-data: a font with no notice of any kind; every sample and fixture has at least one (1)
 
