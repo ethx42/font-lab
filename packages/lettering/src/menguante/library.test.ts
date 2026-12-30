@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { bounds, buildMaster, buildWithParams, contourArea, defsOf, italicOf, italicProblem, outlineOf, owedChars, paramsAt, projectToIR, signature } from '@lab/engine'
+import { bounds, buildMaster, buildWithParams, contourArea, defsOf, italicOf, italicProblem, outlineOf, owedChars, paramsAt, previewIR, projectToIR, signature } from '@lab/engine'
 import { newOsario } from '../osario/library'
 import { newMenguante } from './library'
 
@@ -137,4 +137,11 @@ test('an italic is made once, and only by the libraries that lean', () => {
   const it = italicOf(p, 'm-it'), lean = 'project' in it ? (it as { project: typeof p }).project : (it as typeof p)
   expect(italicProblem(lean)).toContain('ya está inclinada')
   expect(italicProblem(newOsario('o', 'O'))).toContain('otra biblioteca')
+})
+
+// its heights are computed from the x-height, so one whole unit more of it gives a fraction with no blend and nothing typed
+test('with its x-height one unit up, what the compiler is handed is still whole', () => {
+  const p = newMenguante('x', 'X'), up = { ...p, blank: { kept: ['n'] }, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, xHeight: m.params.xHeight + 1 } })) }
+  // 862.15 before it is made whole
+  expect(previewIR(up, { wght: 400 }).metrics.ascender).toBe(862)
 })

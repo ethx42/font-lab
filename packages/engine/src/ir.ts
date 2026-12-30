@@ -53,6 +53,16 @@ export const contourToIR = (c: Contour): IRContour => [
   ),
 ]
 
+/*
+ * The heights and the stem are whole in the IR, halves going up: the blend of a preview gives 859.9999999999999. Kerning goes as it is stored:
+ * the compiler rounds it after it has given every support its pairs. Coordinates keep two decimals, and the slant and the places of the design
+ * space are fractions in the file. The guarantee is the compiler's own door (`whole` in pipeline/fontlab/compile.py), which every IR passes; the
+ * rounding here agrees with it, so that whoever reads an IR in TypeScript sees the numbers the font gets.
+ */
+export const metricsToIR = (m: FontIR['metrics']): FontIR['metrics'] => ({
+  ascender: Math.round(m.ascender), descender: Math.round(m.descender), xHeight: Math.round(m.xHeight), capHeight: Math.round(m.capHeight), stem: Math.round(m.stem),
+})
+
 export const glyphToIR = (g: Glyph): IRGlyph => ({ advance: Math.round(g.advance), contours: g.contours.map(contourToIR) })
 
 export const cmapOf = (glyphs: Glyph[]) =>
