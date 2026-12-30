@@ -4,7 +4,8 @@ import { flushSync } from 'react-dom'
  * Marks a row of the page that comes and goes, and gives it its height at rest. For any row, two questions.
  * Does it say what is being looked at? Then it is part of the page: no mark.
  * If not: can it be sent away just by having read it, with nothing decided or mended? Then it is `passing`: it covers a little of the canvas and never moves the letter.
- * Otherwise it is `standing`: the letter is made room for while it stands, and is back exactly where it was when it ends, unless the view was touched meanwhile.
+ * Otherwise it is `standing`: the letter is made room for while it stands. When it ends, a fitted letter is fitted again, so it is back exactly where it was
+ * if its width did not change meanwhile; a view the person zoomed, moved or just edited comes back as it was left.
  * A row not marked counts as part of the page. The mark goes on an element that is always there, empty or not.
  * A marked row lies above or below the canvas, across its whole width: one beside it is not measured by this.
  */
