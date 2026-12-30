@@ -141,6 +141,9 @@ export const isIn = (p: Project, d: GlyphDef): boolean => {
 /** The glyphs of the font: what is built, kerned and compiled. */
 export const defsOf = (p: Project): GlyphDef[] => (p.blank || p.extra?.length ? allDefs(p).filter((d) => isIn(p, d)) : glyphDefs(p.charset, p.library))
 
+/** Whether two places are one point of the design space: an axis that either leaves out is at its default. */
+export const sameAt = (axes: Project['axes'], a: Record<string, number>, b: Record<string, number>) => axes.every((x) => (a[x.tag] ?? x.default) === (b[x.tag] ?? x.default))
+
 export const defaultMaster = (p: Project) => {
   const def = Object.fromEntries(p.axes.map((a) => [a.tag, a.default]))
   return p.masters.find((m) => p.axes.every((a) => m.location[a.tag] === def[a.tag])) ?? p.masters[0]

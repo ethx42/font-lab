@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as RPE, type KeyboardEvent as RKE } from 'react'
-import type { Axis } from '@lab/engine'
-import { sameAt } from '../lib/letter'
+import { sameAt, type Axis } from '@lab/engine'
 import { switchProject } from '../lib/lettering'
 import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
