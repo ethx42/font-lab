@@ -2011,3 +2011,39 @@ for (const [how, leave] of [['with the field held', false], ['with the field lef
         expect([texts(), sent[2]!.at - sent[1]!.at >= 90]).toEqual([['nasqax', 'nasqaxy', 'nasqaxy'], true])
       } finally { SAVE_RETRY.ms = ms }
     }))
+
+test('while letters or a slider are in hand and not saved, the panel and the bar say so, and the revision again once they are', () => {
+  const Both = () => createElement(Fragment, null, createElement(LetteringInspector), createElement(StatusBar))
+  return inLab(() => onScreen(createElement(Both), async (screen) => {
+    await act(async () => useStore.setState({ mode: 'lettering' }))
+    const says = () => ['rotulo · sin guardar', 'Cambios sin guardar', 'rotulo · rev'].map((t) => screen.textContent.split(t).length - 1)
+    const slider = fieldOf(() => screen.all('INPUT').find((n) => 'aria-valuetext' in n.attributes)!)
+    expect(says()).toEqual([0, 0, 2])
+    // held, with nothing changed: all of it is in the lab
+    await act(async () => L().hold())
+    expect([L().gestureStart === L().comp, says()]).toEqual([true, [0, 0, 2]])
+    await slider.put(String(slider.prop('max')))
+    expect(says()).toEqual([1, 1, 0])
+    await ctrlS()
+    expect(says()).toEqual([0, 0, 2])
+    await leaveAndSave(slider)
+    expect(says()).toEqual([0, 0, 2])
+  }))
+})
+
+test('the same of a word: typed and in hand it is not saved, after Ctrl+S it is, and with more letters it is not again', () => {
+  const All = () => createElement(Fragment, null, createElement(Lettering), createElement(LetteringInspector), createElement(StatusBar))
+  return inLab(() => onScreen(createElement(All), async (screen) => {
+    await act(async () => useStore.setState({ mode: 'lettering' }))
+    const says = () => ['rotulo · sin guardar', 'Cambios sin guardar', 'rotulo · rev'].map((t) => screen.textContent.split(t).length - 1)
+    const field = textOf(screen)
+    await field.type('x')
+    expect(says()).toEqual([1, 1, 0])
+    await ctrlS()
+    expect([L().gestureStart === L().comp, says()]).toEqual([true, [0, 0, 2]])
+    await field.type('y')
+    expect(says()).toEqual([1, 1, 0])
+    await leaveAndSave(field)
+    expect(says()).toEqual([0, 0, 2])
+  }))
+})
