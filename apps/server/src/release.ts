@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missingChars, owedChars, defsOf, type FontIR, type Project } from '@lab/engine'
+import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missingChars, owedChars, placeAt, placesProblem, sameAt, defsOf, type FontIR, type Project } from '@lab/engine'
 import { alone, inBuild, readBuilt, replaceBuild, settleBuild, unlessBegun, type Leave } from './builds'
 import { findArial } from './config'
 import { changed, writeJson, writeWhole } from './disk'
@@ -53,6 +53,9 @@ export const foldCase = (p: Project, ir: FontIR): FontIR => {
 }
 
 const releaseProblem = (p: Project): string | null => {
+  // first: a place nobody knows would reach the compiler as the default, or stop it with no word
+  const unplaced = placesProblem(p)
+  if (unplaced) return `Release bloqueado: ${unplaced}`
   const owed = owedChars(p), empty = p.blank ? [] : defsOf(p).filter((d) => isEmptyDrawing(p, d.name)).map((d) => d.name)
   if (!p.blank && owed.length) return `Release bloqueado: faltan ${owed.length} letras por dibujar (${owed.slice(0, 30).join(' ')}${owed.length > 30 ? '…' : ''})`
   if (empty.length) return `Release bloqueado: ${empty.length === 1 ? 'esta letra tiene' : 'estas letras tienen'} el dibujo vacío: ${empty.slice(0, 30).join(' ')}. Dibújalas o quita su dibujo.`
@@ -154,9 +157,9 @@ export const specimenHtml = (p: Project, ir: FontIR, italic?: Project, italicIr 
   // a canvas in progress shows its own letters, never a sample half in the fallback font
   const have = new Set(chars), sample = (text: string) => (!p.blank || [...text].every((c) => c === ' ' || have.has(c)) ? text : esc(chars.slice(0, 60).join('')))
   // without an axis only the masters have a file: the weights in between would show a neighbour's
-  const cuts = (q: Project) => (!ir.axes?.length ? q.instances.filter((i) => q.masters.some((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag]))) : q.instances)
+  const cuts = (q: Project) => (!ir.axes?.length ? q.instances.filter((i) => q.masters.some((m) => sameAt(q.axes, m.location, i.location))) : q.instances)
   /** The family of a cut that shares its weight with another; most need none. */
-  const own = (q: Project, i: Project['instances'][number]) => { const at = q.masters.find((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag])); const family = (at && cutFamilies(q === italic ? italicIr : ir).get(placeOf(at.location))) ?? ir.family; return family === ir.family ? '' : `;font-family:${esc(cssStr(family))}` }
+  const own = (q: Project, i: Project['instances'][number]) => { const at = q.masters.find((m) => sameAt(q.axes, m.location, i.location)); const family = (at && cutFamilies(q === italic ? italicIr : ir).get(placeOf(placeAt(q.axes, at.location)))) ?? ir.family; return family === ir.family ? '' : `;font-family:${esc(cssStr(family))}` }
   const rows = (q: Project, style = '') => cuts(q).map((i) => `<div class="row"><span class="tag">${esc(i.name)} ${Number(i.weightClass)}</span><p style="font-weight:${Number(i.weightClass)}${style}${own(q, i)}">${sample('Hamburgefonstiv — Diseño tipográfico')}</p></div>`).join('\n')
   const waterfall = rows(p), slanted = italic ? `\n<section><div class="tag">Cursiva</div>${rows(italic, ';font-style:italic')}</section>` : ''
   // weight picker in CSS only (radios + :has): /files serves this page with script-src 'none'

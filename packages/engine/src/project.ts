@@ -152,7 +152,9 @@ const mistyped = (axes: Project['axes'], at: Record<string, number>) => axes.som
 /** Another master at the point where this one stands, which no typeface can have. One that is mistyped stands nowhere, and is refused for that. */
 export const masterThere = (p: Project, m: Master) => p.masters.find((o) => o !== m && !mistyped(p.axes, o.location) && sameAt(p.axes, o.location, m.location))
 
-const placed = (xs: unknown): boolean => Array.isArray(xs) && xs.every((x) => x?.location && typeof x.location === 'object')
+export const placed = (xs: unknown): boolean => Array.isArray(xs) && xs.every((x) => x?.location && typeof x.location === 'object')
+/** Whether there are places of masters to read: what nobody has checked yet may have none. */
+export const hasPlaces = (p: Project) => Array.isArray(p.axes) && p.axes.every(Boolean) && placed(p.masters)
 /**
  * The typeface with the places of its masters and instances whole: an axis that one leaves out is written, at its default, so that a default moved later moves nobody.
  * Every way in for a typeface calls it (see AGENTS.md). It only adds, and with nothing to add it gives back the same object.
@@ -160,7 +162,7 @@ const placed = (xs: unknown): boolean => Array.isArray(xs) && xs.every((x) => x?
  * It also reads what nobody has checked yet: what has no places in it stays as it came.
  */
 export const wholePlaces = (p: Project): Project => {
-  if (!Array.isArray(p.axes) || !p.axes.every(Boolean) || !placed(p.masters)) return p
+  if (!hasPlaces(p)) return p
   const fill = <T extends Master | Instance>(xs: T[], unsure?: (x: T) => unknown): T[] => {
     const all = xs.map((x) => {
       const left = p.axes.filter((a) => x.location[a.tag] === undefined)
@@ -459,7 +461,7 @@ export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
         name: m.name,
         style: styleName(inst?.name ?? m.name, leans(m.params)),
         weightClass: Math.round(inst?.weightClass ?? m.location.wght ?? 400),
-        location: m.location,
+        location: p.axes.length ? placeAt(p.axes, m.location) : m.location,
         italic: leans(m.params),
         glyphs: Object.fromEntries(glyphs.map((g) => [g.name, glyphToIR(g)])),
         kerning: [...keys].map((key) => {

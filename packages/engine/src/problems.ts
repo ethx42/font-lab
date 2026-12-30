@@ -3,7 +3,7 @@ import { glyphCodepoints } from './glyphs/types'
 import { OWN_NAME } from './own-glyphs'
 import { PARAM_SPECS, type Params } from './params'
 import { type Skin, isSkin, skinDef } from './skin'
-import { DOTLESS, type GlyphEdit, type Project, bare, buildMaster, glyphDefs, masterParams, masterThere, strayTag } from './project'
+import { DOTLESS, type GlyphEdit, type Project, bare, buildMaster, glyphDefs, masterParams, masterThere, strayTag, hasPlaces, placed, type Instance, type Master } from './project'
 
 /** Lowest and highest a value may be. */
 export type Range = readonly [number, number]
@@ -115,10 +115,19 @@ const placeProblem = (p: Project, who: string, at: Record<string, number>, there
     : `${who} has no place on the axis ${tag}`
 }
 
+const ofMaster = (p: Project, m: Master) => placeProblem(p, `master "${m.id}"`, m.location, masterThere(p, m))
+const ofInstance = (p: Project, i: Instance) => placeProblem(p, `instance "${i.name}"`, i.location)
+/**
+ * Why some place is not known, of a master or of an instance, and nothing else about the project.
+ * It reads what nobody has checked yet, as `wholePlaces` does: with no places to read it has nothing to say.
+ */
+export const placesProblem = (p: Project): string | null =>
+  !hasPlaces(p) ? null : first(p.masters, (m) => ofMaster(p, m)) ?? (placed(p.instances) ? first(p.instances, (i) => ofInstance(p, i)) : null)
+
 /** Why this project cannot be stored or drawn, before anything is built from it; null when it can. */
 export const projectProblem = (p: Project): string | null => {
-  const member = first(p.masters, (m) => { const who = `master "${m.id}"`; return placeProblem(p, who, m.location, masterThere(p, m)) ?? paramsProblem(p, masterParams(m), who) })
-    ?? first(p.instances, (i) => placeProblem(p, `instance "${i.name}"`, i.location))
+  const member = first(p.masters, (m) => ofMaster(p, m) ?? paramsProblem(p, masterParams(m), `master "${m.id}"`))
+    ?? first(p.instances, (i) => ofInstance(p, i))
   if (member) return member
   const worn = p.skin && skinProblem(p.skin)
   if (worn) return worn
