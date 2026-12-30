@@ -107,14 +107,17 @@ button { cursor: pointer; }
 .canvas[aria-busy="true"] > :not(.modebar) { opacity: 0.55; transition: opacity 0.12s 0.15s; }
 .inspector { grid-area: inspector; border-left: 1px solid var(--line); background: var(--panel); min-height: 0; display: flex; flex-direction: column; }
 .agent-pane { grid-area: agent; border-left: 1px solid var(--line); background: var(--panel); min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.foot { display: flex; box-sizing: border-box; border-top: 1px solid var(--line); font-size: 11px; }
+/* the message first: it has the width it needs, and the state beside it what is left, never less than its own words and its buttons */
+.foot { display: grid; grid-template-columns: minmax(0, max-content) minmax(min-content, 1fr); box-sizing: border-box; border-top: 1px solid var(--line); font-size: 11px; }
 /* nothing to say and no state to show: the line stays and is not seen */
 .foot:not(:has(.toast, .statusbar)) { border-color: transparent; }
-.statusbar { flex: 1 0 auto; max-width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s2); color: var(--text-3); white-space: nowrap; overflow: hidden; }
+.statusbar { box-sizing: border-box; display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s2); color: var(--text-3); white-space: nowrap; overflow: hidden; }
 /* no width of its own: the hint has what the rest leaves */
 .statusbar .grow { width: 0; }
-/* a long save state gives way, or it would leave a message no room */
-.toasts:has(.toast) + .statusbar .save { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; }
+/* the words of the app are whole; what it was given asks for no width but that of its «…», and has what is left */
+.save { display: flex; white-space: pre; }
+.given { display: grid; grid-template-columns: minmax(2em, max-content); }
+.given > span { overflow: hidden; text-overflow: ellipsis; }
 .statusbar .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 .scroll { overflow: auto; min-height: 0; flex: 1; }
 .scroll::-webkit-scrollbar { width: 10px; height: 10px; }

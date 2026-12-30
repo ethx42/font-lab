@@ -95,10 +95,13 @@ export const StatusBar = () => {
     : dragging ? 'Editando…'
     : dirty ? 'Cambios sin guardar'
     : `Guardado · rev ${rev}`
+  // What the app was given has the width that a message leaves, and is cut with «…»: why it was not saved, which a piece tells after a colon, or the name of the piece
+  const why = lettering ? lt.error?.split(/: ([^]*)/)[1] : saveError, told = !!why && save.endsWith(why), given = told ? why : lettering && save.startsWith(`${lt.name} `) ? lt.name! : ''
+  const at = told ? save.length - given.length : 0
   return (
     <div className="statusbar">
       <span className="grow">{hints[criadero ? 'criadero' : mode]}</span>
-      <span className="save" title={saveError ?? undefined} style={{ color: saveError ? 'var(--red)' : undefined }}>{save}</span>
+      <span className="save" title={given || undefined} style={{ color: saveError ? 'var(--red)' : undefined }}>{save.slice(0, at)}{given && <span className="given"><span>{given}</span></span>}{save.slice(at + given.length)}</span>
       {(lettering ? lt.dirty : dirty) && server === 'online' && !readOnly && !(lettering ? lt.saving : saving) && (
         <button className="btn sm ghost" onClick={() => void (lettering ? saveByHand() : saveNow())} title={`Guardar ahora (${MOD}S)`}>Guardar</button>
       )}

@@ -18,8 +18,8 @@ export type Row = { on: number | null; seen: number; inUse: boolean }
 /** What the row shows and which messages go. In use, the one on show stays; if not, the newest is shown. */
 export const arrange = (toasts: Toast[], { on, seen, inUse }: Row) => {
   const now = toasts.find((t) => t.id === on)
-  // a new one may come up without its action; one that comes back without it is old news. In use, a new one comes up only if the one on show was taken away
-  const fit = toasts.filter((t) => t === now || (t.id > seen && (!(inUse && now) || sameAs(t) === sameAs(now))) || (waits(t) && (t.tone === 'error' || (t.action?.can?.() ?? true))))
+  // one nobody has seen may come up without its action; one that comes back without it is old news
+  const fit = toasts.filter((t) => t === now || t.id > seen || (waits(t) && (t.tone === 'error' || (t.action?.can?.() ?? true))))
   // said again, the last one stands for all: in use too, so that whoever tries again is answered
   const shown = (inUse && now && fit.filter((t) => sameAs(t) === sameAs(now)).at(-1)) || fit.at(-1)
   // said again it is one message; with a button it is not, since each button has its own work
