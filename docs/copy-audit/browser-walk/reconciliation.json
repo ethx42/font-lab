@@ -38,8 +38,8 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3426,
-  "seen": 2801,
+  "rows": 3428,
+  "seen": 2803,
   "unseenBy": {
    "agent-only-path": 168,
    "needs-data": 125,
@@ -15745,7 +15745,7 @@
   {
    "key": "web:components/Inspector.tsx:e252c1a9",
    "text": "Los cambios se aplican como",
-   "at": "apps/web/src/components/Inspector.tsx:320",
+   "at": "apps/web/src/components/Inspector.tsx:317",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15758,7 +15758,7 @@
   {
    "key": "web:components/Inspector.tsx:df5a4693",
    "text": "el mismo delta",
-   "at": "apps/web/src/components/Inspector.tsx:320",
+   "at": "apps/web/src/components/Inspector.tsx:317",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15771,7 +15771,7 @@
   {
    "key": "web:components/Inspector.tsx:d52906ff",
    "text": "en todos los masters (valores mostrados: {name}).",
-   "at": "apps/web/src/components/Inspector.tsx:320",
+   "at": "apps/web/src/components/Inspector.tsx:317",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15784,7 +15784,7 @@
   {
    "key": "web:components/Inspector.tsx:f131b59f",
    "text": "Editando el master",
-   "at": "apps/web/src/components/Inspector.tsx:321",
+   "at": "apps/web/src/components/Inspector.tsx:318",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15799,7 +15799,7 @@
   {
    "key": "web:components/Inspector.tsx:857a008f",
    "text": "en {where}",
-   "at": "apps/web/src/components/Inspector.tsx:321",
+   "at": "apps/web/src/components/Inspector.tsx:318",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15814,7 +15814,7 @@
   {
    "key": "web:components/Inspector.tsx:3a52ce78",
    "text": ".",
-   "at": "apps/web/src/components/Inspector.tsx:321",
+   "at": "apps/web/src/components/Inspector.tsx:318",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15829,7 +15829,7 @@
   {
    "key": "web:components/Inspector.tsx:fff0d7c4",
    "text": "Ves {where}{0}; editas el master",
-   "at": "apps/web/src/components/Inspector.tsx:322",
+   "at": "apps/web/src/components/Inspector.tsx:319",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15844,7 +15844,7 @@
   {
    "key": "web:components/Inspector.tsx:7f1e4303",
    "text": " ({name})",
-   "at": "apps/web/src/components/Inspector.tsx:322",
+   "at": "apps/web/src/components/Inspector.tsx:319",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15856,7 +15856,7 @@
   {
    "key": "web:components/Inspector.tsx:8bdc6acf",
    "text": " interpolado",
-   "at": "apps/web/src/components/Inspector.tsx:322",
+   "at": "apps/web/src/components/Inspector.tsx:319",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15871,7 +15871,7 @@
   {
    "key": "web:components/Inspector.tsx:3a52ce78~1",
    "text": ".",
-   "at": "apps/web/src/components/Inspector.tsx:322",
+   "at": "apps/web/src/components/Inspector.tsx:319",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15886,7 +15886,7 @@
   {
    "key": "web:components/Inspector.tsx:a0fad4f8",
    "text": "Inspector de ADN",
-   "at": "apps/web/src/components/Inspector.tsx:325",
+   "at": "apps/web/src/components/Inspector.tsx:322",
    "package": "web",
    "surface": "Inspector",
    "kind": "aria-label",
@@ -15901,7 +15901,7 @@
   {
    "key": "web:components/Inspector.tsx:8e08a9ed",
    "text": "ADN",
-   "at": "apps/web/src/components/Inspector.tsx:328",
+   "at": "apps/web/src/components/Inspector.tsx:325",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15916,7 +15916,7 @@
   {
    "key": "web:components/Inspector.tsx:843437b3",
    "text": "{length} masters",
-   "at": "apps/web/src/components/Inspector.tsx:329",
+   "at": "apps/web/src/components/Inspector.tsx:326",
    "package": "web",
    "surface": "Inspector",
    "kind": "label",
@@ -15931,7 +15931,7 @@
   {
    "key": "web:components/Inspector.tsx:0421e0fe",
    "text": "Master a editar",
-   "at": "apps/web/src/components/Inspector.tsx:331",
+   "at": "apps/web/src/components/Inspector.tsx:328",
    "package": "web",
    "surface": "Inspector",
    "kind": "aria-label",
@@ -15946,7 +15946,7 @@
   {
    "key": "web:components/Inspector.tsx:795fc5f8",
    "text": "Aplicar el mismo delta a todos los masters",
-   "at": "apps/web/src/components/Inspector.tsx:335",
+   "at": "apps/web/src/components/Inspector.tsx:332",
    "package": "web",
    "surface": "Inspector",
    "kind": "tooltip",
@@ -15961,7 +15961,7 @@
   {
    "key": "web:components/Inspector.tsx:a4114a83",
    "text": "Todos",
-   "at": "apps/web/src/components/Inspector.tsx:335",
+   "at": "apps/web/src/components/Inspector.tsx:332",
    "package": "web",
    "surface": "Inspector",
    "kind": "button",
@@ -15976,7 +15976,7 @@
   {
    "key": "web:components/Inspector.tsx:810a5a58",
    "text": "Restablecer vuelve al valor guardado. La franja rayada es zona experimental.",
-   "at": "apps/web/src/components/Inspector.tsx:346",
+   "at": "apps/web/src/components/Inspector.tsx:343",
    "package": "web",
    "surface": "Inspector",
    "kind": "hint",
@@ -20261,9 +20261,9 @@
    ]
   },
   {
-   "key": "web:components/TopBar.tsx:31e4711a",
-   "text": "{name} · {location}",
-   "at": "apps/web/src/components/TopBar.tsx:144",
+   "key": "web:components/TopBar.tsx:9edb3d3d",
+   "text": "{name} · {at}",
+   "at": "apps/web/src/components/TopBar.tsx:145",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20274,7 +20274,7 @@
   {
    "key": "web:components/TopBar.tsx:21396d0a",
    "text": "Master {name} · {location}",
-   "at": "apps/web/src/components/TopBar.tsx:147",
+   "at": "apps/web/src/components/TopBar.tsx:148",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20289,7 +20289,7 @@
   {
    "key": "web:components/TopBar.tsx:d96e4e8d",
    "text": "Valor {tag}",
-   "at": "apps/web/src/components/TopBar.tsx:152",
+   "at": "apps/web/src/components/TopBar.tsx:153",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20304,7 +20304,7 @@
   {
    "key": "web:components/TopBar.tsx:ba8fc8ae",
    "text": "Instancia",
-   "at": "apps/web/src/components/TopBar.tsx:163",
+   "at": "apps/web/src/components/TopBar.tsx:164",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20319,7 +20319,7 @@
   {
    "key": "web:components/TopBar.tsx:f5df034d",
    "text": "Interpolada",
-   "at": "apps/web/src/components/TopBar.tsx:182",
+   "at": "apps/web/src/components/TopBar.tsx:183",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20330,7 +20330,7 @@
   {
    "key": "web:components/TopBar.tsx:8be6c7dd",
    "text": "El motor renderiza en el navegador; la fuente real necesita el servidor.",
-   "at": "apps/web/src/components/TopBar.tsx:191",
+   "at": "apps/web/src/components/TopBar.tsx:192",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20343,7 +20343,7 @@
   {
    "key": "web:components/TopBar.tsx:69378db8",
    "text": "Motor local",
-   "at": "apps/web/src/components/TopBar.tsx:191",
+   "at": "apps/web/src/components/TopBar.tsx:192",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20356,7 +20356,7 @@
   {
    "key": "web:components/TopBar.tsx:3fe92d22",
    "text": "Compilando",
-   "at": "apps/web/src/components/TopBar.tsx:192",
+   "at": "apps/web/src/components/TopBar.tsx:193",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20371,7 +20371,7 @@
   {
    "key": "web:components/TopBar.tsx:4b59b53d",
    "text": "Error de compilación",
-   "at": "apps/web/src/components/TopBar.tsx:193",
+   "at": "apps/web/src/components/TopBar.tsx:194",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20386,7 +20386,7 @@
   {
    "key": "web:components/TopBar.tsx:83f70d5a",
    "text": "Fuente real cargada como FontFace ({family})",
-   "at": "apps/web/src/components/TopBar.tsx:194",
+   "at": "apps/web/src/components/TopBar.tsx:195",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20401,7 +20401,7 @@
   {
    "key": "web:components/TopBar.tsx:36472cc7",
    "text": "Desactualizada",
-   "at": "apps/web/src/components/TopBar.tsx:194",
+   "at": "apps/web/src/components/TopBar.tsx:195",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20416,7 +20416,7 @@
   {
    "key": "web:components/TopBar.tsx:1e56ee4b",
    "text": "Fuente real",
-   "at": "apps/web/src/components/TopBar.tsx:194",
+   "at": "apps/web/src/components/TopBar.tsx:195",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20431,7 +20431,7 @@
   {
    "key": "web:components/TopBar.tsx:13c0ddb8",
    "text": "{0} · {fmtBytes} · {ms} ms",
-   "at": "apps/web/src/components/TopBar.tsx:194",
+   "at": "apps/web/src/components/TopBar.tsx:195",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20446,7 +20446,7 @@
   {
    "key": "web:components/TopBar.tsx:462cc743",
    "text": "Sin compilar",
-   "at": "apps/web/src/components/TopBar.tsx:195",
+   "at": "apps/web/src/components/TopBar.tsx:196",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20461,7 +20461,7 @@
   {
    "key": "web:components/TopBar.tsx:b7bad6aa",
    "text": "{0} ({MOD}B)",
-   "at": "apps/web/src/components/TopBar.tsx:207",
+   "at": "apps/web/src/components/TopBar.tsx:208",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20476,7 +20476,7 @@
   {
    "key": "web:components/TopBar.tsx:40683096",
    "text": "Letras de la pieza",
-   "at": "apps/web/src/components/TopBar.tsx:207",
+   "at": "apps/web/src/components/TopBar.tsx:208",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20491,7 +20491,7 @@
   {
    "key": "web:components/TopBar.tsx:d32b03b5",
    "text": "Panel de glifos",
-   "at": "apps/web/src/components/TopBar.tsx:207",
+   "at": "apps/web/src/components/TopBar.tsx:208",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20506,7 +20506,7 @@
   {
    "key": "web:components/TopBar.tsx:72d49efa",
    "text": "Mostrar u ocultar la columna izquierda",
-   "at": "apps/web/src/components/TopBar.tsx:207",
+   "at": "apps/web/src/components/TopBar.tsx:208",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20521,7 +20521,7 @@
   {
    "key": "web:components/TopBar.tsx:4bc952ba",
    "text": "Font Lab",
-   "at": "apps/web/src/components/TopBar.tsx:210",
+   "at": "apps/web/src/components/TopBar.tsx:211",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20536,7 +20536,7 @@
   {
    "key": "web:components/TopBar.tsx:d3ea501a",
    "text": "Espacio de trabajo",
-   "at": "apps/web/src/components/TopBar.tsx:213",
+   "at": "apps/web/src/components/TopBar.tsx:214",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20551,7 +20551,7 @@
   {
    "key": "web:components/TopBar.tsx:a44a95d6",
    "text": "La familia: glifos, ritmo, variaciones y release (1–6)",
-   "at": "apps/web/src/components/TopBar.tsx:214",
+   "at": "apps/web/src/components/TopBar.tsx:215",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20566,7 +20566,7 @@
   {
    "key": "web:components/TopBar.tsx:528b9da3",
    "text": "Tipografía",
-   "at": "apps/web/src/components/TopBar.tsx:214",
+   "at": "apps/web/src/components/TopBar.tsx:215",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20581,7 +20581,7 @@
   {
    "key": "web:components/TopBar.tsx:38dfe9b0",
    "text": "Piezas únicas compuestas con letras (7)",
-   "at": "apps/web/src/components/TopBar.tsx:215",
+   "at": "apps/web/src/components/TopBar.tsx:216",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20596,7 +20596,7 @@
   {
    "key": "web:components/TopBar.tsx:7275e7a5",
    "text": "Composición",
-   "at": "apps/web/src/components/TopBar.tsx:215",
+   "at": "apps/web/src/components/TopBar.tsx:216",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20611,7 +20611,7 @@
   {
    "key": "web:components/TopBar.tsx:308fcc2f",
    "text": "Servidor en modo solo lectura: puedes experimentar, pero nada se guarda ni se ejecuta en el servidor.",
-   "at": "apps/web/src/components/TopBar.tsx:225",
+   "at": "apps/web/src/components/TopBar.tsx:226",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20624,7 +20624,7 @@
   {
    "key": "web:components/TopBar.tsx:60d9d7ca",
    "text": "Solo lectura",
-   "at": "apps/web/src/components/TopBar.tsx:225",
+   "at": "apps/web/src/components/TopBar.tsx:226",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20637,7 +20637,7 @@
   {
    "key": "web:components/TopBar.tsx:75176807",
    "text": "Abrir paleta de comandos",
-   "at": "apps/web/src/components/TopBar.tsx:227",
+   "at": "apps/web/src/components/TopBar.tsx:228",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20652,7 +20652,7 @@
   {
    "key": "web:components/TopBar.tsx:8cc561fc",
    "text": "Comandos, glifos, modos…",
-   "at": "apps/web/src/components/TopBar.tsx:229",
+   "at": "apps/web/src/components/TopBar.tsx:230",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20667,7 +20667,7 @@
   {
    "key": "web:components/TopBar.tsx:0dbd5a64",
    "text": "{MOD}K",
-   "at": "apps/web/src/components/TopBar.tsx:230",
+   "at": "apps/web/src/components/TopBar.tsx:231",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20678,7 +20678,7 @@
   {
    "key": "web:components/TopBar.tsx:c4b9fbb9",
    "text": "Deshacer: {undoLabel} ({MOD}Z)",
-   "at": "apps/web/src/components/TopBar.tsx:233",
+   "at": "apps/web/src/components/TopBar.tsx:234",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20693,7 +20693,7 @@
   {
    "key": "web:components/TopBar.tsx:651390a4",
    "text": "Nada que deshacer",
-   "at": "apps/web/src/components/TopBar.tsx:233",
+   "at": "apps/web/src/components/TopBar.tsx:234",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20708,7 +20708,7 @@
   {
    "key": "web:components/TopBar.tsx:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/components/TopBar.tsx:233",
+   "at": "apps/web/src/components/TopBar.tsx:234",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20723,7 +20723,7 @@
   {
    "key": "web:components/TopBar.tsx:ff929de0",
    "text": "Rehacer: {redoLabel} (⇧{MOD}Z)",
-   "at": "apps/web/src/components/TopBar.tsx:236",
+   "at": "apps/web/src/components/TopBar.tsx:237",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20734,7 +20734,7 @@
   {
    "key": "web:components/TopBar.tsx:98413b86",
    "text": "Nada que rehacer",
-   "at": "apps/web/src/components/TopBar.tsx:236",
+   "at": "apps/web/src/components/TopBar.tsx:237",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20749,7 +20749,7 @@
   {
    "key": "web:components/TopBar.tsx:81f3af24",
    "text": "Rehacer",
-   "at": "apps/web/src/components/TopBar.tsx:236",
+   "at": "apps/web/src/components/TopBar.tsx:237",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20764,7 +20764,7 @@
   {
    "key": "web:components/TopBar.tsx:dd2d9f6f",
    "text": "Cambiar tema",
-   "at": "apps/web/src/components/TopBar.tsx:239",
+   "at": "apps/web/src/components/TopBar.tsx:240",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20779,7 +20779,7 @@
   {
    "key": "web:components/TopBar.tsx:dd2d9f6f~1",
    "text": "Cambiar tema",
-   "at": "apps/web/src/components/TopBar.tsx:239",
+   "at": "apps/web/src/components/TopBar.tsx:240",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20794,7 +20794,7 @@
   {
    "key": "web:components/TopBar.tsx:5186867a",
    "text": "Agentes y propuestas ({MOD}J)",
-   "at": "apps/web/src/components/TopBar.tsx:242",
+   "at": "apps/web/src/components/TopBar.tsx:243",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20809,7 +20809,7 @@
   {
    "key": "web:components/TopBar.tsx:9930c695",
    "text": "Agentes",
-   "at": "apps/web/src/components/TopBar.tsx:243",
+   "at": "apps/web/src/components/TopBar.tsx:244",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -25385,7 +25385,7 @@
   {
    "key": "web:lib/store.ts:906deada",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/store.ts:201",
+   "at": "apps/web/src/lib/store.ts:202",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "generated-project-data",
@@ -25400,7 +25400,7 @@
   {
    "key": "web:lib/store.ts:c1c11e7c",
    "text": "Handgloves Hamburgefonstiv",
-   "at": "apps/web/src/lib/store.ts:235",
+   "at": "apps/web/src/lib/store.ts:236",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "sample-text",
@@ -25415,7 +25415,7 @@
   {
    "key": "web:lib/store.ts:eefe19f1",
    "text": "{refused}: {why}",
-   "at": "apps/web/src/lib/store.ts:261",
+   "at": "apps/web/src/lib/store.ts:262",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25426,7 +25426,7 @@
   {
    "key": "web:lib/store.ts:00de2288",
    "text": "No se hizo",
-   "at": "apps/web/src/lib/store.ts:261",
+   "at": "apps/web/src/lib/store.ts:262",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25438,7 +25438,7 @@
   {
    "key": "web:lib/store.ts:f08a0a34",
    "text": "No se hizo: {why}",
-   "at": "apps/web/src/lib/store.ts:270",
+   "at": "apps/web/src/lib/store.ts:271",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25449,7 +25449,7 @@
   {
    "key": "web:lib/store.ts:ae9ef189",
    "text": "Deshacer: {label}",
-   "at": "apps/web/src/lib/store.ts:282",
+   "at": "apps/web/src/lib/store.ts:283",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25461,7 +25461,7 @@
   {
    "key": "web:lib/store.ts:5adac45b",
    "text": "Rehacer: {label}",
-   "at": "apps/web/src/lib/store.ts:289",
+   "at": "apps/web/src/lib/store.ts:290",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25472,7 +25472,7 @@
   {
    "key": "web:lib/store.ts:187a048b",
    "text": "{label} va de {range} a {range2}: se queda en el extremo.",
-   "at": "apps/web/src/lib/store.ts:295",
+   "at": "apps/web/src/lib/store.ts:296",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25484,7 +25484,7 @@
   {
    "key": "web:lib/store.ts:ed8b9e35",
    "text": "todos los masters",
-   "at": "apps/web/src/lib/store.ts:297",
+   "at": "apps/web/src/lib/store.ts:298",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25498,7 +25498,7 @@
   {
    "key": "web:lib/store.ts:497137d0",
    "text": "{label} → {0} ({who})",
-   "at": "apps/web/src/lib/store.ts:298",
+   "at": "apps/web/src/lib/store.ts:299",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25510,7 +25510,7 @@
   {
    "key": "web:lib/store.ts:c9428f2d",
    "text": "Restablecer {label}",
-   "at": "apps/web/src/lib/store.ts:303",
+   "at": "apps/web/src/lib/store.ts:304",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25525,7 +25525,7 @@
   {
    "key": "web:lib/store.ts:fac82f09",
    "text": "Kerning {pair} {0}{Math}",
-   "at": "apps/web/src/lib/store.ts:313",
+   "at": "apps/web/src/lib/store.ts:314",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25540,7 +25540,7 @@
   {
    "key": "web:lib/store.ts:a979ef10",
    "text": "+",
-   "at": "apps/web/src/lib/store.ts:313",
+   "at": "apps/web/src/lib/store.ts:314",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -25555,7 +25555,7 @@
   {
    "key": "web:lib/store.ts:c4b5e582",
    "text": "La instantánea dura lo que esta ventana: este navegador no pudo guardarla.",
-   "at": "apps/web/src/lib/store.ts:353",
+   "at": "apps/web/src/lib/store.ts:356",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -25567,7 +25567,7 @@
   {
    "key": "web:lib/store.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/store.ts:353",
+   "at": "apps/web/src/lib/store.ts:356",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "button",
@@ -25940,7 +25940,7 @@
   {
    "key": "web:lib/view.ts:6394c1ce",
    "text": "Texto de prueba",
-   "at": "apps/web/src/lib/view.ts:4",
+   "at": "apps/web/src/lib/view.ts:5",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -25955,7 +25955,7 @@
   {
    "key": "web:lib/view.ts:78c6e9b4",
    "text": "Tamaño",
-   "at": "apps/web/src/lib/view.ts:4",
+   "at": "apps/web/src/lib/view.ts:5",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -25970,7 +25970,7 @@
   {
    "key": "web:lib/view.ts:5d807d6c",
    "text": "Interlínea",
-   "at": "apps/web/src/lib/view.ts:4",
+   "at": "apps/web/src/lib/view.ts:5",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -25985,7 +25985,7 @@
   {
    "key": "web:lib/view.ts:e81a151b",
    "text": "Tracking",
-   "at": "apps/web/src/lib/view.ts:4",
+   "at": "apps/web/src/lib/view.ts:5",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -25995,6 +25995,35 @@
     "bin",
     "blank-canvas",
     "boot-offline"
+   ]
+  },
+  {
+   "key": "web:lib/view.ts:9c029da9",
+   "text": "Master {name}",
+   "at": "apps/web/src/lib/view.ts:32",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "label",
+   "seen": [
+    "drawing-notices",
+    "inspector-libraries",
+    "palette-commands",
+    "release-results",
+    "review"
+   ]
+  },
+  {
+   "key": "web:lib/view.ts:ba6086f1",
+   "text": "Todos los masters",
+   "at": "apps/web/src/lib/view.ts:32",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "label",
+   "seen": [
+    "glyph-notes",
+    "inspector-knobs",
+    "judge",
+    "last-corners"
    ]
   },
   {
