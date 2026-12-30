@@ -631,6 +631,7 @@ const ROWS: Record<string, Row> = {
   'X of an outline': { of: outline, find: labelled('X'), typed: '123', set: drawn('contorno') },
   '«Avance» of an outline': { of: outline, find: labelled('Avance'), typed: '700', set: drawn('contorno') },
   'X of a stroke letter': { of: outline, find: labelled('X'), typed: '123', set: drawn('trazo') },
+  '«Avance» of a stroke letter': { of: outline, find: labelled('Avance'), typed: '700', set: drawn('trazo') },
   '«Grosor»': { of: createElement(ContextBar), find: byName('Grosor del trazo en los puntos elegidos'), typed: '2', set: drawn('trazo') },
   'a knob of the skin': { of: createElement(SkinSection), find: byName('Azar valor'), typed: '0.9', read: () => S().project.skin?.knobs.azar },
   // one that no letter has a knob of its own for
@@ -662,8 +663,10 @@ const DROPPED: Record<keyof typeof ROWS, (keyof typeof CHANGES)[]> = {
   // another weight on view is another outline
   'X of an outline': ['typeface', 'glyph', 'weight on view'],
   '«Avance» of an outline': ['typeface', 'glyph', 'weight on view'],
-  'X of a stroke letter': ['typeface', 'glyph'],
-  '«Grosor»': ['typeface', 'glyph'],
+  // a stroke holds in every weight, but its numbers are read at the one on view
+  'X of a stroke letter': ['typeface', 'glyph', 'weight on view'],
+  '«Avance» of a stroke letter': ['typeface', 'glyph', 'weight on view'],
+  '«Grosor»': ['typeface', 'glyph', 'weight on view'],
   'a knob of the skin': ['typeface', 'skin'],
   'a number of the piece': ['typeface'],
   'a number of the piece’s finish': ['typeface', 'finish'],
@@ -708,3 +711,126 @@ test('B1 two characters in the box of a new glyph are told and refused, not cut 
     expect([box.shown, fieldOf(() => go).prop('disabled'), screen.textContent.includes('Escribe un solo carácter.')]).toEqual(['🜁🜂', true, true])
   })
 })
+
+/** `n` drawn, on a page with the top bar, at 400. */
+const onDrawing = (grade: 'contorno' | 'trazo', target: string, run: (screen: Fake) => Promise<void>) => {
+  useStore.setState({ mode: 'glyph', target, location: { wght: 400 }, project: { ...S().project, glyphEdits: {} } })
+  drawn(grade)()
+  return onScreen(createElement('div', null, createElement(TopBar), createElement(ContextBar), outline), run)
+}
+const box = (screen: Fake, label: string) => fieldOf(() => (label === 'Grosor' ? byName('Grosor del trazo en los puntos elegidos') : labelled(label))(screen)!)
+
+for (const [what, set, move] of [
+  ['all the weights in hand', { target: 'all' }, { location: { wght: 800 } }],
+  // the edit would go to every weight, not to one
+  ['one weight in hand, and then all of them', { target: 'regular' }, { target: 'all' }],
+  ['a second axis, and only that one moves', { target: 'regular' }, { location: { wght: 400, GROW: 50 } }],
+] as const)
+  test(`a number of an outline half typed with ${what}: dropped, nothing written`, () =>
+    onDrawing('contorno', set.target, async (screen) => {
+      if (what.includes('axis')) await act(async () => useStore.setState({ project: { ...S().project, axes: [...S().project.axes, { tag: 'GROW', name: 'Grow', min: 0, default: 0, max: 100 }] } }))
+      const field = box(screen, 'X'), before = S().project
+      await field.focus()
+      await field.put('123')
+      await act(async () => useStore.setState(move))
+      await field.blur()
+      expect(S().project === before).toBe(true)
+    }))
+
+// ---- what moves the weight ------------------------------------------------------------------
+
+const track = (screen: Fake) => fieldOf(() => screen.all('DIV').find((n) => n.attributes.role === 'slider')!)
+/** A press on the track, with the field that has the keyboard: it hears it is left only if it is told so. */
+const pressed = (screen: Fake, field: ReturnType<typeof fieldOf>, more: object = {}) => {
+  const active = { tagName: 'INPUT', type: 'text', blur: () => (field.prop('onBlur') as (e: object) => void)({ currentTarget: {}, target: {} }) }
+  const el = { ownerDocument: { activeElement: active }, setPointerCapture() {}, ...more }
+  return act(async () => void (track(screen).prop('onPointerDown') as (e: object) => void)({ currentTarget: el, pointerId: 1, clientX: 700 }))
+}
+for (const [grade, label, typed] of [['contorno', 'X', '-100'], ['contorno', 'Avance', '900'], ['trazo', 'X', '-100'], ['trazo', 'Avance', '900'], ['trazo', 'Grosor', '2']] as const)
+  test(`«${label}» of a ${grade} half typed when the weight slider is pressed is written as if left before`, async () => {
+    const run = async (left: boolean) => {
+      let stored = ''
+      await onDrawing(grade, 'regular', async (screen) => {
+        const field = box(screen, label)
+        await field.focus()
+        await field.put(typed)
+        if (left) await field.blur()
+        await pressed(screen, field)
+        expect(S().location.wght).not.toBe(400)
+        stored = JSON.stringify(S().project.glyphEdits.n!.drawing)
+      })
+      return stored
+    }
+    const had = await run(true)
+    expect((await run(false)) === had).toBe(true)
+  })
+
+test('the press gives the keyboard to nobody: the browser does, and draws no ring for a press', () =>
+  onDrawing('trazo', 'regular', async (screen) => {
+    const focus = mock(() => {})
+    await pressed(screen, box(screen, 'X'), { focus })
+    expect(focus).not.toHaveBeenCalled()
+  }))
+
+test('the weight slider moves only for the pointer it holds, not for one pressed elsewhere that crosses it', () =>
+  onDrawing('trazo', 'regular', async (screen) => {
+    const over = (held: boolean) => act(async () => void (track(screen).prop('onPointerMove') as (e: object) => void)({ currentTarget: { hasPointerCapture: () => held }, pointerId: 1, buttons: 1, clientX: 700 }))
+    await over(false)
+    expect(S().location.wght).toBe(400)
+    await over(true)
+    expect(S().location.wght).not.toBe(400)
+  }))
+
+/** The frames of the page, one at a time. */
+const inFrames = async (run: (frame: (ms: number) => Promise<void>) => Promise<void>) => {
+  const names = ['requestAnimationFrame', 'cancelAnimationFrame'] as const, had = names.map((n) => Object.getOwnPropertyDescriptor(globalThis, n)), from = performance.now()
+  let next: ((t: number) => void) | null = null
+  Object.assign(globalThis, { requestAnimationFrame: (f: (t: number) => void) => ((next = f), 1), cancelAnimationFrame: () => void (next = null) })
+  try { await run((ms) => act(async () => { const f = next; next = null; f?.(from + ms) })) }
+  finally { useStore.setState({ location: { ...S().location } }); (next as ((t: number) => void) | null)?.(0); names.forEach((n, i) => (had[i] ? Object.defineProperty(globalThis, n, had[i]!) : Reflect.deleteProperty(globalThis, n))) }
+}
+const animate = (screen: Fake) => fieldOf(() => screen.all('BUTTON').find((n) => /^(Animar eje|Detener)$/.test(n.attributes['aria-label'] ?? ''))!)
+
+for (const [grade, label] of [['contorno', 'X'], ['contorno', 'Avance'], ['trazo', 'Y'], ['trazo', 'Grosor']] as const)
+  test(`entering «${label}» of a ${grade} stops the animation of the weight: what is typed is kept, at the weight it stopped at`, () =>
+    onDrawing(grade, 'regular', (screen) => inFrames(async (frame) => {
+      await animate(screen).click()
+      await frame(500)
+      const at = S().location.wght
+      expect(at).not.toBe(400)
+      const field = box(screen, label), row = fieldOf(() => screen.all('LABEL').find((l) => l.textContent.startsWith(label))!)
+      // the browser tells the row too: the event goes up
+      await act(async () => void (row.prop('onFocus') as (() => void) | undefined)?.())
+      await field.put('2')
+      await frame(1500)
+      expect([S().location.wght, field.shown, animate(screen).prop('aria-label')]).toEqual([at, '2', 'Animar eje'])
+    })))
+
+test('the animation goes on by itself, and stops at its button or once the person takes the view elsewhere', () =>
+  onDrawing('trazo', 'regular', (screen) => inFrames(async (frame) => {
+    const seen = async (ms: number) => (await frame(ms), S().location.wght)
+    await animate(screen).click()
+    expect(await seen(500)).not.toBe(await seen(1500))
+    await animate(screen).click()
+    expect(await seen(500)).toBe(await seen(2500))
+    await animate(screen).click()
+    await frame(1500)
+    await act(async () => S().setPlace({ wght: 700 }))
+    expect([await seen(2000), await seen(3000)]).toEqual([700, 700])
+  })))
+
+// ---- arrows ---------------------------------------------------------------------------------
+
+for (const target of ['regular', 'all']) for (const label of ['X', 'Avance'])
+  test(`an arrow on «${label}» of an outline seen between two weights moves by one what it writes, with ${target === 'all' ? 'all the weights' : 'one weight'} in hand`, () =>
+    onDrawing('contorno', target, async (screen) => {
+      const field = box(screen, label), at = (wght: number) => act(async () => useStore.setState({ location: { wght } })), all = async () => { const out = []; for (const m of S().project.masters) { await at(m.location.wght!); out.push(Number(field.shown)) } return out }
+      const was = await all(), only = S().project.masters.map((m) => target === 'all' || m.id === 'regular')
+      for (const [key, by] of [['ArrowUp', 1], ['ArrowDown', -1]] as const) {
+        const from = await all()
+        await at(550)
+        await field.key(key)
+        expect((await all()).map((v, i) => +(v - from[i]!).toFixed(2))).toEqual(only.map((o) => (o ? by : 0)))
+      }
+      expect(await all()).toEqual(was)
+    }))
