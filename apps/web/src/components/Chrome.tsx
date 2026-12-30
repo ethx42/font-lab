@@ -9,6 +9,9 @@ import { useShallow } from 'zustand/react/shallow'
 import { composeWithFont, saveByHand, unsent, useLettering } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
 
+/** Said by the status bar, and by «Reintentar» when it cannot be pressed. */
+const CONNECTING = { label: 'Conectando' }
+
 export const Banner = () => {
   const server = useStore((s) => s.server)
   const booted = useStore((s) => s.booted)
@@ -16,6 +19,9 @@ export const Banner = () => {
   const project = useStore((s) => s.project)
   const unsaved = useStore((s) => s.unsaved)
   const serverRev = useStore((s) => s.serverRev)
+  // a lab that is asked again is still away until it answers: the warning does not blink at every try
+  const gone = useRef(false)
+  if (server !== 'connecting') gone.current = server === 'offline'
   if (conflict) {
     const n = diffProjects(project, conflict.remote).length
     return (
@@ -41,14 +47,14 @@ export const Banner = () => {
         {!!unsaved.letters.length && <button className="btn primary" title="El resto de tus cambios se guarda" onClick={() => backToSaved(unsaved.letters)}>Deshacer solo {unsaved.letters.length === 1 ? `«${unsaved.letters[0]}»` : `esas ${unsaved.letters.length} letras`}</button>}
       </div>
     )
-  if (booted && server === 'offline')
+  if (booted && gone.current)
     return (
       <div className="banner offline" role="status">
         <span className="dot" />
         <span className="grow">
           Sin servidor en :4317. Trabajas con el motor local; los cambios se guardan en este navegador. Fuente real, QA, release y agentes necesitan el servidor (<span className="code">bun run dev</span>).
         </span>
-        <button className="btn" onClick={() => void reconnect()}>Reintentar</button>
+        <button className="btn" disabled={server === 'connecting'} title={server === 'connecting' ? CONNECTING.label : undefined} onClick={() => void reconnect()}>Reintentar</button>
       </div>
     )
   return null
@@ -96,7 +102,7 @@ export const StatusBar = () => {
       )}
       <span title={events ? 'Recibiendo cambios en vivo (SSE)' : 'Sin canal de eventos'} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span className={`dot ${server === 'online' ? (events ? 'cyan' : 'yellow') : server === 'offline' ? 'yellow' : 'dim'}`} />
-        {server === 'online' ? (events ? 'En vivo' : 'Servidor') : server === 'offline' ? 'Local' : 'Conectando'}
+        {server === 'online' ? (events ? 'En vivo' : 'Servidor') : server === 'offline' ? 'Local' : CONNECTING.label}
       </span>
     </footer>
   )
