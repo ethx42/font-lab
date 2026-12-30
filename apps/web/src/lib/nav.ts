@@ -16,6 +16,9 @@ export const undoesTyping = (el: Element | null) => inField(el) && el!.tagName !
  * Only leaves it: the browser gives the keyboard to what was pressed, and draws no ring for a press. */
 export const leaveField = (pressed: Element) => { const el = pressed.ownerDocument.activeElement; if (inField(el)) (el as HTMLElement).blur() }
 
+/** The keys that move a slider: by the arrow, by the page or to an end. Any other one let go, as those of a shortcut in the middle of a drag, is not its business. */
+export const movesSlider = (key: string) => /^(Arrow(Left|Right|Up|Down)|Page(Up|Down)|Home|End)$/.test(key)
+
 export const orderedGlyphs = () => {
   const s = useStore.getState()
   return groupGlyphs(fontAt('order', s.project, s.location)).flatMap((g) => g.names)
