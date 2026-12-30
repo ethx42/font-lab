@@ -4,6 +4,7 @@ import { dragState, type Missing } from './engine'
 import { KERN, clampTo, refusal } from './limits'
 import { download, keepSnapshot } from './copies'
 import { type Basis, markOf } from './mark'
+import { still } from './play'
 import type { Proposal } from './proposals'
 import { NO_STEPS, goneTo, lookedAt, viewsAfter, type ViewSteps } from './view'
 import type { ProjectSummary } from './api'
@@ -188,7 +189,7 @@ export type State = {
   replaceProject: (p: Project, label: string, opts?: { asBaseline?: boolean; serverRev?: number; history?: boolean }) => void
   set: (partial: Partial<State>) => void
   setTester: (partial: Partial<TesterState>) => void
-  /** The person goes to a point of the axes. When the lab itself moves there, `set` is enough: that is no step of theirs. */
+  /** The person goes to a point of the axes, or to a place with a name: that ends the animation, also exactly where it stands. When the lab itself moves there, `set` is enough: that is no step of theirs. */
   setLocation: (at: Record<string, number>) => void
   setPlace: (at: Record<string, number>) => void
   setMaster: (id: string) => void
@@ -333,11 +334,15 @@ export const useStore = create<State>()((set, get) => ({
   },
   set: (partial) => set(partial),
   setTester: (partial) => set((s) => lookedAt(s, partial)),
-  setLocation: (at) => set((s) => goneTo(s, { ...s.location, ...at })),
+  setLocation: (at) => (still(), set((s) => goneTo(s, { ...s.location, ...at }))),
   /** Goes to a place with a name, an instance's or a master's: an axis it leaves out goes to its default, where `setLocation` would leave it as it was. */
-  setPlace: (at) => set((s) => goneTo(s, placeAt(s.project.axes, at))),
+  setPlace: (at) => (still(), set((s) => goneTo(s, placeAt(s.project.axes, at)))),
   /** Takes a master in hand and goes where it is; `all` of them are taken in hand from where the person is. */
-  setMaster: (id) => set((s) => { const m = s.project.masters.find((x) => x.id === id); return goneTo(s, m ? placeAt(s.project.axes, m.location) : s.location, id) }),
+  setMaster: (id) => {
+    const { project: { axes, masters } } = get(), m = masters.find((x) => x.id === id)
+    if (m) still()
+    set((s) => goneTo(s, m ? placeAt(axes, m.location) : s.location, id))
+  },
   setMode: (mode) => set({ mode }),
   stepGlyph: (dir, names) => {
     const i = names.indexOf(get().glyph)

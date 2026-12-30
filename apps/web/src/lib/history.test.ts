@@ -1,5 +1,5 @@
 /// <reference types="bun" />
-import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
 import { completeFrom, newProject, outlineOf, placeAt, sameAt } from '@lab/engine'
 import { newComposition } from '@lab/lettering'
 import { act, createElement } from 'react'
@@ -17,6 +17,7 @@ import { type Fake, fieldOf, onScreen, toWindow, withActive } from './dom.fixtur
 import { useLettering } from './lettering'
 import { nextStep, useNextStep } from './history'
 import { masterAt } from './letter'
+import { play, still, usePlay } from './play'
 import { masterValue, useStore } from './store'
 import { NO_STEPS } from './view'
 
@@ -1081,4 +1082,73 @@ test('with a change in hand there is nothing to redo, in either space, and no st
     expect([S().project === dragged, S().gestureStart, S().past.map((e) => e.project === first), S().future]).toEqual([true, null, [true], []])
     await act(async () => { useLettering.setState({ projectId: 'espina', comp, past: [], future: [], composeWith: null }); S().setMode('lettering'); L().edit('Texto', (c) => ({ ...c, text: 'sol' })); L().undo(); L().edit('Tinta', (c) => ({ ...c, seed: 9 }), { transient: true }) })
     expect(nextStep(S(), 'redo')).toBeUndefined()
+  }))
+
+/** The page with a change of the typeface behind and the weight playing. `frame` lets one go by, at that time of the lap: at 1000 the weight is between masters, at 2000 it is at the last. */
+const whilePlaying = (run: (screen: Fake, frame: (ms: number) => Promise<void>) => Promise<void>) =>
+  onPanel(async (screen) => {
+    let next: ((t: number) => void) | null = null
+    const clock = spyOn(performance, 'now').mockImplementation(() => 0)
+    Object.assign(globalThis, { requestAnimationFrame: (f: (t: number) => void) => ((next = f), 1), cancelAnimationFrame: () => void (next = null) })
+    try {
+      await act(async () => { useStore.setState({ location: { wght: 400 } }); S().setParam('xHeight', 560); play('wght') })
+      await run(screen, (ms) => act(async () => { const f = next; next = null; f?.(ms) }))
+    } finally { await act(async () => still()); clock.mockRestore() }
+  })
+const plays = () => 'wght' in usePlay.getState().since, undoes = () => nextStep(S(), 'undo')
+
+for (const from of ['the panel', 'the palette'] as const) {
+  test(`«Todos» taken in hand from ${from} while the weight plays: it plays on, and undo gives back the master and nothing else`, () =>
+    whilePlaying(async (screen, frame) => {
+      await frame(1000)
+      await CHOOSE[from](screen, 'Todos')
+      await frame(1100)
+      await frame(1200)
+      expect([plays(), S().target, undoes()]).toEqual([true, 'all', 'Todos los masters'])
+      const { location } = S()
+      await press()
+      expect([plays(), inHand(), xh(), undoes(), nextStep(S(), 'redo')]).toEqual([true, ['regular', location], 560, expect.stringMatching(/^Altura de x/), 'Todos los masters'])
+      await frame(1300)
+      expect([S().location.wght === location.wght, nextStep(S(), 'redo')]).toEqual([false, 'Todos los masters'])
+    }))
+  for (const ms of [1000, 2000])
+    test(`«Bold» taken in hand from ${from} while the weight plays${ms === 2000 ? ', just as it passes there' : ''}: it stops there, and undo gives back the master and the place`, () =>
+      whilePlaying(async (screen, frame) => {
+        await frame(ms)
+        const { location } = S()
+        expect(location.wght === 800).toBe(ms === 2000)
+        await CHOOSE[from](screen, 'Bold')
+        await frame(ms + 100)
+        await frame(ms + 200)
+        expect([plays(), inHand(), undoes()]).toEqual([false, ['bold', place('bold')], 'Master Bold'])
+        await press()
+        expect([plays(), inHand(), xh()]).toEqual([false, ['regular', location], 560])
+      }))
+}
+for (const [what, go] of [['the master in hand', () => S().setMaster('bold')], ['a place with a name', () => S().setPlace({ wght: 800 })], ['a weight', () => S().setLocation({ wght: 800 })]] as const)
+  test(`${what} chosen just as the weight passes there stops it, and makes no step`, () =>
+    whilePlaying(async (_, frame) => {
+      await act(async () => useStore.setState({ target: 'bold' }))
+      await frame(2000)
+      await act(async () => go())
+      await frame(2100)
+      expect([plays(), S().location.wght, undoes()]).toEqual([false, 800, expect.stringMatching(/^Altura de x/)])
+    }))
+
+test('the weight playing neither makes a step nor ends one: what was done before it is still taken back, and stops it only if it moves the page', () =>
+  whilePlaying(async (screen, frame) => {
+    await act(async () => still())
+    await CHOOSE['the panel'](screen, 'Bold')
+    await act(async () => { S().setTester({ size: 60 }); play('wght') })
+    await frame(500)
+    await frame(1000)
+    expect([S().views.past.length, undoes()]).toEqual([2, 'Tamaño'])
+    await press()
+    expect([S().tester.size === 60, plays(), undoes()]).toEqual([false, true, 'Master Bold'])
+    await frame(1100)
+    await press()
+    await frame(1200)
+    expect([plays(), inHand(), xh()]).toEqual([false, ['regular', { wght: 400 }], 560])
+    await press({ shiftKey: true })
+    expect(inHand()).toEqual(['bold', place('bold')])
   }))

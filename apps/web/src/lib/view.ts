@@ -34,6 +34,10 @@ export const goneTo = ({ location, project: { axes, masters }, target: was, view
   return { ...((changed(location, to) || changed(to, location)) && { location: to }), target, views: stepped(views, label, { location: here, target: was }, { location: there, target }) }
 }
 
+/** A move that is nobody's, a frame of the animation: it neither makes a step nor ends one. `viewsAfter` drops the steps when the place changes and `views` is still the same object,
+ * since then no one has accounted for the move; a copy, with the same steps in it, says that this one is accounted for. */
+export const drifted = ({ views }: State, location: Record<string, number>): Partial<State> => ({ location, views: { ...views } })
+
 /** The visit is over. One that ended where it began leaves nothing to take back. */
 export const settled = (views: ViewSteps): ViewSteps => {
   const { past, future, open } = views, last = past.at(-1)
@@ -47,9 +51,10 @@ export const reopened = (views: ViewSteps): ViewSteps => ({ ...settled(views), o
 export const viewStep = ({ views, tester }: State, way: 'undo' | 'redo'): Partial<State> | null => {
   const { past, future } = settled(views), one = way === 'undo' ? past.at(-1) : future[0]
   if (!one) return null
-  const to = way === 'undo' ? one.was : one.now
+  const to = way === 'undo' ? one.was : one.now, moved = changed(one.was.location, one.now.location)
   return {
-    ...(to.location ? { location: to.location, target: to.target } : { tester: { ...tester, ...to.tester } }),
+    // a choice that did not move the page does not move it back: the animation may have taken it elsewhere since
+    ...(to.location ? { ...(moved && { location: to.location }), target: to.target } : { tester: { ...tester, ...to.tester } }),
     views: { open: false, ...(way === 'undo' ? { past: past.slice(0, -1), future: [one, ...future] } : { past: [...past, one], future: future.slice(1) }) },
   }
 }
