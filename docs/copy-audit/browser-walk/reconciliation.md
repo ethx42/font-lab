@@ -81,11 +81,11 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3432 rows: 2803 seen, 629 not seen, 0 of them without a reason.
+3429 rows: 2803 seen, 626 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
-| agent-only-path | 171 |
+| agent-only-path | 168 |
 | needs-data | 125 |
 | needs-external-failure | 109 |
 | log-only | 80 |
@@ -100,7 +100,7 @@ Data rules:
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
 | web | 1926 | 1791 | 135 | 0 |
-| engine | 715 | 522 | 193 | 0 |
+| engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
 | server | 348 | 149 | 199 | 0 |
 | pipeline | 29 | 21 | 8 | 0 |
@@ -139,9 +139,9 @@ Data rules:
 | Piece-to-typeface report | 46 | 35 | 11 | 0 |
 | Release build and specimen page | 46 | 27 | 19 | 0 |
 | Lettering knobs | 45 | 41 | 4 | 0 |
-| Project validation | 45 | 4 | 41 | 0 |
 | Complete alphabet dialog | 44 | 40 | 4 | 0 |
 | Proposal card | 43 | 37 | 6 | 0 |
+| Project validation | 42 | 4 | 38 | 0 |
 | Breeding room proposal, organic lettering | 37 | 28 | 9 | 0 |
 | Variations mode | 35 | 34 | 1 | 0 |
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
@@ -288,7 +288,7 @@ Data rules:
 | removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:306 |
 | [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:64 |
 
-#### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (73)
+#### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (70)
 
 | Text | Source |
 | --- | --- |
@@ -350,15 +350,12 @@ Data rules:
 | {why} on master "{id}" | packages/engine/src/problems.ts:99 |
 | the seed of the skin is {shown}, not a whole number from 0 to {SEED} | packages/engine/src/problems.ts:106 |
 | the knob {k} of the skin | packages/engine/src/problems.ts:107 |
-| {who} has no place on the axis {tag}, and it names {stray}, which is no axis of this typeface | packages/engine/src/problems.ts:113 |
-| {who} has no place on the axis {tag}, and at the default it would stand where master "{id}" does | packages/engine/src/problems.ts:114 |
-| {who} has no place on the axis {tag} | packages/engine/src/problems.ts:115 |
-| instance "{name}" | packages/engine/src/problems.ts:121 |
-| the drawings add up to more than {chars} characters of path data | packages/engine/src/problems.ts:126 |
-| glyph "{name}": {why} | packages/engine/src/problems.ts:127 |
-| own glyph "{name}": use a name like a.ss01, f_i or a.sc | packages/engine/src/problems.ts:132 |
-| own glyph "{name}" is already in this typeface: draw that one, or give yours another name | packages/engine/src/problems.ts:133 |
-| own glyph "{name}": "{String}" already belongs to "{taken}" | packages/engine/src/problems.ts:135 |
+| master "{id}" has no place on the axis {tag} | packages/engine/src/problems.ts:113 |
+| the drawings add up to more than {chars} characters of path data | packages/engine/src/problems.ts:119 |
+| glyph "{name}": {why} | packages/engine/src/problems.ts:120 |
+| own glyph "{name}": use a name like a.ss01, f_i or a.sc | packages/engine/src/problems.ts:125 |
+| own glyph "{name}" is already in this typeface: draw that one, or give yours another name | packages/engine/src/problems.ts:126 |
+| own glyph "{name}": "{String}" already belongs to "{taken}" | packages/engine/src/problems.ts:128 |
 | Unknown glyph library "{library}" | packages/engine/src/project.ts:113 |
 | {key}: a knob needs a number with a range | packages/lettering/src/knobs.ts:18 |
 | colour must be #rrggbb | packages/lettering/src/schema.ts:14 |
@@ -553,8 +550,8 @@ Data rules:
 | No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo. | apps/server/src/errors.ts:114 |
 | El QA no se terminó: {cause} | apps/server/src/release.ts:376 |
 | El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:401 |
-| {message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:165 |
-| No se guardó. | apps/server/src/store.ts:165 |
+| {message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:164 |
+| No se guardó. | apps/server/src/store.ts:164 |
 | Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:159 |
 
 #### export-only (17)
@@ -679,7 +676,7 @@ Data rules:
 | with: a project id | apps/server/src/app.ts:193 |
 | trash entry "{entry}" | apps/server/src/app.ts:213 |
 | basedOn: {z} | apps/server/src/mark.ts:13 |
-| invalid project id "{base}" | apps/server/src/store.ts:185 |
+| invalid project id "{base}" | apps/server/src/store.ts:184 |
 | trash entry "{entry}" | apps/server/src/trash.ts:113 |
 | trash entry "{entry}" | apps/server/src/trash.ts:142 |
 | no control characters | packages/lettering/src/liquid/style.ts:12 |
@@ -1430,37 +1427,37 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| invalid project id "{id}" | apps/server/src/store.ts:189 |
+| invalid project id "{id}" | apps/server/src/store.ts:188 |
 
 #### agent-only-path: POST /pair with the same family twice; the dashboard offers only other families (1)
 
 | Text | Source |
 | --- | --- |
-| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:222 |
+| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:221 |
 
 #### agent-only-path: POST /pair with two uprights or two italics; the dashboard offers only the right half (1)
 
 | Text | Source |
 | --- | --- |
-| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:224 |
+| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:223 |
 
 #### agent-only-path: kept inside the server: the auto mode of the agents catches it (1)
 
 | Text | Source |
 | --- | --- |
-| changes what is drawn | apps/server/src/store.ts:354 |
+| changes what is drawn | apps/server/src/store.ts:352 |
 
 #### not-reached: needs a proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:365 |
+| proposal already {status} | apps/server/src/store.ts:363 |
 
 #### needs-external-failure: rejecting a proposal that was applied when the lab stopped before noting it (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:381 |
+| proposal already {status} | apps/server/src/store.ts:379 |
 
 #### needs-external-failure: a folder another program holds open (Windows) (1)
 
