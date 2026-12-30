@@ -16,7 +16,7 @@ import { AddGlyph } from './components/AddGlyph'
 import { Complete } from './components/Complete'
 import { Italic } from './components/Italic'
 import { EmptyLab, Trash } from './components/Trash'
-import { Banner, StatusBar, Toasts, ModeBar, HelpSheet } from './components/Chrome'
+import { Banner, Foot, ModeBar, HelpSheet } from './components/Chrome'
 import { Tester } from './modes/Tester'
 import { GlyphsGrid } from './modes/GlyphsGrid'
 import { GlyphEditor } from './modes/GlyphEditor'
@@ -115,37 +115,34 @@ export const App = () => {
     return () => stops.forEach((f) => f())
   }, [])
   useGlobalKeys()
-  // while (re)connecting, the store still holds the default project: never flash it as if it were the designer's
-  if (!booted)
-    return (
-      <div className="boot" role="status" aria-label="Conectando con el laboratorio">
-        <div className="skel" style={{ height: 32 }} />
-        <div className="skel" />
-        <span className="muted">Conectando con el laboratorio…</span>
-      </div>
-    )
   return (
     <>
-      {empty ? <EmptyLab /> : (
-        <div className="shell" data-left={leftOpen} data-agent={agentOpen}>
-          <TopBar />
-          <div className="banner-slot" {...standing()}><Banner /></div>
-          {leftOpen ? mode === 'lettering' ? <LetterRail /> : <GlyphRail /> : <div className="rail" />}
-          <Canvas />
-          {mode === 'lettering' ? <LetteringInspector /> : <Inspector />}
-          <AgentPanel />
-          <StatusBar />
-          <CommandPalette />
-          <HelpSheet />
-          <AddGlyph />
-          <Complete />
-        </div>
-      )}
-      {/* outside the shell: they outlive the step from an empty lab to a full one, and back */}
-      <Starts />
-      <Trash />
-      <Italic />
-      <Toasts />
+      <div className="page">
+        {/* while (re)connecting, the store still holds the default project: never flash it as if it were the designer's */}
+        {!booted ? (
+          <div className="boot" role="status" aria-label="Conectando con el laboratorio">
+            <div className="skel" style={{ height: 32 }} />
+            <div className="skel" />
+            <span className="muted">Conectando con el laboratorio…</span>
+          </div>
+        ) : empty ? <EmptyLab /> : (
+          <div className="shell" data-left={leftOpen} data-agent={agentOpen}>
+            <TopBar />
+            <div className="banner-slot" {...standing()}><Banner /></div>
+            {leftOpen ? mode === 'lettering' ? <LetterRail /> : <GlyphRail /> : <div className="rail" />}
+            <Canvas />
+            {mode === 'lettering' ? <LetteringInspector /> : <Inspector />}
+            <AgentPanel />
+            <CommandPalette />
+            <HelpSheet />
+            <AddGlyph />
+            <Complete />
+          </div>
+        )}
+        <Foot status={booted && !empty} />
+      </div>
+      {/* outside the page's rows: they outlive the step from an empty lab to a full one, and back */}
+      {booted && <><Starts /><Trash /><Italic /></>}
     </>
   )
 }

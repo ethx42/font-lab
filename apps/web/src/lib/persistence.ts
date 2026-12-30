@@ -139,7 +139,7 @@ const wentOn = async (had: Had, now: Project) => {
   return false
 }
 const wasHere = (p: Project) => newSnapshot(p, { kind: 'was' })
-const sayReplaced = (was: Project) => S.getState().toast({ text: `El laboratorio tiene ahora otra versión de «${was.meta.family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas.` })
+const sayReplaced = (was: Project) => S.getState().toast({ text: `El laboratorio tiene ahora otra versión de «${was.meta.family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas.`, keep: true })
 
 /** What this browser has of a typeface about to open, when the lab has something else and did not go on from it. Work not saved yet is not looked at: it has its own offer. */
 const leftBehind = async (id: string, now: Project): Promise<{ was: Project; shown: boolean } | null> => {
@@ -416,7 +416,7 @@ export const settle = async (): Promise<'saved' | 'kept' | 'lost'> => {
   if (project === stashed) return 'kept'
   const at = await stash({ kind: 'unsaved' })
   if (at === 'lost') offerCopy(onlyHere(project))
-  else S.getState().toast({ text: `Lo último de «${project.meta.family}» no se pudo guardar en el laboratorio. Está en sus instantáneas, en este navegador.` })
+  else S.getState().toast({ text: `Lo último de «${project.meta.family}» no se pudo guardar en el laboratorio. Está en sus instantáneas, en este navegador.`, keep: true })
   return at
 }
 
@@ -454,7 +454,7 @@ export const syncProjects = async () => {
   forget(id)
   dropReferences(id)
   await openAnother(id)
-  S.getState().toast({ text: `«${meta.family}» se eliminó desde otra ventana. Está en la papelera.` })
+  S.getState().toast({ text: `«${meta.family}» se eliminó desde otra ventana. Está en la papelera.`, keep: true })
 }
 
 /** The «Usar la del servidor» under way. One at a time: a second click would keep the same work twice. */

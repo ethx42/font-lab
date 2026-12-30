@@ -49,7 +49,7 @@ export const newSnapshot = (project: Project, what: { kind: SnapshotKind } | { l
   ...('kind' in what ? { kind: what.kind, label: snapshotName({ kind: what.kind, at, label: '' }) } : what),
 })
 export type PreviewState = { status: 'idle' | 'compiling' | 'ready' | 'error' | 'offline'; ms?: number; bytes?: number; family?: string; key?: string; error?: string; at?: number }
-export type Toast = { id: number; text: string; /** only the latest of these stays up */ latest?: true; tone?: 'info' | 'agent' | 'error'; action?: { label: string; /** `false`, and nothing else, says it did nothing: the message stays */ run: () => unknown; /** whether it can still do it: without it, the message stays and its button goes */ can?: () => boolean } }
+export type Toast = { id: number; text: string; /** only the latest of these stays up */ latest?: true; /** a notice that must be read, such as where work went: it waits its turn */ keep?: true; tone?: 'info' | 'agent' | 'error'; action?: { label: string; /** `false`, and nothing else, says it did nothing: the message stays */ run: () => unknown; /** whether it can still do it: without it, the message stays and its button goes */ can?: () => boolean } }
 type Entry = { project: Project; label: string }
 
 /** The words of each kind of document a proposal is accepted on, with their demonstrative: the sentences take them as they are, so another gender needs no other sentence. */
@@ -351,8 +351,7 @@ export const useStore = create<State>()((set, get) => ({
   },
   toast: (t) => {
     const id = ++toastId
-    set({ toasts: [...get().toasts.filter((x) => !(t.latest && x.latest)), { ...t, id }].slice(-4) })
-    setTimeout(() => get().dismissToast(id), t.action ? 9000 : 4500)
+    set({ toasts: [...get().toasts.filter((x) => !(t.latest && x.latest)), { ...t, id }] })
   },
   dismissToast: (id) => { if (get().toasts.some((t) => t.id === id)) set({ toasts: get().toasts.filter((t) => t.id !== id) }) },
   takeSnapshot: (label) => {

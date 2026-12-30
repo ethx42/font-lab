@@ -1,9 +1,11 @@
-import { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useStore, MODES, type Toast } from '../lib/store'
 import { download } from '../lib/copies'
 import { backToSaved, reconnect, resolveConflict, saveNow } from '../lib/persistence'
 import { conflictText, diffProjects } from '../lib/proposals'
 import { MOD } from '../lib/hooks'
+import { passing } from '../lib/room'
+import { arrange, sameAs, SETTLES, shownFor, type Row } from '../lib/messages'
 import * as Ic from './Icons'
 import { useShallow } from 'zustand/react/shallow'
 import { composeWithFont, saveByHand, unsent, useLettering } from '../lib/lettering'
@@ -94,9 +96,9 @@ export const StatusBar = () => {
     : dirty ? 'Cambios sin guardar'
     : `Guardado · rev ${rev}`
   return (
-    <footer className="statusbar">
+    <div className="statusbar">
       <span className="grow">{hints[criadero ? 'criadero' : mode]}</span>
-      <span style={{ color: saveError ? 'var(--red)' : undefined }}>{save}</span>
+      <span className="save" title={saveError ?? undefined} style={{ color: saveError ? 'var(--red)' : undefined }}>{save}</span>
       {(lettering ? lt.dirty : dirty) && server === 'online' && !readOnly && !(lettering ? lt.saving : saving) && (
         <button className="btn sm ghost" onClick={() => void (lettering ? saveByHand() : saveNow())} title={`Guardar ahora (${MOD}S)`}>Guardar</button>
       )}
@@ -104,7 +106,7 @@ export const StatusBar = () => {
         <span className={`dot ${server === 'online' ? (events ? 'cyan' : 'yellow') : server === 'offline' ? 'yellow' : 'dim'}`} />
         {server === 'online' ? (events ? 'En vivo' : 'Servidor') : server === 'offline' ? 'Local' : CONNECTING.label}
       </span>
-    </footer>
+    </div>
   )
 }
 
@@ -114,25 +116,58 @@ const onDocuments = (changed: () => void) => {
   return () => off.forEach((end) => end())
 }
 
-const Message = ({ t }: { t: Toast }) => {
+/** Told when the page comes into sight or leaves it. */
+const onSight = (changed: () => void) => {
+  globalThis.document?.addEventListener?.('visibilitychange', changed)
+  return () => globalThis.document?.removeEventListener?.('visibilitychange', changed)
+}
+const inSight = () => globalThis.document?.visibilityState !== 'hidden'
+
+const Message = ({ t, inUse, takesFocus, errors }: { t: Toast; inUse: boolean; takesFocus: boolean; /** how many wait */ errors: number }) => {
   const dismiss = useStore((s) => s.dismissToast)
   // asked at every change of a document, whatever its condition reads
   const offers = () => !!t.action && (t.action.can?.() ?? true)
-  const offered = useSyncExternalStore(onDocuments, offers, offers)
-  const close = useRef<HTMLButtonElement>(null), dropped = useRef(false)
+  const offered = useSyncExternalStore(onDocuments, offers, offers), sight = useSyncExternalStore(onSight, inSight, inSight)
+  // only time in sight counts: a message that was in use or behind another tab starts again
+  useEffect(() => {
+    if (inUse || !sight) return
+    const timer = setTimeout(() => dismiss(t.id), shownFor(t))
+    return () => clearTimeout(timer)
+  }, [t, inUse, sight, dismiss])
+  // no press lands on a button that has been where it is for less than that: they move when one comes or goes, and when the message changes size
+  const me = useRef<HTMLDivElement>(null), [settled, setSettled] = useState(false)
+  useLayoutEffect(() => {
+    let timer: ReturnType<typeof setTimeout>
+    const moved = () => {
+      clearTimeout(timer)
+      setSettled(false)
+      timer = setTimeout(() => setSettled(true), SETTLES)
+    }
+    moved()
+    const size = new ResizeObserver(moved)
+    size.observe(me.current!)
+    return () => (size.disconnect(), clearTimeout(timer))
+  }, [offered])
+  const [first] = useState(t.id), close = useRef<HTMLButtonElement>(null), dropped = useRef(false)
   // told while the button is still on the page
   const action = useCallback((button: HTMLButtonElement) => () => {
     dropped.current = button.ownerDocument.activeElement === button
   }, [])
-  // not run when the whole message goes: there is nothing to hand the focus to
+  // not run when the whole message goes: the row hands the focus on
   useLayoutEffect(() => {
     if (dropped.current) close.current?.focus()
     dropped.current = false
   }, [offered])
+  useLayoutEffect(() => { if (takesFocus) close.current?.focus() }, [])
   return (
     // a held Enter presses again at each repeat, and by then the focus may be on another button of the message
-    <div className={`toast ${t.tone ?? ''}`} onKeyDown={(e) => e.repeat && e.key === 'Enter' && e.preventDefault()}>
-      <span className="grow">{t.text}</span>
+    <div ref={me} className={`toast ${t.tone ?? ''}`} data-settled={settled} onKeyDown={(e) => e.repeat && e.key === 'Enter' && e.preventDefault()} onClickCapture={(e) => settled || e.stopPropagation()}>
+      {/* its room is always kept: an error that comes must not move the buttons */}
+      <span className="unread">{errors > 0 && <b role="img" title={`Errores sin leer: ${errors}`} aria-label={`Errores sin leer: ${errors}`}>{errors}</b>}</span>
+      <span className="grow">
+        {/* a new element each time it is said: it is read aloud again */}
+        <span key={t.id} className={t.id === first ? undefined : 'again'}>{t.text}</span>
+      </span>
       {offered && (
         <button ref={action} className="btn sm" onClick={() => t.action!.run() !== false && dismiss(t.id)}>{t.action!.label}</button>
       )}
@@ -141,14 +176,45 @@ const Message = ({ t }: { t: Toast }) => {
   )
 }
 
+/** One message at a time. The pointer or the keyboard on it is use of the row, not of that message: whatever comes up meanwhile is in use too. */
 export const Toasts = () => {
-  const toasts = useStore((s) => s.toasts)
+  const toasts = useStore((s) => s.toasts), dismiss = useStore((s) => s.dismissToast)
+  const [pointed, setPointed] = useState(false), [focused, setFocused] = useState(false), inUse = pointed || focused
+  const [{ on, seen }, setRow] = useState<Omit<Row, 'inUse'>>({ on: null, seen: 0 }), row = useRef<HTMLDivElement>(null)
+  const { shown, gone, errors } = arrange(toasts, { on, seen, inUse })
+  useLayoutEffect(() => {
+    setRow((was) => (was.on === (shown?.id ?? null) ? was : { on: shown?.id ?? null, seen: Math.max(was.seen, shown?.id ?? 0) }))
+    for (const t of gone) dismiss(t.id)
+  })
+  // the last one went: nobody uses an empty row, and the focus stays where the messages were
+  useLayoutEffect(() => {
+    if (shown) return
+    if (focused) row.current?.focus()
+    setPointed(false)
+    setFocused(false)
+  }, [!shown])
   return (
-    <div className="toasts" aria-live="polite">
-      {toasts.map((t) => <Message key={t.id} t={t} />)}
+    <div
+      ref={row} className="toasts" aria-live="polite" tabIndex={-1}
+      // by moving, not by being where a message comes up
+      onPointerMove={() => shown && setPointed(true)} onPointerLeave={() => setPointed(false)}
+      // a click leaves the focus on what it pressed: that is not the keyboard
+      onFocus={(e) => e.target !== e.currentTarget && e.target.matches(':focus-visible') && setFocused(true)}
+      onBlur={(e) => e.currentTarget.contains(e.relatedTarget) || setFocused(false)}
+    >
+      {/* said again it is the same one: it begins its time again, and its buttons stay as they are */}
+      {shown && <Message key={sameAs(shown)} t={shown} inUse={inUse} takesFocus={focused} errors={errors} />}
     </div>
   )
 }
+
+/** The foot of the page. It lasts through every screen, so a message does too; a message takes the room it needs and the hint has the rest. */
+export const Foot = ({ status }: { status: boolean }) => (
+  <footer className="foot" {...passing(24)}>
+    <Toasts />
+    {status && <StatusBar />}
+  </footer>
+)
 
 export const ModeBar = ({ right }: { right?: React.ReactNode }) => {
   const mode = useStore((s) => s.mode)
