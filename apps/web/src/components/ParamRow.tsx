@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { NumberField, type Of } from './DraftField'
+import { movesSlider } from '../lib/nav'
 import * as Ic from './Icons'
 
 export const decimals = (step = 1) => (step >= 1 ? 0 : Math.min(4, Math.ceil(-Math.log10(step) - 1e-9)))
@@ -57,7 +58,6 @@ export const ParamRow = memo(function ParamRow({ id, of, label, hint, value, min
         onHold={onHold}
         // also a held arrow whose release was not heard
         onDone={onCommit}
-        onKeyUp={(e) => (e.key === 'ArrowUp' || e.key === 'ArrowDown') && onCommit()}
       />
       <button className="reset" data-on={!!onReset && !!modified && !inactive} onClick={onReset} title={resetTitle ?? 'Restablecer'} aria-label={`Restablecer ${label}`} tabIndex={onReset && modified ? 0 : -1}>
         <Ic.Reset />
@@ -81,7 +81,7 @@ export const ParamRow = memo(function ParamRow({ id, of, label, hint, value, min
           onChange={(e) => onChange(+e.target.value, true)}
           onPointerUp={onCommit}
           onPointerCancel={onCommit}
-          onKeyUp={onCommit}
+          onKeyUp={(e) => movesSlider(e.key) && onCommit()}
           onBlur={onCommit}
           aria-valuetext={`${fmtNum(value, step)}${exp ? ' (experimental)' : ''}`}
         />

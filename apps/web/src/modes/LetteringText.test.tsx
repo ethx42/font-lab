@@ -1806,6 +1806,17 @@ test('a letter’s number is given in a piece shown in capitals too', () => numb
   expect(L().comp!.letters[3]?.scale).toBe(1.5)
 }))
 
+test('a figure typed with an arrow still down keeps its hold when the arrow is let go', () => numbered(async (by) => {
+  const field = by('Crecimiento valor')
+  await field.focus()
+  await field.key('ArrowUp')
+  await field.put('0.')
+  await field.release('ArrowUp')
+  expect([L().drafting, L().gestureStart === L().comp, L().past.length, field.shown]).toEqual([true, true, 1, '0.'])
+  await field.blur()
+  expect(L().gestureStart).toBe(null)
+}))
+
 for (const first of [true, false])
   test(`B8 what an arrow did stays when a sign is typed ${first ? 'after' : 'before'} the arrow is let go, and the box is left so`, () =>
     numbered(async (by) => {

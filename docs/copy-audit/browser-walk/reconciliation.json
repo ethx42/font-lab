@@ -18803,7 +18803,7 @@
   {
    "key": "web:components/ParamRow.tsx:c338691b",
    "text": "Modificado respecto a la última versión guardada",
-   "at": "apps/web/src/components/ParamRow.tsx:44",
+   "at": "apps/web/src/components/ParamRow.tsx:45",
    "package": "web",
    "surface": "Inspector parameter row",
    "kind": "tooltip",
@@ -18818,7 +18818,7 @@
   {
    "key": "web:components/ParamRow.tsx:2216470a",
    "text": "experimental",
-   "at": "apps/web/src/components/ParamRow.tsx:46",
+   "at": "apps/web/src/components/ParamRow.tsx:47",
    "package": "web",
    "surface": "Inspector parameter row",
    "kind": "label",
@@ -18833,7 +18833,7 @@
   {
    "key": "web:components/ParamRow.tsx:6626f1c3",
    "text": "{label} valor",
-   "at": "apps/web/src/components/ParamRow.tsx:51",
+   "at": "apps/web/src/components/ParamRow.tsx:52",
    "package": "web",
    "surface": "Inspector parameter row",
    "kind": "aria-label",

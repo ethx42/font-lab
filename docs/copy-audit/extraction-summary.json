@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 42097,
+    "literals": 42144,
     "text": 3809,
     "rows": 3767,
     "skipped": {
-      "comparison-operand": 1849,
+      "comparison-operand": 1846,
       "css-class": 965,
       "css-value": 160,
       "dom-attribute": 221,
@@ -16,7 +16,7 @@
       "html-attribute": 12,
       "http-header": 70,
       "identifier": 642,
-      "import-specifier": 1542,
+      "import-specifier": 1543,
       "jsx-whitespace": 1556,
       "known-key": 69,
       "literal-union": 3590,
@@ -35,8 +35,8 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 20614,
-      "type-position": 1058,
+      "test-file": 20662,
+      "type-position": 1059,
       "url/path": 213
     }
   },
@@ -98,11 +98,11 @@
   },
   "packages": {
     "web": {
-      "literals": 15656,
+      "literals": 15703,
       "text": 1976,
       "rows": 1927,
       "skipped": {
-        "comparison-operand": 786,
+        "comparison-operand": 783,
         "css-class": 965,
         "css-value": 132,
         "dom-attribute": 221,
@@ -111,7 +111,7 @@
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 273,
-        "import-specifier": 550,
+        "import-specifier": 551,
         "jsx-whitespace": 1556,
         "known-key": 30,
         "literal-union": 405,
@@ -122,8 +122,8 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 7587,
-        "type-position": 319,
+        "test-file": 7635,
+        "type-position": 320,
         "url/path": 47
       },
       "files": {
@@ -251,7 +251,7 @@
           "text": 1,
           "rows": 1,
           "skipped": {
-            "comparison-operand": 8,
+            "comparison-operand": 7,
             "css-class": 3,
             "dom-attribute": 2,
             "import-specifier": 2,
@@ -259,7 +259,7 @@
             "no-letters": 2,
             "object-key": 1,
             "string-operation": 1,
-            "type-position": 10
+            "type-position": 11
           }
         },
         "apps/web/src/components/DrawingNotes.tsx": {
@@ -475,22 +475,21 @@
           }
         },
         "apps/web/src/components/ParamRow.test.tsx": {
-          "literals": 10,
+          "literals": 52,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 10
+            "test-file": 52
           }
         },
         "apps/web/src/components/ParamRow.tsx": {
-          "literals": 63,
+          "literals": 62,
           "text": 8,
           "rows": 8,
           "skipped": {
-            "comparison-operand": 2,
             "css-class": 22,
             "dom-attribute": 1,
-            "import-specifier": 3,
+            "import-specifier": 4,
             "jsx-whitespace": 23,
             "no-letters": 4
           }
@@ -1441,11 +1440,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 1223,
+          "literals": 1229,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1223
+            "test-file": 1229
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -5041,7 +5040,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1542,
+      "count": 1543,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5051,7 +5050,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1058,
+      "count": 1059,
       "samples": [
         "answered",
         "lost",
@@ -5071,7 +5070,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1849,
+      "count": 1846,
       "samples": [
         "http:",
         "https:",
@@ -5371,7 +5370,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 20614,
+      "count": 20662,
       "samples": [
         "node:fs",
         "{line}",
