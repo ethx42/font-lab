@@ -4,6 +4,7 @@ import { newProject } from '@lab/engine'
 import { act, createElement, startTransition, Suspense, useState, type ReactElement } from 'react'
 import { newComposition } from '@lab/lettering'
 import { closeCriadero } from '../lib/criadero'
+import { endVisits } from '../lib/history'
 import { useLettering } from '../lib/lettering'
 import { useStore } from '../lib/store'
 import { Fake, fieldOf, onScreen, toWindow, withActive, withKeyboard } from '../lib/dom.fixture'
@@ -1082,3 +1083,276 @@ for (const [called, subject, shown] of [['note', 'glyph', 'Redonda'], ['note', '
       expect(S().project === there).toBe(true)
     }))
   })
+
+// ---- a box shows what the keyboard left there, or is another ---------------------------------
+/** A box over a value that anybody may write, with what its field sends written there unless `rounds` says what for. */
+const written = (kind: 'text' | 'number', { shows = (v: unknown) => String(v), live = false }: { shows?: (v: unknown) => string; live?: boolean } = {}) => {
+  const page = { drawn: 0, value: (kind === 'text' ? 'Hola' : 5) as string | number, done: 0 }
+  let draw = () => {}
+  const write = (v: string | number) => { page.value = v; draw() }
+  const Row = () => {
+    const [, tick] = useState(0)
+    draw = () => tick((n) => n + 1)
+    page.drawn++
+    return kind === 'text'
+      ? createElement(DraftArea, { of: ['a'], value: String(page.value), live, gesture: { send: write } })
+      : createElement(NumberField, { of: ['a'], value: page.value as number, shown: shows(page.value), live, onSet: write, onDone: () => void page.done++ })
+  }
+  const find = (screen: Fake) => screen.all(kind === 'text' ? 'TEXTAREA' : 'INPUT')[0]!
+  return { page, element: createElement(Row), find, write: (v: string | number) => act(async () => write(v)) }
+}
+const leaves = async (field: ReturnType<typeof fieldOf>, box: Fake) => { Object.assign(box.ownerDocument, { activeElement: null }); await field.blur() }
+
+for (const typed of [false, true])
+  test(`a box ${typed ? 'typed in' : 'nobody typed in'} and left, then written by something else for the same subject: ${typed ? 'another box, once, and no keyboard' : 'the same box'}`, () => {
+    const { element, find, write } = written('text')
+    return withKeyboard((given) => onScreen(element, async (screen) => {
+      const first = find(screen), field = fieldOf(() => find(screen))
+      await act(async () => first.focus())
+      if (typed) await field.put('Hola, tú')
+      await leaves(field, first)
+      expect(find(screen) === first).toBe(true)
+      given.length = 0
+      await write('agente')
+      const second = find(screen)
+      expect([second === first, field.shown, given.length]).toEqual([!typed, 'agente', 0])
+      await write('otra vez')
+      expect(find(screen) === second).toBe(true)
+    }))
+  })
+
+test('a number that is shown otherwise once it is left keeps its box, from which the next Tab starts; the keyboard back finds another, selected', () => {
+  const { element, find, page } = written('number', { shows: (v) => (v as number).toFixed(2) })
+  return withKeyboard((given) => onScreen(element, async (screen) => {
+    const first = find(screen), field = fieldOf(() => find(screen))
+    await act(async () => first.focus())
+    await field.put('0.5')
+    await leaves(field, first)
+    expect([find(screen) === first, field.shown, page.value]).toEqual([true, '0.50', 0.5])
+    given.length = 0
+    await act(async () => first.focus())
+    const second = find(screen)
+    expect([second === first, given.map((g) => g.to === second), second.selected]).toEqual([false, [false, true], 'all'])
+    // and what is typed there is given
+    await field.put('0.7')
+    await leaves(field, second)
+    expect([page.value, find(screen) === second]).toEqual([0.7, true])
+  }))
+})
+
+test('the same number typed for one letter and held by the next: the box come back to is another, though it shows the same', () => {
+  const { element, find } = written('number')
+  return withKeyboard(() => onScreen(element, async (screen) => {
+    const first = find(screen), field = fieldOf(() => find(screen))
+    await act(async () => first.focus())
+    await field.put('7')
+    await leaves(field, first)
+    expect([find(screen) === first, field.shown]).toEqual([true, '7'])
+    await act(async () => first.focus())
+    expect([find(screen) === first, field.shown]).toEqual([false, '7'])
+  }))
+})
+
+test('two subjects with the same text: another box, with the keyboard, though it shows the same', () => {
+  let to = (_: string) => {}
+  const Row = () => { const [of, set] = useState('a'), [texts, write] = useState<Record<string, string>>({ a: 'Hola', b: 'x' }); to = set
+    return createElement(DraftArea, { of: [of], value: texts[of]!, gesture: { send: (v) => write((t) => ({ ...t, [of]: v })) } }) }
+  return withKeyboard((given) => onScreen(createElement(Row), async (screen) => {
+    const find = () => screen.all('TEXTAREA')[0]!, first = find(), field = fieldOf(find)
+    await act(async () => first.focus())
+    await field.put('x')
+    given.length = 0
+    await act(async () => to('b'))
+    expect([find() === first, field.shown, given.map((g) => g.to === find())]).toEqual([false, 'x', [true]])
+  }))
+})
+
+test('a number half typed goes on in its box when the window comes back', () => {
+  const { element, find } = written('number')
+  return withKeyboard(() => onScreen(element, async (screen) => {
+    const first = find(screen), field = fieldOf(() => find(screen))
+    await act(async () => first.focus())
+    await field.put('7')
+    await field.away()
+    await act(async () => first.focus())
+    expect([find(screen) === first, field.shown]).toEqual([true, '7'])
+  }))
+})
+
+test('a composition that ends before its input is heard is typing: the same box', () => {
+  const { element, find } = written('text')
+  return onScreen(element, async (screen) => {
+    const first = find(screen), field = fieldOf(() => find(screen))
+    await field.composing('´')
+    await field.composed('Holaá')
+    expect([find(screen) === first, field.shown]).toEqual([true, 'Holaá'])
+  })
+})
+
+test('a text left as it was typed keeps its box when the keyboard comes back', () => {
+  const { element, find } = written('text')
+  return withKeyboard(() => onScreen(element, async (screen) => {
+    const first = find(screen), field = fieldOf(() => find(screen))
+    await act(async () => first.focus())
+    await field.put('Hola, tú')
+    await leaves(field, first)
+    await act(async () => first.focus())
+    expect(find(screen) === first).toBe(true)
+  }))
+})
+
+test('a live number is not replaced under the fingers, whatever the document makes of it', () => {
+  const { element, find, page } = written('number', { live: true, shows: (v) => String(Math.min(9, v as number)) })
+  return withKeyboard(() => onScreen(element, async (screen) => {
+    const first = find(screen), field = fieldOf(() => find(screen))
+    await act(async () => first.focus())
+    const seen = []
+    for (const k of '1234') (await field.type(k), seen.push([find(screen) === first, field.shown]))
+    expect(seen).toEqual([[true, '51'], [true, '512'], [true, '5123'], [true, '51234']])
+    expect(page.value).toBe(51234)
+  }))
+})
+
+test('an arrow after typing writes the number: another box, with the keyboard and the number selected, and nobody left the field', () => {
+  const { element, find, page } = written('number')
+  return withKeyboard((given) => onScreen(element, async (screen) => {
+    const first = find(screen), field = fieldOf(() => find(screen))
+    await act(async () => first.focus())
+    await field.put('7')
+    given.length = 0
+    page.done = 0
+    let left = 0
+    window.addEventListener('focusout', () => void left++)
+    await field.key('ArrowUp')
+    const second = find(screen)
+    expect([second === first, field.shown, given.map((g) => g.to === second), second.selected, page.done, left]).toEqual([false, '6', [true], 'all', 0, 0])
+    await field.key('ArrowUp')
+    expect([find(screen) === second, field.shown]).toEqual([true, '7'])
+  }))
+})
+
+test('nothing is replaced in the middle of a composition, whoever writes meanwhile', () => {
+  const { element, find, write } = written('text')
+  return onScreen(element, async (screen) => {
+    const first = find(screen), field = fieldOf(() => find(screen))
+    await field.composing('´')
+    await write('agente')
+    expect([find(screen) === first, field.shown]).toEqual([true, 'Hola´'])
+  })
+})
+
+test('a box replaced with the keyboard, typed in, left and replaced again does not take the keyboard back', () => {
+  const { element, find, to } = oneBox('text')
+  return withKeyboard((given) => onScreen(element, async (screen) => {
+    const field = fieldOf(() => find(screen))
+    await act(async () => find(screen).focus())
+    await field.put('uno')
+    await to('b')
+    expect([given.at(-1)!.to === find(screen), given.at(-1)!.still]).toEqual([true, true])
+    await field.put('dos')
+    await leaves(field, find(screen))
+    given.length = 0
+    await to('c')
+    expect(given.length).toBe(0)
+  }))
+})
+
+test('a letter of a piece chosen after typing in the number of another: the number goes to its letter, and the box come back to is another', () =>
+  withKeyboard(() => onScreen(createElement(LetteringInspector), async (screen) => {
+    const L = useLettering, comp = { ...newComposition('rotulo', 'abab'), letters: [{}, {}] }
+    await act(async () => L.setState({ comp, selected: 0, past: [], future: [], gestureStart: null } as never))
+    const find = () => byName('Escala valor')(screen)!, field = fieldOf(find), first = find()
+    await act(async () => first.focus())
+    await field.put('1.2')
+    // chosen as it is pressed, before the box hears that it was left
+    await act(async () => L.setState({ selected: 1 }))
+    await leaves(field, first)
+    await act(async () => find().focus())
+    expect([find() === first, field.shown, L.getState().comp!.letters[0]?.scale, L.getState().comp!.letters[1]?.scale]).toEqual([false, '1.00', 1.2, undefined])
+    await act(async () => L.setState({ comp: null, selected: null }))
+  })))
+
+test('a coordinate typed for one point, then another point chosen: the box come back to is another', () =>
+  withKeyboard(() => onDrawing('contorno', 'regular', async (screen) => {
+    const find = () => labelled('X')(screen)!, field = fieldOf(find), first = find()
+    const at = async (point: string) => (await act(async () => useDraw.setState({ sel: new Set([point]) })), field.shown)
+    const other = await at('0:2'), own = await at('0:0')
+    expect(other).not.toBe(own)
+    await act(async () => first.focus())
+    await field.put('71')
+    await act(async () => useDraw.setState({ sel: new Set(['0:2']) }))
+    await leaves(field, first)
+    await act(async () => find().focus())
+    expect([find() === first, field.shown]).toEqual([false, other])
+  })))
+
+/** The «Escala» of the letters of a piece, the first one chosen, on the real panel. */
+const onLetters = (letters: { scale?: number }[], run: (find: () => Fake, given: { to: Fake }[]) => Promise<void>) =>
+  withKeyboard((given) => onScreen(createElement(LetteringInspector), async (screen) => {
+    const before = L()
+    await act(async () => useLettering.setState({ comp: { ...newComposition('rotulo', 'abab'), letters }, selected: 0, past: [], future: [], gestureStart: null }))
+    try { await run(() => byName('Escala valor')(screen)!, given) } finally { await act(async () => useLettering.setState(before, true)) }
+  }))
+
+test('two letters that hold the same number: the box come back to is another, though the text is the one typed', () =>
+  onLetters([{ scale: 3 }, { scale: 2 }], async (find) => {
+    const field = fieldOf(find), first = find()
+    await act(async () => first.focus())
+    await field.put('2.00')
+    await act(async () => useLettering.setState({ selected: 1 }))
+    await leaves(field, first)
+    await act(async () => find().focus())
+    expect([find() === first, field.shown]).toEqual([false, '2.00'])
+  }))
+
+for (const key of ['Enter', 'Escape'])
+  test(`${key} on a number that is then shown otherwise leaves the box where it is, for the next Tab to start from, and gives the keyboard to no box`, () =>
+    onLetters([{}], async (find, given) => {
+      const field = fieldOf(find), first = find()
+      await act(async () => first.focus())
+      await field.put('1.5')
+      given.length = 0
+      Object.assign(first.ownerDocument, { activeElement: null })
+      await field.key(key)
+      expect([find() === first, given.length]).toEqual([true, 0])
+    }))
+
+test('two glyphs with the same note: the box of the one come to is another, with the keyboard', () => {
+  useStore.setState({ mode: 'glyph', project: { ...S().project, glyphEdits: { n: { note: 'Redonda' }, o: { note: 'Hom' } } } })
+  return withKeyboard((given) => onScreen(inspector, async (screen) => {
+    const find = () => byName('Nota del glifo', 'TEXTAREA')(screen)!, field = fieldOf(find), first = find()
+    await act(async () => first.focus())
+    await field.put('Hom')
+    given.length = 0
+    await act(async () => useStore.setState({ glyph: 'o' }))
+    expect([find() === first, given.map((g) => g.to === find()), field.shown]).toEqual([false, [true], 'Hom'])
+  }))
+})
+
+test('the lab’s undo of a note that was typed and left: another box, showing what is stored, and no keyboard', () => {
+  useStore.setState({ mode: 'glyph', past: [], future: [] })
+  return withKeyboard((given) => onScreen(inspector, async (screen) => {
+    const find = () => byName('Nota del glifo', 'TEXTAREA')(screen)!, field = fieldOf(find), first = find()
+    await act(async () => first.focus())
+    await field.put('uno')
+    await leaves(field, first)
+    expect([find() === first, S().project.glyphEdits.n?.note]).toEqual([true, 'uno'])
+    given.length = 0
+    await act(async () => S().undo())
+    expect([find() === first, field.shown, given.length]).toEqual([false, '', 0])
+  }))
+})
+
+test('an arrow held on the size of the Tester after typing there is one step with the typing: the box replaced under it ends no visit', () => {
+  useStore.setState({ past: [], future: [], views: { past: [], future: [], open: false } })
+  return withKeyboard(() => onScreen(createElement(Tester), async (screen) => {
+    const stop = endVisits()
+    try {
+      const find = () => byName('Tamaño valor')(screen)!, field = fieldOf(find), first = find(), { size } = S().tester
+      await act(async () => first.focus())
+      await field.put('80')
+      for (let i = 0; i < 5; i++) await field.key('ArrowUp')
+      expect([find() === first, S().tester.size, S().views.past.map((s) => s.was.tester?.size)]).toEqual([false, 85, [size]])
+    } finally { stop() }
+  }))
+})

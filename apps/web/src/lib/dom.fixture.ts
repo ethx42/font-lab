@@ -30,9 +30,11 @@ export class Fake {
   removeAttribute(name: string) { delete this.attributes[name] }
   hasAttribute(name: string) { return name in this.attributes }
   getBoundingClientRect() { return { left: 0, top: 0, width: 800, height: 600 } }
-  addEventListener() {}
+  /** What the element itself listens to. */
+  readonly hears: Record<string, ((e: object) => void)[]> = {}
+  addEventListener(type: string, on: (e: object) => void) { (this.hears[type] ??= []).push(on) }
   removeEventListener() {}
-  focus() {}
+  focus(_how?: FocusOptions) {}
   /** Tag names and attributes only: `input, [data-x]`. */
   matches(selector: string) { return selector.split(', ').some((s) => (s[0] === '[' ? this.hasAttribute(s.slice(1, -1)) : s === this.tagName.toLowerCase())) }
   closest(selector: string): Fake | null { return this.matches(selector) ? this : this.parentElement?.closest(selector) ?? null }
@@ -81,19 +83,21 @@ export const fieldOf = (find: () => Fake) => {
     key: (key: string, nativeEvent: object = {}, more: object = {}) => send('onKeyDown', { key, nativeEvent, ...more }),
     put,
     /** The browser's own undo, which reaches the last field typed in: it is already the active one, but the keyboard only gets there afterwards. */
-    browserUndo: (value: string, inputType = 'historyUndo') => { const box = { value, ownerDocument: { activeElement: null as unknown } }; box.ownerDocument.activeElement = box; return send('onChange', { target: box, currentTarget: box, nativeEvent: { inputType } }) },
+    browserUndo: (value: string, inputType = 'historyUndo') => { const box = { value, ownerDocument: { activeElement: null as unknown } }; box.ownerDocument.activeElement = box; return send(['onInput', 'onChange'], { target: box, currentTarget: box, nativeEvent: { inputType } }) },
     /** What the page takes for the element with the keyboard. */
     get active() { return { tagName: find().tagName, type: 'text', dataset: { idle: get('data-idle') } } },
     release: (key: string) => send('onKeyUp', { key }),
     /** The pointer that dragged it is let go. */
     lift: () => send('onPointerUp'),
     /** The browser changes it while another element has the keyboard. */
-    putFromAfar: (value: string) => { const box = { value, ownerDocument: { activeElement: null } }; return send('onChange', { target: box, currentTarget: box }) },
+    putFromAfar: (value: string) => { const box = { value, ownerDocument: { activeElement: null } }; return send(['onInput', 'onChange'], { target: box, currentTarget: box }) },
     /** One keystroke after another, each on what the field shows by then. */
     type: async (text: string) => { for (const ch of text) await put(`${field.shown}${ch}`) },
     backspace: async (times = 1) => { while (times--) await put([...String(field.shown)].slice(0, -1).join('')) },
     /** Left half way, as after the first key of an accent. */
     composing: async (step: string) => { const before = field.shown; await send('onCompositionStart'); await put(before + step, true) },
+    /** The composition ends, and the input that a browser may send for it has not come. */
+    composed: (value: string) => { const target = { value }; return send('onCompositionEnd', { target, currentTarget: target }) },
     compose: async (steps: string[], end: string) => {
       const before = field.shown
       await send('onCompositionStart')
@@ -114,15 +118,24 @@ export const toWindow = (type: string, e: object) =>
     for (const on of heard[type] ?? []) if (!over) on({ preventDefault() {}, stopImmediatePropagation: () => void (over = true), ...e })
   })
 
-/** `run` where `focus()` gives the keyboard, as a browser's: the element is the active one and hears of it. `given`: who was given it, and what each showed by then. */
-export const withKeyboard = async (run: (given: { to: Fake; showed: unknown }[]) => Promise<void>) => {
-  const { focus } = Fake.prototype, given: { to: Fake; showed: unknown }[] = []
-  Fake.prototype.focus = function (this: Fake & { value?: unknown }) {
-    given.push({ to: this, showed: this.value })
+/** `run` where `focus()` gives the keyboard, as a browser's: the element is the active one and hears of it. Taken off the page with it, it says so to whoever listens, up to the window. `given`: who was given it, what each showed by then, and whether the page stayed where it was. */
+export const withKeyboard = async (run: (given: { to: Fake; showed: unknown; still: boolean }[]) => Promise<void>) => {
+  const { focus, removeChild } = Fake.prototype, given: { to: Fake; showed: unknown; still: boolean }[] = []
+  Fake.prototype.focus = function (this: Fake & { value?: unknown }, how?: FocusOptions) {
+    given.push({ to: this, showed: this.value, still: !!how?.preventScroll })
     Object.assign(this.ownerDocument, { activeElement: this })
     ;(props(this)?.onFocus as ((e: object) => void) | undefined)?.({ target: this, currentTarget: this })
   }
-  try { await run(given) } finally { Fake.prototype.focus = focus }
+  Fake.prototype.removeChild = function (this: Fake, child: Fake) {
+    if ((child.ownerDocument as { activeElement?: unknown }).activeElement === child) {
+      let on = true
+      const e = { target: child, stopPropagation: () => void (on = false) }
+      child.hears.focusout?.forEach((f) => f(e))
+      if (on) heard.focusout?.forEach((f) => f(e))
+    }
+    return removeChild.call(this, child)
+  }
+  try { await run(given) } finally { Object.assign(Fake.prototype, { focus, removeChild }) }
 }
 
 /** `run` with this element as the one that has the keyboard. */
