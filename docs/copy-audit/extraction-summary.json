@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 42097,
+    "literals": 42210,
     "text": 3809,
     "rows": 3767,
     "skipped": {
@@ -35,8 +35,8 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 20614,
-      "type-position": 1058,
+      "test-file": 20726,
+      "type-position": 1059,
       "url/path": 213
     }
   },
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 15656,
+      "literals": 15769,
       "text": 1976,
       "rows": 1927,
       "skipped": {
@@ -122,8 +122,8 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 7587,
-        "type-position": 319,
+        "test-file": 7699,
+        "type-position": 320,
         "url/path": 47
       },
       "files": {
@@ -247,7 +247,7 @@
           }
         },
         "apps/web/src/components/DraftField.tsx": {
-          "literals": 33,
+          "literals": 34,
           "text": 1,
           "rows": 1,
           "skipped": {
@@ -259,7 +259,7 @@
             "no-letters": 2,
             "object-key": 1,
             "string-operation": 1,
-            "type-position": 10
+            "type-position": 11
           }
         },
         "apps/web/src/components/DrawingNotes.tsx": {
@@ -597,11 +597,11 @@
           }
         },
         "apps/web/src/components/fields.test.tsx": {
-          "literals": 662,
+          "literals": 769,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 662
+            "test-file": 769
           }
         },
         "apps/web/src/components/raw-fields.test.ts": {
@@ -794,11 +794,11 @@
           }
         },
         "apps/web/src/lib/dom.fixture.ts": {
-          "literals": 35,
+          "literals": 40,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 35
+            "test-file": 40
           }
         },
         "apps/web/src/lib/draw.test.ts": {
@@ -5051,7 +5051,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1058,
+      "count": 1059,
       "samples": [
         "answered",
         "lost",
@@ -5371,7 +5371,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 20614,
+      "count": 20726,
       "samples": [
         "node:fs",
         "{line}",
