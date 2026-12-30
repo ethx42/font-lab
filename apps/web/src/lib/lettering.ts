@@ -25,6 +25,9 @@ type LState = {
   dirty: boolean
   saving: boolean
   error: string | null
+  /** the last save of this piece that failed, and whether another try is due; `error` is told from them */
+  failure: Failure | null
+  retrying: boolean
   /** the piece as the server is known to hold it: undoing back to it leaves nothing to save */
   saved: Composition | null
   /** the piece as this browser holds it in its copy */
@@ -72,6 +75,8 @@ export const useLettering = create<LState>()((set, get) => ({
   dirty: false,
   saving: false,
   error: null,
+  failure: null,
+  retrying: false,
   saved: null,
   copied: null,
   uncopied: false,
@@ -371,10 +376,38 @@ let retry: ReturnType<typeof setTimeout> | undefined
 const midway = ({ gestureStart, comp }: LState) => !!gestureStart && gestureStart !== comp
 /** A number half typed holds the step, and nothing else is in hand. */
 const onlyDrafted = ({ drafting, gestureStart, comp }: LState) => drafting && !!gestureStart && gestureStart === comp
-// never mid-gesture: the autosave sends it when the gesture ends. A number half typed is no gesture: what was done before it goes out
+// never half of a gesture: the autosave sends it when the gesture ends. One that is held and has changed nothing holds nothing back
 const resave = (attempt = 1) => {
   const s = L.getState()
-  if (s.dirty && (!s.gestureStart || onlyDrafted(s)) && !s.conflict) void saveLettering(attempt)
+  if (s.dirty && !midway(s) && !s.conflict) void saveLettering(attempt)
+}
+/** `of`: the piece it was a save of (`whose`). */
+type Failure = { why: string; attempt: number; of: string }
+/** What the page says of a save that failed. It is told from what is so, never kept: nothing once that piece has nothing to save, has versions to choose between or is not on the table, and that it is being tried
+ * only while a try is due or on its way. */
+const failed = (s: LState) => {
+  const { failure: f } = s
+  if (!f || !s.dirty || s.conflict || f.of !== whose(s)) return null
+  return s.retrying || s.saving ? `No se pudo guardar: ${f.why}. Reintentando…` : `No se pudo guardar${f.attempt > 1 ? ` tras ${f.attempt} intentos` : ''}: ${f.why}. Los cambios siguen sin guardar; pulsa Guardar para reintentar.`
+}
+L.subscribe((s, was) => {
+  const now = failed(s), before = failed(was)
+  // over for good: work done later on the same piece did not fail
+  if (s.failure && !now) return L.setState({ failure: null, retrying: false, error: s.error === before ? null : s.error })
+  // what was said meanwhile of something else stays
+  if (now !== before && (now || s.error === before)) L.setState({ error: now })
+})
+/** The try that is owed. While there is no way to send it, it goes on being owed. */
+const tryLater = (attempt: number) => {
+  const { failure } = L.getState()
+  clearTimeout(retry)
+  retry = setTimeout(() => {
+    if (L.getState().failure !== failure) return
+    if (accepting || !online()) return tryLater(attempt)
+    resave(attempt)
+    // sent, or with more in hand: then it goes out when that is let go, and none is due
+    L.setState({ retrying: false })
+  }, SAVE_RETRY.ms)
 }
 const sameContent = (a: Composition, b: Composition) => {
   const strip = (c: Composition) => JSON.stringify({ ...parseComposition(c), rev: 0, updatedAt: undefined })
@@ -420,7 +453,6 @@ const saveRenamed = async (projectId: string, old: string, listed: LetteringSumm
 /** The sending, which takes nothing that is in hand, and is only the store's own: the autosave and its retry (`resave`), the resend after a clash over the same work or
  * a name taken, a piece just made, and `saveByHand` once it has ended the step. Whatever a person does that saves asks `saveByHand`: `components/save-door.test.ts`. */
 export const saveLettering = async (attempt = 1): Promise<void> => {
-  clearTimeout(retry)
   const s = L.getState()
   // while there is something to choose nothing is sent, as with a typeface: choosing sends it
   if (!s.comp || !s.projectId || s.saving || s.conflict || accepting || !online() || useStore.getState().readOnly || isGone(s.projectId)) return
@@ -428,14 +460,16 @@ export const saveLettering = async (attempt = 1): Promise<void> => {
   // that had to wait leaves what one that did not leaves. Meant for every caller: today only the save by hand that waited and the resend after a 409
   // get here with something in hand
   const sent = s.gestureStart ?? s.comp, onTable = () => ((now) => now.projectId === s.projectId && now.comp?.name === sent.name)(L.getState())
-  L.setState({ saving: true })
+  // this is the try that was due
+  clearTimeout(retry)
+  L.setState({ saving: true, retrying: false })
   const done = (rev: number, mark: string | null) => {
     const now = L.getState(), kept = { ...sent, rev }
     // another piece took its place: this is saved, and says nothing of that one
     if (!onTable()) return L.setState({ saving: false }), resave(), now
     const as = <T extends Composition | null>(c: T) => (c === sent ? kept : c)
     // edits made while saving stay dirty, and go out next; those of a gesture in course count when it ends, if it changes anything
-    L.setState({ saving: false, serverRev: rev, serverMark: mark, dirty: (now.gestureStart ?? now.comp) !== sent, error: null, saved: kept, comp: as(now.comp), gestureStart: as(now.gestureStart) })
+    L.setState({ saving: false, serverRev: rev, serverMark: mark, dirty: (now.gestureStart ?? now.comp) !== sent, error: null, failure: null, saved: kept, comp: as(now.comp), gestureStart: as(now.gestureStart) })
     // the copy says which revision its edits were made on
     if (now.comp !== sent) void backUpPiece(), resave()
     else forgetCopy()
@@ -465,20 +499,16 @@ export const saveLettering = async (attempt = 1): Promise<void> => {
       } else {
         logApi('error', 'save conflict', line)
         const conflict = remote ?? L.getState().conflict
-        return L.setState({ saving: false, conflict, error: conflict ? null : 'Conflicto de revisión' })
+        return L.setState({ saving: false, conflict, failure: null, error: conflict ? null : 'Conflicto de revisión' })
       }
     }
     // it is not on the table any more: this browser has its copy, which is offered when its typeface opens. What is there now may be waiting
     if (!onTable()) return L.setState({ saving: false }), resave()
     const again = transient(failure) && attempt <= SAVE_RETRY.max
-    if (again) {
-      logApi('warn', 'save retry scheduled', line)
-      retry = setTimeout(() => resave(attempt + 1), SAVE_RETRY.ms)
-    } else if (attempt > 1 || transient(failure)) logApi('error', 'save gave up', line)
-    L.setState({
-      saving: false,
-      error: again ? `No se pudo guardar: ${why(failure)}. Reintentando…` : `No se pudo guardar${attempt > 1 ? ` tras ${attempt} intentos` : ''}: ${why(failure)}. Los cambios siguen sin guardar; pulsa Guardar para reintentar.`,
-    })
+    if (again) logApi('warn', 'save retry scheduled', line)
+    else if (attempt > 1 || transient(failure)) logApi('error', 'save gave up', line)
+    L.setState({ saving: false, retrying: again, failure: { why: why(failure), attempt, of: whose(s) } })
+    if (again) tryLater(attempt + 1)
   }
 }
 
