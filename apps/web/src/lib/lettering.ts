@@ -395,7 +395,7 @@ L.subscribe((s, was) => {
   // over for good: work done later on the same piece did not fail
   if (s.failure && !now) return L.setState({ failure: null, retrying: false, error: s.error === before ? null : s.error })
   // what was said meanwhile of something else stays
-  if (now !== before && (now || s.error === before)) L.setState({ error: now })
+  if ((now !== before || s.failure !== was.failure) && (now || s.error === before)) L.setState({ error: now })
 })
 /** The try that is owed. While there is no way to send it, it goes on being owed. */
 const tryLater = (attempt: number) => {
