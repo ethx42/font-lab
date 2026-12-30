@@ -183,10 +183,10 @@ const Message = ({ t, inUse, takesFocus, errors }: { t: Toast; inUse: boolean; t
 export const Toasts = () => {
   const toasts = useStore((s) => s.toasts), dismiss = useStore((s) => s.dismissToast)
   const [pointed, setPointed] = useState(false), [focused, setFocused] = useState(false), inUse = pointed || focused
-  const [{ on, seen }, setRow] = useState<Omit<Row, 'inUse'>>({ on: null, seen: 0 }), row = useRef<HTMLDivElement>(null)
+  const [{ on, seen }, setRow] = useState<Omit<Row, 'inUse'>>({ on: null, seen: new Set() }), row = useRef<HTMLDivElement>(null)
   const { shown, gone, errors } = arrange(toasts, { on, seen, inUse })
   useLayoutEffect(() => {
-    setRow((was) => (was.on === (shown?.id ?? null) ? was : { on: shown?.id ?? null, seen: Math.max(was.seen, shown?.id ?? 0) }))
+    setRow((was) => (was.on === (shown?.id ?? null) ? was : { on: shown?.id ?? null, seen: new Set(toasts.filter((t) => t === shown || was.seen.has(t.id)).map((t) => t.id)) }))
     for (const t of gone) dismiss(t.id)
   })
   // the last one went: nobody uses an empty row, and the focus stays where the messages were
