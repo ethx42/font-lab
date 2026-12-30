@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 41381,
+    "literals": 41418,
     "text": 3806,
     "rows": 3764,
     "skipped": {
@@ -16,7 +16,7 @@
       "html-attribute": 12,
       "http-header": 70,
       "identifier": 640,
-      "import-specifier": 1537,
+      "import-specifier": 1534,
       "jsx-whitespace": 1560,
       "known-key": 68,
       "literal-union": 3593,
@@ -35,8 +35,8 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 19934,
-      "type-position": 1054,
+      "test-file": 19973,
+      "type-position": 1055,
       "url/path": 213
     }
   },
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 15196,
+      "literals": 15192,
       "text": 1974,
       "rows": 1925,
       "skipped": {
@@ -111,7 +111,7 @@
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 271,
-        "import-specifier": 545,
+        "import-specifier": 542,
         "jsx-whitespace": 1560,
         "known-key": 29,
         "literal-union": 408,
@@ -123,7 +123,7 @@
         "string-operation": 20,
         "svg-path-data": 108,
         "test-file": 7132,
-        "type-position": 319,
+        "type-position": 318,
         "url/path": 47
       },
       "files": {
@@ -227,7 +227,7 @@
           }
         },
         "apps/web/src/components/Complete.tsx": {
-          "literals": 152,
+          "literals": 151,
           "text": 46,
           "rows": 44,
           "skipped": {
@@ -235,7 +235,7 @@
             "css-class": 33,
             "dom-attribute": 5,
             "identifier": 4,
-            "import-specifier": 12,
+            "import-specifier": 11,
             "jsx-whitespace": 36,
             "literal-union": 5,
             "no-letters": 2,
@@ -555,7 +555,7 @@
           }
         },
         "apps/web/src/components/TopBar.tsx": {
-          "literals": 268,
+          "literals": 267,
           "text": 60,
           "rows": 58,
           "skipped": {
@@ -564,7 +564,7 @@
             "css-value": 6,
             "dom-attribute": 16,
             "dom-event-name": 2,
-            "import-specifier": 13,
+            "import-specifier": 12,
             "jsx-whitespace": 89,
             "literal-union": 7,
             "no-letters": 3
@@ -1004,7 +1004,7 @@
           }
         },
         "apps/web/src/lib/letter.ts": {
-          "literals": 75,
+          "literals": 74,
           "text": 0,
           "rows": 0,
           "skipped": {
@@ -1015,7 +1015,7 @@
             "no-letters": 5,
             "object-key": 1,
             "svg-path-data": 2,
-            "type-position": 18
+            "type-position": 17
           }
         },
         "apps/web/src/lib/lettering.test.ts": {
@@ -1571,7 +1571,7 @@
           }
         },
         "apps/web/src/modes/glyph/Strip.tsx": {
-          "literals": 36,
+          "literals": 35,
           "text": 2,
           "rows": 2,
           "skipped": {
@@ -1579,7 +1579,7 @@
             "css-value": 2,
             "dom-attribute": 1,
             "identifier": 2,
-            "import-specifier": 10,
+            "import-specifier": 9,
             "jsx-whitespace": 12,
             "literal-union": 1,
             "no-letters": 1
@@ -1645,7 +1645,7 @@
       }
     },
     "server": {
-      "literals": 10835,
+      "literals": 10857,
       "text": 622,
       "rows": 629,
       "skipped": {
@@ -1670,7 +1670,7 @@
         "storage-key": 10,
         "string-operation": 30,
         "svg-path-data": 4,
-        "test-file": 8575,
+        "test-file": 8597,
         "type-position": 112,
         "url/path": 154
       },
@@ -2294,6 +2294,14 @@
             "type-position": 5
           }
         },
+        "apps/server/src/places.test.ts": {
+          "literals": 22,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 22
+          }
+        },
         "apps/server/src/preview.ts": {
           "literals": 19,
           "text": 3,
@@ -2684,7 +2692,7 @@
       }
     },
     "engine": {
-      "literals": 9206,
+      "literals": 9225,
       "text": 712,
       "rows": 712,
       "skipped": {
@@ -2702,8 +2710,8 @@
         "seed-name": 1,
         "string-operation": 46,
         "svg-path-data": 17,
-        "test-file": 2053,
-        "type-position": 443
+        "test-file": 2070,
+        "type-position": 445
       },
       "files": {
         "packages/engine/src/accepted.ts": {
@@ -3423,6 +3431,14 @@
             "type-position": 5
           }
         },
+        "packages/engine/src/places.test.ts": {
+          "literals": 17,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 17
+          }
+        },
         "packages/engine/src/problems.test.ts": {
           "literals": 32,
           "text": 0,
@@ -3445,7 +3461,7 @@
           }
         },
         "packages/engine/src/project.ts": {
-          "literals": 101,
+          "literals": 103,
           "text": 21,
           "rows": 21,
           "skipped": {
@@ -3457,7 +3473,7 @@
             "no-letters": 19,
             "object-key": 5,
             "string-operation": 2,
-            "type-position": 6
+            "type-position": 8
           }
         },
         "packages/engine/src/skeleton.ts": {
@@ -4992,7 +5008,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1537,
+      "count": 1534,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5002,7 +5018,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1054,
+      "count": 1055,
       "samples": [
         "answered",
         "lost",
@@ -5322,7 +5338,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 19934,
+      "count": 19973,
       "samples": [
         "node:fs",
         "{line}",
@@ -5581,13 +5597,13 @@
     },
     {
       "file": "packages/engine/src/project.ts",
-      "line": 392,
+      "line": 397,
       "how": "compare \"Regular\"",
       "rows": 12
     },
     {
       "file": "packages/engine/src/project.ts",
-      "line": 392,
+      "line": 397,
       "how": "tests the name of the style to add «Italic» once",
       "rows": 14
     },

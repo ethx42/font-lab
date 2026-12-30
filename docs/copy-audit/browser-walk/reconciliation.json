@@ -2918,7 +2918,7 @@
   {
    "key": "web:components/Complete.tsx:4406c18c",
    "text": "No se pudo completar",
-   "at": "apps/web/src/components/Complete.tsx:36",
+   "at": "apps/web/src/components/Complete.tsx:35",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "error",
@@ -2927,7 +2927,7 @@
   {
    "key": "web:components/Complete.tsx:3bdef2fb",
    "text": "{letters} al día",
-   "at": "apps/web/src/components/Complete.tsx:86",
+   "at": "apps/web/src/components/Complete.tsx:85",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "toast",
@@ -2936,7 +2936,7 @@
   {
    "key": "web:components/Complete.tsx:eef7f64a",
    "text": "No se pudo completar: {error}",
-   "at": "apps/web/src/components/Complete.tsx:143",
+   "at": "apps/web/src/components/Complete.tsx:142",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "error",
@@ -2945,7 +2945,7 @@
   {
    "key": "web:components/Complete.tsx:8e445b33",
    "text": "Ya están todas las letras: no queda ninguna por completar.",
-   "at": "apps/web/src/components/Complete.tsx:145",
+   "at": "apps/web/src/components/Complete.tsx:144",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "description",
@@ -13122,7 +13122,7 @@
   {
    "key": "web:components/Complete.tsx:dd2d48af",
    "text": "De ellas salen los trazos, las curvas y las alturas de las demás",
-   "at": "apps/web/src/components/Complete.tsx:23",
+   "at": "apps/web/src/components/Complete.tsx:22",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "tooltip",
@@ -13137,7 +13137,7 @@
   {
    "key": "web:components/Complete.tsx:988c3c3b",
    "text": "Dibuja primero",
-   "at": "apps/web/src/components/Complete.tsx:24",
+   "at": "apps/web/src/components/Complete.tsx:23",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13152,7 +13152,7 @@
   {
    "key": "web:components/Complete.tsx:bc6bdfd0",
    "text": "Dibujar «{n}»",
-   "at": "apps/web/src/components/Complete.tsx:25",
+   "at": "apps/web/src/components/Complete.tsx:24",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "tooltip",
@@ -13167,7 +13167,7 @@
   {
    "key": "web:components/Complete.tsx:72a99690",
    "text": "Ya la dibujaste",
-   "at": "apps/web/src/components/Complete.tsx:25",
+   "at": "apps/web/src/components/Complete.tsx:24",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "tooltip",
@@ -13178,7 +13178,7 @@
   {
    "key": "web:components/Complete.tsx:da48f3c1",
    "text": "{n} ✓",
-   "at": "apps/web/src/components/Complete.tsx:25",
+   "at": "apps/web/src/components/Complete.tsx:24",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13189,7 +13189,7 @@
   {
    "key": "web:components/Complete.tsx:cda0c884",
    "text": "dibujada",
-   "at": "apps/web/src/components/Complete.tsx:44",
+   "at": "apps/web/src/components/Complete.tsx:43",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13201,7 +13201,7 @@
   {
    "key": "web:components/Complete.tsx:249b48f1",
    "text": "Ya tiene dibujo propio: no cambia",
-   "at": "apps/web/src/components/Complete.tsx:44",
+   "at": "apps/web/src/components/Complete.tsx:43",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13213,7 +13213,7 @@
   {
    "key": "web:components/Complete.tsx:d6c3fafd",
    "text": "de partes",
-   "at": "apps/web/src/components/Complete.tsx:44",
+   "at": "apps/web/src/components/Complete.tsx:43",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13224,7 +13224,7 @@
   {
    "key": "web:components/Complete.tsx:761240ee",
    "text": "Hecha con piezas de tus letras",
-   "at": "apps/web/src/components/Complete.tsx:44",
+   "at": "apps/web/src/components/Complete.tsx:43",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13235,7 +13235,7 @@
   {
    "key": "web:components/Complete.tsx:3bbe5c30",
    "text": "de perillas",
-   "at": "apps/web/src/components/Complete.tsx:44",
+   "at": "apps/web/src/components/Complete.tsx:43",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13247,7 +13247,7 @@
   {
    "key": "web:components/Complete.tsx:a60abe94",
    "text": "La dibujan las perillas, ajustadas a tus letras",
-   "at": "apps/web/src/components/Complete.tsx:44",
+   "at": "apps/web/src/components/Complete.tsx:43",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13259,7 +13259,7 @@
   {
    "key": "web:components/Complete.tsx:7cf184f4",
    "text": "H",
-   "at": "apps/web/src/components/Complete.tsx:45",
+   "at": "apps/web/src/components/Complete.tsx:44",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "sample-text",
@@ -13274,7 +13274,7 @@
   {
    "key": "web:components/Complete.tsx:08a914cd",
    "text": "O",
-   "at": "apps/web/src/components/Complete.tsx:45",
+   "at": "apps/web/src/components/Complete.tsx:44",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "sample-text",
@@ -13289,7 +13289,7 @@
   {
    "key": "web:components/Complete.tsx:fe05bcdc",
    "text": "one",
-   "at": "apps/web/src/components/Complete.tsx:45",
+   "at": "apps/web/src/components/Complete.tsx:44",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "sample-text",
@@ -13304,7 +13304,7 @@
   {
    "key": "web:components/Complete.tsx:aa8c4133",
    "text": "zero",
-   "at": "apps/web/src/components/Complete.tsx:45",
+   "at": "apps/web/src/components/Complete.tsx:44",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "sample-text",
@@ -13319,7 +13319,7 @@
   {
    "key": "web:components/Complete.tsx:d1854cae",
    "text": "n",
-   "at": "apps/web/src/components/Complete.tsx:45",
+   "at": "apps/web/src/components/Complete.tsx:44",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "sample-text",
@@ -13334,7 +13334,7 @@
   {
    "key": "web:components/Complete.tsx:7a81af3e",
    "text": "o",
-   "at": "apps/web/src/components/Complete.tsx:45",
+   "at": "apps/web/src/components/Complete.tsx:44",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "sample-text",
@@ -13349,7 +13349,7 @@
   {
    "key": "web:components/Complete.tsx:5a76e821",
    "text": "1 letra",
-   "at": "apps/web/src/components/Complete.tsx:82",
+   "at": "apps/web/src/components/Complete.tsx:81",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13364,7 +13364,7 @@
   {
    "key": "web:components/Complete.tsx:e45b6f52",
    "text": "{n} letras",
-   "at": "apps/web/src/components/Complete.tsx:82",
+   "at": "apps/web/src/components/Complete.tsx:81",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13379,7 +13379,7 @@
   {
    "key": "web:components/Complete.tsx:aaf72375",
    "text": "Completar el alfabeto: {letters}",
-   "at": "apps/web/src/components/Complete.tsx:85",
+   "at": "apps/web/src/components/Complete.tsx:84",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "history-message",
@@ -13390,7 +13390,7 @@
   {
    "key": "web:components/Complete.tsx:e4c711aa",
    "text": "{0}. Las que tienen dibujo propio no cambiaron.",
-   "at": "apps/web/src/components/Complete.tsx:86",
+   "at": "apps/web/src/components/Complete.tsx:85",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "toast",
@@ -13401,7 +13401,7 @@
   {
    "key": "web:components/Complete.tsx:7afd7b04",
    "text": "{letters} más en la fuente",
-   "at": "apps/web/src/components/Complete.tsx:86",
+   "at": "apps/web/src/components/Complete.tsx:85",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "toast",
@@ -13412,7 +13412,7 @@
   {
    "key": "web:components/Complete.tsx:8a3c0316",
    "text": "Hamburgefonstiv",
-   "at": "apps/web/src/components/Complete.tsx:89",
+   "at": "apps/web/src/components/Complete.tsx:88",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "sample-text",
@@ -13427,7 +13427,7 @@
   {
    "key": "web:components/Complete.tsx:4cc166fc",
    "text": "Peso en que se revisan",
-   "at": "apps/web/src/components/Complete.tsx:96",
+   "at": "apps/web/src/components/Complete.tsx:95",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "aria-label",
@@ -13439,7 +13439,7 @@
   {
    "key": "web:components/Complete.tsx:c39ed792",
    "text": "Con dibujo propio",
-   "at": "apps/web/src/components/Complete.tsx:103",
+   "at": "apps/web/src/components/Complete.tsx:102",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "heading",
@@ -13451,7 +13451,7 @@
   {
    "key": "web:components/Complete.tsx:a28c29d9",
    "text": "no cambian",
-   "at": "apps/web/src/components/Complete.tsx:103",
+   "at": "apps/web/src/components/Complete.tsx:102",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "heading",
@@ -13463,7 +13463,7 @@
   {
    "key": "web:components/Complete.tsx:c147a067",
    "text": "{length} de {length2}",
-   "at": "apps/web/src/components/Complete.tsx:110",
+   "at": "apps/web/src/components/Complete.tsx:109",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "heading",
@@ -13478,7 +13478,7 @@
   {
    "key": "web:components/Complete.tsx:f757793e",
    "text": "Quitar todas",
-   "at": "apps/web/src/components/Complete.tsx:110",
+   "at": "apps/web/src/components/Complete.tsx:109",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "button",
@@ -13490,7 +13490,7 @@
   {
    "key": "web:components/Complete.tsx:5bc32e69",
    "text": "Marcar todas",
-   "at": "apps/web/src/components/Complete.tsx:110",
+   "at": "apps/web/src/components/Complete.tsx:109",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "button",
@@ -13501,7 +13501,7 @@
   {
    "key": "web:components/Complete.tsx:9c9200fc",
    "text": "{count} de partes · {count2} de perillas{0}.{1}",
-   "at": "apps/web/src/components/Complete.tsx:117",
+   "at": "apps/web/src/components/Complete.tsx:116",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13513,7 +13513,7 @@
   {
    "key": "web:components/Complete.tsx:209e7945",
    "text": " · {0} ya están en la fuente y solo se ajustan",
-   "at": "apps/web/src/components/Complete.tsx:117",
+   "at": "apps/web/src/components/Complete.tsx:116",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13524,7 +13524,7 @@
   {
    "key": "web:components/Complete.tsx:3ade0257",
    "text": " También ajusta las perillas de la familia a tus letras.",
-   "at": "apps/web/src/components/Complete.tsx:117",
+   "at": "apps/web/src/components/Complete.tsx:116",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13536,7 +13536,7 @@
   {
    "key": "web:components/Complete.tsx:c111e0ab",
    "text": "Cancelar",
-   "at": "apps/web/src/components/Complete.tsx:118",
+   "at": "apps/web/src/components/Complete.tsx:117",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "button",
@@ -13551,7 +13551,7 @@
   {
    "key": "web:components/Complete.tsx:a37d7932",
    "text": "Añadir {letters}",
-   "at": "apps/web/src/components/Complete.tsx:119",
+   "at": "apps/web/src/components/Complete.tsx:118",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "button",
@@ -13563,7 +13563,7 @@
   {
    "key": "web:components/Complete.tsx:8dc03d0e",
    "text": "Aplicar a {letters}",
-   "at": "apps/web/src/components/Complete.tsx:119",
+   "at": "apps/web/src/components/Complete.tsx:118",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "button",
@@ -13574,7 +13574,7 @@
   {
    "key": "web:components/Complete.tsx:9535e951",
    "text": "Midiendo tus letras y armando las que faltan. Tarda unos segundos.",
-   "at": "apps/web/src/components/Complete.tsx:127",
+   "at": "apps/web/src/components/Complete.tsx:126",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "hint",
@@ -13586,7 +13586,7 @@
   {
    "key": "web:components/Complete.tsx:2ea8fafa",
    "text": "Completar alfabeto",
-   "at": "apps/web/src/components/Complete.tsx:139",
+   "at": "apps/web/src/components/Complete.tsx:138",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "aria-label",
@@ -13600,7 +13600,7 @@
   {
    "key": "web:components/Complete.tsx:2ea8fafa~1",
    "text": "Completar alfabeto",
-   "at": "apps/web/src/components/Complete.tsx:140",
+   "at": "apps/web/src/components/Complete.tsx:139",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "label",
@@ -13614,7 +13614,7 @@
   {
    "key": "web:components/Complete.tsx:4b0816bb",
    "text": "Cerrar",
-   "at": "apps/web/src/components/Complete.tsx:140",
+   "at": "apps/web/src/components/Complete.tsx:139",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "button",
@@ -13629,7 +13629,7 @@
   {
    "key": "web:components/Complete.tsx:e823f974",
    "text": "El resto del alfabeto sale de las letras que dibujes: sus trazos, sus curvas y sus alturas. Dibuja al menos una; con n, o, H y O el resultado se parece mucho más.",
-   "at": "apps/web/src/components/Complete.tsx:141",
+   "at": "apps/web/src/components/Complete.tsx:140",
    "package": "web",
    "surface": "Complete alphabet dialog",
    "kind": "description",
@@ -19991,7 +19991,7 @@
   {
    "key": "web:components/TopBar.tsx:079f3de1",
    "text": "{toFixed} MB",
-   "at": "apps/web/src/components/TopBar.tsx:15",
+   "at": "apps/web/src/components/TopBar.tsx:14",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20006,7 +20006,7 @@
   {
    "key": "web:components/TopBar.tsx:213d53e1",
    "text": "{Math} KB",
-   "at": "apps/web/src/components/TopBar.tsx:15",
+   "at": "apps/web/src/components/TopBar.tsx:14",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20021,7 +20021,7 @@
   {
    "key": "web:components/TopBar.tsx:14452328",
    "text": "Cambiar de proyecto",
-   "at": "apps/web/src/components/TopBar.tsx:36",
+   "at": "apps/web/src/components/TopBar.tsx:35",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20036,7 +20036,7 @@
   {
    "key": "web:components/TopBar.tsx:4abbaa50",
    "text": "Sin servidor: sólo el proyecto local.",
-   "at": "apps/web/src/components/TopBar.tsx:42",
+   "at": "apps/web/src/components/TopBar.tsx:41",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "hint",
@@ -20048,7 +20048,7 @@
   {
    "key": "web:components/TopBar.tsx:5e50202e",
    "text": "Abrir «{family}», {0}",
-   "at": "apps/web/src/components/TopBar.tsx:50",
+   "at": "apps/web/src/components/TopBar.tsx:49",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20063,7 +20063,7 @@
   {
    "key": "web:components/TopBar.tsx:a8c82843",
    "text": "redonda",
-   "at": "apps/web/src/components/TopBar.tsx:50",
+   "at": "apps/web/src/components/TopBar.tsx:49",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20078,7 +20078,7 @@
   {
    "key": "web:components/TopBar.tsx:9223b212",
    "text": "cursiva",
-   "at": "apps/web/src/components/TopBar.tsx:50",
+   "at": "apps/web/src/components/TopBar.tsx:49",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20092,7 +20092,7 @@
   {
    "key": "web:components/TopBar.tsx:8e06d1b7",
    "text": "Redonda",
-   "at": "apps/web/src/components/TopBar.tsx:50",
+   "at": "apps/web/src/components/TopBar.tsx:49",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20107,7 +20107,7 @@
   {
    "key": "web:components/TopBar.tsx:108bf6b0",
    "text": "Cursiva",
-   "at": "apps/web/src/components/TopBar.tsx:50",
+   "at": "apps/web/src/components/TopBar.tsx:49",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20122,7 +20122,7 @@
   {
    "key": "web:components/TopBar.tsx:f007d728",
    "text": "Eliminar «{titleOf}»…",
-   "at": "apps/web/src/components/TopBar.tsx:51",
+   "at": "apps/web/src/components/TopBar.tsx:50",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20137,7 +20137,7 @@
   {
    "key": "web:components/TopBar.tsx:1887f4a2",
    "text": "Eliminar…",
-   "at": "apps/web/src/components/TopBar.tsx:51",
+   "at": "apps/web/src/components/TopBar.tsx:50",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20152,7 +20152,7 @@
   {
    "key": "web:components/TopBar.tsx:8d87a767",
    "text": "Nueva tipografía…",
-   "at": "apps/web/src/components/TopBar.tsx:60",
+   "at": "apps/web/src/components/TopBar.tsx:59",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20167,7 +20167,7 @@
   {
    "key": "web:components/TopBar.tsx:f18578a0",
    "text": "Eliminar tipografía…",
-   "at": "apps/web/src/components/TopBar.tsx:63",
+   "at": "apps/web/src/components/TopBar.tsx:62",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20182,7 +20182,7 @@
   {
    "key": "web:components/TopBar.tsx:d3ed0175",
    "text": "Papelera",
-   "at": "apps/web/src/components/TopBar.tsx:65",
+   "at": "apps/web/src/components/TopBar.tsx:64",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20197,7 +20197,7 @@
   {
    "key": "web:components/TopBar.tsx:cae6d73e",
    "text": "Detener animación del eje",
-   "at": "apps/web/src/components/TopBar.tsx:122",
+   "at": "apps/web/src/components/TopBar.tsx:121",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20208,7 +20208,7 @@
   {
    "key": "web:components/TopBar.tsx:fbd09481",
    "text": "Animar el eje",
-   "at": "apps/web/src/components/TopBar.tsx:122",
+   "at": "apps/web/src/components/TopBar.tsx:121",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20223,7 +20223,7 @@
   {
    "key": "web:components/TopBar.tsx:ef187497",
    "text": "Detener",
-   "at": "apps/web/src/components/TopBar.tsx:122",
+   "at": "apps/web/src/components/TopBar.tsx:121",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20236,7 +20236,7 @@
   {
    "key": "web:components/TopBar.tsx:5927ddba",
    "text": "Animar eje",
-   "at": "apps/web/src/components/TopBar.tsx:122",
+   "at": "apps/web/src/components/TopBar.tsx:121",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20251,7 +20251,7 @@
   {
    "key": "web:components/TopBar.tsx:ecc91043",
    "text": "{name} ({tag})",
-   "at": "apps/web/src/components/TopBar.tsx:130",
+   "at": "apps/web/src/components/TopBar.tsx:129",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20263,7 +20263,7 @@
   {
    "key": "web:components/TopBar.tsx:31e4711a",
    "text": "{name} · {location}",
-   "at": "apps/web/src/components/TopBar.tsx:145",
+   "at": "apps/web/src/components/TopBar.tsx:144",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20274,7 +20274,7 @@
   {
    "key": "web:components/TopBar.tsx:21396d0a",
    "text": "Master {name} · {location}",
-   "at": "apps/web/src/components/TopBar.tsx:148",
+   "at": "apps/web/src/components/TopBar.tsx:147",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20289,7 +20289,7 @@
   {
    "key": "web:components/TopBar.tsx:d96e4e8d",
    "text": "Valor {tag}",
-   "at": "apps/web/src/components/TopBar.tsx:153",
+   "at": "apps/web/src/components/TopBar.tsx:152",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20304,7 +20304,7 @@
   {
    "key": "web:components/TopBar.tsx:ba8fc8ae",
    "text": "Instancia",
-   "at": "apps/web/src/components/TopBar.tsx:164",
+   "at": "apps/web/src/components/TopBar.tsx:163",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20319,7 +20319,7 @@
   {
    "key": "web:components/TopBar.tsx:f5df034d",
    "text": "Interpolada",
-   "at": "apps/web/src/components/TopBar.tsx:183",
+   "at": "apps/web/src/components/TopBar.tsx:182",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20330,7 +20330,7 @@
   {
    "key": "web:components/TopBar.tsx:8be6c7dd",
    "text": "El motor renderiza en el navegador; la fuente real necesita el servidor.",
-   "at": "apps/web/src/components/TopBar.tsx:192",
+   "at": "apps/web/src/components/TopBar.tsx:191",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20343,7 +20343,7 @@
   {
    "key": "web:components/TopBar.tsx:69378db8",
    "text": "Motor local",
-   "at": "apps/web/src/components/TopBar.tsx:192",
+   "at": "apps/web/src/components/TopBar.tsx:191",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20356,7 +20356,7 @@
   {
    "key": "web:components/TopBar.tsx:3fe92d22",
    "text": "Compilando",
-   "at": "apps/web/src/components/TopBar.tsx:193",
+   "at": "apps/web/src/components/TopBar.tsx:192",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20371,7 +20371,7 @@
   {
    "key": "web:components/TopBar.tsx:4b59b53d",
    "text": "Error de compilación",
-   "at": "apps/web/src/components/TopBar.tsx:194",
+   "at": "apps/web/src/components/TopBar.tsx:193",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20386,7 +20386,7 @@
   {
    "key": "web:components/TopBar.tsx:83f70d5a",
    "text": "Fuente real cargada como FontFace ({family})",
-   "at": "apps/web/src/components/TopBar.tsx:195",
+   "at": "apps/web/src/components/TopBar.tsx:194",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20401,7 +20401,7 @@
   {
    "key": "web:components/TopBar.tsx:36472cc7",
    "text": "Desactualizada",
-   "at": "apps/web/src/components/TopBar.tsx:195",
+   "at": "apps/web/src/components/TopBar.tsx:194",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20416,7 +20416,7 @@
   {
    "key": "web:components/TopBar.tsx:1e56ee4b",
    "text": "Fuente real",
-   "at": "apps/web/src/components/TopBar.tsx:195",
+   "at": "apps/web/src/components/TopBar.tsx:194",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20431,7 +20431,7 @@
   {
    "key": "web:components/TopBar.tsx:13c0ddb8",
    "text": "{0} · {fmtBytes} · {ms} ms",
-   "at": "apps/web/src/components/TopBar.tsx:195",
+   "at": "apps/web/src/components/TopBar.tsx:194",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20446,7 +20446,7 @@
   {
    "key": "web:components/TopBar.tsx:462cc743",
    "text": "Sin compilar",
-   "at": "apps/web/src/components/TopBar.tsx:196",
+   "at": "apps/web/src/components/TopBar.tsx:195",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20461,7 +20461,7 @@
   {
    "key": "web:components/TopBar.tsx:b7bad6aa",
    "text": "{0} ({MOD}B)",
-   "at": "apps/web/src/components/TopBar.tsx:208",
+   "at": "apps/web/src/components/TopBar.tsx:207",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20476,7 +20476,7 @@
   {
    "key": "web:components/TopBar.tsx:40683096",
    "text": "Letras de la pieza",
-   "at": "apps/web/src/components/TopBar.tsx:208",
+   "at": "apps/web/src/components/TopBar.tsx:207",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20491,7 +20491,7 @@
   {
    "key": "web:components/TopBar.tsx:d32b03b5",
    "text": "Panel de glifos",
-   "at": "apps/web/src/components/TopBar.tsx:208",
+   "at": "apps/web/src/components/TopBar.tsx:207",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20506,7 +20506,7 @@
   {
    "key": "web:components/TopBar.tsx:72d49efa",
    "text": "Mostrar u ocultar la columna izquierda",
-   "at": "apps/web/src/components/TopBar.tsx:208",
+   "at": "apps/web/src/components/TopBar.tsx:207",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20521,7 +20521,7 @@
   {
    "key": "web:components/TopBar.tsx:4bc952ba",
    "text": "Font Lab",
-   "at": "apps/web/src/components/TopBar.tsx:211",
+   "at": "apps/web/src/components/TopBar.tsx:210",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20536,7 +20536,7 @@
   {
    "key": "web:components/TopBar.tsx:d3ea501a",
    "text": "Espacio de trabajo",
-   "at": "apps/web/src/components/TopBar.tsx:214",
+   "at": "apps/web/src/components/TopBar.tsx:213",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20551,7 +20551,7 @@
   {
    "key": "web:components/TopBar.tsx:a44a95d6",
    "text": "La familia: glifos, ritmo, variaciones y release (1–6)",
-   "at": "apps/web/src/components/TopBar.tsx:215",
+   "at": "apps/web/src/components/TopBar.tsx:214",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20566,7 +20566,7 @@
   {
    "key": "web:components/TopBar.tsx:528b9da3",
    "text": "Tipografía",
-   "at": "apps/web/src/components/TopBar.tsx:215",
+   "at": "apps/web/src/components/TopBar.tsx:214",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20581,7 +20581,7 @@
   {
    "key": "web:components/TopBar.tsx:38dfe9b0",
    "text": "Piezas únicas compuestas con letras (7)",
-   "at": "apps/web/src/components/TopBar.tsx:216",
+   "at": "apps/web/src/components/TopBar.tsx:215",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20596,7 +20596,7 @@
   {
    "key": "web:components/TopBar.tsx:7275e7a5",
    "text": "Composición",
-   "at": "apps/web/src/components/TopBar.tsx:216",
+   "at": "apps/web/src/components/TopBar.tsx:215",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20611,7 +20611,7 @@
   {
    "key": "web:components/TopBar.tsx:308fcc2f",
    "text": "Servidor en modo solo lectura: puedes experimentar, pero nada se guarda ni se ejecuta en el servidor.",
-   "at": "apps/web/src/components/TopBar.tsx:226",
+   "at": "apps/web/src/components/TopBar.tsx:225",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20624,7 +20624,7 @@
   {
    "key": "web:components/TopBar.tsx:60d9d7ca",
    "text": "Solo lectura",
-   "at": "apps/web/src/components/TopBar.tsx:226",
+   "at": "apps/web/src/components/TopBar.tsx:225",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20637,7 +20637,7 @@
   {
    "key": "web:components/TopBar.tsx:75176807",
    "text": "Abrir paleta de comandos",
-   "at": "apps/web/src/components/TopBar.tsx:228",
+   "at": "apps/web/src/components/TopBar.tsx:227",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20652,7 +20652,7 @@
   {
    "key": "web:components/TopBar.tsx:8cc561fc",
    "text": "Comandos, glifos, modos…",
-   "at": "apps/web/src/components/TopBar.tsx:230",
+   "at": "apps/web/src/components/TopBar.tsx:229",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20667,7 +20667,7 @@
   {
    "key": "web:components/TopBar.tsx:0dbd5a64",
    "text": "{MOD}K",
-   "at": "apps/web/src/components/TopBar.tsx:231",
+   "at": "apps/web/src/components/TopBar.tsx:230",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20678,7 +20678,7 @@
   {
    "key": "web:components/TopBar.tsx:c4b9fbb9",
    "text": "Deshacer: {undoLabel} ({MOD}Z)",
-   "at": "apps/web/src/components/TopBar.tsx:234",
+   "at": "apps/web/src/components/TopBar.tsx:233",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20693,7 +20693,7 @@
   {
    "key": "web:components/TopBar.tsx:651390a4",
    "text": "Nada que deshacer",
-   "at": "apps/web/src/components/TopBar.tsx:234",
+   "at": "apps/web/src/components/TopBar.tsx:233",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20708,7 +20708,7 @@
   {
    "key": "web:components/TopBar.tsx:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/components/TopBar.tsx:234",
+   "at": "apps/web/src/components/TopBar.tsx:233",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20723,7 +20723,7 @@
   {
    "key": "web:components/TopBar.tsx:ff929de0",
    "text": "Rehacer: {redoLabel} (⇧{MOD}Z)",
-   "at": "apps/web/src/components/TopBar.tsx:237",
+   "at": "apps/web/src/components/TopBar.tsx:236",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20734,7 +20734,7 @@
   {
    "key": "web:components/TopBar.tsx:98413b86",
    "text": "Nada que rehacer",
-   "at": "apps/web/src/components/TopBar.tsx:237",
+   "at": "apps/web/src/components/TopBar.tsx:236",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20749,7 +20749,7 @@
   {
    "key": "web:components/TopBar.tsx:81f3af24",
    "text": "Rehacer",
-   "at": "apps/web/src/components/TopBar.tsx:237",
+   "at": "apps/web/src/components/TopBar.tsx:236",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20764,7 +20764,7 @@
   {
    "key": "web:components/TopBar.tsx:dd2d9f6f",
    "text": "Cambiar tema",
-   "at": "apps/web/src/components/TopBar.tsx:240",
+   "at": "apps/web/src/components/TopBar.tsx:239",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20779,7 +20779,7 @@
   {
    "key": "web:components/TopBar.tsx:dd2d9f6f~1",
    "text": "Cambiar tema",
-   "at": "apps/web/src/components/TopBar.tsx:240",
+   "at": "apps/web/src/components/TopBar.tsx:239",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20794,7 +20794,7 @@
   {
    "key": "web:components/TopBar.tsx:5186867a",
    "text": "Agentes y propuestas ({MOD}J)",
-   "at": "apps/web/src/components/TopBar.tsx:243",
+   "at": "apps/web/src/components/TopBar.tsx:242",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20809,7 +20809,7 @@
   {
    "key": "web:components/TopBar.tsx:9930c695",
    "text": "Agentes",
-   "at": "apps/web/src/components/TopBar.tsx:244",
+   "at": "apps/web/src/components/TopBar.tsx:243",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -31531,7 +31531,7 @@
   {
    "key": "web:modes/glyph/Strip.tsx:5b0e7c30",
    "text": "Ver en {label}",
-   "at": "apps/web/src/modes/glyph/Strip.tsx:14",
+   "at": "apps/web/src/modes/glyph/Strip.tsx:13",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "tooltip",
@@ -31545,7 +31545,7 @@
   {
    "key": "web:modes/glyph/Strip.tsx:83d75fbd",
    "text": "nn{tok}nn HH{tok}HH oo{tok}oo",
-   "at": "apps/web/src/modes/glyph/Strip.tsx:24",
+   "at": "apps/web/src/modes/glyph/Strip.tsx:23",
    "package": "web",
    "surface": "Glyph mode",
    "kind": "sample-text",
@@ -39813,7 +39813,7 @@
   {
    "key": "engine:project.ts:1616e2e5",
    "text": "Italic",
-   "at": "packages/engine/src/project.ts:392",
+   "at": "packages/engine/src/project.ts:397",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -39824,7 +39824,7 @@
   {
    "key": "engine:project.ts:41cbe121",
    "text": "{name} Italic",
-   "at": "packages/engine/src/project.ts:392",
+   "at": "packages/engine/src/project.ts:397",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
@@ -39837,7 +39837,7 @@
   {
    "key": "engine:project.ts:8d4e4ef3~2",
    "text": "Regular",
-   "at": "packages/engine/src/project.ts:446",
+   "at": "packages/engine/src/project.ts:451",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",

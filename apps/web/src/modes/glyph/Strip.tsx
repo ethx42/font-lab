@@ -3,11 +3,10 @@ import { useStore } from '../../lib/store'
 import { useFont } from '../../lib/hooks'
 import { useDressed } from '../../lib/dress'
 import { fontAt, type RGlyph } from '../../lib/engine'
-import { sameAt } from '../../lib/letter'
 import { FontDefs, GlyphShape, TextLine } from '../../components/EngineText'
 import { LetterNote } from '../../components/Judge'
 import { useWarmFirst } from '../../lib/warm'
-import type { Project } from '@lab/engine'
+import { sameAt, type Project } from '@lab/engine'
 
 const Weight = memo(function Weight({ g, label, asc, desc, here, location }: { g: RGlyph | null; label: string; asc: number; desc: number; here: boolean; location: Record<string, number> }) {
   return (
