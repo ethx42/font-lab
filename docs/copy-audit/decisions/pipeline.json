@@ -160,6 +160,13 @@
     "es": "Medium",
     "note": "Name of a master or a style. Name written in the font: never translated, in any interface language."
   },
+  "pipeline:pipeline/fontlab/compile.py:d2400b59": {
+    "id": "pipeline.log.notANumber",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "What the compiler says of an IR with a value that is not a number: only a fault in the code can cause it. Goes to the server's log; people and agents read the general error of the server or of the release. Stays in English and awaits nothing. {what}: the field; {v}: what it held. An id of its own only so that the row can be named: it has no message in the catalogs."
+  },
   "pipeline:pipeline/fontlab/compile.py:f3896098": {
     "id": "pipeline.variable.noDefaultMaster.error",
     "decision": "change",
