@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { newProject, previewIR, projectToIR, releaseIR, type FontIR, type Project } from '@lab/engine'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PIPELINE_DIR } from './config'
@@ -115,6 +115,38 @@ test('an IR with every whole number bent gives the same fonts as the plain one, 
   // the masters', and in the variable font the default of its axis
   expect([...new Set(read.map(([, weight]) => weight))].sort((x, y) => x - y)).toEqual([301, 400, 401, 801])
   for (const [, , , , ascent, descent] of read) expect([Number.isInteger(ascent), ascent > 0, Number.isInteger(descent), descent < 0]).toEqual([true, true, true, true])
+}, 120_000)
+
+// The kerning of a font is what it was before the door: a fraction of the designer's goes through it as it is stored, so that a master rounds the sum
+// of its own number and the fraction, and a support that does not name a pair gets the blend of those sums, rounded only then. The expected numbers
+// were read from the fonts that a build of the commit 0fdf1aa, the last one without the door, releases for this project.
+test('the fonts of a project with a fractional kerning hold the numbers they held before the door', async () => {
+  const p = { ...newProject('x', 'X'), blank: { kept: ['guillemetleft', 'J', 'guillemetright'] } }
+  // added to the kerning worked out for each master: halves that go to the even number, and fractions that are not halves
+  const manual = { '@KR_H @KL_J': 0.4, '@KR_guil @KL_J': -13.5, '@KR_guil @KL_guil': 20.5, 'J guillemetleft': -11.5, 'J guillemetright': 15.7 }
+  const out = join(dir, 'kerned')
+  await worker.request('build_release', { ir: releaseIR({ ...p, kerning: { ...p.kerning, manual } }), outDir: out })
+  const text = [['J', 'J'], ['guillemetleft', 'J'], ['guillemetleft', 'guillemetright'], ['J', 'guillemetleft'], ['J', 'guillemetright']]
+  const read = async (folder: string, file: string, at: Record<string, number>[]) => {
+    const path = join(out, folder, file)
+    const proc = Bun.spawn(['uv', 'run', '--quiet', 'python', '-m', 'fontlab.measure'], { cwd: PIPELINE_DIR, stdin: new Blob([JSON.stringify({ path, at, text })]), stdout: 'pipe', stderr: 'inherit' })
+    return (await new Response(proc.stdout).text()).trim().split('\n').map((l) => (JSON.parse(l) as { kern: number[] }).kern)
+  }
+  const statics = await Promise.all((await readdir(join(out, 'static'))).sort().map(async (f) => [f, ...(await read('static', f, [{}]))]))
+  expect(statics).toEqual([
+    ['X-ExtraBold.ttf', [-50, -28, 6, -12, 16]],
+    ['X-Light.ttf', [-40, -48, 0, -12, 16]],
+    ['X-Regular.ttf', [-45, -14, 6, -12, 16]],
+  ])
+  // at the three masters and between them, where the variable font has its supports
+  const [variable] = await readdir(join(out, 'variable'))
+  expect(await read('variable', variable, [300, 325, 400, 600, 800].map((wght) => ({ wght })))).toEqual([
+    [-40, -48, 0, -12, 16],
+    [-41, -14, 2, -12, 16],
+    [-45, -14, 6, -12, 16],
+    [-47, -14, 6, -12, 16],
+    [-50, -28, 6, -12, 16],
+  ])
 }, 120_000)
 
 test.each<[string, (ir: FontIR) => void]>([
