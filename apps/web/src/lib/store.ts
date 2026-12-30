@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { newProject, defaultMaster, masterParams, PARAM_LIMITS, PARAM_SPECS, type Project, type Params, type GlyphEdit, type NumericParam } from '@lab/engine'
+import { newProject, defaultMaster, masterParams, placeAt, PARAM_LIMITS, PARAM_SPECS, type Project, type Params, type GlyphEdit, type NumericParam } from '@lab/engine'
 import { dragState, type Missing } from './engine'
 import { KERN, clampTo, refusal } from './limits'
 import { download, keepSnapshot } from './copies'
@@ -191,6 +191,7 @@ export type State = {
   /** The person goes to a point of the axes. When the lab itself moves there, `set` is enough: that is no step of theirs. */
   setLocation: (at: Record<string, number>) => void
   setPlace: (at: Record<string, number>) => void
+  setMaster: (id: string) => void
   setMode: (m: Mode) => void
   stepGlyph: (dir: 1 | -1, names: string[]) => void
   toast: (t: Omit<Toast, 'id'>) => void
@@ -330,9 +331,11 @@ export const useStore = create<State>()((set, get) => ({
   },
   set: (partial) => set(partial),
   setTester: (partial) => set((s) => lookedAt(s, partial)),
-  setLocation: (at) => set((s) => goneTo(s, at)),
+  setLocation: (at) => set((s) => goneTo(s, { ...s.location, ...at })),
   /** Goes to a place with a name, an instance's or a master's: an axis it leaves out goes to its default, where `setLocation` would leave it as it was. */
-  setPlace: (at) => set((s) => goneTo(s, Object.fromEntries(s.project.axes.map((a) => [a.tag, at[a.tag] ?? a.default])))),
+  setPlace: (at) => set((s) => goneTo(s, placeAt(s.project.axes, at))),
+  /** Takes a master in hand and goes where it is; `all` of them are taken in hand from where the person is. */
+  setMaster: (id) => set((s) => { const m = s.project.masters.find((x) => x.id === id); return goneTo(s, m ? placeAt(s.project.axes, m.location) : s.location, id) }),
   setMode: (mode) => set({ mode }),
   stepGlyph: (dir, names) => {
     const i = names.indexOf(get().glyph)

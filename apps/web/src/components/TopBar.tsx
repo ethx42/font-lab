@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as RPE, type KeyboardEvent as RKE } from 'react'
-import { sameAt, type Axis } from '@lab/engine'
+import { placeAt, sameAt, type Axis } from '@lab/engine'
 import { switchProject } from '../lib/lettering'
 import { goToType, useStore } from '../lib/store'
 import { fontKey } from '../lib/preview'
@@ -140,9 +140,10 @@ const AxisScrubber = ({ axis, multi }: { axis: Axis; multi: boolean }) => {
       >
         <div className="rule" />
         <div className="fill" style={{ width: `${pct(v)}%` }} />
-        {instances.filter((i) => onSlice(axis, axes, i.location, loc)).map((i) => (
-          <div key={i.name} className="tick" style={{ left: `${pct(i.location[axis.tag])}%` }} title={`${i.name} · ${i.location[axis.tag]}`} />
-        ))}
+        {instances.filter((i) => onSlice(axis, axes, i.location, loc)).map((i) => {
+          const at = placeAt(axes, i.location)[axis.tag]!
+          return <div key={i.name} className="tick" style={{ left: `${pct(at)}%` }} title={`${i.name} · ${at}`} />
+        })}
         {masters.filter((m) => onSlice(axis, axes, m.location, loc)).map((m) => (
           <div key={m.id} className="master" data-target={target === m.id || target === 'all'} style={{ left: `${pct(m.location[axis.tag])}%` }} title={`Master ${m.name} · ${m.location[axis.tag]}`} />
         ))}
