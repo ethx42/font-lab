@@ -1,30 +1,28 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Pt } from '@lab/engine'
+import { watchPlace, type Place } from '../../lib/room'
 
 export type View = { s: number; tx: number; ty: number }
 const MAX = 12, MIN = 0.02
+const START = { w: 800, h: 600, top: 0 }
 
-/** Where the letter lies on screen. No view of its own = fitted to the canvas; it refits with the glyph and the size, never while editing. */
+/** Where the letter lies on screen. No view of its own = fitted to the room of the canvas; it refits with the glyph and the room, never while editing. */
 export const useViewport = (name: string, adv: number, asc: number, desc: number) => {
   const box = useRef<HTMLDivElement>(null)
-  const [size, setSize] = useState({ w: 800, h: 600 })
-  const [own, setOwn] = useState<{ for: string; v: View } | null>(null)
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return
-    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  const id = `${name}|${size.w}|${size.h}`
-  const s = Math.max(MIN, Math.min(size.w / (Math.max(adv, 400) + 260), (size.h - 60) / (asc - desc + 120)))
-  const view = own?.for === id ? own.v : { s, tx: size.w / 2 - (adv / 2) * s, ty: size.h / 2 + ((asc + desc) / 2) * s }
-  const now = useRef({ view, id, size })
-  now.current = { view, id, size }
+  const [{ size, room }, setPlace] = useState<Place>({ size: START, room: START })
+  // `v` is in the room, not in the canvas: it stays where it is on the screen when a row comes
+  const [own, setOwn] = useState<{ for: string; w: number; h: number; v: View } | null>(null)
+  useLayoutEffect(() => (box.current ? watchPlace(box.current, setPlace) : undefined), [])
+  // with the zoom of the browser the sum of the rows is not exact
+  const kept = own?.for === name && Math.abs(own.w - room.w) < 1 && Math.abs(own.h - room.h) < 1, aside = room.top - size.top
+  const s = Math.max(MIN, Math.min(room.w / (Math.max(adv, 400) + 260), (room.h - 60) / (asc - desc + 120)))
+  const view = kept ? { ...own.v, ty: own.v.ty + aside } : { s, tx: room.w / 2 - (adv / 2) * s, ty: room.h / 2 + ((asc + desc) / 2) * s + aside }
+  const now = useRef({ view, name, size, room, aside })
+  now.current = { view, name, size, room, aside }
   const setView = useCallback((f: (v: View) => View) => {
     const n = now.current, v = f(n.view)
     now.current = { ...n, view: v }
-    setOwn({ for: n.id, v })
+    setOwn({ for: n.name, w: n.room.w, h: n.room.h, v: { ...v, ty: v.ty - n.aside } })
   }, [])
   const fit = useCallback(() => setOwn(null), [])
   const zoom = useCallback((factor: number, cx = now.current.size.w / 2, cy = now.current.size.h / 2) => setView((v) => {
