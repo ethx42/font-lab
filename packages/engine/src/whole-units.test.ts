@@ -42,10 +42,10 @@ describe('what the font file stores as a whole number leaves the engine whole', 
   })
 
   test('a stored descender of -210.5, in the preview and in the release, halves going up as for every other number', () => {
-    const p = regular({ descender: -210.5, ascender: 750.5 })
+    const p = regular({ descender: -210.5, ascender: 750.5, xHeight: 520.5, capHeight: 710.5, weight: 88.5 })
     for (const ir of [previewIR(p, { wght: 400 }), releaseIR(p)]) {
       expect(fractions(ir)).toEqual([])
-      expect([ir.metrics.ascender, ir.metrics.descender]).toEqual([751, -210])
+      expect(ir.metrics).toEqual({ ascender: 751, descender: -210, xHeight: 521, capHeight: 711, stem: 89 })
     }
   }, 120_000)
 
