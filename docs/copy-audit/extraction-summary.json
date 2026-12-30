@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 41561,
+    "literals": 41540,
     "text": 3806,
     "rows": 3764,
     "skipped": {
@@ -15,11 +15,11 @@
       "glyph-data": 2233,
       "html-attribute": 12,
       "http-header": 70,
-      "identifier": 643,
-      "import-specifier": 1539,
-      "jsx-whitespace": 1556,
+      "identifier": 640,
+      "import-specifier": 1534,
+      "jsx-whitespace": 1560,
       "known-key": 68,
-      "literal-union": 3590,
+      "literal-union": 3593,
       "locale-format": 23,
       "markup": 85,
       "model-id": 5,
@@ -35,8 +35,8 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 20114,
-      "type-position": 1056,
+      "test-file": 20095,
+      "type-position": 1055,
       "url/path": 213
     }
   },
@@ -60,7 +60,7 @@
       "description": 170,
       "document-title": 1,
       "empty-state": 5,
-      "error": 427,
+      "error": 424,
       "export": 54,
       "generated-project-data": 189,
       "heading": 32,
@@ -74,7 +74,7 @@
       "placeholder": 14,
       "sample-text": 105,
       "shortcut": 60,
-      "status": 59,
+      "status": 62,
       "toast": 87,
       "tooltip": 165,
       "warning": 6
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 15335,
+      "literals": 15314,
       "text": 1974,
       "rows": 1925,
       "skipped": {
@@ -110,11 +110,11 @@
         "dom-selector": 27,
         "html-attribute": 12,
         "http-header": 33,
-        "identifier": 274,
-        "import-specifier": 547,
-        "jsx-whitespace": 1556,
+        "identifier": 271,
+        "import-specifier": 542,
+        "jsx-whitespace": 1560,
         "known-key": 29,
-        "literal-union": 405,
+        "literal-union": 408,
         "locale-format": 21,
         "markup": 6,
         "no-letters": 411,
@@ -122,8 +122,8 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 7273,
-        "type-position": 319,
+        "test-file": 7254,
+        "type-position": 318,
         "url/path": 47
       },
       "files": {
@@ -428,19 +428,19 @@
           }
         },
         "apps/web/src/components/LetterFields.tsx": {
-          "literals": 57,
+          "literals": 58,
           "text": 16,
           "rows": 16,
           "skipped": {
             "comparison-operand": 3,
             "css-class": 4,
             "dom-attribute": 2,
-            "identifier": 5,
-            "import-specifier": 8,
-            "jsx-whitespace": 8,
-            "literal-union": 2,
+            "identifier": 2,
+            "import-specifier": 7,
+            "jsx-whitespace": 11,
+            "literal-union": 5,
             "no-letters": 3,
-            "type-position": 6
+            "type-position": 5
           }
         },
         "apps/web/src/components/LetterRail.tsx": {
@@ -555,7 +555,7 @@
           }
         },
         "apps/web/src/components/TopBar.tsx": {
-          "literals": 269,
+          "literals": 267,
           "text": 60,
           "rows": 58,
           "skipped": {
@@ -564,7 +564,7 @@
             "css-value": 6,
             "dom-attribute": 16,
             "dom-event-name": 2,
-            "import-specifier": 14,
+            "import-specifier": 12,
             "jsx-whitespace": 89,
             "literal-union": 7,
             "no-letters": 3
@@ -596,11 +596,11 @@
           }
         },
         "apps/web/src/components/fields.test.tsx": {
-          "literals": 662,
+          "literals": 521,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 662
+            "test-file": 521
           }
         },
         "apps/web/src/components/raw-fields.test.ts": {
@@ -923,11 +923,11 @@
           }
         },
         "apps/web/src/lib/history.test.ts": {
-          "literals": 501,
+          "literals": 514,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 501
+            "test-file": 514
           }
         },
         "apps/web/src/lib/history.ts": {
@@ -1132,14 +1132,6 @@
             "no-letters": 25,
             "storage-key": 4,
             "type-position": 22
-          }
-        },
-        "apps/web/src/lib/play.ts": {
-          "literals": 2,
-          "text": 0,
-          "rows": 0,
-          "skipped": {
-            "import-specifier": 2
           }
         },
         "apps/web/src/lib/preview.ts": {
@@ -1432,11 +1424,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 1114,
+          "literals": 1223,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1114
+            "test-file": 1223
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -1594,7 +1586,7 @@
           }
         },
         "apps/web/src/modes/glyph/Tools.tsx": {
-          "literals": 223,
+          "literals": 224,
           "text": 73,
           "rows": 73,
           "skipped": {
@@ -1603,7 +1595,7 @@
             "dom-attribute": 12,
             "identifier": 4,
             "import-specifier": 11,
-            "jsx-whitespace": 48,
+            "jsx-whitespace": 49,
             "literal-union": 18,
             "no-letters": 3
           }
@@ -5016,7 +5008,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1539,
+      "count": 1534,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5026,7 +5018,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1056,
+      "count": 1055,
       "samples": [
         "answered",
         "lost",
@@ -5062,7 +5054,7 @@
     {
       "rule": "jsx-whitespace",
       "reason": "white space between elements",
-      "count": 1556,
+      "count": 1560,
       "samples": [
         ""
       ]
@@ -5216,7 +5208,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3590,
+      "count": 3593,
       "samples": [
         "base64",
         "reads",
@@ -5236,7 +5228,7 @@
     {
       "rule": "identifier",
       "reason": "an id, tag, knob or tool name that travels as data and is matched exactly",
-      "count": 643,
+      "count": 640,
       "samples": [
         "demo",
         "list_projects",
@@ -5346,7 +5338,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 20114,
+      "count": 20095,
       "samples": [
         "node:fs",
         "{line}",

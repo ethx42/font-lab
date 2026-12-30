@@ -283,6 +283,8 @@ export const useStore = create<State>()((set, get) => ({
     return e.label
   },
   redo: () => {
+    const s = get()
+    if (s.gestureStart) s.endGesture(s.lastLabel)
     const { past, project, future } = get()
     const e = future[0]
     if (!e) return

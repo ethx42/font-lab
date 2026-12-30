@@ -8,7 +8,7 @@ import { StatusBar } from '../components/Chrome'
 import { CommandPalette } from '../components/CommandPalette'
 import { LetteringInspector } from '../components/LetteringInspector'
 import { api, ApiError } from '../lib/api'
-import { ACCEPT_HOLD, backUpPiece, choosePiece, createComposition, leavePiece, loadLettering, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
+import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, choosePiece, createComposition, leavePiece, loadLettering, onLetteringEvent, resolveLetteringConflict, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
 import { advanceLitter, litterOf, openCriadero, pick, saveCriadero, useCriadero } from '../lib/criadero'
 import { letteringKind } from '../lib/criadero-lettering'
 import { disk } from '../lib/copies'
@@ -1818,3 +1818,265 @@ for (const first of [true, false])
       await field.blur()
       expect([+(L().comp!.style.grow - had).toFixed(4), L().past.map((e) => e.label), L().gestureStart]).toEqual([0.01, ['Crecimiento'], null])
     }))
+
+/** The lab does not answer until `back`; while it does not, a save is tried again after `ms`. */
+const withLabDown = (run: (field: ReturnType<typeof textOf>, lab: Lab & { back: () => void; puts: () => number }) => Promise<void>) => withAgent(async (field, lab) => {
+  const { put } = api.lettering, { ms } = SAVE_RETRY
+  let down = true, puts = 0
+  SAVE_RETRY.ms = 20
+  api.lettering.put = (async (...a: Parameters<typeof put>) => { puts++; if (down) throw new ApiError(502, null, 'down'); return put(...a) }) as typeof put
+  try { await run(field, { ...lab, back: () => (down = false), puts: () => puts }) } finally { SAVE_RETRY.ms = ms }
+})
+const says = () => (L().error?.endsWith('Reintentando…') ? 'trying' : L().error?.endsWith('pulsa Guardar para reintentar.') ? 'gave up' : L().error)
+
+test('a word that Ctrl+S could not save is sent again by itself, with the field still held', () =>
+  withLabDown(async (field, { back, lab }) => {
+    await field.type('x')
+    await ctrlS()
+    expect([says(), L().dirty]).toEqual(['trying', true])
+    back()
+    await act(() => sleep(60))
+    expect([lab().text, says(), L().dirty, L().gestureStart === L().comp, L().past.length]).toEqual(['nasqax', null, false, true, 1])
+  }))
+
+test('with the word gone on, half of it is not sent and the page does not say it is trying: it goes out by itself once left', () =>
+  withLabDown(async (field, { back, lab, puts }) => {
+    const end = startLetteringAutosave()
+    try {
+      await field.type('x')
+      await ctrlS()
+      await field.type('y')
+      back()
+      await act(() => sleep(60))
+      expect([puts(), lab().text, says()]).toEqual([1, 'nasqa', 'gave up'])
+      await field.blur()
+      await act(async () => { for (let i = 0; i < 300 && L().dirty; i++) await sleep(10) })
+      expect([lab().text, says()]).toEqual(['nasqaxy', null])
+    } finally { end() }
+  }))
+
+test('a try that is due while the page is joining the lab again is not lost: it says it is trying, and it does', () =>
+  withLabDown(async (field, { back, lab, puts }) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    useStore.setState({ server: 'connecting' })
+    back()
+    await act(() => sleep(70))
+    expect([puts(), says()]).toEqual([1, 'trying'])
+    useStore.setState({ server: 'online' })
+    await act(() => sleep(60))
+    expect([puts(), lab().text, says(), L().dirty]).toEqual([2, 'nasqax', null, false])
+  }))
+
+for (const [what, now] of [
+  ['the lab’s version takes the place of the piece', () => ({ comp: piece, saved: piece, dirty: false })],
+  ['another piece is on the table, with work of its own', () => ({ comp: { ...piece, name: 'otra' }, dirty: true })],
+  ['another typeface is on the table, with a piece of the same name', () => ({ projectId: 'otra', dirty: true })],
+  ['the piece has two versions to choose between', () => ({ conflict: { ...piece, text: 'agente' } })],
+] as const)
+  test(`a save that failed is not told any more once ${what}, nor later`, () =>
+    withLabDown(async (field) => {
+      await field.type('x')
+      await ctrlS()
+      await field.blur()
+      expect(says()).toBe('trying')
+      await act(async () => useLettering.setState(now()))
+      expect(says()).toBe(null)
+      useStore.setState({ server: 'connecting' })
+      await act(() => sleep(60))
+      expect(says()).toBe(null)
+      // work done later on it did not fail
+      await act(async () => useLettering.setState({ dirty: true, conflict: null }))
+      expect(says()).toBe(null)
+    }))
+
+test('a clash found by a second try, with the lab’s version out of reach, is said', () =>
+  withLabDown(async (field) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    api.lettering.get = async () => { throw new ApiError(502, null, 'down') }
+    api.lettering.put = async () => { throw new ApiError(409, null, 'rev') }
+    await act(() => sleep(60))
+    expect(says()).toBe('Conflicto de revisión')
+  }))
+
+test('a save that cannot be sent while a try is due does not cancel that try', () =>
+  withLabDown(async (field, { back, lab, puts }) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    useStore.setState({ server: 'connecting' })
+    await act(async () => void saveByHand())
+    back()
+    useStore.setState({ server: 'online' })
+    await act(() => sleep(60))
+    expect([puts(), lab().text, says()]).toEqual([2, 'nasqax', null])
+  }))
+
+test('a save that fails again is told again, over what was said meanwhile of something else', () =>
+  withLabDown(async (field, { puts }) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    await act(async () => useLettering.setState({ error: 'No se pudo cargar el lettering: no hay conexión con el servidor.' }))
+    await act(async () => { for (let i = 0; i < 100 && puts() < 2; i++) await sleep(2); await sleep(5) })
+    expect([puts() > 1, L().dirty, says()]).toEqual([true, true, 'trying'])
+  }))
+
+test('while the last try is on its way the page still says it is trying', () =>
+  withLabDown(async (field) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    const { promise, resolve } = Promise.withResolvers<void>()
+    api.lettering.put = async () => { await promise; throw new ApiError(502, null, 'down') }
+    await act(() => sleep(60))
+    expect([L().saving, says()]).toEqual([true, 'trying'])
+    resolve()
+    await act(() => sleep(5))
+  }))
+
+test('a save that goes in with more done meanwhile is not told as one that failed', () =>
+  withLabDown(async (field, { back, hold }) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    back()
+    const free = hold()
+    await act(async () => void saveByHand())
+    await field.type('y')
+    await field.blur()
+    const said: (string | null)[] = [], off = useLettering.subscribe((s) => { if (s.serverRev === 4) said.push(s.error) })
+    free()
+    await act(() => sleep(5))
+    off()
+    expect([said.length > 0, said.filter(Boolean), L().dirty]).toEqual([true, [], false])
+  }))
+
+test('waiting for the lab spends no try: once it is back they are all there', () =>
+  withLabDown(async (field, { puts }) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    useStore.setState({ server: 'connecting' })
+    await act(() => sleep(130))
+    useStore.setState({ server: 'online' })
+    await act(async () => { for (let i = 0; i < 300 && says() !== 'gave up'; i++) await sleep(2) })
+    expect([puts(), L().error?.includes(`tras ${SAVE_RETRY.max + 1} intentos`)]).toEqual([SAVE_RETRY.max + 1, true])
+  }))
+
+test('a try that was due for one piece does not send another', () =>
+  withLabDown(async (field, { puts }) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    await act(async () => useLettering.setState({ comp: { ...piece, name: 'otra' }, dirty: true }))
+    await act(() => sleep(60))
+    expect(puts()).toBe(1)
+  }))
+
+test('a save that fails with a clash on screen leaves no try due', () =>
+  withLabDown(async (field, { puts }) => {
+    await field.type('x')
+    await field.blur()
+    await act(async () => { const sent = saveLettering(); useLettering.setState({ conflict: { ...piece, text: 'agente' } }); await sent })
+    await act(async () => { resolveLetteringConflict('theirs'); L().edit('Texto', (c) => ({ ...c, text: 'sol' })) })
+    await act(() => sleep(60))
+    expect(puts()).toBe(1)
+  }))
+
+for (const [how, leave] of [['with the field held', false], ['with the field left', true]] as const)
+  test(`asked to save twice, ${how}: the first goes in, and the second, failing, is sent again only after the wait`, () =>
+    withAgent(async (field, { lab }) => {
+      const { put } = api.lettering, { ms } = SAVE_RETRY, sent: { text: string; at: number }[] = [], texts = () => sent.map((s) => s.text)
+      const { promise: landing, resolve: land } = Promise.withResolvers<void>()
+      SAVE_RETRY.ms = 100
+      api.lettering.put = (async (...a: Parameters<typeof put>) => {
+        if (sent.push({ text: a[1].text, at: performance.now() }) > 1) throw new ApiError(502, null, 'down')
+        await landing
+        return put(...a)
+      }) as typeof put
+      try {
+        await field.type('x')
+        await act(async () => void saveByHand())
+        await field.type('y')
+        if (leave) await field.blur()
+        await act(async () => void saveByHand())
+        land()
+        // waited for, not slept: a slow machine only makes the gap longer
+        await act(async () => { for (let i = 0; i < 300 && sent.length < 3; i++) await sleep(5) })
+        expect([texts().slice(0, 3), lab().text, says(), sent[2]!.at - sent[1]!.at >= 90]).toEqual([['nasqax', 'nasqaxy', 'nasqaxy'], 'nasqax', 'trying', true])
+      } finally { SAVE_RETRY.ms = ms }
+    }))
+
+test('while letters or a slider are in hand and not saved, the panel and the bar say so, and the revision again once they are', () => {
+  const Both = () => createElement(Fragment, null, createElement(LetteringInspector), createElement(StatusBar))
+  return inLab(() => onScreen(createElement(Both), async (screen) => {
+    await act(async () => useStore.setState({ mode: 'lettering' }))
+    const says = () => ['rotulo · sin guardar', 'Cambios sin guardar', 'rotulo · rev'].map((t) => screen.textContent.split(t).length - 1)
+    const slider = fieldOf(() => screen.all('INPUT').find((n) => 'aria-valuetext' in n.attributes)!)
+    expect(says()).toEqual([0, 0, 2])
+    // held, with nothing changed: all of it is in the lab
+    await act(async () => L().hold())
+    expect([L().gestureStart === L().comp, says()]).toEqual([true, [0, 0, 2]])
+    await slider.put(String(slider.prop('max')))
+    expect(says()).toEqual([1, 1, 0])
+    await ctrlS()
+    expect(says()).toEqual([0, 0, 2])
+    await leaveAndSave(slider)
+    expect(says()).toEqual([0, 0, 2])
+  }))
+})
+
+test('the same of a word: typed and in hand it is not saved, after Ctrl+S it is, and with more letters it is not again', () => {
+  const All = () => createElement(Fragment, null, createElement(Lettering), createElement(LetteringInspector), createElement(StatusBar))
+  return inLab(() => onScreen(createElement(All), async (screen) => {
+    await act(async () => useStore.setState({ mode: 'lettering' }))
+    const says = () => ['rotulo · sin guardar', 'Cambios sin guardar', 'rotulo · rev'].map((t) => screen.textContent.split(t).length - 1)
+    const field = textOf(screen)
+    await field.type('x')
+    expect(says()).toEqual([1, 1, 0])
+    await ctrlS()
+    expect([L().gestureStart === L().comp, says()]).toEqual([true, [0, 0, 2]])
+    await field.type('y')
+    expect(says()).toEqual([1, 1, 0])
+    await leaveAndSave(field)
+    expect(says()).toEqual([0, 0, 2])
+  }))
+})
+
+test('a word that was left and not sent yet is not saved, and the panel and the bar say so', () => {
+  const All = () => createElement(Fragment, null, createElement(Lettering), createElement(LetteringInspector), createElement(StatusBar))
+  return inLab(() => onScreen(createElement(All), async (screen) => {
+    await act(async () => useStore.setState({ mode: 'lettering' }))
+    const field = textOf(screen)
+    await field.type('x')
+    await field.blur()
+    expect([L().gestureStart, screen.textContent.includes('rotulo · sin guardar'), screen.textContent.includes('Cambios sin guardar')]).toEqual([null, true, true])
+  }))
+})
+
+test('a save by hand that waits for another piece does not keep back what is done on this one', () =>
+  withAgent(async (field, { hold, sent }) => {
+    const free = hold(), put = api.lettering.put
+    await field.type('x')
+    await act(async () => void saveByHand())
+    await act(async () => void saveByHand())
+    const second = Promise.withResolvers<void>()
+    api.lettering.put = (async (...a: Parameters<typeof put>) => {
+      sent.push(a[1])
+      if (a[1].text === 'uno') await second.promise
+      return { ...a[1], rev: 9 }
+    }) as typeof put
+    await act(async () => {
+      useLettering.setState({ comp: { ...piece, name: 'otra', text: 'uno' }, saved: null, gestureStart: null, dirty: true })
+      free()
+      await sleep(10)
+      L().edit('Texto', (c) => ({ ...c, text: 'dos' }))
+      second.resolve()
+      await sleep(20)
+    })
+    expect([sent.map((c) => c.text), L().dirty]).toEqual([['nasqax', 'uno', 'dos'], false])
+  }))

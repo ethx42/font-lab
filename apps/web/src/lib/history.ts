@@ -17,12 +17,12 @@ export const step = (way: Way) => {
   if (done) tell(way, done)
 }
 
-/** The name of the step `step` would take. As there, the view waits while something is in hand, and undo ends that first. */
+/** The name of the step `step` would take. As there, the view waits while something is in hand, and both ways end that first: a change in hand is then the last one, with nothing after it to redo. */
 export const nextStep = (s: State, way: Way, piece = useLettering.getState()) => {
   const lettering = s.mode === 'lettering', doc = lettering ? piece : s, inHand = !!doc.gestureStart && doc.gestureStart !== (lettering ? piece.comp : s.project)
   const views = lettering || s.gestureStart ? NO_STEPS : settled(s.views)
   if (way === 'undo') return inHand ? doc.lastLabel : (views.past.at(-1) ?? doc.past.at(-1))?.label
-  return (views.future[0] ?? doc.future[0])?.label
+  return inHand ? undefined : (views.future[0] ?? doc.future[0])?.label
 }
 /** The same for what shows it, told again only when the name changes: each store is read for the name itself. The piece's is read so that its changes are heard; what is
  * shown is worked out from both as they are when the reader renders */
