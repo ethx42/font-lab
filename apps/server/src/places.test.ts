@@ -1,8 +1,10 @@
 import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { newProject } from '@lab/engine'
+import { newProject, type Project } from '@lab/engine'
+import { createApp } from './app'
+import { checkProject } from './gate'
 import { createLab } from './lab'
 import { specimen } from './tools'
 import * as ir from './ir'
@@ -18,4 +20,242 @@ test('a specimen names the instance at its place, also one that leaves an axis o
   await specimen(lab, 'dos', { text: 'n', locations: [400, { wght: 400, GROW: 50 }] as never })
   expect(drawn.mock.calls[0]![1].rows!.map((r) => r.label)).toEqual(['Plain', 'wght 400 GROW 50'])
   drawn.mockRestore()
+})
+
+const app = () => createApp(lab)
+const call = async (method: string, path: string, json?: unknown) => {
+  const r = await app().request(path, { method, headers: { 'Content-Type': 'application/json' }, ...(json !== undefined && { body: JSON.stringify(json) }) })
+  return { status: r.status, body: (await r.json().catch(() => null)) as any, mark: r.headers.get('X-Document-Mark') }
+}
+
+const size = { tag: 'opsz', name: 'Size', min: 12, default: 12, max: 72 }
+/** A master at each corner of weight and size, every instance at the small size, and few letters. */
+const corners = (id: string): Project => {
+  const q = newProject(id, id.toUpperCase())
+  return { ...q, blank: { kept: ['n'] }, axes: [...q.axes, size], masters: q.masters.flatMap((m) => [12, 72].map((opsz) => ({ ...m, id: `${m.id}${opsz}`, location: { ...m.location, opsz } }))), instances: q.instances.map((i) => ({ ...i, location: { ...i.location, opsz: 12 } })) }
+}
+const file = (id: string) => join(root, id, 'project.json')
+const revision = (id: string, rev = 0) => join(root, id, 'history', `${rev}.json`)
+const onDisk = async (path: string) => JSON.parse(await readFile(path, 'utf8'))
+const edit = async (path: string, change: (d: any) => void) => {
+  const d = await onDisk(path)
+  change(d)
+  await writeFile(path, JSON.stringify(d, null, 2))
+}
+/** The place of the master `id`, or of the instance of that name. */
+const at = (p: any, id: string) => (p.masters.find((m: any) => m.id === id) ?? p.instances.find((i: any) => i.name === id)).location
+const set = (id: string, location: Record<string, number>) => (p: any) => { (p.masters.find((m: any) => m.id === id) ?? p.instances.find((i: any) => i.name === id)).location = location }
+/** A typeface of the lab whose file, and whose first revision when said, somebody then edited by hand. */
+const byHand = async (id: string, change: (p: any) => void, history = false) => {
+  await lab.store.create(id, id, () => corners(id))
+  await edit(file(id), change)
+  if (history) await edit(revision(id), (s) => change(s.project))
+}
+const short = set('regular12', { wght: 400 })
+const WHOLE = { wght: 400, opsz: 12 }
+const said = (run: Promise<unknown>) => run.then(() => 'ok', (e: Error) => e.message)
+const answered = (r: { status: number; body: any }) => [r.status, r.body?.error]
+/** A second save, so that the first revision is one of the past. */
+const movedOn = (id: string) => lab.store.update(id, (p) => ({ ...p, meta: { ...p.meta, designer: 'D' } }), { author: 'a', message: 'm' })
+/** What is read of a typeface, sent back as a save. */
+const sendBack = async (id: string, change: (p: any) => void = () => {}, author = 'designer') => {
+  const got = await call('GET', `/api/projects/${id}`)
+  change(got.body)
+  return call('PUT', `/api/projects/${id}`, { project: got.body, author, message: 'm', basedOn: got.mark })
+}
+
+// ---------- the file ----------
+
+test('a file edited by hand opens with its places whole, and reading it writes nothing and answers the same twice', async () => {
+  await byHand('read', (p) => { short(p); set('Bold', { wght: 700 })(p) })
+  const before = await readFile(file('read'), 'utf8'), one = await call('GET', '/api/projects/read'), two = await call('GET', '/api/projects/read')
+  expect([at(one.body, 'regular12'), at(one.body, 'Bold')]).toEqual([WHOLE, { wght: 700, opsz: 12 }])
+  expect([two.body, two.mark]).toEqual([one.body, one.mark])
+  expect(await readFile(file('read'), 'utf8')).toBe(before)
+})
+
+test('what was opened of such a file can be saved, and the save writes the axis', async () => {
+  await byHand('saved', short)
+  expect(answered(await sendBack('saved'))).toEqual([200, undefined])
+  expect(at(await onDisk(file('saved')), 'regular12')).toEqual(WHOLE)
+})
+
+test('a file without a list of instances has its masters completed all the same', async () => {
+  await byHand('bare', (p) => { short(p); delete p.instances })
+  const before = await readFile(file('bare'), 'utf8')
+  expect(at((await call('GET', '/api/projects/bare')).body, 'regular12')).toEqual(WHOLE)
+  expect(await readFile(file('bare'), 'utf8')).toBe(before)
+})
+
+test('a file with a master under a mistyped tag opens with that master as it is written, and saving it is refused with the tag', async () => {
+  await byHand('typo', set('regular12', { wght: 400, opzs: 12 }))
+  const before = await readFile(file('typo'), 'utf8')
+  expect(at((await call('GET', '/api/projects/typo')).body, 'regular12')).toEqual({ wght: 400, opzs: 12 })
+  const r = await sendBack('typo')
+  expect([r.status, r.body.error]).toEqual([400, expect.stringMatching(/regular12.*opzs/)])
+  expect(await readFile(file('typo'), 'utf8')).toBe(before)
+})
+
+test('a file whose short master would land on another is not made whole: it opens, and saving it is refused with both names', async () => {
+  await byHand('pair', set('regular72', { wght: 400 }))
+  const before = await readFile(file('pair'), 'utf8')
+  expect(at((await call('GET', '/api/projects/pair')).body, 'regular72')).toEqual({ wght: 400 })
+  const r = await sendBack('pair')
+  expect([r.status, r.body.error]).toEqual([400, expect.stringMatching(/regular72.*regular12/)])
+  expect(await readFile(file('pair'), 'utf8')).toBe(before)
+})
+
+// ---------- the history ----------
+
+test('a file and its history short alike take a change that says nothing of what it was made on: it is not another version', async () => {
+  await byHand('unsaid', short, true)
+  expect(await said(lab.store.update('unsaid', (p) => ({ ...p, meta: { ...p.meta, designer: 'D' } }), { author: 'a', message: 'm' }))).toBe('ok')
+  expect(at(await onDisk(file('unsaid')), 'regular12')).toEqual(WHOLE)
+})
+
+test('a short instance, in the file and in its history, does not turn the next unsaid change into another version', async () => {
+  await byHand('lone', set('Bold', { wght: 700 }), true)
+  expect(await said(lab.store.update('lone', (p) => ({ ...p, meta: { ...p.meta, designer: 'D' } }), { author: 'a', message: 'm' }))).toBe('ok')
+})
+
+test('an agent proposes on a file edited by hand, and the proposal is accepted', async () => {
+  await byHand('agent', short, true)
+  const made = await lab.store.propose('agent', { author: 'a', title: 't', rationale: 'r', patch: { meta: { designer: 'D' } } }).catch((e: Error) => e.message)
+  expect(typeof made).toBe('object')
+  expect(await said(lab.store.resolve((made as { id: string }).id, 'accepted'))).toBe('ok')
+  expect(at(await onDisk(file('agent')), 'regular12')).toEqual(WHOLE)
+})
+
+test('an old revision is read whole, with the mark of what is read, and stays as it was written', async () => {
+  await byHand('old', short, true)
+  const before = await readFile(revision('old'), 'utf8')
+  const was = await call('GET', '/api/projects/old/history/0'), now = await call('GET', '/api/projects/old')
+  expect([at(was.body.project, 'regular12'), was.mark === now.mark]).toEqual([WHOLE, true])
+  expect(await readFile(revision('old'), 'utf8')).toBe(before)
+})
+
+test('a revision that leaves an axis out is restored whole', async () => {
+  await byHand('back', () => {})
+  await movedOn('back')
+  await edit(revision('back'), (s) => short(s.project))
+  expect(answered(await call('POST', '/api/projects/back/restore', { rev: 0 }))).toEqual([200, undefined])
+  expect(at(await onDisk(file('back')), 'regular12')).toEqual(WHOLE)
+})
+
+test('a revision whose short master would land on another is not restored, and both are named', async () => {
+  await byHand('crowd', () => {})
+  await movedOn('crowd')
+  await edit(revision('crowd'), (s) => set('regular72', { wght: 400 })(s.project))
+  const r = await call('POST', '/api/projects/crowd/restore', { rev: 0 })
+  expect([r.status, r.body.error]).toEqual([400, expect.stringMatching(/regular72.*regular12/)])
+})
+
+test('a damaged file goes back to a revision that leaves an axis out, and it is written whole', async () => {
+  await byHand('mend', () => {})
+  await movedOn('mend')
+  // the newest revision is the short one: the way back is that one, not one further back
+  await edit(revision('mend', 1), (s) => short(s.project))
+  await writeFile(file('mend'), '{\n  "rev": 1,\n  "id": "me')
+  const digest = (await call('GET', '/api/projects?all=1')).body.find((x: any) => x.id === 'mend').trouble.digest
+  const r = await call('POST', '/api/projects/mend/repair', { digest })
+  expect([...answered(r), r.body.from]).toEqual([200, undefined, 1])
+  expect(at(await onDisk(file('mend')), 'regular12')).toEqual(WHOLE)
+})
+
+test('a revision that holds no typeface is answered without one', async () => {
+  await byHand('empty', () => {})
+  await edit(revision('empty'), (s) => { delete s.project })
+  expect(Object.keys((await call('GET', '/api/projects/empty/history/0')).body)).not.toContain('project')
+})
+
+// ---------- the bin ----------
+
+test('a typeface edited by hand goes to the bin and comes back, read whole', async () => {
+  await byHand('bin', short, true)
+  const gone = await lab.store.remove('bin')
+  const back = await lab.store.recover(gone.entry).then((p) => at(p, 'regular12'), (e: Error) => e.message)
+  expect(back).toEqual(WHOLE)
+})
+
+test('one with a master under a mistyped tag stays in the bin, and the tag is named', async () => {
+  await byHand('lost', set('regular12', { wght: 400, opzs: 12 }))
+  const gone = await lab.store.remove('lost')
+  expect(await said(lab.store.recover(gone.entry))).toMatch(/regular12.*opzs/)
+  expect((await lab.store.trashed()).map((x) => x.entry)).toContain(gone.entry)
+})
+
+// ---------- the door ----------
+
+test('the door completes a place that leaves an axis out, of a master as of an instance, and gives a whole typeface back as it came', () => {
+  const whole = corners('door'), p = structuredClone(whole)
+  short(p)
+  set('Bold', { wght: 700 })(p)
+  expect(checkProject(whole)).toBe(whole)
+  expect([at(checkProject(p), 'regular12'), at(checkProject(p), 'Bold')]).toEqual([WHOLE, { wght: 700, opsz: 12 }])
+})
+
+test('a save that leaves an axis out is taken, stored and answered whole', async () => {
+  await lab.store.create('put', 'put', () => corners('put'))
+  const r = await sendBack('put', (p) => { for (const x of [...p.masters, ...p.instances]) if (x.location.opsz === 12) delete x.location.opsz }, 'agent')
+  expect(answered(r)).toEqual([200, undefined])
+  const now = await onDisk(file('put'))
+  expect([...r.body.masters, ...r.body.instances, ...now.masters, ...now.instances].filter((x: any) => x.location.opsz === undefined)).toEqual([])
+})
+
+test('a new typeface that leaves an axis out is born whole', async () => {
+  const p = corners('born')
+  short(p)
+  expect(await said(lab.store.create('born', 'born', () => p))).toBe('ok')
+  expect(at(await onDisk(file('born')), 'regular12')).toEqual(WHOLE)
+})
+
+test('a draft sent for a preview may leave an axis out', async () => {
+  await lab.store.create('draft', 'draft', () => corners('draft'))
+  const { body } = await call('GET', '/api/projects/draft')
+  short(body)
+  const r = await app().request('/api/projects/draft/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project: body, location: { wght: 400, opsz: 12 } }) })
+  expect([r.status, r.headers.get('Content-Type')]).toEqual([200, 'font/ttf'])
+}, 120_000)
+
+test('a Bold sent under a mistyped tag is refused with the tag, and is not moved to the default', async () => {
+  const two = corners('two')
+  const family = { ...two, axes: [two.axes[0]!], masters: two.masters.filter((m) => m.id === 'light12' || m.id === 'bold12').map((m) => ({ ...m, location: { wght: m.location.wght! } })), instances: [] }
+  await lab.store.create('two', 'two', () => family)
+  const before = await readFile(file('two'), 'utf8')
+  const r = await sendBack('two', set('bold12', { wgth: 800 }))
+  expect([r.status, r.body.error]).toEqual([400, expect.stringMatching(/bold12.*wgth/)])
+  expect(await readFile(file('two'), 'utf8')).toBe(before)
+})
+
+test('a master whose missing axis would put it on another one is refused with both names', async () => {
+  await lab.store.create('onto', 'onto', () => corners('onto'))
+  const r = await sendBack('onto', set('regular72', { wght: 400 }))
+  expect([r.status, r.body.error]).toEqual([400, expect.stringMatching(/regular72.*regular12/)])
+})
+
+test('an instance that leaves an axis out under a mistyped tag is refused with its name and the tag', async () => {
+  await lab.store.create('itypo', 'itypo', () => corners('itypo'))
+  const r = await sendBack('itypo', set('Bold', { wght: 700, opzs: 12 }))
+  expect([r.status, r.body?.error]).toEqual([400, expect.stringMatching(/Bold.*opzs/)])
+})
+
+test('an instance whose missing axis would put it on another one is refused with both names', async () => {
+  await lab.store.create('ionto', 'ionto', () => corners('ionto'))
+  const r = await sendBack('ionto', set('Bold', { wght: 400 }))
+  expect([r.status, r.body?.error]).toEqual([400, expect.stringMatching(/Bold.*Regular/)])
+})
+
+test('a tag that is no axis stays beside a whole place, of a master as of an instance', async () => {
+  await lab.store.create('stray', 'stray', () => corners('stray'))
+  const r = await sendBack('stray', (p) => { set('bold72', { wght: 800, opsz: 72, GONE: 5 })(p); set('Bold', { wght: 700, opsz: 12, GONE: 5 })(p) })
+  expect(answered(r)).toEqual([200, undefined])
+  expect([at(r.body, 'bold72'), at(r.body, 'Bold')]).toEqual([{ wght: 800, opsz: 72, GONE: 5 }, { wght: 700, opsz: 12, GONE: 5 }])
+})
+
+test('a default changed after the places were written moves neither a master nor an instance', async () => {
+  await lab.store.create('later', 'later', () => corners('later'))
+  expect(answered(await sendBack('later', (p) => { short(p); set('Bold', { wght: 700 })(p) }))).toEqual([200, undefined])
+  expect(answered(await sendBack('later', (p) => { p.axes[1].default = 40 }))).toEqual([200, undefined])
+  const now = (await call('GET', '/api/projects/later')).body
+  expect([at(now, 'regular12'), at(now, 'Bold')]).toEqual([WHOLE, { wght: 700, opsz: 12 }])
 })

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import { newProject, placeAt, probesOf, projectToIR, sameAt, type Project } from './index'
+import * as engine from './index'
 
 const x = newProject('x', 'X'), grow = { tag: 'GROW', name: 'Grow', min: 0, default: 0, max: 100 }
 /** Two axes, a master at each end of the second, and one instance that names only the weight. */
@@ -31,4 +32,67 @@ test('the supports look at an instance that leaves an axis out where it stands: 
 test('a place left out takes the default of its axis, not its start nor zero, and a zero that is said stays', () => {
   const axes = [{ ...x.axes[0]!, default: 400 }, { ...grow, default: 50 }]
   expect([placeAt(axes, {}), placeAt(axes, { GROW: 0 })]).toEqual([{ wght: 400, GROW: 50 }, { wght: 400, GROW: 0 }])
+})
+
+// by name and not imported, so that a lab without it fails on what it gets and not on loading this file
+const wholePlaces = (q: Project): Project => (engine as { wholePlaces?: (q: Project) => Project }).wholePlaces?.(q) ?? q
+
+const size = { tag: 'opsz', name: 'Size', min: 12, default: 12, max: 72 }
+/** A master at each corner of weight and size, and every instance at the small size. */
+const corners = (): Project => {
+  const q = newProject('c', 'C')
+  return { ...q, axes: [...q.axes, size], masters: q.masters.flatMap((m) => [12, 72].map((opsz) => ({ ...m, id: `${m.id}${opsz}`, location: { ...m.location, opsz } }))), instances: q.instances.map((i) => ({ ...i, location: { ...i.location, opsz: 12 } })) }
+}
+const places = (q: Project) => [...q.masters, ...(q.instances ?? [])].map((x) => x.location)
+/** `q` with the master `id`, or the instance of that name, at `location`. */
+const moved = (q: Project, id: string, location: Record<string, number>): Project => ({ ...q, masters: q.masters.map((m) => (m.id === id ? { ...m, location } : m)), instances: q.instances.map((i) => (i.name === id ? { ...i, location } : i)) })
+const at = (q: Project, id: string) => q.masters.find((m) => m.id === id)?.location ?? q.instances.find((i) => i.name === id)?.location
+
+test('a place of a master or an instance that leaves an axis out is written whole, at the default of the axis', () => {
+  const whole = corners(), short = moved(moved(whole, 'regular12', { wght: 400 }), 'Bold', { wght: 700 })
+  expect(places(wholePlaces(short))).toEqual(places(whole))
+  const q = { ...short, axes: [short.axes[0]!, { ...size, min: 8, default: 14 }], masters: [{ ...short.masters[0]!, id: 'one', location: { wght: 300 } }] }
+  expect(at(wholePlaces(q), 'one')).toEqual({ wght: 300, opsz: 14 })
+})
+
+test('completing only adds: a whole typeface is the same object, a tag that is no axis stays beside a whole place, and what was given is not touched', () => {
+  const whole = corners(), kept = moved(whole, 'bold72', { wght: 800, opsz: 72, GONE: 5 })
+  expect(wholePlaces(whole)).toBe(whole)
+  expect(wholePlaces(kept)).toBe(kept)
+  const short = moved(kept, 'regular12', { wght: 400 }), before = structuredClone(short)
+  expect(at(wholePlaces(short), 'bold72')).toEqual({ wght: 800, opsz: 72, GONE: 5 })
+  expect(short).toEqual(before)
+})
+
+test('a value that is there and is no number is not a missing one: it is left for the door to refuse', () => {
+  const q = moved(corners(), 'regular12', { wght: 400, opsz: null as never })
+  expect(at(wholePlaces(q), 'regular12')).toEqual({ wght: 400, opsz: null as never })
+})
+
+test('a place that leaves an axis out and names a tag that is no axis is a slip of the hand: it stays short, of a master as of an instance', () => {
+  const q = moved(moved(corners(), 'regular12', { wght: 400, opzs: 12 }), 'Bold', { wght: 700, opzs: 12 })
+  expect([at(wholePlaces(q), 'regular12'), at(wholePlaces(q), 'Bold')]).toEqual([{ wght: 400, opzs: 12 }, { wght: 700, opzs: 12 }])
+})
+
+test('a place whose default is where another one stands stays short, and the others are completed all the same', () => {
+  const q = moved(moved(moved(corners(), 'regular72', { wght: 400 }), 'bold12', { wght: 800 }), 'Bold', { wght: 400 })
+  const w = wholePlaces(q)
+  expect([at(w, 'bold12'), at(w, 'regular72'), at(w, 'Bold')]).toEqual([{ wght: 800, opsz: 12 }, { wght: 400 }, { wght: 400 }])
+})
+
+test('two places that leave the same axis out and would both stand at one point both stay short', () => {
+  const q = moved(moved(corners(), 'regular12', { wght: 400 }), 'regular72', { wght: 400 })
+  expect([at(wholePlaces(q), 'regular12'), at(wholePlaces(q), 'regular72')]).toEqual([{ wght: 400 }, { wght: 400 }])
+})
+
+test('a typeface without a list of instances has its masters completed all the same', () => {
+  const { instances: _, ...rest } = moved(corners(), 'regular12', { wght: 400 }), q = rest as Project
+  expect(at(wholePlaces(q), 'regular12')).toEqual({ wght: 400, opsz: 12 })
+  expect('instances' in wholePlaces(q) ? wholePlaces(q).instances : undefined).toBeUndefined()
+})
+
+test('a default that changes after the places were written moves neither a master nor an instance', () => {
+  const w = wholePlaces(moved(moved(corners(), 'regular12', { wght: 400 }), 'Bold', { wght: 700 }))
+  const later = wholePlaces({ ...w, axes: [w.axes[0]!, { ...size, default: 40 }] })
+  expect([at(later, 'regular12'), at(later, 'Bold')]).toEqual([{ wght: 400, opsz: 12 }, { wght: 700, opsz: 12 }])
 })
