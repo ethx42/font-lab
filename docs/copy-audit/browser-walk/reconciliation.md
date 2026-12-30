@@ -971,7 +971,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Caben {max} caracteres: el resto queda fuera. | apps/web/src/components/DraftField.tsx:8 |
+| Caben {max} caracteres: el resto queda fuera. | apps/web/src/components/DraftField.tsx:9 |
 
 #### needs-data: a piece with letters owed that passes every other check; the coverage check fails the pieces with commissions tried here (1)
 
