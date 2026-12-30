@@ -21,7 +21,7 @@ import threading
 import traceback
 from pathlib import Path
 
-from fontlab.compile import FeatureError, compile_static, compile_variable, family_win, is_italic, subset_woff2
+from fontlab.compile import FeatureError, compile_static, compile_variable, family_win, is_italic, subset_woff2, whole
 from fontlab.disk import disk, failed
 from fontlab.qa import run_qa, stop_children
 
@@ -90,6 +90,7 @@ def font_metrics(p: dict) -> dict:
 
 def handle(req: dict) -> dict:
     cmd, p = req["cmd"], req.get("payload", {})
+    p = {**p, **{k: whole(p[k]) for k in ("ir", "sibling") if p.get(k)}}  # whatever the command: no IR gets past this line as it came
     if cmd == "ping":
         return {"pong": True}
     if cmd == "compile_preview":
