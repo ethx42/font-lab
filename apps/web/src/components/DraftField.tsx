@@ -35,7 +35,7 @@ type Rules<T> = {
 /** `from`: the value before the typing. `send`: where the typing began, and where a value given on leaving goes. `at`: what it was for. `sent`: the document has what is typed. `moved`: it had some of it. `away`: the person is in another window. */
 type Draft<T> = { text: string; from: T; send: (value: T) => void; at: string; sent?: boolean; moved?: boolean; composing?: boolean; away?: boolean }
 
-/** Which box of the field is on the page, and, once it is typed in, what was left there and for what. `leaving`: it is being left. `owed`: a new box, when the keyboard is back. */
+/** Which box of the field is on the page, and, once it is typed in, what was left there and for what. `leaving`: it is being left. `owed`: a new box, when somebody comes to write in it. */
 type Mark = { nth: number; left: { at: string; text: string; leaving?: boolean; owed?: boolean } | null }
 
 /** A key that belongs to an accent or a syllable being composed; 229 is how Safari marks the last one. */
@@ -66,15 +66,18 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
   useLayoutEffect(() => { if (held.current && held.current.at !== at) (put(null), now.current.done?.()) }, [at])
 
   // The browser's undo and redo are right only in a box that shows what the keyboard left there, for the same subject. So a box typed in is replaced as soon as anything else writes
-  // in it or its subject changes, and the new one has the keyboard if the old one had it. What it shows on being left waits until the keyboard is back: the next Tab starts from the
-  // box that was left. A number's box always waits so: the same number may be another letter's or another point's by then, which no text tells. State, not a ref: what React draws and throws away must take no mark with it
+  // in it or its subject changes, and the new one has the keyboard if the old one had it. A box left with something else to show waits while its subject is the same, whatever is
+  // written in it: the next Tab starts from it. It is replaced when somebody comes to write in it, with the keyboard or with something dragged over it. A number's box always waits
+  // so: the same number may be another letter's or another point's by then, which no text tells. State, not a ref: what React draws and throws away must take no mark with it
   const text = draft?.text ?? shown
   const [mark, setMark] = useState<Mark>({ nth: 0, left: null }), { nth, left } = mark
   const stale = !!left && (left.at !== at || left.text !== text)
-  if (left?.leaving) setMark({ nth, left: { at, text, owed: stale || anew } })
+  if (left?.leaving || (left?.owed && left.at === at && stale)) setMark({ nth, left: { at, text, owed: stale || anew } })
   else if (stale) setMark({ nth: nth + 1, left: null })
   // the mark as this drawing has it, never a function of the latest state: React may hand such a function the state of a drawing it threw away
   const typedIn = (text: string) => (left?.at === at && left.text === text) || setMark({ nth, left: { at, text } })
+  // the box that is owed, before anything of the person's can fall on the old one
+  const give = () => { if (left?.owed) setMark({ nth: nth + 1, left: null }) }
   const box = useRef<Box | null>(null), had = useRef(false), gone = useRef(false)
   // the whole field is taken off the page: React runs this before it lets go of the element
   useLayoutEffect(() => ((gone.current = false), () => void (gone.current = true)), [])
@@ -123,7 +126,8 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
       value: text,
       // nothing typed: undo is the lab's here, as anywhere else
       'data-idle': draft ? undefined : '',
-      onFocus: () => { inside.current = true; if (left?.owed) setMark({ nth: nth + 1, left: null }) },
+      onFocus: () => { inside.current = true; give() },
+      onDragEnter: give,
       // every edit that the browser keeps is heard here; `onChange` is silent when the text ends as it was
       onInput: (e: FormEvent<Box>) => void typedIn(e.currentTarget.value),
       onChange: (e: ChangeEvent<Box>) => {
@@ -169,7 +173,7 @@ const useField = <T,>({ of, value, shown, read, gesture, live = true, settles = 
   }
 }
 
-type Own = 'type' | 'value' | 'onChange' | 'onInput' | 'onFocus' | 'onBlur' | 'onKeyDown' | 'defaultValue'
+type Own = 'type' | 'value' | 'onChange' | 'onInput' | 'onFocus' | 'onBlur' | 'onKeyDown' | 'onDragEnter' | 'defaultValue'
 type TextRules = { of: Of; value: string; read?: Rules<string>['read']; gesture: Gesture<string>; live?: boolean }
 const asTyped = (typed: string): Reading<string> => ({ value: typed })
 
