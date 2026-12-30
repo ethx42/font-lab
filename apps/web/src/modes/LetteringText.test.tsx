@@ -8,7 +8,7 @@ import { StatusBar } from '../components/Chrome'
 import { CommandPalette } from '../components/CommandPalette'
 import { LetteringInspector } from '../components/LetteringInspector'
 import { api, ApiError } from '../lib/api'
-import { ACCEPT_HOLD, backUpPiece, choosePiece, createComposition, leavePiece, loadLettering, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
+import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, choosePiece, createComposition, leavePiece, loadLettering, onLetteringEvent, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
 import { advanceLitter, litterOf, openCriadero, pick, saveCriadero, useCriadero } from '../lib/criadero'
 import { letteringKind } from '../lib/criadero-lettering'
 import { disk } from '../lib/copies'
@@ -1818,3 +1818,86 @@ for (const first of [true, false])
       await field.blur()
       expect([+(L().comp!.style.grow - had).toFixed(4), L().past.map((e) => e.label), L().gestureStart]).toEqual([0.01, ['Crecimiento'], null])
     }))
+
+/** The lab does not answer until `back`; while it does not, a save is tried again after `ms`. */
+const withLabDown = (run: (field: ReturnType<typeof textOf>, lab: Lab & { back: () => void; puts: () => number }) => Promise<void>) => withAgent(async (field, lab) => {
+  const { put } = api.lettering, { ms } = SAVE_RETRY
+  let down = true, puts = 0
+  SAVE_RETRY.ms = 20
+  api.lettering.put = (async (...a: Parameters<typeof put>) => { puts++; if (down) throw new ApiError(502, null, 'down'); return put(...a) }) as typeof put
+  try { await run(field, { ...lab, back: () => (down = false), puts: () => puts }) } finally { SAVE_RETRY.ms = ms }
+})
+const says = () => (L().error?.endsWith('Reintentando…') ? 'trying' : L().error?.endsWith('pulsa Guardar para reintentar.') ? 'gave up' : L().error)
+
+test('a word that Ctrl+S could not save is sent again by itself, with the field still held', () =>
+  withLabDown(async (field, { back, lab }) => {
+    await field.type('x')
+    await ctrlS()
+    expect([says(), L().dirty]).toEqual(['trying', true])
+    back()
+    await act(() => sleep(60))
+    expect([lab().text, says(), L().dirty, L().gestureStart === L().comp, L().past.length]).toEqual(['nasqax', null, false, true, 1])
+  }))
+
+test('with the word gone on, half of it is not sent and the page does not say it is trying: it goes out by itself once left', () =>
+  withLabDown(async (field, { back, lab, puts }) => {
+    const end = startLetteringAutosave()
+    try {
+      await field.type('x')
+      await ctrlS()
+      await field.type('y')
+      back()
+      await act(() => sleep(60))
+      expect([puts(), lab().text, says()]).toEqual([1, 'nasqa', 'gave up'])
+      await field.blur()
+      await act(async () => { for (let i = 0; i < 300 && L().dirty; i++) await sleep(10) })
+      expect([lab().text, says()]).toEqual(['nasqaxy', null])
+    } finally { end() }
+  }))
+
+test('a try that is due while the page is joining the lab again is not lost: it says it is trying, and it does', () =>
+  withLabDown(async (field, { back, lab, puts }) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    useStore.setState({ server: 'connecting' })
+    back()
+    await act(() => sleep(70))
+    expect([puts(), says()]).toEqual([1, 'trying'])
+    useStore.setState({ server: 'online' })
+    await act(() => sleep(60))
+    expect([puts(), lab().text, says(), L().dirty]).toEqual([2, 'nasqax', null, false])
+  }))
+
+for (const [what, now] of [
+  ['the lab’s version takes the place of the piece', () => ({ comp: piece, saved: piece, dirty: false })],
+  ['another piece is on the table, with work of its own', () => ({ comp: { ...piece, name: 'otra' }, dirty: true })],
+  ['another typeface is on the table, with a piece of the same name', () => ({ projectId: 'otra', dirty: true })],
+  ['the piece has two versions to choose between', () => ({ conflict: { ...piece, text: 'agente' } })],
+] as const)
+  test(`a save that failed is not told any more once ${what}, nor later`, () =>
+    withLabDown(async (field) => {
+      await field.type('x')
+      await ctrlS()
+      await field.blur()
+      expect(says()).toBe('trying')
+      await act(async () => useLettering.setState(now()))
+      expect(says()).toBe(null)
+      useStore.setState({ server: 'connecting' })
+      await act(() => sleep(60))
+      expect(says()).toBe(null)
+      // work done later on it did not fail
+      await act(async () => useLettering.setState({ dirty: true, conflict: null }))
+      expect(says()).toBe(null)
+    }))
+
+test('a clash found by a second try, with the lab’s version out of reach, is said', () =>
+  withLabDown(async (field) => {
+    await field.type('x')
+    await ctrlS()
+    await field.blur()
+    api.lettering.get = async () => { throw new ApiError(502, null, 'down') }
+    api.lettering.put = async () => { throw new ApiError(409, null, 'rev') }
+    await act(() => sleep(60))
+    expect(says()).toBe('Conflicto de revisión')
+  }))
