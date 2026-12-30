@@ -35,6 +35,8 @@ const press = (screen: Fake, name: string) =>
     for (let n: Fake | null = button; n; n = n.parentNode) on(n)?.onClickCapture?.(e)
     if (!stopped) on(button).onClick!(e)
   })
+/** Takes away the one on show; `closeOne` the newest. */
+const closeShown = (screen: Fake) => act(async () => S().dismissToast(S().toasts.find((t) => t.text === shown(screen)[0])!.id))
 const closeOne = () => act(async () => S().dismissToast(S().toasts.at(-1)!.id))
 const way = {
   pointer: { enter: (s: Fake) => send(s, 'onPointerMove'), leave: (s: Fake) => send(s, 'onPointerLeave') },
@@ -91,12 +93,98 @@ test('an offer that came while the row was in use is told after it, without its 
     await say('Otra.', { action: { ...offer.action, can: () => holds } })
     holds = false
     // the row is drawn again, still in use
-    await say('Un aviso.')
+    await say('Falló.', error)
     expect(shown(screen)).toEqual(['Una.'])
     await way.pointer.leave(screen)
+    expect(shown(screen)).toEqual(['Falló.'])
+    await closeOne()
     expect([shown(screen), buttons(screen).length]).toEqual([['Otra.'], 1])
     await closeOne()
     expect(shown(screen)).toEqual(['Una.'])
+  }))
+
+/** What says nothing but what is so now: it has no button, and nobody asked to keep it. */
+const NOTICES = { 'with no tone': {}, 'of an agent': { tone: 'agent' }, 'for information': { tone: 'info' } }
+for (const [kind, notice] of Object.entries(NOTICES)) {
+  test(`a notice ${kind} does not come back once it was on show`, () =>
+    messages(async (screen) => {
+      await say('Un aviso.', notice)
+      await say('Una.', offer)
+      await closeOne()
+      expect(shown(screen)).toEqual([])
+    }))
+
+  test(`a notice ${kind} that came while the row was in use is on show after it, once, and the newest first`, () =>
+    messages(async (screen) => {
+      await say('Una.', offer)
+      await way.pointer.enter(screen)
+      await say('La respuesta.', notice)
+      await say('Otro aviso.', notice)
+      expect(shown(screen)).toEqual(['Una.'])
+      await way.pointer.leave(screen)
+      expect(shown(screen)).toEqual(['Otro aviso.'])
+      // its time starts when it comes up
+      await pass(4600)
+      expect(shown(screen)).toEqual(['La respuesta.'])
+      await say('Falló.', error)
+      await closeOne()
+      expect(shown(screen)).toEqual(['Una.'])
+    }))
+}
+
+for (const how of ['pointer', 'keyboard'] as const)
+  test(`the answer to a press in the row is told, though another message comes up under the hand: by ${how}`, () =>
+    messages(async (screen) => {
+      const { promise, resolve } = Promise.withResolvers<void>()
+      await say('Alfa.', offer)
+      await say('Beta.', { action: { label: 'Deshacer', run: () => void promise.then(() => S().toast({ text: 'Beta ya no está.' })) } })
+      await way[how].enter(screen)
+      await pass(600)
+      await press(screen, 'Deshacer')
+      expect(shown(screen)).toEqual(['Alfa.'])
+      await act(async () => resolve())
+      expect(shown(screen)).toEqual(['Alfa.'])
+      await way[how].leave(screen)
+      expect(shown(screen)).toEqual(['Beta ya no está.'])
+    }))
+
+test('of the notices that came while the row was in use the four newest wait, and they take the place of no offer', () =>
+  messages(async (screen) => {
+    for (const n of [1, 2, 3, 4]) await say(`Oferta ${n}.`, offer)
+    await way.pointer.enter(screen)
+    for (const n of [1, 2, 3, 4, 5, 6]) await say(`Aviso ${n}.`)
+    await way.pointer.leave(screen)
+    const told: string[] = []
+    for (; seen(screen).length; await closeShown(screen)) told.push(...shown(screen))
+    expect(told).toEqual([6, 5, 4, 3].map((n) => `Aviso ${n}.`).concat([4, 3, 2, 1].map((n) => `Oferta ${n}.`)))
+  }))
+
+test('what a message starts, it ends: its time, the half second, the watch on its size and on the page being in sight', async () => {
+  const page = globalThis as unknown as { document?: object }, had = page.document, on = new Set<unknown>(), watched = new Set<unknown>()
+  try {
+    await messages(async (screen) => {
+      page.document = { ...had, visibilityState: 'visible', addEventListener: (_: string, f: unknown) => on.add(f), removeEventListener: (_: string, f: unknown) => on.delete(f) }
+      globalThis.ResizeObserver = class { observe() { watched.add(this) } disconnect() { watched.delete(this) } } as never
+      const alive = () => [jest.getTimerCount(), on.size, watched.size], none = alive()
+      await say('Una.', offer)
+      expect(alive()).toEqual([none[0]! + 2, 1, 1])
+      // another takes its place, and both go before their half second
+      await say('Otra.', offer)
+      expect(alive()).toEqual([none[0]! + 2, 1, 1])
+      await closeOne()
+      await closeOne()
+      expect([shown(screen), alive()]).toEqual([[], none])
+    })
+  } finally { page.document = had }
+})
+
+test('the focus on the row itself, where it is left after the last message, is not use', () =>
+  messages(async (screen) => {
+    const itself = { matches: () => true }
+    await send(screen, 'onFocus', { target: itself, currentTarget: itself })
+    await say('Una.', offer)
+    await say('Otra.', offer)
+    expect(shown(screen)).toEqual(['Otra.'])
   }))
 
 test('only time on show counts, and an error has more of it', () =>
@@ -244,7 +332,9 @@ for (const how of ['pointer', 'keyboard'] as const) {
       await pass(60_000)
       expect(shown(screen)).toEqual(['Se deshizo: Remate.'])
       await leave(screen)
-      // what could not be shown in its moment is not told late
+      // nobody has seen it: it is told late, and not lost
+      expect(shown(screen)).toEqual(['Copiado.'])
+      await closeShown(screen)
       expect(shown(screen)).toEqual(['Falló.'])
     }))
 
