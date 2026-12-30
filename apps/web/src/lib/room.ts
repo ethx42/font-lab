@@ -16,7 +16,7 @@ const rows = () => [...document.querySelectorAll<HTMLElement>('[data-passing]')]
 const measure = (canvas: HTMLElement): Place => {
   const { width: w, height: h, top } = canvas.getBoundingClientRect(), room = { w, h, top }
   for (const row of rows()) {
-    const at = row.getBoundingClientRect(), more = Math.max(0, at.height - Number(row.dataset.passing))
+    const at = row.getBoundingClientRect(), more = at.height - Number(row.dataset.passing)
     room.h += more
     if (at.top < top) room.top -= more
   }

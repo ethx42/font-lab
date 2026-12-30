@@ -13,7 +13,7 @@ afterEach(() => { Fake.prototype.getBoundingClientRect = rect; useStore.setState
 /** What is up on the page, in px. The banner and the foot are passing rows; the flag of a proposal is not. */
 type Up = { banner?: number; flag?: number; foot?: number; wide?: number; high?: number }
 /** `page`: puts these rows up, and gives where the letter is drawn in the very frame of the change. */
-type Page = { at: () => number[]; page: (up?: Up) => Promise<number[]>; press: (name: string) => Promise<void>; down: (x?: number, y?: number) => Promise<void>; move: (x: number, y: number) => Promise<void>; up: () => Promise<void> }
+type Page = { at: () => number[]; page: (up?: Up) => Promise<number[]>; press: (name: string) => Promise<void>; down: (x?: number, y?: number) => Promise<void>; move: (x: number, y: number) => Promise<void>; up: () => Promise<void>; watched: () => number }
 const props = (node: Fake) => (node as unknown as Record<string, Record<string, (e: object) => void>>)[Object.keys(node).find((k) => k.startsWith('__reactProps$'))!]!
 /** The glyph editor between two passing rows, in a page laid out as the real one. `at`: where the letter lies on the screen, and its scale. */
 const editor = (run: (p: Page) => Promise<void>) =>
@@ -23,7 +23,7 @@ const editor = (run: (p: Page) => Promise<void>) =>
     const top = () => 100 + now.banner + now.flag
     const boxOf = (n: Fake) => ({ left: 0, width: now.wide, ...({ banner: { top: 100, height: now.banner }, foot: { top: now.high - now.foot, height: now.foot } }[n.attributes.id!] ?? { top: top(), height: now.high - now.foot - top() }) })
     Fake.prototype.getBoundingClientRect = function (this: Fake) { return boxOf(this) as never }
-    const rows = () => (screen?.all('DIV') ?? []).filter((n) => 'data-passing' in n.attributes).map((n) => Object.assign(n, { dataset: { passing: n.attributes['data-passing'] } }))
+    const rows = (selector: string) => (screen?.all('DIV') ?? []).filter((n) => n.matches(selector)).map((n) => Object.assign(n, { dataset: { passing: n.attributes['data-passing'] } }))
     Object.assign(globalThis.document, { addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: rows, getSelection: () => null })
     // as the browser does: it tells only of what has another size
     const seen: { tell: (e: object[]) => void; of: Map<Fake, string> }[] = [], sizeOf = (n: Fake) => { const { width, height } = boxOf(n); return `${width} ${height}` }
@@ -55,7 +55,7 @@ const editor = (run: (p: Page) => Promise<void>) =>
         return drawn
       }
       await page()
-      await run({ at, page, press: (name) => act(async () => props(all.all('BUTTON').find((n) => n.textContent === name)!).onClick!({})), down: (x = 30, y = 130) => send('onPointerDown', x, y), move: (x, y) => send('onPointerMove', x, y), up: () => send('onPointerUp', 0, 0) })
+      await run({ at, page, press: (name) => act(async () => props(all.all('BUTTON').find((n) => n.textContent === name)!).onClick!({})), down: (x = 30, y = 130) => send('onPointerDown', x, y), move: (x, y) => send('onPointerMove', x, y), up: () => send('onPointerUp', 0, 0), watched: () => seen.reduce((sum, { of }) => sum + of.size, 0) })
     })
   })
 
@@ -173,6 +173,15 @@ test('a point keeps the value the hand gave it when a row comes above in the mid
     await move(px + 40, py + 20)
     expect([at(), current()[0]!.segs[0]!.p0]).toEqual([before, moved])
   }))
+
+test('an editor that is left watches neither the canvas nor the rows any more', async () => {
+  let watched = () => 0
+  await editor(async (page) => {
+    watched = page.watched
+    expect(watched()).toBeGreaterThan(0)
+  })
+  expect(watched()).toBe(0)
+})
 
 test('the page marks the row of the banner as passing, and not the flag of a proposal', async () => {
   const page = await Bun.file(new URL('../../App.tsx', import.meta.url)).text(), row = (name: string) => page.match(new RegExp(`className="${name}"([^>]*)>`))![1]
