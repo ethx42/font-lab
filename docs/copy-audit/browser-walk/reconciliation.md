@@ -81,7 +81,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3426 rows: 2801 seen, 625 not seen, 0 of them without a reason.
+3427 rows: 2801 seen, 626 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -90,7 +90,7 @@ Data rules:
 | needs-external-failure | 109 |
 | log-only | 80 |
 | not-reached | 73 |
-| export-only | 26 |
+| export-only | 27 |
 | needs-provider-key | 26 |
 | unreachable | 17 |
 | shown-inside | 1 |
@@ -103,7 +103,7 @@ Data rules:
 | engine | 712 | 522 | 190 | 0 |
 | lettering | 411 | 320 | 91 | 0 |
 | server | 348 | 149 | 199 | 0 |
-| pipeline | 28 | 21 | 7 | 0 |
+| pipeline | 29 | 21 | 8 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
 ### By surface
@@ -147,9 +147,9 @@ Data rules:
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
 | Add glyph dialog | 30 | 29 | 1 | 0 |
 | Projects and history | 30 | 20 | 10 | 0 |
+| Font compiler and QA | 29 | 21 | 8 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
 | Modes and undo history | 29 | 25 | 4 | 0 |
-| Font compiler and QA | 28 | 21 | 7 | 0 |
 | Italic dialog | 28 | 27 | 1 | 0 |
 | Breeding room, typefaces | 27 | 22 | 5 | 0 |
 | Dashboard logic | 26 | 17 | 9 | 0 |
@@ -285,7 +285,7 @@ Data rules:
 | {name}: {0} corner webs hidden inside the strokes | packages/engine/src/styles/organic/organicity.ts:130 |
 | {name}: {contours} contours > {0} | packages/engine/src/styles/organic/organicity.ts:132 |
 | {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
-| removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:279 |
+| removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:306 |
 | [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:64 |
 
 #### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (70)
@@ -554,6 +554,28 @@ Data rules:
 | No se guardó. | apps/server/src/store.ts:164 |
 | Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:159 |
 
+#### export-only (17)
+
+| Text | Source |
+| --- | --- |
+| Arial (capsize metrics) | apps/server/src/release.ts:81 |
+| local({JSON}) | apps/server/src/release.ts:101 |
+| {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:202 |
+| el compilador falló | apps/server/src/release.ts:202 |
+|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:230 |
+| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:374 |
+|  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
+|  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
+|  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
+|  featureNames { name "Ligaduras ramificadas"; }; | packages/engine/src/styles/organic/index.ts:119 |
+| Font Lab lettering | packages/lettering/src/pdf.ts:121 |
+| {what} is {v}, not a number | pipeline/fontlab/compile.py:52 |
+| OpenType features: include() is not allowed | pipeline/fontlab/compile.py:275 |
+| OpenType features do not compile: {0} | pipeline/fontlab/compile.py:278 |
+| no master at the default location | pipeline/fontlab/compile.py:426 |
+| exit {returncode} | pipeline/fontlab/qa.py:164 |
+| unknown cmd {cmd} | pipeline/fontlab/worker.py:108 |
+
 #### agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for (16)
 
 | Text | Source |
@@ -574,27 +596,6 @@ Data rules:
 | Corrientes del crecimiento {0}. | packages/lettering/src/breed-organic.ts:196 |
 | apagadas | packages/lettering/src/breed-organic.ts:196 |
 | G{generation} {picks} ({LEVEL_NAME}) | packages/lettering/src/breed-organic.ts:203 |
-
-#### export-only (16)
-
-| Text | Source |
-| --- | --- |
-| Arial (capsize metrics) | apps/server/src/release.ts:81 |
-| local({JSON}) | apps/server/src/release.ts:101 |
-| {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:202 |
-| el compilador falló | apps/server/src/release.ts:202 |
-|  El release anterior (rev {rev}) sigue intacto. | apps/server/src/release.ts:230 |
-| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:374 |
-|  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
-|  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
-|  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
-|  featureNames { name "Ligaduras ramificadas"; }; | packages/engine/src/styles/organic/index.ts:119 |
-| Font Lab lettering | packages/lettering/src/pdf.ts:121 |
-| OpenType features: include() is not allowed | pipeline/fontlab/compile.py:248 |
-| OpenType features do not compile: {0} | pipeline/fontlab/compile.py:251 |
-| no master at the default location | pipeline/fontlab/compile.py:399 |
-| exit {returncode} | pipeline/fontlab/qa.py:164 |
-| unknown cmd {cmd} | pipeline/fontlab/worker.py:107 |
 
 #### needs-external-failure: a compile or drawing process that dies, hangs or is abandoned (14)
 
@@ -641,8 +642,8 @@ Data rules:
 | qa | apps/web/src/lib/actions.ts:40 |
 | fontlab-events {BASE} | apps/web/src/lib/api.ts:299 |
 | multi | apps/web/src/modes/Tester.tsx:85 |
-| left | apps/web/src/modes/glyph/Canvas.tsx:301 |
-| right | apps/web/src/modes/glyph/Canvas.tsx:301 |
+| left | apps/web/src/modes/glyph/Canvas.tsx:295 |
+| right | apps/web/src/modes/glyph/Canvas.tsx:295 |
 | batch | apps/server/src/lab.ts:25 |
 | construction | packages/engine/src/checks.ts:112 |
 | edge | packages/engine/src/checks.ts:112 |
@@ -762,9 +763,9 @@ Data rules:
 | --- | --- |
 | {glyph}: restablecer nodos | apps/web/src/components/Inspector.tsx:207 |
 | margen izq. | apps/web/src/modes/Rhythm.tsx:88 |
-| mover un tramo | apps/web/src/modes/glyph/Canvas.tsx:235 |
-| {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:121 |
-| nodos | apps/web/src/modes/glyph/Tools.tsx:121 |
+| mover un tramo | apps/web/src/modes/glyph/Canvas.tsx:229 |
+| {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
+| nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
 
 #### needs-data: a litter of a brush piece with children turned down for this reason (4)
 
@@ -803,7 +804,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| sin título | apps/web/src/App.tsx:92 |
+| sin título | apps/web/src/App.tsx:90 |
 | sin título | apps/web/src/modes/Lettering.tsx:388 |
 
 #### needs-data: a typeface born from a piece that still owes letters (2)
@@ -1012,7 +1013,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Cambian en todos los pesos | apps/web/src/components/LetterFields.tsx:55 |
+| Cambian en todos los pesos | apps/web/src/components/LetterFields.tsx:61 |
 
 #### needs-data: a font with no notice of any kind; every sample and fixture has at least one (1)
 
