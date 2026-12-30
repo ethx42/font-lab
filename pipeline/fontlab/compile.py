@@ -21,6 +21,7 @@ from fontTools.feaLib.builder import addOpenTypeFeatures
 from fontTools.feaLib.error import FeatureLibError
 from fontTools.feaLib.parser import Parser
 from fontTools.fontBuilder import FontBuilder
+from fontTools.misc.roundTools import otRound
 from fontTools.otlLib.builder import buildStatTable
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
@@ -38,6 +39,29 @@ WEIGHT_NAMES = {
     100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium",
     600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black",
 }
+
+
+def whole(ir: dict) -> dict:
+    """The door every IR goes through, whoever made it: what is packed, or computed with, as it comes is made a whole number here, and this is what
+    guarantees it. Halves go up, as in the engine, which rounds the heights and the weight class the same way so that whoever reads an IR there sees
+    the numbers of the font: the two agree. Advances and kerning are only looked at: they are rounded where they are used, kerning last of all,
+    once the supports have been given their pairs. What is not a finite number is refused by its name."""
+
+    def number(what: str, v):
+        if not isinstance(v, (int, float)) or not math.isfinite(v):
+            raise ValueError(f"{what} is {v}, not a number")
+        return v
+
+    upm = otRound(number("upm", ir.get("upm", 1000)))
+    metrics = {k: otRound(number(f"metrics.{k}", v)) for k, v in ir["metrics"].items()}
+    masters = [{**m, "weightClass": otRound(number(f"weightClass of {m.get('name', i)}", m.get("weightClass", 400)))} for i, m in enumerate(ir["masters"])]
+    sources = [(m.get("name", i), m) for i, m in enumerate(masters)] + [(f"support {i}", s) for i, s in enumerate(ir.get("supports") or [], 1)]
+    for where, source in sources:
+        for name, glyph in source["glyphs"].items():
+            number(f"advance of {name} on {where}", glyph["advance"])
+        for left, right, value in source.get("kerning") or []:
+            number(f"kerning {left} {right} on {where}", value)
+    return {**ir, "upm": upm, "metrics": metrics, "masters": masters}
 
 
 def _quadratic_glyphs(masters: list[dict], name: str) -> list:

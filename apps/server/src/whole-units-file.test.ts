@@ -66,7 +66,10 @@ print(json.dumps({"differ": differ, "read": read}))
 `
 
 type Bend = (was: number) => number
-/** Every number of the IR that the font file holds as a whole one. */
+/**
+ * Every number of the IR that the font file holds as a whole one, but kerning: the compiler works out the pairs a support does not name from the
+ * masters' values as they come and rounds last, so a fraction there is meant to count.
+ */
 const bend = (ir: FontIR, to: Bend): FontIR => {
   const out = structuredClone(ir)
   out.upm = to(out.upm)
@@ -74,7 +77,6 @@ const bend = (ir: FontIR, to: Bend): FontIR => {
   for (const m of out.masters) m.weightClass = to(m.weightClass)
   for (const s of [...out.masters, ...out.supports!]) {
     for (const g of Object.values(s.glyphs)) g.advance = to(g.advance)
-    s.kerning = s.kerning?.map(([l, r, v]) => [l, r, to(v)])
   }
   return out
 }
