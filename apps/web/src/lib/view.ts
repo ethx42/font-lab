@@ -30,7 +30,7 @@ export const goneTo = ({ location, project: { axes, masters }, target: was, view
   if (!moves && target === was) return {}
   const here = placeAt(axes, location), there = placeAt(axes, to), taken = masters.find((m) => m.id === target)
   const label = target === was ? axes.filter((a) => there[a.tag] !== here[a.tag]).map((a) => a.name).join(', ') : taken ? `Master ${taken.name}` : 'Todos los masters'
-  return { ...(moves && { location: to }), target, views: stepped(views, label, { location: here, target: was }, { location: moves ? to : location, target }) }
+  return { ...(moves && { location: to }), target, views: stepped(views, label, { location: here, target: was }, { location: there, target }) }
 }
 
 /** The visit is over. One that ended where it began leaves nothing to take back. */

@@ -162,7 +162,7 @@ export type State = {
   /** the gallery of starting points for a new typeface */
   startsOpen: boolean
   tester: TesterState
-  /** What the person did with `tester` and `location` since the last thing done to the typeface. In memory only. */
+  /** What the person did with `tester`, `location` and `target` since the last thing done to the typeface. In memory only. */
   views: ViewSteps
   snapshots: Snapshot[]
   preview: PreviewState
