@@ -51,7 +51,9 @@ export const reopened = (views: ViewSteps): ViewSteps => ({ ...settled(views), o
 export const viewStep = ({ views, tester }: State, way: 'undo' | 'redo'): Partial<State> | null => {
   const { past, future } = settled(views), one = way === 'undo' ? past.at(-1) : future[0]
   if (!one) return null
-  const to = way === 'undo' ? one.was : one.now, moved = changed(one.was.location, one.now.location)
+  const to = way === 'undo' ? one.was : one.now
+  // to do a choice of one master again is to choose it: it goes to its place
+  const moved = changed(one.was.location, one.now.location) || (way === 'redo' && to.target !== one.was.target && to.target !== 'all')
   return {
     // a choice that did not move the page does not move it back: the animation may have taken it elsewhere since
     ...(to.location ? { ...(moved && { location: to.location }), target: to.target } : { tester: { ...tester, ...to.tester } }),
