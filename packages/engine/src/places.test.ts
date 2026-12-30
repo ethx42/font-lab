@@ -19,6 +19,17 @@ test('what goes to the compiler says every axis of each instance, and no other: 
   expect(projectToIR(dead).instances!.map((i) => i.location)).toEqual([{ wght: 400, GROW: 0 }, { wght: 700, GROW: 0 }])
 })
 
+test('what goes to the compiler says every axis of each master, and no other', () => {
+  // one is whole and names a tag that is no axis; the other leaves the second axis out, and nothing has completed it on the way
+  const handed = moved(moved(p, 'regular0', { wght: 400, GROW: 0, GONE: 5 }), 'bold0', { wght: 800 })
+  expect(projectToIR(handed).masters.map((m) => m.location)).toEqual([300, 400, 800].flatMap((wght) => [0, 100].map((GROW) => ({ wght, GROW }))))
+})
+
+test('a typeface with no axes keeps the place of each master as written: completed by none, all would stand at one', () => {
+  const still = { ...x, axes: [] }
+  expect(projectToIR(still).masters.map((m) => m.location)).toEqual([{ wght: 300 }, { wght: 400 }, { wght: 800 }])
+})
+
 test('a place says every axis of the typeface and no other, and two places are compared so', () => {
   expect([placeAt(p.axes, { wght: 1, gone: 2 }), sameAt(p.axes, {}, { wght: 400 }), sameAt(p.axes, { GROW: 1 }, {})]).toEqual([{ wght: 1, GROW: 0 }, true, false])
 })
