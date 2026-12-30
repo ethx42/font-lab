@@ -70,25 +70,28 @@ type Bend = (was: number) => number
  * Every number of the IR that the font file holds as a whole one, but kerning: the compiler works out the pairs a support does not name from the
  * masters' values as they come and rounds last, so a fraction there is meant to count.
  */
-const bend = (ir: FontIR, to: Bend): FontIR => {
+const bend = (ir: FontIR, to: Bend, advances: Bend): FontIR => {
   const out = structuredClone(ir)
   out.upm = to(out.upm)
   for (const k of Object.keys(out.metrics) as (keyof FontIR['metrics'])[]) out.metrics[k] = to(out.metrics[k])
   for (const m of out.masters) m.weightClass = to(m.weightClass)
   for (const s of [...out.masters, ...out.supports!]) {
-    for (const g of Object.values(s.glyphs)) g.advance = to(g.advance)
+    for (const g of Object.values(s.glyphs)) g.advance = advances(g.advance)
   }
   return out
 }
-// letters that give the variable font supports with kerning of their own; a stem whose strokes of underline and strikeout change if it is cut short
+// letters that give the variable font supports with kerning of their own
 const supported = (): FontIR => {
   const ir = releaseIR({ ...newProject('x', 'X'), blank: { kept: ['guillemetleft', 'J', 'guillemetright'] } })
-  return { ...ir, metrics: { ...ir.metrics, stem: 90 } }
+  return ir
 }
+// odd numbers, so that a half sent to the even neighbour shows; and a stem whose underline and strikeout change if it is not made whole first
+const uneven = (ir: FontIR): FontIR => ({ ...ir, upm: 1001, metrics: { ascender: 751, descender: -211, xHeight: 521, capHeight: 711, stem: 91 }, masters: ir.masters.map((m) => ({ ...m, weightClass: m.weightClass + 1 })) })
 const leaning = (ir: FontIR): FontIR => ({ ...ir, masters: ir.masters.map((m) => ({ ...m, italic: true })) })
 
 test('an IR with every whole number bent gives the same fonts as the plain one, as an upright, as a sibling and in a preview', async () => {
-  const plain = supported(), bent = bend(plain, (v) => v - 0.4)
+  // exact halves go up, and anything else to the nearest; the advances, rounded where they are used, stay off the half
+  const plain = uneven(supported()), halves = bend(plain, (v) => v - 0.5, (v) => v - 0.4), over = bend(plain, (v) => v + 0.4, (v) => v + 0.4)
   // the italic takes the heights of its upright: that one is the sibling
   const fonts = async (ir: FontIR, name: string) => {
     const out = join(dir, name)
@@ -98,14 +101,19 @@ test('an IR with every whole number bent gives the same fonts as the plain one, 
     await writeFile(join(out, 'preview.ttf'), Buffer.from(ttf, 'base64'))
     return out
   }
-  const [a, b] = [await fonts(plain, 'plain'), await fonts(bent, 'bent')]
-  const proc = Bun.spawn(['uv', 'run', '--quiet', 'python', '-c', COMPARE, b, a], { cwd: PIPELINE_DIR, stdout: 'pipe', stderr: 'inherit' })
-  const { differ, read } = JSON.parse(await new Response(proc.stdout).text()) as { differ: string[]; read: number[][] }
+  const a = await fonts(plain, 'plain')
+  const against = async (ir: FontIR, name: string) => {
+    const proc = Bun.spawn(['uv', 'run', '--quiet', 'python', '-c', COMPARE, await fonts(ir, name), a], { cwd: PIPELINE_DIR, stdout: 'pipe', stderr: 'inherit' })
+    return JSON.parse(await new Response(proc.stdout).text()) as { differ: string[]; read: number[][] }
+  }
+  const { differ, read } = await against(halves, 'halves')
   expect(differ).toEqual([])
+  expect((await against(over, 'over')).differ).toEqual([])
   const { xHeight, capHeight } = plain.metrics
   expect(read.length).toBeGreaterThan(plain.masters.length)
-  expect([...new Set(read.map(([upm, , x, cap]) => `${upm} ${x} ${cap}`))]).toEqual([`1000 ${xHeight} ${capHeight}`])
-  expect([...new Set(read.map(([, weight]) => weight))].sort((x, y) => x - y)).toEqual([300, 400, 800])
+  expect([...new Set(read.map(([upm, , x, cap]) => `${upm} ${x} ${cap}`))]).toEqual([`1001 ${xHeight} ${capHeight}`])
+  // the masters', and in the variable font the default of its axis
+  expect([...new Set(read.map(([, weight]) => weight))].sort((x, y) => x - y)).toEqual([301, 400, 401, 801])
   for (const [, , , , ascent, descent] of read) expect([Number.isInteger(ascent), ascent > 0, Number.isInteger(descent), descent < 0]).toEqual([true, true, true, true])
 }, 120_000)
 
