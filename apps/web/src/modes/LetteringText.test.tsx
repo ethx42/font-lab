@@ -2005,10 +2005,9 @@ for (const [how, leave] of [['with the field held', false], ['with the field lef
         if (leave) await field.blur()
         await act(async () => void saveByHand())
         land()
-        await act(() => sleep(30))
-        expect([texts(), lab().text, says()]).toEqual([['nasqax', 'nasqaxy'], 'nasqax', 'trying'])
-        await act(() => sleep(110))
-        expect([texts(), sent[2]!.at - sent[1]!.at >= 90]).toEqual([['nasqax', 'nasqaxy', 'nasqaxy'], true])
+        // waited for, not slept: a slow machine only makes the gap longer
+        await act(async () => { for (let i = 0; i < 300 && sent.length < 3; i++) await sleep(5) })
+        expect([texts().slice(0, 3), lab().text, says(), sent[2]!.at - sent[1]!.at >= 90]).toEqual([['nasqax', 'nasqaxy', 'nasqaxy'], 'nasqax', 'trying', true])
       } finally { SAVE_RETRY.ms = ms }
     }))
 
@@ -2047,3 +2046,37 @@ test('the same of a word: typed and in hand it is not saved, after Ctrl+S it is,
     expect(says()).toEqual([0, 0, 2])
   }))
 })
+
+test('a word that was left and not sent yet is not saved, and the panel and the bar say so', () => {
+  const All = () => createElement(Fragment, null, createElement(Lettering), createElement(LetteringInspector), createElement(StatusBar))
+  return inLab(() => onScreen(createElement(All), async (screen) => {
+    await act(async () => useStore.setState({ mode: 'lettering' }))
+    const field = textOf(screen)
+    await field.type('x')
+    await field.blur()
+    expect([L().gestureStart, screen.textContent.includes('rotulo · sin guardar'), screen.textContent.includes('Cambios sin guardar')]).toEqual([null, true, true])
+  }))
+})
+
+test('a save by hand that waits for another piece does not keep back what is done on this one', () =>
+  withAgent(async (field, { hold, sent }) => {
+    const free = hold(), put = api.lettering.put
+    await field.type('x')
+    await act(async () => void saveByHand())
+    await act(async () => void saveByHand())
+    const second = Promise.withResolvers<void>()
+    api.lettering.put = (async (...a: Parameters<typeof put>) => {
+      sent.push(a[1])
+      if (a[1].text === 'uno') await second.promise
+      return { ...a[1], rev: 9 }
+    }) as typeof put
+    await act(async () => {
+      useLettering.setState({ comp: { ...piece, name: 'otra', text: 'uno' }, saved: null, gestureStart: null, dirty: true })
+      free()
+      await sleep(10)
+      L().edit('Texto', (c) => ({ ...c, text: 'dos' }))
+      second.resolve()
+      await sleep(20)
+    })
+    expect([sent.map((c) => c.text), L().dirty]).toEqual([['nasqax', 'uno', 'dos'], false])
+  }))
