@@ -1,12 +1,12 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 43302,
+    "literals": 43339,
     "text": 3814,
     "rows": 3772,
     "skipped": {
-      "comparison-operand": 1858,
-      "css-class": 970,
+      "comparison-operand": 1859,
+      "css-class": 971,
       "css-value": 160,
       "dom-attribute": 222,
       "dom-event-name": 125,
@@ -23,7 +23,7 @@
       "locale-format": 23,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1488,
+      "no-letters": 1489,
       "object-key": 525,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 21756,
+      "test-file": 21790,
       "type-position": 1071,
       "url/path": 213
     }
@@ -98,12 +98,12 @@
   },
   "packages": {
     "web": {
-      "literals": 16496,
+      "literals": 16533,
       "text": 1978,
       "rows": 1929,
       "skipped": {
-        "comparison-operand": 794,
-        "css-class": 970,
+        "comparison-operand": 795,
+        "css-class": 971,
         "css-value": 132,
         "dom-attribute": 222,
         "dom-event-name": 81,
@@ -117,12 +117,12 @@
         "literal-union": 409,
         "locale-format": 21,
         "markup": 6,
-        "no-letters": 412,
+        "no-letters": 413,
         "object-key": 55,
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 8370,
+        "test-file": 8404,
         "type-position": 330,
         "url/path": 47
       },
@@ -202,12 +202,12 @@
           }
         },
         "apps/web/src/components/Chrome.tsx": {
-          "literals": 279,
+          "literals": 282,
           "text": 112,
           "rows": 112,
           "skipped": {
-            "comparison-operand": 20,
-            "css-class": 47,
+            "comparison-operand": 21,
+            "css-class": 48,
             "css-value": 3,
             "dom-attribute": 7,
             "dom-event-name": 2,
@@ -215,7 +215,7 @@
             "import-specifier": 12,
             "jsx-whitespace": 62,
             "literal-union": 2,
-            "no-letters": 9,
+            "no-letters": 10,
             "object-key": 1,
             "type-position": 1
           }
@@ -349,11 +349,11 @@
           }
         },
         "apps/web/src/components/Foot.test.tsx": {
-          "literals": 256,
+          "literals": 290,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 256
+            "test-file": 290
           }
         },
         "apps/web/src/components/FormStrip.tsx": {
@@ -5136,7 +5136,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1858,
+      "count": 1859,
       "samples": [
         "http:",
         "https:",
@@ -5160,7 +5160,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1488,
+      "count": 1489,
       "samples": [
         "../../..",
         "",
@@ -5170,7 +5170,7 @@
     {
       "rule": "css-class",
       "reason": "class names",
-      "count": 970,
+      "count": 971,
       "samples": [
         "stage-pad",
         "skel",
@@ -5436,7 +5436,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 21756,
+      "count": 21790,
       "samples": [
         "node:fs",
         "{line}",

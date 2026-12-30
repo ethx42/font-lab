@@ -814,8 +814,8 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Errores sin leer: {errors} | apps/web/src/components/Chrome.tsx:166 |
-| Errores sin leer: {errors} | apps/web/src/components/Chrome.tsx:166 |
+| Errores sin leer: {errors} | apps/web/src/components/Chrome.tsx:169 |
+| Errores sin leer: {errors} | apps/web/src/components/Chrome.tsx:169 |
 
 #### needs-data: a typeface born from a piece that still owes letters (2)
 
