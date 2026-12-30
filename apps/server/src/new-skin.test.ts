@@ -88,3 +88,50 @@ test('cuts of one weight get a family each when there is no variable font, and k
   const rows = [...specimenHtml(p, { ...ir, axes: [] }).matchAll(/class="tag">([A-Z][\w ]*?) \d+<\/span><p style="([^"]*)"/g)].map(([, name, style]) => [name, style.includes('P Stencil')])
   expect(Object.fromEntries(rows)).toEqual({ Regular: false, Stencil: true, Black: false, 'Black Stencil': true })
 })
+
+/** A wght and a STEN axis (default 0): a place may be written whole or leave out the axis where it stands at the default. */
+const whole = () => startOf('prisma')!.make('p', 'P')
+const short = (at: Record<string, number>) => Object.fromEntries(Object.entries(at).filter(([tag, v]) => v !== { wght: 400, STEN: 0 }[tag]))
+const shortMasters = (p: Project): Project => ({ ...p, masters: p.masters.map((m) => ({ ...m, location: short(m.location) })) })
+const shortInstances = (p: Project): Project => ({ ...p, instances: p.instances.map((i) => ({ ...i, location: short(i.location) })) })
+// a skin that breaks the axis leaves the IR without axes: one file per master
+const still = (p: Project) => ({ ...projectToIR(p), axes: [] })
+const rowsOf = (html: string) => [...html.matchAll(/class="tag">([A-Z][\w ]*?) \d+<\/span><p style="([^"]*)"/g)].map(([, name, style]) => [name, /font-family:&#34;(.*?)&#34;/.exec(style!)?.[1] ?? 'P'])
+const filesOf = (ir: ReturnType<typeof still>) => ir.masters.map((m) => ({ name: `web/P-${m.style.replace(/ /g, '')}.woff2`, kind: 'woff2', bytes: 1, url: `/build/${m.style}` }))
+/** The family `fontsCss` gives the file of each cut, under `style` (normal or italic). */
+const declared = (css: string, style = 'normal') => Object.fromEntries([...css.matchAll(/font-family: "(.+)";\n\s*src: url\("(.+?)"\).*\n\s*font-weight: \d+;\n\s*font-style: (\w+)/g)].filter((m) => m[3] === style).map((m) => [m[2], m[1]]))
+const noFallback = { local: ['Arial'], sizeAdjust: 100, ascentOverride: 90, descentOverride: 20, lineGapOverride: 0, reference: 'Arial' }
+const CUTS = { Regular: 'P', Stencil: 'P Stencil', Black: 'P', 'Black Stencil': 'P Stencil' }
+
+test('without a variable font, a cut whose master leaves an axis out is a row of the specimen', () => {
+  const p = shortMasters(whole())
+  expect(Object.fromEntries(rowsOf(specimenHtml(p, still(p))))).toEqual(CUTS)
+})
+
+test('without a variable font, a cut whose instance leaves an axis out is a row of the specimen', () => {
+  const p = shortInstances(whole())
+  expect(Object.fromEntries(rowsOf(specimenHtml(p, still(p))))).toEqual(CUTS)
+})
+
+test('a cut whose master leaves an axis out wears in the specimen the family fonts.css gives its file', () => {
+  // Stencil is at the default weight and says only STEN
+  const p = shortMasters(whole()), ir = still(p), faces = declared(fontsCss(ir, filesOf(ir), noFallback))
+  const rows = Object.fromEntries(rowsOf(specimenHtml({ ...p, instances: whole().instances }, ir)))
+  expect(faces).toEqual(CUTS)
+  expect(rows).toEqual(faces)
+})
+
+test('one place written two ways is one family', () => {
+  const p = whole(), ir = still(p), written = { ...ir, masters: ir.masters.map((m) => ({ ...m, location: short(m.location) })) }
+  // the font drawn from one way of writing it, the document read in the other
+  expect(Object.fromEntries(rowsOf(specimenHtml(p, written)))).toEqual(CUTS)
+  expect(Object.fromEntries(rowsOf(specimenHtml(shortMasters(p), ir)))).toEqual(CUTS)
+})
+
+test('the italic of a pair finds its cuts and their families the same way', () => {
+  const p = whole(), slanted: Project = { ...p, masters: p.masters.map((m) => ({ ...m, params: { ...m.params, slant: 10 } })) }
+  const italic = shortInstances(slanted), ir = still(p), italicIr = still(italic)
+  const faces = declared(fontsCss(ir, filesOf(ir), noFallback, { ir: italicIr, files: filesOf(italicIr) }), 'italic')
+  const rows = Object.fromEntries(rowsOf(specimenHtml(p, ir, italic, italicIr).split('>Cursiva<')[1]!))
+  expect(rows).toEqual({ Regular: faces.Italic, Stencil: faces['Stencil Italic'], Black: faces['Black Italic'], 'Black Stencil': faces['Black Stencil Italic'] })
+})
