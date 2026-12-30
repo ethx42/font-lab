@@ -7,6 +7,7 @@ import { api, ApiError, isReplaced } from './api'
 import { disk, windowId } from './copies'
 import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, recoverLeft, rejectLetteringProposal, resolveLetteringConflict, saveLettering, switchProject, useLettering, loadLettering } from './lettering'
 import { backToSaved, backUp, boot, catchUp, goOffline, openProject, reconnect, recover, recoverSnapshot, resolveConflict, saveNow, settle, startEvents } from './persistence'
+import { listenWith } from './events.fixture'
 import { begin, flat, noRefusal, reset, seed } from './state.fixture'
 import { marked } from './mark'
 import { useStore, withGlyphEdit } from './store'
@@ -18,7 +19,7 @@ import { useStore, withGlyphEdit } from './store'
 type Saved = Project | Composition
 const S = useStore, st = () => flat(S.getState()), lt = () => flat(useLettering.getState())
 const markOf = (d: unknown) => new Bun.CryptoHasher('sha256').update(JSON.stringify(d)).digest('hex').slice(0, 32)
-const real = { fetch: globalThis.fetch, disk: { ...disk } }, had = { location: 'location' in globalThis, history: 'history' in globalThis, EventSource: 'EventSource' in globalThis }
+const real = { fetch: globalThis.fetch, disk: { ...disk } }, had = { location: 'location' in globalThis, history: 'history' in globalThis }
 const answer = (body: unknown, document?: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...(document && marks ? { 'x-document-mark': markOf(document) } : {}) } })
 
 let there: Project, piece: Composition | null, past: Map<number, Project>, pieces: Map<number, Composition>, marks: boolean, asked: { path: string; body: any }[], held: Map<string, unknown>, before: (path: string, method: string) => void | Response | Promise<void | Response>
@@ -85,6 +86,7 @@ class Events {
   emit(type: string, data: unknown) { const e = { data: JSON.stringify(data), type }; (this.on.get(type) ?? this.onmessage)?.(e) }
   close() {}
 }
+let hangUp = () => {}
 const settled = () => Bun.sleep(30)
 const said = () => st().toasts.map((t) => t.text).join(' | ')
 const REPLACED = 'El laboratorio tiene ahora otra versión de «Alfa». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas.'
@@ -104,7 +106,8 @@ beforeEach(async () => {
   })
   if (!had.location) Object.assign(globalThis, { location: { hash: '' } })
   if (!had.history) Object.assign(globalThis, { history: { replaceState: () => {} } })
-  Object.assign(globalThis, { fetch: serve, EventSource: Events })
+  Object.assign(globalThis, { fetch: serve })
+  hangUp = listenWith(Events)
   const none = newProject('local', 'Lab Sans')
   seed(S, { server: 'online', readOnly: false, conflict: null, dirty: false, saving: false, booted: true, toasts: [], snapshots: [], unsaved: null, saveError: null, gestureStart: null, proposals: [], ...begin(none) })
   seed(useLettering, { projectId: null, comp: null, dirty: false, saving: false, error: null, conflict: null, proposals: [] })
@@ -116,9 +119,12 @@ beforeEach(async () => {
 afterEach(() => {
   Object.assign(globalThis, { fetch: real.fetch })
   Object.assign(disk, real.disk)
-  for (const k of ['location', 'history', 'EventSource'] as const) if (!had[k]) delete (globalThis as Record<string, unknown>)[k]
+  for (const k of ['location', 'history'] as const) if (!had[k]) delete (globalThis as Record<string, unknown>)[k]
+  // last: it may refuse
+  hangUp()
 })
-afterAll(() => void saveLettering())
+// a retry still owed finds nothing to send. A save here would go to no lab, fail, and owe another
+afterAll(() => reset(useLettering, { failure: null }))
 
 for (const [name, rev] of [['lower', 4], ['equal', 5], ['higher', 6]] as const) {
   test(`${name} number, unsaved work: a reconnection asks, and writes over nothing`, async () => {

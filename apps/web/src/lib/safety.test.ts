@@ -1,12 +1,13 @@
 /// <reference types="bun" />
 import { afterAll, afterEach, beforeEach, expect, setSystemTime, spyOn, test } from 'bun:test'
 import { newProject, type Project } from '@lab/engine'
-import { api, ApiError } from './api'
+import { api, ApiError, SILENCE } from './api'
 import { disk, windowId } from './copies'
 import { markOf, marked } from './mark'
 import { newComposition, type Composition } from '@lab/lettering'
 import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
 import { backToSaved, backUp, boot, catchUp, followUrl, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
+import { listenWith } from './events.fixture'
 import { begin, flat, noRefusal, reset, seed } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
 import { act, createElement } from 'react'
@@ -15,7 +16,8 @@ import { Lettering } from '../modes/Lettering'
 
 const S = useStore, st = () => flat(S.getState())
 const real = { ...api }, realDisk = { ...disk }, hadLocation = 'location' in globalThis
-Object.assign(globalThis, { EventSource: globalThis.EventSource ?? class { close() {} addEventListener() {} }, history: globalThis.history ?? { replaceState: () => {} } })
+Object.assign(globalThis, { history: globalThis.history ?? { replaceState: () => {} } })
+let hangUp = () => {}
 let held = new Map<string, unknown>()
 const lab = (over: Partial<Record<string, Project>> = {}) => {
   const all: Record<string, Project | undefined> = { a: { ...newProject('a', 'Alfa'), rev: 1 }, b: { ...newProject('b', 'Beta'), rev: 1 }, ...over }
@@ -35,6 +37,7 @@ const slip = (name: string, lsb: number) => seed(S, { project: withGlyphEdit(st(
 const rested = () => void (ACCEPT_HOLD.at = 0)
 
 beforeEach(async () => {
+  hangUp = listenWith(class { close() {} addEventListener() {} })
   rested()
   held = new Map()
   Object.assign(disk, {
@@ -58,6 +61,8 @@ afterEach(() => {
   Object.assign(api, real)
   Object.assign(disk, realDisk)
   if (!hadLocation) delete (globalThis as { location?: unknown }).location
+  // last: it may refuse
+  hangUp()
 })
 
 test('a refused save names the letter and why, and going back frees the rest', async () => {
@@ -313,6 +318,44 @@ const withPiece = async (run: (leave: () => boolean) => Promise<void>, over: Par
     }
   }
 }
+
+test('the line to the lab that a reconnection opens is closed as the page goes, with its silence, and the next reconnection opens another', async () => {
+  const had = { window: globalThis.window, document: globalThis.document, EventSource: globalThis.EventSource, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout }, seen = { opened: 0, closed: 0 }, silences = new Set<unknown>()
+  const at = () => [seen.opened, seen.closed, silences.size]
+  Object.assign(globalThis, {
+    window: new EventTarget(), document: Object.assign(new EventTarget(), { visibilityState: 'visible' }), EventSource: class { constructor() { seen.opened++ } close() { seen.closed++ } addEventListener() {} },
+    // the silence is told by its length, and none is waited for
+    setTimeout: (...args: Parameters<typeof setTimeout>) => { const t = had.setTimeout(...args); if (args[1] === SILENCE.ms) silences.add(t); return t },
+    clearTimeout: (t: Parameters<typeof clearTimeout>[0]) => (silences.delete(t), had.clearTimeout(t)),
+  })
+  try {
+    for (const n of [1, 2]) {
+      const go = startPersistence()
+      await reconnect()
+      expect(at()).toEqual([n, n - 1, 1])
+      go()
+      expect(at()).toEqual([n, n, 0])
+    }
+  } finally {
+    for (const k of ['window', 'document', 'EventSource', 'setTimeout', 'clearTimeout'] as const) had[k] === undefined ? Reflect.deleteProperty(globalThis, k) : Object.assign(globalThis, { [k]: had[k] })
+  }
+})
+
+test('a page that goes while it looks for its lab looks no more', async () => {
+  const had = { window: globalThis.window, document: globalThis.document, setInterval: globalThis.setInterval, clearInterval: globalThis.clearInterval }, looks = new Set<number>()
+  let n = 0
+  Object.assign(globalThis, { window: new EventTarget(), document: Object.assign(new EventTarget(), { visibilityState: 'visible' }), setInterval: () => (looks.add(++n), n), clearInterval: (id: number) => void looks.delete(id) })
+  try {
+    const go = startPersistence()
+    await goOffline()
+    expect(looks.size).toBe(1)
+    go()
+    expect(looks.size).toBe(0)
+  } finally {
+    for (const k of ['window', 'document', 'setInterval', 'clearInterval'] as const) had[k] === undefined ? Reflect.deleteProperty(globalThis, k) : Object.assign(globalThis, { [k]: had[k] })
+  }
+})
+
 const type = (text: string) => lt().edit('Texto', (c) => ({ ...c, text }))
 const copies = () => [...held.keys()].filter((k) => k.startsWith('pieza/'))
 

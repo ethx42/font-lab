@@ -194,6 +194,8 @@ const readAndOpen = async (id: string): Promise<boolean> => {
 export const expect = { accepting: false, quiet: false }
 let healthTimer: ReturnType<typeof setInterval> | undefined
 let stopEvents: (() => void) | null = null
+/** The line to the lab, and the search for one that went away, end here: a boot or a reconnection begins them again. */
+export const stopListening = () => {}
 
 export const goOffline = async (reason?: string) => {
   if (!S.getState().booted) {

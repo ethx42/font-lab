@@ -5,6 +5,7 @@ import { newProject } from '@lab/engine'
 import { api, ApiError } from './api'
 import { disk } from './copies'
 import { catchUp, forget, openAnother, openProject, saveNow, settle, startEvents, syncProjects } from './persistence'
+import { listenWith } from './events.fixture'
 import { noRefusal, reset, seed } from './state.fixture'
 import { useStore } from './store'
 
@@ -190,8 +191,7 @@ test('with no typeface left the gallery opens; the first to appear is opened', a
 })
 
 test('a skin saved on the other half reaches the list without a reload', async () => {
-  const real = globalThis.EventSource, heard = new Map<string, (m: { data: string }) => void>()
-  globalThis.EventSource = class { addEventListener(name: string, f: never) { heard.set(name, f) } close() {} } as never
+  const heard = new Map<string, (m: { data: string }) => void>(), hangUp = listenWith(class { addEventListener(name: string, f: never) { heard.set(name, f) } close() {} })
   await open('a')
   seed(useStore, { projects: [{ id: 'a', family: 'X' }, { id: 'b', family: 'X' }] })
   const stop = startEvents()
@@ -199,7 +199,7 @@ test('a skin saved on the other half reaches the list without a reload', async (
     await later(5, null)
     const said = (fixed: boolean) => { heard.get('project:updated')!({ data: JSON.stringify({ id: 'b', rev: 2, fixed }) }); return useStore.getState().projects[1].fixed }
     expect([said(true), said(false)]).toEqual([true, false])
-  } finally { stop(); globalThis.EventSource = real }
+  } finally { stop(); hangUp() }
 })
 
 test('no effect hands React what a scroll returns: in recent browsers it is a promise, called as a cleanup', async () => {
