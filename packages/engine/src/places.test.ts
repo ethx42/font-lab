@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { newProject, placeAt, probesOf, projectToIR, sameAt, wholePlaces, type Project } from './index'
+import { newProject, placeAt, probesOf, projectProblem, projectToIR, sameAt, wholePlaces, type Project } from './index'
 
 const x = newProject('x', 'X'), grow = { tag: 'GROW', name: 'Grow', min: 0, default: 0, max: 100 }
 /** Two axes, a master at each end of the second, and one instance that names only the weight. */
@@ -101,6 +101,15 @@ test('what nobody has checked yet does not stop it: with no places to read it co
     const w = wholePlaces(odd({ instances }))
     expect([at({ ...w, instances: [] }, 'regular12'), w.instances as unknown]).toEqual([{ wght: 400, opsz: 12 }, instances])
   }
+})
+
+test('the refusal of a place that is not whole names who it is, the axis, and what kept the default from being taken', () => {
+  const none = 'has no place on the axis opsz'
+  const why = (id: string, location: Record<string, number>) => projectProblem(moved(corners(), id, location))
+  expect(why('regular12', { wght: 400, opzs: 12 })).toBe(`master "regular12" ${none}, and it names opzs, which is no axis of this typeface`)
+  expect(why('Bold', { wght: 700, opzs: 12 })).toBe(`instance "Bold" ${none}, and it names opzs, which is no axis of this typeface`)
+  expect(why('regular72', { wght: 400 })).toBe(`master "regular72" ${none}, and at the default it would stand where master "regular12" does`)
+  expect([why('regular12', { wght: 400 }), why('Bold', { wght: 700, opsz: 12, GONE: 5 })]).toEqual([`master "regular12" ${none}`, null])
 })
 
 test('a default that changes after the places were written moves neither a master nor an instance', () => {

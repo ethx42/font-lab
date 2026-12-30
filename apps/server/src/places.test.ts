@@ -168,6 +168,13 @@ test('a revision that holds no typeface is answered without one', async () => {
   expect(Object.keys((await call('GET', '/api/projects/empty/history/0')).body)).not.toContain('project')
 })
 
+test('a revision whose file holds nothing is answered as it is', async () => {
+  await byHand('nothing', () => {})
+  await writeFile(revision('nothing'), 'null')
+  const r = await call('GET', '/api/projects/nothing/history/0')
+  expect([r.status, r.body]).toEqual([200, null])
+})
+
 // ---------- the bin ----------
 
 test('a typeface edited by hand goes to the bin and comes back, read whole', async () => {

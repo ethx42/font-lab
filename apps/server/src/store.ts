@@ -1,6 +1,6 @@
 import { readdir, rm, rmdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { isItalic, isStatic, italicOf, italicProblem, newProject, type Project } from '@lab/engine'
+import { isItalic, isStatic, italicOf, italicProblem, newProject, wholePlaces, type Project } from '@lab/engine'
 import type { Bus } from './events'
 import { mending, putAway } from './builds'
 import { HttpError, Unopenable, behind, notFound, refusing, unnoted, unsaved, unlisted } from './errors'
@@ -93,7 +93,8 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     return rows.flat()
   }
 
-  const kept = { of: (save: Partial<Snapshot>) => save.project, as: (project: Project) => ({ project }) }
+  /** Read as the file is, places whole too: the two are compared to know whether they say the same. */
+  const kept = { of: (save: Partial<Snapshot> | null) => save?.project && wholePlaces(save.project), as: (project: Project) => ({ project }) }
   /** Every save of a typeface, the first one too. */
   const write = (id: string, basedOn: Basis, next: (cur: Project | null) => Project | Promise<Project>, meta: SaveMeta, written?: () => void) => replace<Project>({
     folder: join(dir(id), 'history'),
@@ -293,9 +294,10 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   }
 
   const snapshot = async (id: string, rev: number): Promise<Snapshot> => {
-    const snap = validId(id) ? await readSave(join(dir(id), 'history'), rev) : undefined
+    const snap: Snapshot | undefined = validId(id) ? await readSave(join(dir(id), 'history'), rev) : undefined
     if (snap === undefined) throw notFound(`rev ${rev} of "${id}"`)
-    return snap
+    const project = kept.of(snap)
+    return project ? { ...snap, project } : snap
   }
 
   const restore = async (id: string, rev: number, author = 'designer', mark?: string) => {

@@ -1,4 +1,4 @@
-import { newProject, defaultMaster, type Project } from '@lab/engine'
+import { newProject, defaultMaster, wholePlaces, type Project } from '@lab/engine'
 import { api, ApiError, connectEvents } from './api'
 import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, pendingOf, signIn, snapshotsOf } from './copies'
 import { type Basis, asking, fromLab, markOf, marked, ofThisBrowser } from './mark'
@@ -12,13 +12,13 @@ const S = useStore
 
 const isProject = (p: unknown): p is Project => !!p && typeof p === 'object' && Array.isArray((p as Project).masters)
 
-export const sanitize = (p: Project): Project => marked({
+export const sanitize = (p: Project): Project => marked(wholePlaces({
   ...newProject(p.id, p.meta?.family),
   ...p,
   glyphEdits: p.glyphEdits ?? {},
   kerning: { ...{ auto: true, strength: 1, manual: {} }, ...(p.kerning ?? {}) },
   features: p.features ?? { extra: '' },
-}, markOf(p))
+}), markOf(p))
 
 const loadProposals = async (id: string) => {
   try {
