@@ -161,6 +161,8 @@
  "web:components/AddGlyph.tsx:2950d503": "unreachable: the field keeps only the last character typed (`.slice(-1)` in its onChange), so there is never more than one: candidate for removal",
  "web:components/AgentPanel.tsx:6b1fb898": "not-reached: needs a restore proposal whose revision cannot be read; the ones tried were read",
  "web:components/Chrome.tsx:a179ced8": "needs-data: several letters the server refuses, in one change",
+ "web:components/Chrome.tsx:e61be869": "needs-data: an error waiting behind the message on show; written after the walk, which has not been recorded again",
+ "web:components/Chrome.tsx:e61be869~1": "needs-data: an error waiting behind the message on show; written after the walk, which has not been recorded again",
  "web:components/CommandPalette.tsx:3cc45e89": "needs-data: an upright and an italic of one family that both exist and are not tied",
  "web:components/Complete.tsx:3bdef2fb": "not-reached: needs every new letter unticked and only the ones already in the font left",
  "web:components/Complete.tsx:4406c18c": "needs-external-failure: the completion worker stops without a message",

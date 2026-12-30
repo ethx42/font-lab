@@ -13336,6 +13336,20 @@
     "es": "Sin guardar",
     "note": "state, without a full stop; for the typeface and for the piece"
   },
+  "web:components/Chrome.tsx:e61be869": {
+    "id": "app.message.unreadErrors.description",
+    "decision": "keep",
+    "en": "Unread errors: {count, number}",
+    "es": "Errores sin leer: {count, number}",
+    "note": "Tooltip. The red number on a message: how many errors wait behind the one on show; {count} is that number. Shown only when there is at least one. The owner approved the text."
+  },
+  "web:components/Chrome.tsx:e61be869~1": {
+    "id": "app.message.unreadErrors.accessibleName",
+    "decision": "keep",
+    "en": "Unread errors: {count, number}",
+    "es": "Errores sin leer: {count, number}",
+    "note": "Accessible name. The red number on a message: how many errors wait behind the one on show; {count} is that number. Shown only when there is at least one. The owner approved the text."
+  },
   "web:lib/history.ts:aee2d6e7": {
     "id": "app.undo.done.toast",
     "decision": "keep",
