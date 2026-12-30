@@ -1,5 +1,5 @@
 /// <reference types="bun" />
-import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
+import { afterEach, beforeEach, expect, mock, spyOn, test } from 'bun:test'
 import { newProject } from '@lab/engine'
 import { act, createElement, useState, type ReactElement } from 'react'
 import { newComposition } from '@lab/lettering'
@@ -834,3 +834,89 @@ for (const target of ['regular', 'all']) for (const label of ['X', 'Avance'])
       }
       expect(await all()).toEqual(was)
     }))
+
+test('the weight slider pressed and dragged follows the pointer: the press is what takes hold of it', () =>
+  onDrawing('trazo', 'regular', async (screen) => {
+    const held = new Set<number>(), el = { ownerDocument: { activeElement: null }, setPointerCapture: (id: number) => void held.add(id), hasPointerCapture: (id: number) => held.has(id) }
+    const send = (name: string, clientX: number, pointerId = 1) => act(async () => void (track(screen).prop(name) as (e: object) => void)({ currentTarget: el, pointerId, buttons: 1, clientX }))
+    await send('onPointerDown', 700)
+    const pressed = S().location.wght
+    await send('onPointerMove', 100)
+    const dragged = S().location.wght
+    expect(dragged).not.toBe(pressed)
+    // a second finger that only crosses it
+    await send('onPointerMove', 700, 2)
+    expect(S().location.wght).toBe(dragged)
+  }))
+
+test('two axes play at once, each from when it began, and stopping one leaves the other going', () => {
+  useStore.setState({ project: { ...S().project, axes: [...S().project.axes, { tag: 'GROW', name: 'Grow', min: 0, default: 0, max: 100 }] } })
+  return onScreen(createElement(TopBar), (screen) => inFrames(async (frame) => {
+    const button = (i: number) => fieldOf(() => screen.all('BUTTON').filter((n) => /^(Animar eje|Detener)$/.test(n.attributes['aria-label'] ?? ''))[i]!)
+    const at = async (ms: number) => (await frame(ms), { ...S().location }), names = () => [0, 1].map((i) => button(i).prop('aria-label'))
+    await button(0).click()
+    await button(1).click()
+    const a = await at(500), b = await at(1500)
+    expect([a.wght !== b.wght, a.GROW !== b.GROW, names()]).toEqual([true, true, ['Detener', 'Detener']])
+    await button(0).click()
+    const c = await at(2000)
+    expect([c.wght === b.wght, c.GROW !== b.GROW, names()]).toEqual([true, true, ['Animar eje', 'Detener']])
+    await button(1).click()
+  }))
+})
+
+test('the same place written with the axis and without it is one place: what is half typed stays', () =>
+  onDrawing('trazo', 'regular', async (screen) => {
+    const field = box(screen, 'Avance')
+    await field.focus()
+    await field.put('700')
+    await act(async () => useStore.setState({ location: {} }))
+    expect(field.shown).toBe('700')
+  }))
+
+for (const label of ['Y', 'Izq.', 'Der.'])
+  test(`an arrow on «${label}» of an outline seen between two weights counts from what is stored`, () =>
+    onDrawing('contorno', 'regular', async (screen) => {
+      const field = box(screen, label), at = (wght: number) => act(async () => useStore.setState({ location: { wght } }))
+      // so that the two weights differ
+      await at(800)
+      await field.key('ArrowUp', {}, { shiftKey: true })
+      await at(400)
+      const was = Number(field.shown)
+      await at(550)
+      expect(Number(field.shown)).not.toBe(was)
+      await field.key('ArrowUp')
+      await at(400)
+      expect(Number(field.shown)).toBe(was + 1)
+    }))
+
+test('pressing the slider just where the weight is takes it in hand too: the animation ends', () =>
+  onDrawing('trazo', 'regular', (screen) => inFrames(async (frame) => {
+    await animate(screen).click()
+    await frame(1000)
+    const { min, max } = S().project.axes[0]!
+    const now = S().location.wght!
+    await act(async () => void (track(screen).prop('onPointerDown') as (e: object) => void)({ currentTarget: { ownerDocument: { activeElement: null }, setPointerCapture() {} }, pointerId: 1, clientX: ((now - min) / (max - min)) * 800 }))
+    await frame(1700)
+    expect(S().location.wght).toBe(now)
+  })))
+
+test('starting a second axis does not send the first back to the start of its lap', async () => {
+  useStore.setState({ project: { ...S().project, axes: [...S().project.axes, { tag: 'GROW', name: 'Grow', min: 0, default: 0, max: 100 }] } })
+  let now = 0
+  const clock = spyOn(performance, 'now').mockImplementation(() => now)
+  try {
+    await onScreen(createElement(TopBar), (screen) => inFrames(async (frame) => {
+      const button = (i: number) => fieldOf(() => screen.all('BUTTON').filter((n) => /^(Animar eje|Detener)$/.test(n.attributes['aria-label'] ?? ''))[i]!)
+      await button(0).click()
+      await frame(1000)
+      now = 1000
+      await button(1).click()
+      await frame(2000)
+      // half a lap of the first, a quarter of the second
+      expect([S().location.wght, S().location.GROW]).toEqual([S().project.axes[0]!.max, 50])
+      await button(0).click()
+      await button(1).click()
+    }))
+  } finally { clock.mockRestore() }
+})
