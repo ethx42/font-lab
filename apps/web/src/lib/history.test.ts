@@ -6,6 +6,7 @@ import { act, createElement } from 'react'
 import { useGlobalKeys } from '../App'
 import { CommandPalette } from '../components/CommandPalette'
 import { Complete, openComplete } from '../components/Complete'
+import { Inspector } from '../components/Inspector'
 import { TopBar } from '../components/TopBar'
 import { Strip } from '../modes/glyph/Strip'
 import { Tester } from '../modes/Tester'
@@ -899,3 +900,85 @@ test('what shows the name of the next step is told again only when the name chan
   })
 })
 
+
+const Panel = () => (useGlobalKeys(), createElement('div', null, createElement(TopBar), createElement(Inspector), createElement(CommandPalette)))
+const onPanel = (run: (screen: Fake) => Promise<void>) => withActive((is) => onScreen(createElement(Panel), async (screen) => (is({ tagName: 'BODY' }), await run(screen))))
+const CHOOSE = {
+  'the panel': (screen: Fake, name: string) => fieldOf(() => screen.all('BUTTON').find((n) => n.textContent === name && 'aria-pressed' in n.attributes)!).click(),
+  'the palette': (screen: Fake, name: string) => run(screen, name === 'Todos' ? 'editar todos los masters' : `editar master ${name.toLowerCase()}`),
+}
+const inHand = () => [S().target, S().location], xh = () => masterValue(S().project, 'regular', 'xHeight')
+const place = (id: string) => S().project.masters.find((m) => m.id === id)!.location
+
+for (const [from, choose] of Object.entries(CHOOSE)) {
+  test(`a master taken in hand from ${from} is one step, and going back gives back the master and the place`, () =>
+    onPanel(async (screen) => {
+      await act(async () => useStore.setState({ location: { wght: 400 } }))
+      await choose(screen, 'Bold')
+      expect([inHand(), nextStep(S(), 'undo')]).toEqual([['bold', place('bold')], 'Master Bold'])
+      await press()
+      expect([inHand(), nextStep(S(), 'undo'), nextStep(S(), 'redo')]).toEqual([['regular', { wght: 400 }], undefined, 'Master Bold'])
+      await press({ shiftKey: true })
+      expect(inHand()).toEqual(['bold', place('bold')])
+    }))
+  for (const [name, id] of [['Bold', 'bold'], ['Todos', 'all']] as const)
+    test(`«${name}» taken in hand from ${from} where the page already is: undo takes back the choice, not the design before it`, () =>
+      onPanel(async (screen) => {
+        await act(async () => { useStore.setState({ location: { ...place('bold') } }); S().setParam('xHeight', 560) })
+        await choose(screen, name)
+        expect([inHand(), nextStep(S(), 'undo')]).toEqual([[id, place('bold')], id === 'all' ? 'Todos los masters' : 'Master Bold'])
+        await press()
+        expect([inHand(), xh()]).toEqual([['regular', place('bold')], 560])
+        await press()
+        expect(xh()).not.toBe(560)
+      }))
+  test(`the master already in hand, chosen again from ${from} where it is, makes no step`, () =>
+    onPanel(async (screen) => {
+      await act(async () => useStore.setState({ location: { ...place('regular') } }))
+      await choose(screen, 'Regular')
+      expect(nextStep(S(), 'undo')).toBeUndefined()
+    }))
+  test(`a master that leaves an axis out, chosen from ${from}, says every axis, and the way back too`, () =>
+    onPanel(async (screen) => {
+      await twoAxes()
+      await choose(screen, 'Bold')
+      expect(inHand()).toEqual(['bold', { ...place('bold'), GROW: 100 }])
+      await press()
+      expect(inHand()).toEqual(['regular', { wght: 700, GROW: 0 }])
+    }))
+}
+
+test('all the masters taken in hand where the page is stay a step once the visit is over', () =>
+  onPanel(async (screen) => {
+    await act(async () => useStore.setState({ location: { wght: 400 } }))
+    await CHOOSE['the panel'](screen, 'Todos')
+    await left()
+    expect([S().views.open, nextStep(S(), 'undo')]).toEqual([false, 'Todos los masters'])
+  }))
+
+test('the panel tells the master by all its axes, not by its weight', () =>
+  onPanel(async (screen) => {
+    await twoAxes()
+    await act(async () => useStore.setState({ target: 'regular', location: { wght: 400, GROW: 0 } }))
+    const says = () => screen.textContent.includes('Editando el master Regular')
+    expect(says()).toBe(false)
+    await act(async () => useStore.setState({ location: { wght: 400 } }))
+    expect(says()).toBe(true)
+  }))
+
+test('a place with a name is where the page is then: an axis the typeface no longer has does not stay', () =>
+  onKeys(async (screen) => {
+    await act(async () => useStore.setState({ location: { wght: 700, GROW: 30 }, project: { ...S().project, instances: [{ name: 'Plain', location: { wght: 400 }, weightClass: 400 }] } }))
+    await run(screen, 'ver instancia plain')
+    expect(S().location).toEqual({ wght: 400 })
+    await press()
+    expect(S().location).toEqual({ wght: 700 })
+  }))
+
+test('the mark of an instance that leaves an axis out sits at the default of that axis', () =>
+  onKeys(async (screen) => {
+    await twoAxes()
+    await act(async () => useStore.setState({ location: { wght: 400, GROW: 0 } }))
+    const marks = screen.all('DIV').filter((n) => n.attributes.title?.startsWith('Plain'))
+    expect(marks.map((n) => n.attributes.title)).toEqual(['Plain · 100'])
+  }))
