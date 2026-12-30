@@ -6,6 +6,7 @@ import { flushSync } from 'react-dom'
  * If not: can it be sent away just by having read it, with nothing decided or mended? Then it is `passing`: it covers a little of the canvas and never moves the letter.
  * Otherwise it is `standing`: the letter is made room for while it stands, and is back exactly where it was when it ends, unless the view was touched meanwhile.
  * A row not marked counts as part of the page. The mark goes on an element that is always there, empty or not.
+ * A marked row lies above or below the canvas, across its whole width: one beside it is not measured by this.
  */
 export const passing = (rest = 0) => ({ 'data-passing': rest, style: { minHeight: rest } })
 export const standing = (rest = 0) => ({ 'data-standing': rest, style: { minHeight: rest } })
