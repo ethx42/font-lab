@@ -2,10 +2,13 @@ import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { newProject, type Project } from '@lab/engine'
+import { newProject, projectProblem, wholePlaces, type Project } from '@lab/engine'
+import { startOf } from '@lab/lettering/src/starts'
 import { createApp } from './app'
 import { checkProject } from './gate'
 import { createLab } from './lab'
+import { createReleaser } from './release'
+import { WorkerError } from './worker'
 import { specimen } from './tools'
 import * as ir from './ir'
 
@@ -284,3 +287,57 @@ test('a default changed after the places were written moves neither a master nor
   const now = (await call('GET', '/api/projects/later')).body
   expect([at(now, 'regular12'), at(now, 'Bold')]).toEqual([WHOLE, { wght: 700, opsz: 12 }])
 })
+
+// ---------- the release ----------
+
+/** A release of `id` with a compiler that stands in for the real one: what it was asked, and what was answered. */
+const released = async (id: string, compile: (p: any) => Promise<unknown>) => {
+  const asked: { cmd: string; p: any }[] = []
+  const worker = { request: async (cmd: string, p: any) => { asked.push({ cmd, p }); return compile(p) } }
+  const on = createApp({ ...lab, releaser: createReleaser(lab.store, worker as never) }, { readOnly: false })
+  const r = await on.request(`/api/projects/${id}/release`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+  return { asked, status: r.status, error: ((await r.json()) as any).error as string | undefined }
+}
+/** As the real one does with a master that leaves an axis out. */
+const choke = async () => { throw new WorkerError('build_release: KeyError: opsz') }
+/** What the door says of the typeface in that file. */
+const doorSays = async (id: string) => projectProblem(wholePlaces(await onDisk(file(id))))!
+
+for (const [id, who, location, why] of [
+  ['mistyped', 'regular12', { wght: 400, opzs: 12 }, 'it names opzs, which is no axis'],
+  ['landing', 'regular72', { wght: 400 }, 'it would stand where master "regular12" does'],
+] as const) {
+  test(`a release of a typeface with a ${id} master is refused with what the door says, and nothing is compiled`, async () => {
+    await byHand(id, set(who, location))
+    const sentence = await doorSays(id)
+    expect(sentence).toContain(why)
+    const r = await released(id, choke)
+    expect([r.asked.map((a) => a.cmd), r.status, r.error]).toEqual([[], 409, expect.stringContaining(sentence)])
+  })
+}
+
+test('an upright is not compiled either when a master of its italic has no place', async () => {
+  await lab.store.create('pareja', 'pareja', () => corners('pareja'))
+  const italic = (await call('POST', '/api/projects/pareja/italic')).body.id as string
+  await edit(file(italic), set('regular12', { wght: 400, opzs: 12 }))
+  const sentence = await doorSays(italic)
+  const r = await released('pareja', choke)
+  expect([r.asked.map((a) => a.cmd), r.status, r.error]).toEqual([[], 409, expect.stringContaining(sentence)])
+})
+
+test('a tag that is no axis, beside a whole place, does not reach the compiler through a release, and the cut keeps its family', async () => {
+  // the skin breaks the axis: one file per master, and a cut with a family of its own
+  await lab.store.create('suelta', 'suelta', () => ({ ...startOf('prisma')!.make('suelta', 'Suelta'), blank: { kept: ['n'] }, skin: { id: 'eco', seed: 1, knobs: {} } }))
+  await edit(file('suelta'), set('stencil', { wght: 400, STEN: 100, GONE: 5 }))
+  const name = 'static/Suelta-Regular.ttf'
+  const r = await released('suelta', async (p) => {
+    if (!p.outDir) return { fonts: [{ path: '', upm: 1000, ascent: 950, descent: -250, lineGap: 0, widths: {} }] }
+    await Bun.write(join(p.outDir, name), 'fuente')
+    return { files: [{ name, path: join(p.outDir, name), bytes: 6, kind: 'ttf' }] }
+  })
+  expect([r.status, r.error]).toEqual([200, undefined])
+  const { ir } = r.asked.find((a) => a.cmd === 'build_release')!.p
+  expect(ir.masters.map((m: any) => Object.keys(m.location).sort())).toEqual(Array(4).fill(['STEN', 'wght']))
+  const html = await readFile(join(root, 'suelta', 'build', 'specimen.html'), 'utf8')
+  expect(/class="tag">Stencil 400<\/span><p style="[^"]*"/.exec(html)?.[0]).toContain('font-family:&#34;Suelta Stencil&#34;')
+}, 60_000)
