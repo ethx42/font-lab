@@ -86,6 +86,7 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
     if (d?.moved && start.current) onGesture(false)
     if (d?.k === 'sketch' && d.moved) keepSketch()
     drag.current = null
+    vp.hold(false)
     setBusy(null)
     setBox(null)
     setShape(null)
@@ -195,6 +196,7 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
     })()
     if (!d) return
     drag.current = d
+    vp.hold(true)
     setBusy(d.k)
     e.currentTarget.setPointerCapture(e.pointerId)
   }
@@ -226,7 +228,7 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
       const dx = e.clientX - d.x, dy = e.clientY - d.y
       d.x = e.clientX
       d.y = e.clientY
-      return setView((v) => ({ ...v, tx: v.tx + dx, ty: v.ty + dy }))
+      return setView((v) => ({ ...v, tx: v.tx + dx, ty: v.ty + dy }), true)
     }
     if (d.k === 'points') {
       const to = snapped(add(d.at!, e.shiftKey && !d.handle ? onAxis(by) : by), d.stops!, e), v = sub(to, d.at!), step = e.shiftKey && !d.handle ? onAxis(v) : v

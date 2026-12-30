@@ -2,7 +2,7 @@ import { useEffect, lazy, memo, Suspense, useDeferredValue } from 'react'
 import { useStore, MODES, type Mode } from './lib/store'
 import { boot, startPersistence, applyUrlToStore, saveNow } from './lib/persistence'
 import { startPreview } from './lib/preview'
-import { passing } from './lib/room'
+import { standing } from './lib/room'
 import { TopBar } from './components/TopBar'
 import { GlyphRail } from './components/GlyphRail'
 import { LetterRail } from './components/LetterRail'
@@ -87,7 +87,7 @@ const Canvas = () => {
     <main className="canvas" aria-label="Lienzo" aria-busy={mode !== live}>
       <ModeBar />
       {pid && (
-        // not a passing row: it says what is being looked at
+        // no mark: it says what is being looked at
         <div className="proposal-flag" role="status">
           <span className="grow">Vista previa de la propuesta: {prop?.title ?? 'sin título'}</span>
           <button className="btn sm" onClick={() => useStore.setState({ previewProposal: null })}>Salir (esc)</button>
@@ -129,7 +129,7 @@ export const App = () => {
       {empty ? <EmptyLab /> : (
         <div className="shell" data-left={leftOpen} data-agent={agentOpen}>
           <TopBar />
-          <div className="banner-slot" {...passing()}><Banner /></div>
+          <div className="banner-slot" {...standing()}><Banner /></div>
           {leftOpen ? mode === 'lettering' ? <LetterRail /> : <GlyphRail /> : <div className="rail" />}
           <Canvas />
           {mode === 'lettering' ? <LetteringInspector /> : <Inspector />}

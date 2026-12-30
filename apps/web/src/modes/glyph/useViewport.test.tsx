@@ -7,23 +7,25 @@ import { useSketch } from '../../lib/sketch'
 import { useStore } from '../../lib/store'
 import { GlyphEditor } from '../GlyphEditor'
 
-const was = useStore.getState(), rect = Fake.prototype.getBoundingClientRect
-afterEach(() => { Fake.prototype.getBoundingClientRect = rect; useStore.setState(was, true); useDraw.setState({ tool: 'mover', draft: null, sel: new Set() }); useSketch.setState({ key: '', sketch: null }) })
+const was = useStore.getState(), rect = Fake.prototype.getBoundingClientRect, listen = Fake.prototype.addEventListener
+afterEach(() => { Fake.prototype.getBoundingClientRect = rect; Fake.prototype.addEventListener = listen; useStore.setState(was, true); useDraw.setState({ tool: 'mover', draft: null, sel: new Set() }); useSketch.setState({ key: '', sketch: null }) })
 
-/** What is up on the page, in px. The banner and the foot are passing rows; the flag of a proposal is not. */
-type Up = { banner?: number; flag?: number; foot?: number; wide?: number; high?: number }
+/** What is up on the page, in px. The warning is a standing row, the banner and the foot are passing ones, and the flag of a proposal is neither. */
+type Up = { warning?: number; banner?: number; flag?: number; foot?: number; wide?: number; high?: number }
 /** `page`: puts these rows up, and gives where the letter is drawn in the very frame of the change. */
-type Page = { at: () => number[]; page: (up?: Up) => Promise<number[]>; press: (name: string) => Promise<void>; down: (x?: number, y?: number) => Promise<void>; move: (x: number, y: number) => Promise<void>; up: () => Promise<void>; watched: () => number }
+type Page = { at: () => number[]; page: (up?: Up) => Promise<number[]>; press: (name: string) => Promise<void>; down: (x?: number, y?: number) => Promise<void>; move: (x: number, y: number) => Promise<void>; up: () => Promise<void>; wheel: (deltaX: number, deltaY: number) => Promise<void>; watched: () => number }
 const props = (node: Fake) => (node as unknown as Record<string, Record<string, (e: object) => void>>)[Object.keys(node).find((k) => k.startsWith('__reactProps$'))!]!
 /** The glyph editor between two passing rows, in a page laid out as the real one. `at`: where the letter lies on the screen, and its scale. */
 const editor = (run: (p: Page) => Promise<void>) =>
   withActive(async (is) => {
     is({ tagName: 'BODY' })
-    let now: Required<Up> = { banner: 0, flag: 0, foot: 24, wide: 900, high: 824 }, screen: Fake | undefined
-    const top = () => 100 + now.banner + now.flag
-    const boxOf = (n: Fake) => ({ left: 0, width: now.wide, ...({ banner: { top: 100, height: now.banner }, foot: { top: now.high - now.foot, height: now.foot } }[n.attributes.id!] ?? { top: top(), height: now.high - now.foot - top() }) })
+    let now: Required<Up> = { warning: 0, banner: 0, flag: 0, foot: 24, wide: 900, high: 824 }, screen: Fake | undefined
+    const top = () => 100 + now.warning + now.banner + now.flag
+    const boxOf = (n: Fake) => ({ left: 0, width: now.wide, ...({ warning: { top: 100, height: now.warning }, banner: { top: 100 + now.warning, height: now.banner }, foot: { top: now.high - now.foot, height: now.foot } }[n.attributes.id!] ?? { top: top(), height: now.high - now.foot - top() }) })
     Fake.prototype.getBoundingClientRect = function (this: Fake) { return boxOf(this) as never }
-    const rows = (selector: string) => (screen?.all('DIV') ?? []).filter((n) => n.matches(selector)).map((n) => Object.assign(n, { dataset: { passing: n.attributes['data-passing'] } }))
+    const rows = (selector: string) => (screen?.all('DIV') ?? []).filter((n) => n.matches(selector)).map((n) => Object.assign(n, { dataset: { passing: n.attributes['data-passing'], standing: n.attributes['data-standing'] } }))
+    const wheels = new Map<Fake, (e: object) => void>()
+    Fake.prototype.addEventListener = function (this: Fake, type?: string, on?: (e: object) => void) { if (type === 'wheel') wheels.set(this, on!) }
     Object.assign(globalThis.document, { addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: rows, getSelection: () => null })
     // as the browser does: it tells only of what has another size
     const seen: { tell: (e: object[]) => void; of: Map<Fake, string> }[] = [], sizeOf = (n: Fake) => { const { width, height } = boxOf(n); return `${width} ${height}` }
@@ -34,7 +36,7 @@ const editor = (run: (p: Page) => Promise<void>) =>
         observe(n: Fake) { this.me.of.set(n, '') }
         disconnect() { this.me.of.clear() }
       } as never
-      return createElement('div', null, createElement('div', { id: 'banner', ref: (n: unknown) => { screen = (n as Fake | null)?.parentNode ?? screen }, 'data-passing': 0 }), createElement(GlyphEditor), createElement('div', { id: 'foot', 'data-passing': 24 }))
+      return createElement('div', null, createElement('div', { id: 'warning', 'data-standing': 0 }), createElement('div', { id: 'banner', ref: (n: unknown) => { screen = (n as Fake | null)?.parentNode ?? screen }, 'data-passing': 0 }), createElement(GlyphEditor), createElement('div', { id: 'foot', 'data-passing': 24 }))
     }
     useStore.setState({ project: newProject('espina', 'Espina'), glyph: 'n', mode: 'glyph', server: 'offline', gestureStart: null })
     await onScreen(createElement(Screen), async (all) => {
@@ -44,7 +46,7 @@ const editor = (run: (p: Page) => Promise<void>) =>
       const page = async (up: Up = {}) => {
         let drawn: number[] = []
         await act(async () => {
-          now = { banner: 0, flag: 0, foot: 24, wide: 900, high: 824, ...up }
+          now = { warning: 0, banner: 0, flag: 0, foot: 24, wide: 900, high: 824, ...up }
           for (const { tell, of } of seen) {
             const changed = [...of].filter(([n, was]) => sizeOf(n) !== was)
             for (const [n] of changed) of.set(n, sizeOf(n))
@@ -55,14 +57,14 @@ const editor = (run: (p: Page) => Promise<void>) =>
         return drawn
       }
       await page()
-      await run({ at, page, press: (name) => act(async () => props(all.all('BUTTON').find((n) => n.textContent === name)!).onClick!({})), down: (x = 30, y = 130) => send('onPointerDown', x, y), move: (x, y) => send('onPointerMove', x, y), up: () => send('onPointerUp', 0, 0), watched: () => seen.reduce((sum, { of }) => sum + of.size, 0) })
+      await run({ at, page, press: (name) => act(async () => props(all.all('BUTTON').find((n) => n.textContent === name)!).onClick!({})), down: (x = 30, y = 130) => send('onPointerDown', x, y), move: (x, y) => send('onPointerMove', x, y), up: () => send('onPointerUp', 0, 0), wheel: (deltaX, deltaY) => act(async () => wheels.get(box())!({ target: { closest: () => null }, preventDefault() {}, clientX: 0, clientY: 0, deltaX, deltaY })), watched: () => seen.reduce((sum, { of }) => sum + of.size, 0) })
     })
   })
 
 /** Rows one after another, as they come and go. In the last two the canvas changes place and keeps its size. */
 const ROWS: Up[] = [{ foot: 49 }, { foot: 49, banner: 37 }, { banner: 37 }, {}, { banner: 37 }, { foot: 61 }]
 
-test('a message or a warning that comes or goes leaves a letter nobody touched where it is, in the frame of the change too', () =>
+test('a message that comes or goes leaves a letter nobody touched where it is, in the frame of the change too', () =>
   editor(async ({ at, page }) => {
     const first = at()
     // at rest the room is the canvas: 900 by 700
@@ -174,6 +176,113 @@ test('a point keeps the value the hand gave it when a row comes above in the mid
     expect([at(), current()[0]!.segs[0]!.p0]).toEqual([before, moved])
   }))
 
+test('a warning is made room for while it stands, in the frame it comes, and the letter is back where it was when it ends', () =>
+  editor(async ({ at, page, press }) => {
+    const first = at(), up = await page({ warning: 37 })
+    // 900 by 663, 37 px further down
+    expect([up, at()]).toEqual([[289.758, 619.25, 0.558], up])
+    await press('Encajar')
+    expect(at()).toEqual(up)
+    // a message over it covers, as ever
+    expect(await page({ warning: 37, foot: 49 })).toEqual(up)
+    expect(await page()).toEqual(first)
+  }))
+
+test('a view of one’s own stays where it is on the screen under a warning too', () =>
+  editor(async ({ at, page, press, down, move, up }) => {
+    const stays = async () => {
+      const own = at()
+      for (const row of [{ warning: 37 }, { warning: 54, foot: 49 }, {}]) expect([row, await page(row)]).toEqual([row, own])
+    }
+    await press('+')
+    await stays()
+    await press('Encajar')
+    await act(async () => useDraw.setState({ tool: 'boceto' }))
+    await down()
+    await move(60, 150)
+    await up()
+    await stays()
+  }))
+
+test('a move by the wheel is a view of one’s own too', () =>
+  editor(async ({ at, page, wheel }) => {
+    const fitted = at()
+    await wheel(0, 1)
+    const own = at()
+    expect(own).not.toEqual(fitted)
+    for (const row of [{ warning: 37 }, {}]) expect([row, await page(row)]).toEqual([row, own])
+  }))
+
+test('a view of one’s own is still one after an edit: a warning does not take it', () =>
+  editor(async ({ at, page, press, down, move, up }) => {
+    await press('+')
+    await act(async () => { setGrade('contorno') })
+    const { x, y } = current()[0]!.segs[0]!.p0, [tx, ty, s] = at() as [number, number, number], px = tx + x * s, py = ty - y * s
+    await down(px, py)
+    await move(px + 4, py)
+    await up()
+    const own = at()
+    expect(await page({ warning: 37 })).toEqual(own)
+  }))
+
+test('«Encajar» with an outline half drawn and a warning up brings the letter whole at once', () =>
+  editor(async ({ at, page, press, down, up }) => {
+    const fitted = await page({ warning: 37 })
+    await page()
+    await act(async () => useDraw.setState({ tool: 'pluma' }))
+    await down()
+    await up()
+    const before = at()
+    expect(await page({ warning: 37 })).toEqual(before)
+    await press('Encajar')
+    expect([useDraw.getState().draft?.nodes.length, at()]).toEqual([1, fitted])
+  }))
+
+test('a warning that comes as another row goes is seen, though the canvas keeps its size and its place', () =>
+  editor(async ({ at, page, press }) => {
+    const fitted = await page({ warning: 37 })
+    await page({ flag: 37 })
+    await press('+')
+    // what is there to fit to is another: a view of one's own ends, as when the flag goes alone
+    expect(await page({ warning: 37 })).toEqual(fitted)
+    await page({ banner: 37 })
+    expect(await page({ warning: 37 })).toEqual(fitted)
+  }))
+
+test('a letter that was only edited is not a view of one’s own: a warning is made room for', () =>
+  editor(async ({ at, page, down, move, up }) => {
+    const fitted = await page({ warning: 37 })
+    await page()
+    await act(async () => { setGrade('contorno') })
+    const { x, y } = current()[0]!.segs[0]!.p0, [tx, ty, s] = at() as [number, number, number], px = tx + x * s, py = ty - y * s
+    await down(px, py)
+    await move(px + 4, py)
+    await up()
+    expect((await page({ warning: 37 }))[2]).toBe(fitted[2]!)
+  }))
+
+test('a warning that comes with the canvas in hand, or an outline half drawn, waits for its end', () =>
+  editor(async ({ at, page, down, move, up }) => {
+    const first = at(), fitted = await page({ warning: 37 })
+    await page()
+    await down()
+    await move(60, 150)
+    expect(await page({ warning: 37 })).toEqual(first)
+    // a window of another size does not wait
+    expect((await page({ warning: 37, high: 484 }))[2]).toBeLessThan(fitted[2]!)
+    await page({ warning: 37 })
+    await up()
+    expect(at()).toEqual(fitted)
+    await page()
+    await act(async () => useDraw.setState({ tool: 'pluma' }))
+    await down()
+    await up()
+    const before = at()
+    expect([useDraw.getState().draft?.nodes.length, await page({ warning: 37 })]).toEqual([1, before])
+    await act(async () => useDraw.setState({ draft: null }))
+    expect(at()).toEqual(fitted)
+  }))
+
 test('an editor that is left watches neither the canvas nor the rows any more', async () => {
   let watched = () => 0
   await editor(async (page) => {
@@ -183,7 +292,7 @@ test('an editor that is left watches neither the canvas nor the rows any more', 
   expect(watched()).toBe(0)
 })
 
-test('the page marks the row of the banner as passing, and not the flag of a proposal', async () => {
+test('the page marks the row of the banner as standing, and not the flag of a proposal', async () => {
   const page = await Bun.file(new URL('../../App.tsx', import.meta.url)).text(), row = (name: string) => page.match(new RegExp(`className="${name}"([^>]*)>`))![1]
-  expect([row('banner-slot'), row('proposal-flag')]).toEqual([' {...passing()}', ' role="status"'])
+  expect([row('banner-slot'), row('proposal-flag')]).toEqual([' {...standing()}', ' role="status"'])
 })

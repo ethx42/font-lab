@@ -1,31 +1,34 @@
 import { flushSync } from 'react-dom'
 
 /**
- * Marks a row of the page as passing, and gives it its height at rest. What is fitted to a canvas does not move for a passing row: the row covers a little of it.
- * A row is passing when it tells something and goes when that is over: a message, a warning. One that says what is being looked at, and stays for as long as that
- * is looked at, is not: the canvas is what it leaves. Not marked, a row counts as part of the page, and what is fitted is fitted again.
- * On an element that is always there, empty or not.
+ * Marks a row of the page that comes and goes, and gives it its height at rest. For any row, two questions.
+ * Does it say what is being looked at? Then it is part of the page: no mark.
+ * If not: can it be sent away just by having read it, with nothing decided or mended? Then it is `passing`: it covers a little of the canvas and never moves the letter.
+ * Otherwise it is `standing`: the letter is made room for while it stands, and is back exactly where it was when it ends, unless the view was touched meanwhile.
+ * A row not marked counts as part of the page. The mark goes on an element that is always there, empty or not.
  */
 export const passing = (rest = 0) => ({ 'data-passing': rest, style: { minHeight: rest } })
+export const standing = (rest = 0) => ({ 'data-standing': rest, style: { minHeight: rest } })
 
 type Box = { w: number; h: number; /** from the top of the window */ top: number }
-/** A canvas, and its room: the same as it would be with every passing row at rest. */
-export type Place = { size: Box; room: Box }
+/** A canvas; the same with every passing row at rest, which is what there is to fit to; and with the standing ones at rest too, which no row changes. */
+export type Place = { size: Box; free: Box; room: Box }
 
-const rows = () => [...document.querySelectorAll<HTMLElement>('[data-passing]')]
+const rows = (kind: 'passing' | 'standing') => [...document.querySelectorAll<HTMLElement>(`[data-${kind}]`)]
+/** `box` with these rows at rest. */
+const without = (box: Box, kind: 'passing' | 'standing') =>
+  rows(kind).reduce((to, row) => {
+    const at = row.getBoundingClientRect(), more = at.height - Number(row.dataset[kind])
+    return { w: to.w, h: to.h + more, top: at.top < box.top ? to.top - more : to.top }
+  }, box)
 const measure = (canvas: HTMLElement): Place => {
-  const { width: w, height: h, top } = canvas.getBoundingClientRect(), room = { w, h, top }
-  for (const row of rows()) {
-    const at = row.getBoundingClientRect(), more = at.height - Number(row.dataset.passing)
-    room.h += more
-    if (at.top < top) room.top -= more
-  }
-  return { size: { w, h, top }, room }
+  const { width: w, height: h, top } = canvas.getBoundingClientRect(), size = { w, h, top }, free = without(size, 'passing')
+  return { size, free, room: without(free, 'standing') }
 }
 
-/** Tells where a canvas is, now and at each change of it or of a passing row: one row may go as another comes. What is told is drawn in the same frame. */
+/** Tells where a canvas is, now and at each change of it or of a marked row: one row may go as another comes. What is told is drawn in the same frame. */
 export const watchPlace = (canvas: HTMLElement, tell: (place: Place) => void) => {
   const seen = new ResizeObserver(() => flushSync(() => tell(measure(canvas))))
-  for (const el of [canvas, ...rows()]) seen.observe(el)
+  for (const el of [canvas, ...rows('passing'), ...rows('standing')]) seen.observe(el)
   return () => seen.disconnect()
 }
