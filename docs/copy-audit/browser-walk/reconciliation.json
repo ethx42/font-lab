@@ -26000,7 +26000,7 @@
   {
    "key": "web:lib/view.ts:9c029da9",
    "text": "Master {name}",
-   "at": "apps/web/src/lib/view.ts:32",
+   "at": "apps/web/src/lib/view.ts:33",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -26015,7 +26015,7 @@
   {
    "key": "web:lib/view.ts:ba6086f1",
    "text": "Todos los masters",
-   "at": "apps/web/src/lib/view.ts:32",
+   "at": "apps/web/src/lib/view.ts:33",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
