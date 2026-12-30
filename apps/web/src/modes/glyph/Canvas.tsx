@@ -14,7 +14,7 @@ import { useKeys } from './useKeys'
 import type { Viewport } from './useViewport'
 
 type Drag = { moved?: boolean; from: Pt; sx: number; sy: number } & (
-  | { k: 'pan'; tx: number; ty: number }
+  | { k: 'pan'; x: number; y: number }
   | { k: 'points'; key: string; at?: Pt; stops?: Stops; where?: Where; handle?: boolean; sel?: ReadonlySet<string>; click?: () => void }
   | { k: 'segment'; pi: number; si: number; t: number; where?: Where }
   | { k: 'bone'; key: string }
@@ -86,6 +86,7 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
     if (d?.moved && start.current) onGesture(false)
     if (d?.k === 'sketch' && d.moved) keepSketch()
     drag.current = null
+    vp.hold(false)
     setBusy(null)
     setBox(null)
     setShape(null)
@@ -182,8 +183,8 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
     e.currentTarget.focus({ preventScroll: true })
     const q = toFont(e), part = (e.target as Element).closest<SVGElement>('[data-part]')?.dataset, base = { from: q, sx: e.clientX, sy: e.clientY }
     const d = ((): Drag | null => {
-      if (space || e.button === 1 || !editable) return { ...base, k: 'pan', tx: view.tx, ty: view.ty }
-      if (tool === 'boceto') return sketch ? { ...base, k: 'sketch', x: sketch.x, y: sketch.y, scale: sketch.scale, size: part?.part === 'size' } : { ...base, k: 'pan', tx: view.tx, ty: view.ty }
+      if (space || e.button === 1 || !editable) return { ...base, k: 'pan', x: e.clientX, y: e.clientY }
+      if (tool === 'boceto') return sketch ? { ...base, k: 'sketch', x: sketch.x, y: sketch.y, scale: sketch.scale, size: part?.part === 'size' } : { ...base, k: 'pan', x: e.clientX, y: e.clientY }
       if (tool === 'pluma' || tool === 'trazo') return penDown(e, q)
       if (tool !== 'mover') return { ...base, k: 'shape', a: snapped(q, stopsOf(paths, new Set(), lines.xs, lines.ys), e) }
       if (part?.part === 'width') {
@@ -195,6 +196,7 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
     })()
     if (!d) return
     drag.current = d
+    vp.hold(true)
     setBusy(d.k)
     e.currentTarget.setPointerCapture(e.pointerId)
   }
@@ -221,7 +223,13 @@ export const Canvas = ({ vp, space, setSpace, filled, bones }: { vp: Viewport; s
       begin(d)
     }
     const by = sub(q, d.from)
-    if (d.k === 'pan') return setView((v) => ({ ...v, tx: d.tx + e.clientX - d.sx, ty: d.ty + e.clientY - d.sy }))
+    // from the last move and not from the press: a row that comes meanwhile moves the view too
+    if (d.k === 'pan') {
+      const dx = e.clientX - d.x, dy = e.clientY - d.y
+      d.x = e.clientX
+      d.y = e.clientY
+      return setView((v) => ({ ...v, tx: v.tx + dx, ty: v.ty + dy }), true)
+    }
     if (d.k === 'points') {
       const to = snapped(add(d.at!, e.shiftKey && !d.handle ? onAxis(by) : by), d.stops!, e), v = sub(to, d.at!), step = e.shiftKey && !d.handle ? onAxis(v) : v
       return change('mover puntos', (ps) => move(ps, d.sel!, step, { alt: e.altKey, loose, axis: e.shiftKey }), { transient: true, where: d.where })
