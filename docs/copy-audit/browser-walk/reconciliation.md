@@ -285,7 +285,7 @@ Data rules:
 | {name}: {0} corner webs hidden inside the strokes | packages/engine/src/styles/organic/organicity.ts:130 |
 | {name}: {contours} contours > {0} | packages/engine/src/styles/organic/organicity.ts:132 |
 | {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
-| removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:303 |
+| removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:306 |
 | [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:64 |
 
 #### agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts) (70)
@@ -570,9 +570,9 @@ Data rules:
 |  featureNames { name "Ligaduras ramificadas"; }; | packages/engine/src/styles/organic/index.ts:119 |
 | Font Lab lettering | packages/lettering/src/pdf.ts:121 |
 | {what} is {v}, not a number | pipeline/fontlab/compile.py:52 |
-| OpenType features: include() is not allowed | pipeline/fontlab/compile.py:272 |
-| OpenType features do not compile: {0} | pipeline/fontlab/compile.py:275 |
-| no master at the default location | pipeline/fontlab/compile.py:423 |
+| OpenType features: include() is not allowed | pipeline/fontlab/compile.py:275 |
+| OpenType features do not compile: {0} | pipeline/fontlab/compile.py:278 |
+| no master at the default location | pipeline/fontlab/compile.py:426 |
 | exit {returncode} | pipeline/fontlab/qa.py:164 |
 | unknown cmd {cmd} | pipeline/fontlab/worker.py:108 |
 

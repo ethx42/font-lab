@@ -8444,7 +8444,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:3bb0a6e9",
    "text": "OpenType features: include() is not allowed",
-   "at": "pipeline/fontlab/compile.py:272",
+   "at": "pipeline/fontlab/compile.py:275",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "error",
@@ -8453,7 +8453,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:72f30f87",
    "text": "OpenType features do not compile: {0}",
-   "at": "pipeline/fontlab/compile.py:275",
+   "at": "pipeline/fontlab/compile.py:278",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "error",
@@ -8462,7 +8462,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:a10a591a",
    "text": "removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE)",
-   "at": "pipeline/fontlab/compile.py:303",
+   "at": "pipeline/fontlab/compile.py:306",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "log",
@@ -8471,7 +8471,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:f3896098",
    "text": "no master at the default location",
-   "at": "pipeline/fontlab/compile.py:423",
+   "at": "pipeline/fontlab/compile.py:426",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "error",
@@ -45919,7 +45919,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:8d4e4ef3~1",
    "text": "Regular",
-   "at": "pipeline/fontlab/compile.py:99",
+   "at": "pipeline/fontlab/compile.py:102",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "export",
@@ -45934,7 +45934,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:c7da64d9",
    "text": "Copyright {year} {designer}",
-   "at": "pipeline/fontlab/compile.py:108",
+   "at": "pipeline/fontlab/compile.py:111",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "export",
@@ -45945,7 +45945,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:1616e2e5",
    "text": "Italic",
-   "at": "pipeline/fontlab/compile.py:111",
+   "at": "pipeline/fontlab/compile.py:114",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "export",
@@ -45956,7 +45956,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:8d4e4ef3~2",
    "text": "Regular",
-   "at": "pipeline/fontlab/compile.py:111",
+   "at": "pipeline/fontlab/compile.py:114",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "export",
@@ -45971,7 +45971,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:7a4a5b08",
    "text": "Version {version}",
-   "at": "pipeline/fontlab/compile.py:114",
+   "at": "pipeline/fontlab/compile.py:117",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "export",
@@ -45982,7 +45982,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:1616e2e5~1",
    "text": "Italic",
-   "at": "pipeline/fontlab/compile.py:310",
+   "at": "pipeline/fontlab/compile.py:313",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "export",
@@ -45993,7 +45993,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:1616e2e5~2",
    "text": "Italic",
-   "at": "pipeline/fontlab/compile.py:310",
+   "at": "pipeline/fontlab/compile.py:313",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "export",
@@ -46004,7 +46004,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:1616e2e5~3",
    "text": "Italic",
-   "at": "pipeline/fontlab/compile.py:311",
+   "at": "pipeline/fontlab/compile.py:314",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "export",
@@ -46015,7 +46015,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:396bd078",
    "text": "Roman",
-   "at": "pipeline/fontlab/compile.py:311",
+   "at": "pipeline/fontlab/compile.py:314",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "export",
@@ -46026,7 +46026,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:69c0b815",
    "text": "Weight",
-   "at": "pipeline/fontlab/compile.py:323",
+   "at": "pipeline/fontlab/compile.py:326",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "export",
@@ -46041,7 +46041,7 @@
   {
    "key": "pipeline:pipeline/fontlab/compile.py:8d4e4ef3~3",
    "text": "Regular",
-   "at": "pipeline/fontlab/compile.py:371",
+   "at": "pipeline/fontlab/compile.py:374",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "export",
