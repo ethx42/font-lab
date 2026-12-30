@@ -18,8 +18,9 @@ export const DrawnNumber = ({ name, className, title, label, ...box }: { name: s
   const of = useDrawnAt(name)
   return <label className={className} title={title} onFocus={still}>{label}<NumberField {...box} of={of} /></label>
 }
-const NumField = ({ name, label, title, value, onSet }: { name: string; label: string; title?: string; value: number; onSet: (v: number) => void }) => (
-  <DrawnNumber name={name} className="nfield" title={title} label={<span>{label}</span>} value={value} shown={String(Math.round(value * 10) / 10)} onSet={(v) => Math.abs(v) < 20000 && onSet(v)} onStep={(dir, big) => onSet(Math.round(value) + dir * (big ? 10 : 1))} />
+/** `onSet` is told how to get the new value from the one it has where it is written, which between two weights is not the one shown. */
+const NumField = ({ name, label, title, value, onSet }: { name: string; label: string; title?: string; value: number; onSet: (to: (now: number) => number) => void }) => (
+  <DrawnNumber name={name} className="nfield" title={title} label={<span>{label}</span>} value={value} shown={String(Math.round(value * 10) / 10)} onSet={(v) => Math.abs(v) < 20000 && onSet(() => v)} onStep={(dir, big) => onSet((now) => now + dir * (big ? 10 : 1))} />
 )
 
 /** Where the points in hand are: one point, or the lower left corner of several. */
@@ -32,10 +33,10 @@ const Coordinates = ({ sel, loose }: { sel: ReadonlySet<string>; loose: Readonly
   const pts = useMemo(() => pathsOf(font.project, font.params, name).flatMap((p, pi) => read(p).pts.filter((_, i) => sel.has(`${pi}:${i}`))), [font, name, sel])
   if (!pts.length) return null
   const x = Math.min(...pts.map((p) => p.x)), y = Math.min(...pts.map((p) => p.y))
-  const go = (k: 'x' | 'y', v: number) => {
+  const go = (k: 'x' | 'y', to: (now: number) => number) => {
     if (onMaster()) stand()
     const at = Math.min(...current().flatMap((p, pi) => read(p).pts.filter((_, i) => sel.has(`${pi}:${i}`))).map((p) => p[k]))
-    change('mover puntos', (ps) => move(ps, sel, { x: 0, y: 0, [k]: v - at }, { loose }))
+    change('mover puntos', (ps) => move(ps, sel, { x: 0, y: 0, [k]: to(at) - at }, { loose }))
   }
   return (
     <div className="nrow" role="group" aria-label="Coordenadas de lo elegido">
@@ -50,15 +51,17 @@ const Coordinates = ({ sel, loose }: { sel: ReadonlySet<string>; loose: Readonly
 export const DrawnMargins = ({ name }: { name: string }) => {
   const font = useBareFont('cur'), g = font.glyph(name), grade = useStore((s) => gradeOf(s.project.glyphEdits[name])), all = useStore((s) => s.target === 'all')
   if (!g) return null
-  const to = (side: 'left' | 'right' | 'advance', v: number) => {
+  const set = (side: 'left' | 'right' | 'advance', to: (now: number) => number) => {
     const { p, where } = letter(), { params } = onMaster() ? stand() : where, now = built(p, params, name)
-    if (now) setMargin(side, v - { left: now.lsb, right: now.rsb, advance: now.advance }[side])
+    if (!now) return
+    const at = { left: now.lsb, right: now.rsb, advance: now.advance }[side]
+    setMargin(side, to(at) - at)
   }
   return (
     <div className="nrow" role="group" aria-label="Ancho y márgenes" title={grade === 'trazo' ? 'Valen en todos los pesos' : all ? 'Cambian en todos los pesos' : 'Solo de este peso'}>
-      <NumField name={name} label="Avance" title="Ancho total de la letra" value={g.advance} onSet={(v) => to('advance', v)} />
-      <NumField name={name} label="Izq." title="Aire a la izquierda" value={g.lsb} onSet={(v) => to('left', v)} />
-      <NumField name={name} label="Der." title="Aire a la derecha" value={g.rsb} onSet={(v) => to('right', v)} />
+      <NumField name={name} label="Avance" title="Ancho total de la letra" value={g.advance} onSet={(v) => set('advance', v)} />
+      <NumField name={name} label="Izq." title="Aire a la izquierda" value={g.lsb} onSet={(v) => set('left', v)} />
+      <NumField name={name} label="Der." title="Aire a la derecha" value={g.rsb} onSet={(v) => set('right', v)} />
     </div>
   )
 }
