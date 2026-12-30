@@ -149,6 +149,14 @@ test('the fonts of a project with a fractional kerning hold the numbers they hel
   ])
 }, 120_000)
 
+test('the compiler refuses an IR with no metrics, or without one of its heights, and names the height', async () => {
+  const none = supported(), one = supported()
+  delete (none as Partial<FontIR>).metrics
+  delete (one.metrics as Partial<FontIR['metrics']>).capHeight
+  expect(await preview(none)).toBe('compile_preview: ValueError: metrics.ascender is None, not a number')
+  expect(await release(one)).toBe('build_release: ValueError: metrics.capHeight is None, not a number')
+}, 120_000)
+
 test.each<[string, (ir: FontIR) => void]>([
   ['upm', (ir) => { ir.upm = NaN }],
   ...(['ascender', 'descender', 'xHeight', 'capHeight', 'stem'] as const).map((k): [string, (ir: FontIR) => void] => [`metrics.${k}`, (ir) => { ir.metrics[k] = NaN }]),

@@ -53,7 +53,10 @@ def whole(ir: dict) -> dict:
         return v
 
     upm = otRound(number("upm", ir.get("upm", 1000)))
-    metrics = {k: otRound(number(f"metrics.{k}", v)) for k, v in ir["metrics"].items()}
+    # the heights the compiler cannot do without are asked for by name, so that an IR that lacks them, or all its metrics, is told which
+    given = ir.get("metrics") or {}
+    needed = {k: given.get(k) for k in ("ascender", "descender", "xHeight", "capHeight")}
+    metrics = {k: otRound(number(f"metrics.{k}", v)) for k, v in (needed | given).items()}
     masters = [{**m, "weightClass": otRound(number(f"weightClass of {m.get('name', i)}", m.get("weightClass", 400)))} for i, m in enumerate(ir["masters"])]
     sources = [(m.get("name", i), m) for i, m in enumerate(masters)] + [(f"support {i}", s) for i, s in enumerate(ir.get("supports") or [], 1)]
     for where, source in sources:
