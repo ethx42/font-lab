@@ -2907,5 +2907,96 @@
     "surface": "Lettering mode, saving",
     "kind": "error",
     "audience": "person"
+  },
+  "lettering:blocked.ts:97c67ace": {
+    "id": "export.blocked.companion.error",
+    "decision": "change",
+    "en": "{half, select, italic {The upright and the italic are exported together, and the italic is not ready. {reason}} other {The upright and the italic are exported together, and the upright is not ready. {reason}}}",
+    "es": "{half, select, italic {La redonda y la cursiva se exportan juntas, y la cursiva no está lista. {reason}} other {La redonda y la cursiva se exportan juntas, y la redonda no está lista. {reason}}}",
+    "note": "part of one message. L739. Chosen by `half` in the data of the answer. {half}: italic or upright: the half of the family that is not ready (today {0}); {reason}: one of the export.blocked.* messages, chosen by code, whole. The opening here does not repeat that you can’t export: {reason} says it"
+  },
+  "lettering:blocked.ts:9223b212": {
+    "id": "export.blocked.companion.error",
+    "decision": "change",
+    "en": "{half, select, italic {The upright and the italic are exported together, and the italic is not ready. {reason}} other {The upright and the italic are exported together, and the upright is not ready. {reason}}}",
+    "es": "{half, select, italic {La redonda y la cursiva se exportan juntas, y la cursiva no está lista. {reason}} other {La redonda y la cursiva se exportan juntas, y la redonda no está lista. {reason}}}",
+    "note": "part of one message. L739. Chosen by `half` in the data of the answer. {half}: italic or upright: the half of the family that is not ready (today {0}); {reason}: one of the export.blocked.* messages, chosen by code, whole. The opening here does not repeat that you can’t export: {reason} says it"
+  },
+  "lettering:blocked.ts:a8c82843": {
+    "id": "export.blocked.companion.error",
+    "decision": "change",
+    "en": "{half, select, italic {The upright and the italic are exported together, and the italic is not ready. {reason}} other {The upright and the italic are exported together, and the upright is not ready. {reason}}}",
+    "es": "{half, select, italic {La redonda y la cursiva se exportan juntas, y la cursiva no está lista. {reason}} other {La redonda y la cursiva se exportan juntas, y la redonda no está lista. {reason}}}",
+    "note": "part of one message. L739. Chosen by `half` in the data of the answer. {half}: italic or upright: the half of the family that is not ready (today {0}); {reason}: one of the export.blocked.* messages, chosen by code, whole. The opening here does not repeat that you can’t export: {reason} says it"
+  },
+  "lettering:blocked.ts:63f005dd": {
+    "id": "export.blocked.placeUnknown.error",
+    "decision": "change",
+    "en": "You can’t export yet. {reason}",
+    "es": "Todavía no puedes exportar. {reason}",
+    "note": "{reason}: the refusal of the engine, whole and in the language of the reader, chosen by its code: `place-missing`, `place-unknown-axis` or `place-taken` (engine.draw.refused.masterPosition, positionUnknownAxis and positionTaken; today in English)."
+  },
+  "lettering:blocked.ts:df316e17": {
+    "id": "export.blocked.lettersMissing.error",
+    "decision": "change",
+    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}}",
+    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}",
+    "note": "part of one message. words of L340, structure of L736. Chosen by its code, `letters-missing`. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30, today {owed}; the list formatter adds … when there are more"
+  },
+  "lettering:blocked.ts:9cacfc82": {
+    "id": "export.blocked.emptyDrawing.error",
+    "decision": "change",
+    "en": "{count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list, quoted}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list, quoted}. Draw them or remove their drawings.}}",
+    "es": "{count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list, quoted}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list, quoted}. Dibújalas o quita sus dibujos.}}",
+    "note": "part of one message. L737, with the opening of L340. Chosen by its code, `drawings-empty`. {count}: how many letters; {glyphs}: the first 30, today {empty}"
+  },
+  "lettering:blocked.ts:3bbe09db": {
+    "id": "export.blocked.emptyDrawing.error",
+    "decision": "change",
+    "en": "{count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list, quoted}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list, quoted}. Draw them or remove their drawings.}}",
+    "es": "{count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list, quoted}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list, quoted}. Dibújalas o quita sus dibujos.}}",
+    "note": "part of one message. L737, with the opening of L340. Chosen by its code, `drawings-empty`. {count}: how many letters; {glyphs}: the first 30, today {empty}"
+  },
+  "lettering:blocked.ts:1a94b87d": {
+    "id": "export.failed.error",
+    "decision": "change",
+    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
+    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
+    "note": "part of one message. {kept} = yes, {rev} = {rev}. The same words follow any other refusal of an export once it has begun: too slow, a feature that does not compile, another lab at work. New wording, approved by the owner."
+  },
+  "lettering:blocked.ts:804fbcd0": {
+    "id": "export.blocked.lettersMissing.error",
+    "decision": "change",
+    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}}",
+    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}",
+    "note": "part of one message. words of L340, structure of L736. Chosen by its code, `letters-missing`. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30, today {owed}; the list formatter adds … when there are more"
+  },
+  "lettering:blocked.ts:7c8c7aa6": {
+    "id": "export.blocked.emptyDrawing.error",
+    "decision": "change",
+    "en": "{count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list, quoted}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list, quoted}. Draw them or remove their drawings.}}",
+    "es": "{count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list, quoted}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list, quoted}. Dibújalas o quita sus dibujos.}}",
+    "note": "part of one message. L737, with the opening of L340. Chosen by its code, `drawings-empty`. {count}: how many letters; {glyphs}: the first 30, today {empty}"
+  },
+  "lettering:blocked.ts:58de33f9": {
+    "id": "export.blocked.lettersMissing.error",
+    "decision": "change",
+    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}}",
+    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}",
+    "note": "part of one message. words of L340, structure of L736. Chosen by its code, `canvas-empty`. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30, today {owed}; the list formatter adds … when there are more"
+  },
+  "lettering:blocked.ts:d40b3cb7": {
+    "id": "export.blocked.italicUpright.error",
+    "decision": "change",
+    "en": "You can’t export yet: the italic has a master with no slant, so its files would be named like the upright’s. Slant all its masters.",
+    "es": "Todavía no puedes exportar: la cursiva tiene algún máster sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus másteres.",
+    "note": "L738, with the opening of L340. Chosen by its code, `italic-upright`"
+  },
+  "lettering:blocked.ts:10edd209": {
+    "id": "export.blocked.uprightSlanted.error",
+    "decision": "change",
+    "en": "You can’t export yet: a master of the upright is slanted, so its files would be named like the italic’s. Set its “Slant” to 0.",
+    "es": "Todavía no puedes exportar: un máster de la redonda está inclinado, y sus archivos se llamarían como los de la cursiva. Pon su «Inclinación» a 0.",
+    "note": "L340 and L738. Chosen by its code, `upright-slanted`"
   }
 }

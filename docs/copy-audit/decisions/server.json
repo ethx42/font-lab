@@ -1818,13 +1818,6 @@
     "es": "Hamburgefonstiv — Diseño tipográfico",
     "note": "sample text, not translated; mark «Diseño tipográfico» with lang=\"es\""
   },
-  "server:release.ts:0b7e1b45": {
-    "id": "export.blocked.uprightSlanted.error",
-    "decision": "change",
-    "en": "You can’t export yet: a master of the upright is slanted, so its files would be named like the italic’s. Set its “Slant” to 0.",
-    "es": "Todavía no puedes exportar: un máster de la redonda está inclinado, y sus archivos se llamarían como los de la cursiva. Pon su «Inclinación» a 0.",
-    "note": "L340 and L738. The code reads this text today (B003): it needs a code first"
-  },
   "server:release.ts:108bf6b0": {
     "id": "export.specimen.italic.title",
     "decision": "change",
@@ -1860,13 +1853,6 @@
     "es": "",
     "note": "Internal: caught by the release, which says export.failed.error with {cause} = compiler, and that the previous export is intact (B010 is fixed). New wording, approved by the owner."
   },
-  "server:release.ts:3bbe09db": {
-    "id": "export.blocked.emptyDrawing.error",
-    "decision": "change",
-    "en": "{count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list, quoted}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list, quoted}. Draw them or remove their drawings.}}",
-    "es": "{count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list, quoted}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list, quoted}. Dibújalas o quita sus dibujos.}}",
-    "note": "part of one message. L737, with the opening of L340. The code reads this text today (B003): it needs a code first. {count}: how many letters; {glyphs}: the first 30, today {empty}"
-  },
   "server:release.ts:434b99a4": {
     "id": "export.css.fallback.reference",
     "decision": "keep",
@@ -1888,13 +1874,6 @@
     "es": "Versión {version} · {designer} · {count, plural, one {# carácter} other {# caracteres}}",
     "note": "part of one message. L752: the revision leaves. The code counts the characters of the font (its cmap), not the glyphs, so the text says characters. exported specimen (saved file): English under the rule for files; the Spanish is for when the language of the specimen can be chosen at export (L752). {version}: as it is, today {esc}; {designer}: name of the designer, or Font Lab when there is none (today {esc2}); {count}: today {length}"
   },
-  "server:release.ts:75acc575": {
-    "id": "export.blocked.lettersMissing.error",
-    "decision": "change",
-    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}}",
-    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}",
-    "note": "part of one message. words of L340, structure of L736. The code reads this text today (B003): it needs a code first. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30, today {owed}; the list formatter adds … when there are more"
-  },
   "server:release.ts:87881306": {
     "id": "export.specimen.sample.paragraph",
     "decision": "change",
@@ -1909,26 +1888,12 @@
     "es": "",
     "note": "CSS code, not a text Carries the id of the text it is printed in."
   },
-  "server:release.ts:9223b212": {
-    "id": "export.blocked.companion.error",
-    "decision": "change",
-    "en": "{half, select, italic {The upright and the italic are exported together, and the italic is not ready. {reason}} other {The upright and the italic are exported together, and the upright is not ready. {reason}}}",
-    "es": "{half, select, italic {La redonda y la cursiva se exportan juntas, y la cursiva no está lista. {reason}} other {La redonda y la cursiva se exportan juntas, y la redonda no está lista. {reason}}}",
-    "note": "part of one message. L739. The code reads this text today (B003): it needs a code first. {half}: italic or upright: the half of the family that is not ready (today {0}); {reason}: one of the export.blocked.* messages, chosen by code, whole. The opening here does not repeat that you can’t export: {reason} says it"
-  },
   "server:release.ts:94598c9b": {
     "id": "export.specimen.weight.title",
     "decision": "change",
     "en": "Weight",
     "es": "Peso",
     "note": "heading over the weight picker. exported specimen (saved file): English under the rule for files; the Spanish is for when the language of the specimen can be chosen at export (L752)"
-  },
-  "server:release.ts:97c67ace": {
-    "id": "export.blocked.companion.error",
-    "decision": "change",
-    "en": "{half, select, italic {The upright and the italic are exported together, and the italic is not ready. {reason}} other {The upright and the italic are exported together, and the upright is not ready. {reason}}}",
-    "es": "{half, select, italic {La redonda y la cursiva se exportan juntas, y la cursiva no está lista. {reason}} other {La redonda y la cursiva se exportan juntas, y la redonda no está lista. {reason}}}",
-    "note": "part of one message. L739. The code reads this text today (B003): it needs a code first. {half}: italic or upright: the half of the family that is not ready (today {0}); {reason}: one of the export.blocked.* messages, chosen by code, whole. The opening here does not repeat that you can’t export: {reason} says it"
   },
   "server:release.ts:98860f0d": {
     "id": "export.specimen.sample.fallback",
@@ -1944,13 +1909,6 @@
     "es": "Hamburgefonstiv nonoHOHO aeiou",
     "note": "sample text: letters chosen for their shapes, not translated"
   },
-  "server:release.ts:9cacfc82": {
-    "id": "export.blocked.emptyDrawing.error",
-    "decision": "change",
-    "en": "{count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list, quoted}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list, quoted}. Draw them or remove their drawings.}}",
-    "es": "{count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list, quoted}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list, quoted}. Dibújalas o quita sus dibujos.}}",
-    "note": "part of one message. L737, with the opening of L340. The code reads this text today (B003): it needs a code first. {count}: how many letters; {glyphs}: the first 30, today {empty}"
-  },
   "server:release.ts:9e02182a": {
     "id": "export.css.static",
     "decision": "keep",
@@ -1965,13 +1923,6 @@
     "es": "Fuentes estáticas para los navegadores que no admiten fuentes variables",
     "note": "comment in the exported fonts.css: files are in English in every interface language; the Spanish is only for the catalog. The CSS around it, with {staticFaces}, stays in the template"
   },
-  "server:release.ts:a8c82843": {
-    "id": "export.blocked.companion.error",
-    "decision": "change",
-    "en": "{half, select, italic {The upright and the italic are exported together, and the italic is not ready. {reason}} other {The upright and the italic are exported together, and the upright is not ready. {reason}}}",
-    "es": "{half, select, italic {La redonda y la cursiva se exportan juntas, y la cursiva no está lista. {reason}} other {La redonda y la cursiva se exportan juntas, y la redonda no está lista. {reason}}}",
-    "note": "part of one message. L739. The code reads this text today (B003): it needs a code first. {half}: italic or upright: the half of the family that is not ready (today {0}); {reason}: one of the export.blocked.* messages, chosen by code, whole. The opening here does not repeat that you can’t export: {reason} says it"
-  },
   "server:release.ts:aa95035c": {
     "id": "export.specimen.title",
     "decision": "change",
@@ -1979,47 +1930,12 @@
     "es": "{family}: espécimen",
     "note": "L752. exported specimen (saved file): English under the rule for files; the Spanish is for when the language of the specimen can be chosen at export (L752). {family}: family name, today {esc}"
   },
-  "server:release.ts:aeb7aa31": {
-    "id": "export.blocked.emptyDrawing.error",
-    "decision": "change",
-    "en": "{count, plural, one {You can’t export yet: this letter has an empty drawing: {glyphs, list, quoted}. Draw it or remove its drawing.} other {You can’t export yet: these letters have empty drawings: {glyphs, list, quoted}. Draw them or remove their drawings.}}",
-    "es": "{count, plural, one {Todavía no puedes exportar: esta letra tiene el dibujo vacío: {glyphs, list, quoted}. Dibújala o quita su dibujo.} other {Todavía no puedes exportar: estas letras tienen el dibujo vacío: {glyphs, list, quoted}. Dibújalas o quita sus dibujos.}}",
-    "note": "part of one message. L737, with the opening of L340. The code reads this text today (B003): it needs a code first. {count}: how many letters; {glyphs}: the first 30, today {empty}"
-  },
   "server:release.ts:baef6465": {
     "id": "export.italicAlone.note",
     "decision": "change",
     "en": "This italic was exported on its own. The Font Bakery error “ital_axis” means that its upright is missing: programs link the two so that their italic button works. The error goes away when you export it together with its upright. Until then the export is not ready.",
     "es": "Esta cursiva se exportó sola. El error «ital_axis» de Font Bakery significa que falta su redonda: los programas enlazan las dos para que funcione su botón de cursiva. El error desaparece al exportarla junto a su redonda. Hasta entonces, la exportación no está lista.",
     "note": "ital_axis is the id of a Font Bakery check"
-  },
-  "server:release.ts:ce56889d": {
-    "id": "export.blocked.placeUnknown.error",
-    "decision": "change",
-    "en": "You can’t export yet. {reason}",
-    "es": "Todavía no puedes exportar. {reason}",
-    "note": "{reason}: the refusal of the engine, whole and in the language of the reader, chosen by its code (engine.draw.refused.masterPosition, positionUnknownAxis or positionTaken; today {unplaced}, in English). It needs a code first: it is one more case of the codes of a blocked release (B003)."
-  },
-  "server:release.ts:df316e17": {
-    "id": "export.blocked.lettersMissing.error",
-    "decision": "change",
-    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}}",
-    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}",
-    "note": "part of one message. words of L340, structure of L736. The code reads this text today (B003): it needs a code first. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30, today {owed}; the list formatter adds … when there are more"
-  },
-  "server:release.ts:e5f525a1": {
-    "id": "export.blocked.italicUpright.error",
-    "decision": "change",
-    "en": "You can’t export yet: the italic has a master with no slant, so its files would be named like the upright’s. Slant all its masters.",
-    "es": "Todavía no puedes exportar: la cursiva tiene algún máster sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus másteres.",
-    "note": "L738, with the opening of L340. The code reads this text today (B003): it needs a code first"
-  },
-  "server:release.ts:e8be64ef": {
-    "id": "export.blocked.lettersMissing.error",
-    "decision": "change",
-    "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}}",
-    "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}",
-    "note": "part of one message. words of L340, structure of L736. The code reads this text today (B003): it needs a code first. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30, today {owed}; the list formatter adds … when there are more"
   },
   "server:release.ts:eb9e67eb": {
     "id": "export.specimen.summary",
@@ -3831,26 +3747,12 @@
     "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
     "note": "part of one message. {cause} = other. New wording, approved by the owner."
   },
-  "server:release.ts:aae00304": {
-    "id": "export.failed.error",
-    "decision": "change",
-    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
-    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
-    "note": "part of one message. The frame. New wording, approved by the owner."
-  },
   "server:release.ts:d2d9acc1": {
     "id": "server.log.releaseSettle",
     "decision": "remove",
     "en": "",
     "es": "",
     "note": "log-only: a line of the server console for whoever runs the lab, not a message of the product; stays in English in the code. New wording, approved by the owner."
-  },
-  "server:release.ts:1a94b87d": {
-    "id": "export.failed.error",
-    "decision": "change",
-    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
-    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
-    "note": "part of one message. {kept} = yes, {rev} = {rev}. The same words follow any other refusal of an export once it has begun: too slow, a feature that does not compile, another lab at work. New wording, approved by the owner."
   },
   "server:builds.ts:952efeec": {
     "id": "server.error.notFound",
@@ -4432,5 +4334,12 @@
     "note": "Console log of the server for developers: stays in the code, in English. New wording, awaiting the owner's approval.",
     "en": "[font-lab] stopped without waiting any longer for the work under way: {left}",
     "es": "[font-lab] stopped without waiting any longer for the work under way: {left}"
+  },
+  "server:release.ts:eeb55ba1": {
+    "id": "export.failed.error",
+    "decision": "change",
+    "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
+    "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
+    "note": "part of one message. The frame. New wording, approved by the owner."
   }
 }
