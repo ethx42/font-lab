@@ -210,6 +210,17 @@ test('a lab started anew says nothing of one that this page had already heard th
   }
 })
 
+test('with one of an agent at work too, the one shown and stopped is the one asked for here, and then the other', async () => {
+  const key = await begun('release', runRelease)
+  starts('release', 'theirs')
+  lab.x!.release.running.reverse()
+  await askWork('x')
+  expect(job('release').key).toBe(String(key))
+  over('release', key, { how: 'done' }, release(1))
+  await askWork('x')
+  expect(job('release')).toMatchObject({ status: 'running', key: 'theirs' })
+})
+
 test('its request is cut and the work goes on: it still runs here, and its end is heard', async () => {
   const going = runQa(), work = await next()
   starts('qa', work.key)

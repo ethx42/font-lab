@@ -125,14 +125,18 @@ test('asked not to wait, the lab answers when it begins, and when it has the ord
   expect((await ask('no-esta/qa/stop', 'k2', { key: 'k', wait: false }))[0]).toBe(404)
 }, 30_000)
 
-test('one that fails with nobody waiting is told, and is left in the log of the server', async () => {
-  const { post, told, its } = over((cmd) => { if (cmd === 'qa') throw new Error('roto') }), logged = spyOn(console, 'error').mockImplementation(() => {})
+test('one that fails with nobody waiting, and in a way not foreseen, is told in plain words, and its reason is in the log of the server', async () => {
+  const { its, post, told } = over(), logged = spyOn(console, 'error').mockImplementation(() => {}), { get } = lab.store, reason = new TypeError('roto')
+  await lab.store.create('Sola', 'sola', oneWeight)
+  const ended = new Promise<void>((yes) => its.bus.subscribe(({ event }) => { if (event === 'work:changed') void its.releaser.tell('sola').then(({ qa }) => qa.last && yes()) }))
+  let asks = 0
+  // the route finds it, and the work does not
+  const broken = spyOn(lab.store, 'get').mockImplementation(async (id) => { if (++asks > 1) throw reason; return get(id) })
   try {
-    await lab.store.create('Sola', 'sola', oneWeight)
-    const over = new Promise<void>((yes) => its.bus.subscribe(({ event }) => { if (event === 'work:changed') void told('sola').then(({ body }) => body.qa.last && yes()) }))
     expect((await post('sola/qa', { wait: false })).status).toBe(202)
-    await over
-    expect((await told('sola')).body.qa).toMatchObject({ running: [], last: { how: 'failed', message: expect.stringContaining('El QA no se terminó') } })
-    expect(logged).toHaveBeenCalled()
-  } finally { logged.mockRestore() }
+    await ended
+    broken.mockRestore()
+    expect((await told('sola')).body.qa).toMatchObject({ running: [], last: { how: 'failed', message: expect.stringMatching(/^El QA no se terminó: el laboratorio falló\./) } })
+    expect(logged).toHaveBeenCalledWith(reason)
+  } finally { broken.mockRestore(); logged.mockRestore() }
 }, 30_000)
