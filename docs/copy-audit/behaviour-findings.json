@@ -496,7 +496,7 @@
     "apps/web/src/lib/persistence.ts:159",
     "apps/web/src/lib/store.ts:307"
    ],
-   "codeCheck": "confirmed in code: toasts last 4.5 s, or 9 s with an action.",
+   "codeCheck": "confirmed in code: toasts last 4.5 s, or 9 s with an action. Since the row of messages at the foot (2026-12): an error lasts 20 s on show, offers and errors that are covered come back, and time does not run while the row is in use.",
    "seenBy": "destructive-actions reviewer (code only).",
    "whatToDo": "Never drop a «Sin guardar» snapshot by the limit; use a banner that stays until the person chooses for the offline case."
   },
@@ -633,7 +633,7 @@
     "apps/web/src/styles.css:28",
     "apps/web/src/styles.css:57"
    ],
-   "codeCheck": "confirmed in code: shortcuts and toast timing. not checkable from code: contrast ratios and pointer-only tools.",
+   "codeCheck": "confirmed in code: shortcuts and toast timing. not checkable from code: contrast ratios and pointer-only tools. Since the row of messages at the foot (2026-12): the 9 s count only on show and do not run while the pointer or the keyboard is on the row; the rest of this finding was not looked at again.",
    "seenBy": "accessibility reviewer (Lighthouse, seven modes, dark theme); other-editor-user reviewer (P021); interface-map F25.",
    "whatToDo": "Ignore bare digits while the canvas has focus or add a modifier; allow turning single keys off; pause toasts on focus; raise --text-3; offer keyboard placement or say tools need a pointer."
   },

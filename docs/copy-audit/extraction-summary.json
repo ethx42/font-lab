@@ -1,29 +1,29 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 43301,
-    "text": 3813,
-    "rows": 3771,
+    "literals": 43756,
+    "text": 3815,
+    "rows": 3773,
     "skipped": {
-      "comparison-operand": 1850,
-      "css-class": 965,
+      "comparison-operand": 1859,
+      "css-class": 971,
       "css-value": 160,
-      "dom-attribute": 221,
-      "dom-event-name": 123,
-      "dom-selector": 137,
+      "dom-attribute": 222,
+      "dom-event-name": 125,
+      "dom-selector": 139,
       "env-variable": 9,
       "glyph-data": 2233,
       "html-attribute": 12,
       "http-header": 70,
       "identifier": 642,
-      "import-specifier": 1548,
-      "jsx-whitespace": 1556,
+      "import-specifier": 1551,
+      "jsx-whitespace": 1565,
       "known-key": 69,
       "literal-union": 3594,
       "locale-format": 23,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1486,
+      "no-letters": 1489,
       "object-key": 525,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,26 +35,26 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 21788,
-      "type-position": 1070,
+      "test-file": 22205,
+      "type-position": 1071,
       "url/path": 213
     }
   },
   "inventory": {
-    "rows": 3771,
+    "rows": 3773,
     "byPackage": {
       "engine": 715,
       "lettering": 411,
       "mcp": 59,
       "pipeline": 29,
       "server": 630,
-      "web": 1927
+      "web": 1929
     },
     "byKind": {
       "agent-prompt": 26,
       "agent-result": 190,
       "agent-tool-description": 112,
-      "aria-label": 131,
+      "aria-label": 132,
       "button": 192,
       "check": 211,
       "description": 170,
@@ -76,17 +76,17 @@
       "shortcut": 60,
       "status": 62,
       "toast": 87,
-      "tooltip": 165,
+      "tooltip": 166,
       "warning": 6
     },
     "byAudience": {
       "agent": 338,
       "both": 1404,
-      "person": 2029
+      "person": 2031
     },
     "byLanguage": {
       "en": 854,
-      "es": 2608,
+      "es": 2610,
       "mixed": 8,
       "neutral": 301
     },
@@ -94,36 +94,36 @@
     "logicReads": 251,
     "plural": 94,
     "fragment": 530,
-    "withVariables": 1085
+    "withVariables": 1087
   },
   "packages": {
     "web": {
-      "literals": 16297,
-      "text": 1976,
-      "rows": 1927,
+      "literals": 16752,
+      "text": 1978,
+      "rows": 1929,
       "skipped": {
-        "comparison-operand": 786,
-        "css-class": 965,
+        "comparison-operand": 795,
+        "css-class": 971,
         "css-value": 132,
-        "dom-attribute": 221,
-        "dom-event-name": 79,
-        "dom-selector": 28,
+        "dom-attribute": 222,
+        "dom-event-name": 81,
+        "dom-selector": 30,
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 273,
-        "import-specifier": 556,
-        "jsx-whitespace": 1556,
+        "import-specifier": 559,
+        "jsx-whitespace": 1565,
         "known-key": 30,
         "literal-union": 409,
         "locale-format": 21,
         "markup": 6,
-        "no-letters": 410,
+        "no-letters": 413,
         "object-key": 55,
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 8205,
-        "type-position": 329,
+        "test-file": 8622,
+        "type-position": 330,
         "url/path": 47
       },
       "files": {
@@ -136,12 +136,12 @@
           }
         },
         "apps/web/src/App.tsx": {
-          "literals": 117,
+          "literals": 118,
           "text": 8,
           "rows": 8,
           "skipped": {
             "comparison-operand": 24,
-            "css-class": 14,
+            "css-class": 15,
             "dom-attribute": 2,
             "dom-event-name": 2,
             "dom-selector": 1,
@@ -202,19 +202,22 @@
           }
         },
         "apps/web/src/components/Chrome.tsx": {
-          "literals": 256,
-          "text": 110,
-          "rows": 110,
+          "literals": 283,
+          "text": 112,
+          "rows": 112,
           "skipped": {
-            "comparison-operand": 19,
-            "css-class": 43,
+            "comparison-operand": 21,
+            "css-class": 48,
             "css-value": 3,
-            "dom-attribute": 6,
-            "import-specifier": 10,
-            "jsx-whitespace": 53,
+            "dom-attribute": 7,
+            "dom-event-name": 2,
+            "dom-selector": 2,
+            "import-specifier": 12,
+            "jsx-whitespace": 62,
             "literal-union": 2,
-            "no-letters": 9,
-            "object-key": 1
+            "no-letters": 10,
+            "object-key": 1,
+            "type-position": 1
           }
         },
         "apps/web/src/components/CommandPalette.tsx": {
@@ -343,6 +346,14 @@
             "svg-path-data": 2,
             "type-position": 2,
             "url/path": 1
+          }
+        },
+        "apps/web/src/components/Foot.test.tsx": {
+          "literals": 407,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 407
           }
         },
         "apps/web/src/components/FormStrip.tsx": {
@@ -1106,6 +1117,16 @@
           "rows": 0,
           "skipped": {}
         },
+        "apps/web/src/lib/messages.ts": {
+          "literals": 10,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "comparison-operand": 7,
+            "import-specifier": 1,
+            "no-letters": 2
+          }
+        },
         "apps/web/src/lib/nav.ts": {
           "literals": 12,
           "text": 0,
@@ -1211,11 +1232,11 @@
           }
         },
         "apps/web/src/lib/room.test.ts": {
-          "literals": 6,
+          "literals": 16,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 6
+            "test-file": 16
           }
         },
         "apps/web/src/lib/room.ts": {
@@ -5101,7 +5122,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1548,
+      "count": 1551,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5111,7 +5132,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1070,
+      "count": 1071,
       "samples": [
         "answered",
         "lost",
@@ -5131,7 +5152,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1850,
+      "count": 1859,
       "samples": [
         "http:",
         "https:",
@@ -5147,7 +5168,7 @@
     {
       "rule": "jsx-whitespace",
       "reason": "white space between elements",
-      "count": 1556,
+      "count": 1565,
       "samples": [
         ""
       ]
@@ -5155,7 +5176,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1486,
+      "count": 1489,
       "samples": [
         "../../..",
         "",
@@ -5165,7 +5186,7 @@
     {
       "rule": "css-class",
       "reason": "class names",
-      "count": 965,
+      "count": 971,
       "samples": [
         "stage-pad",
         "skel",
@@ -5185,7 +5206,7 @@
     {
       "rule": "dom-attribute",
       "reason": "an attribute or property the browser reads, not a person",
-      "count": 221,
+      "count": 222,
       "samples": [
         "status",
         "button",
@@ -5205,7 +5226,7 @@
     {
       "rule": "dom-event-name",
       "reason": "an event, message or channel name",
-      "count": 123,
+      "count": 125,
       "samples": [
         "abort",
         "agent:done",
@@ -5215,11 +5236,11 @@
     {
       "rule": "dom-selector",
       "reason": "a selector, tag or namespace for the DOM",
-      "count": 137,
+      "count": 139,
       "samples": [
         "glyph-search",
-        "[aria-selected=\"true\"]",
-        "input, select, textarea, button"
+        ":focus-visible",
+        "[aria-selected=\"true\"]"
       ]
     },
     {
@@ -5431,7 +5452,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 21788,
+      "count": 22205,
       "samples": [
         "node:fs",
         "{line}",

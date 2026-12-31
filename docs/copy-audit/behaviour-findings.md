@@ -378,7 +378,7 @@ Interface-map findings F01, F05, F09, F10, F14, F15, F17, F18, F21 and F22 (one 
 - Severity: medium. Recovered work can disappear later, unannounced.
 - Area: dashboard: snapshots
 - Evidence: `apps/web/src/lib/copies.ts:45`, `apps/web/src/lib/store.ts:313`, `apps/web/src/lib/persistence.ts:90`, `apps/web/src/lib/persistence.ts:159`, `apps/web/src/lib/store.ts:307`
-- Code check: confirmed in code: toasts last 4.5 s, or 9 s with an action.
+- Code check: confirmed in code: toasts last 4.5 s, or 9 s with an action. Since the row of messages at the foot (2026-12): an error lasts 20 s on show, offers and errors that are covered come back, and time does not run while the row is in use.
 - Seen by: destructive-actions reviewer (code only).
 - What to do: Never drop a «Sin guardar» snapshot by the limit; use a banner that stays until the person chooses for the offline case.
 
@@ -530,7 +530,7 @@ Interface-map findings F01, F05, F09, F10, F14, F15, F17, F18, F21 and F22 (one 
 - Severity: medium. Fails WCAG 2.1.4, 2.2.1 and contrast minimums.
 - Area: dashboard: global
 - Evidence: `apps/web/src/App.tsx:48`, `apps/web/src/App.tsx:50`, `apps/web/src/lib/store.ts:307`, `apps/web/src/styles.css:28`, `apps/web/src/styles.css:57`
-- Code check: confirmed in code: shortcuts and toast timing. not checkable from code: contrast ratios and pointer-only tools.
+- Code check: confirmed in code: shortcuts and toast timing. not checkable from code: contrast ratios and pointer-only tools. Since the row of messages at the foot (2026-12): the 9 s count only on show and do not run while the pointer or the keyboard is on the row; the rest of this finding was not looked at again.
 - Seen by: accessibility reviewer (Lighthouse, seven modes, dark theme); other-editor-user reviewer (P021); interface-map F25.
 - What to do: Ignore bare digits while the canvas has focus or add a modifier; allow turning single keys off; pause toasts on focus; raise --text-3; offer keyboard placement or say tools need a pointer.
 

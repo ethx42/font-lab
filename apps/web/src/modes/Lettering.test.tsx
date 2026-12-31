@@ -393,12 +393,11 @@ test('the message’s «Deshacer» goes when the piece on screen is another type
     }
   }))
 
-/** Two messages with an action each, the second offered only while its step is the last one. */
-const twoMessages = (run: (screen: Fake, button: (label: string, nth?: number) => Fake, take: () => Promise<void>, give: () => Promise<void>) => Promise<void>) =>
-  mounted(createElement(Toasts), mono, ['espina'], async (screen) => {
+/** A message whose action is offered only while its step is the last one, and a button elsewhere on the page. */
+const oneMessage = (run: (screen: Fake, button: (label: string, nth?: number) => Fake, take: () => Promise<void>, give: () => Promise<void>) => Promise<void>) =>
+  mounted(createElement('div', null, createElement('button', null, 'Ver'), createElement(Toasts)), mono, ['espina'], async (screen) => {
     let offered = true
     useStore.setState({ toasts: [] })
-    useStore.getState().toast({ text: 'Una.', tone: 'agent', action: { label: 'Ver', run: () => false } })
     useStore.getState().toast({ text: 'Otra.', tone: 'agent', action: { label: 'Deshacer', can: () => offered, run: () => false } })
     await drained()
     const button = (label: string, nth = 0) => screen.all('BUTTON').filter((b) => (b.attributes['aria-label'] ?? b.textContent) === label)[nth]!
@@ -412,14 +411,14 @@ const twoMessages = (run: (screen: Fake, button: (label: string, nth?: number) =
   })
 
 test('a focused action that goes while its message stays leaves the focus on that message’s «Cerrar»', () =>
-  twoMessages(async (_, button, take) => {
+  oneMessage(async (_, button, take) => {
     button('Deshacer').focus()
     await take()
-    expect([!!button('Deshacer'), focused === button('Cerrar', 1)]).toEqual([false, true])
+    expect([!!button('Deshacer'), focused === button('Cerrar')]).toEqual([false, true])
   }))
 
 test('focus elsewhere is left where it was when an action goes', () =>
-  twoMessages(async (_, button, take) => {
+  oneMessage(async (_, button, take) => {
     const elsewhere = button('Ver')
     elsewhere.focus()
     await take()
@@ -431,12 +430,12 @@ test('focus elsewhere is left where it was when an action goes', () =>
   }))
 
 test('a message that closes with its action focused moves no focus to what is going', () =>
-  twoMessages(async (screen, button) => {
-    const close = button('Cerrar', 1)
+  oneMessage(async (screen, button) => {
+    const close = button('Cerrar')
     let taken = 0
     close.focus = () => { taken++ }
     button('Deshacer').focus()
-    useStore.getState().dismissToast(useStore.getState().toasts[1]!.id)
+    useStore.getState().dismissToast(useStore.getState().toasts[0]!.id)
     await drained()
     expect([screen.textContent.includes('Otra.'), taken]).toEqual([false, 0])
   }))
@@ -471,7 +470,7 @@ test('a held Enter on «Deshacer» does not go on to press «Cerrar» when the f
   }))
 
 test('a button that comes back does not take the focus from where it is', () =>
-  twoMessages(async (_, button, take, give) => {
+  oneMessage(async (_, button, take, give) => {
     button('Deshacer').focus()
     await take()
     const elsewhere = button('Ver')
