@@ -223,13 +223,14 @@ export const goOffline = async (reason?: string) => {
   S.setState({ server: 'offline', booted: true, preview: { status: 'offline' } })
   if (reason) console.info('[font-lab] offline:', reason)
   clearInterval(healthTimer)
+  healthTimer = undefined
   if (!listening) return
-  const search = setInterval(async () => {
+  healthTimer = setInterval(async () => {
     try {
       await api.health()
-      // answered after its search ended
-      if (healthTimer !== search) return
-      clearInterval(search)
+      // nobody looks for it any more
+      if (healthTimer === undefined) return
+      clearInterval(healthTimer)
       healthTimer = undefined
       await reconnect()
       // an answer to /health is not a lab: said once it is back, and a reconnection that failed has gone offline again by itself
@@ -238,7 +239,6 @@ export const goOffline = async (reason?: string) => {
       /* still offline */
     }
   }, 2500)
-  healthTimer = search
 }
 
 // Lists may answer in another order than they were asked for, and an older one must not undo what a newer one told.
@@ -322,13 +322,13 @@ const start = async (): Promise<void> => {
 // ---------- saving ----------
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined
-/** How many times a page has gone: work that was under way at one sets no timer after it. */
-let ended = 0
+/** The page went, and none has started since: what would wait for a moment is done at once, because no timer is set after it. */
+let ended = false
 let inflight: Promise<void> | null = null
 /** What can be sent goes in a moment. `saveNow` is the one that says what can. */
 const saveSoon = () => {
   clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => void saveNow(), 900)
+  saveTimer = setTimeout(() => (saveTimer = undefined, void saveNow()), 900)
 }
 
 /** `again`: the lab had moved in a way that asks nothing of the designer, and it is sent once more. */
@@ -336,7 +336,6 @@ export const saveNow = async (again = false): Promise<void> => {
   const s = S.getState()
   if (s.server !== 'online' || s.readOnly || !s.dirty || s.gestureStart || s.conflict || s.project.id === 'local' || gone.has(s.project.id)) return
   if (inflight) return inflight
-  const since = ended
   const project = { ...s.project, rev: s.serverRev, updatedAt: new Date().toISOString() }
   S.setState({ saving: true, saveError: null })
   let resend = false, went = false
@@ -392,7 +391,7 @@ export const saveNow = async (again = false): Promise<void> => {
     }
     if (resend) await saveNow(true)
     // a call that came while this one was out joined it and sent nothing: what it did not carry is asked for again. After a save that did not go in, nothing is
-    else if (went && since === ended && S.getState().dirty) saveSoon()
+    else if (went && S.getState().dirty) ended ? await saveNow() : saveSoon()
   })()
   return inflight
 }
@@ -665,6 +664,7 @@ export const backUp = async () => {
 
 export const startPersistence = () => {
   listening = true
+  ended = false
   let backup: ReturnType<typeof setTimeout> | undefined
   signIn()
   const hidden = () => { if (document.visibilityState === 'hidden') void (letGo(), backUp(), saveNow(), guardPiece()) }
@@ -690,11 +690,11 @@ export const startPersistence = () => {
   return () => {
     stop()
     stopListening()
-    ended++
-    // the copy owed to this browser is written now, not dropped; with it goes what is not saved, so the save and the address can be left
+    ended = true
+    // what was waiting for its moment is done now, not dropped: a page also goes when it breaks as it draws an edit, and that edit is work
     if (backup !== undefined) (clearTimeout(backup), void backUp())
-    clearTimeout(saveTimer)
-    clearTimeout(urlTimer)
+    if (saveTimer !== undefined) (clearTimeout(saveTimer), saveTimer = undefined, void saveNow())
+    if (urlTimer !== undefined) (clearTimeout(urlTimer), putUrl())
     document.removeEventListener('visibilitychange', hidden)
     window.removeEventListener('beforeunload', leaving)
     window.removeEventListener('hashchange', followUrl)
@@ -735,26 +735,29 @@ export const readUrl = (hash = location.hash): UrlState => {
 let urlTimer: ReturnType<typeof setTimeout> | undefined
 const writeUrl = () => {
   clearTimeout(urlTimer)
-  urlTimer = setTimeout(() => {
-    const s = S.getState()
-    const q = new URLSearchParams()
-    // offline placeholder: keep naming the project this tab wants back
-    const p = s.project.id === 'local' ? readUrl().project : s.project.id
-    if (p) q.set('p', p)
-    q.set('m', s.mode)
-    if (s.mode === 'glyph' || s.mode === 'rhythm') q.set('g', s.glyph)
-    for (const [k, v] of Object.entries(s.location)) q.set(k, String(Math.round(v)))
-    if (s.mode === 'tester') {
-      q.set('s', s.tester.section)
-      q.set('t', s.tester.text)
-      q.set('px', String(s.tester.size))
-      q.set('lh', String(s.tester.lineHeight))
-      q.set('tr', String(s.tester.tracking))
-      q.set('r', s.tester.renderer)
-      q.set('lang', s.tester.lang)
-    }
-    history.replaceState(null, '', `#/${q.toString()}`)
-  }, 250)
+  if (ended) return putUrl()
+  urlTimer = setTimeout(putUrl, 250)
+}
+const putUrl = () => {
+  urlTimer = undefined
+  const s = S.getState()
+  const q = new URLSearchParams()
+  // offline placeholder: keep naming the project this tab wants back
+  const p = s.project.id === 'local' ? readUrl().project : s.project.id
+  if (p) q.set('p', p)
+  q.set('m', s.mode)
+  if (s.mode === 'glyph' || s.mode === 'rhythm') q.set('g', s.glyph)
+  for (const [k, v] of Object.entries(s.location)) q.set(k, String(Math.round(v)))
+  if (s.mode === 'tester') {
+    q.set('s', s.tester.section)
+    q.set('t', s.tester.text)
+    q.set('px', String(s.tester.size))
+    q.set('lh', String(s.tester.lineHeight))
+    q.set('tr', String(s.tester.tracking))
+    q.set('r', s.tester.renderer)
+    q.set('lang', s.tester.lang)
+  }
+  history.replaceState(null, '', `#/${q.toString()}`)
 }
 
 export const applyUrlToStore = (u = readUrl()) => {
@@ -776,13 +779,12 @@ export const followUrl = () => {
   return (following ??= follow().finally(() => { following = undefined }))
 }
 const follow = async () => {
-  const since = ended
   while (wanted !== undefined) {
     const u = readUrl(wanted)
     wanted = undefined
     const there = !u.project || u.project === S.getState().project.id || (await switchProject(u.project))
     if (wanted !== undefined) continue
     if (there) applyUrlToStore(u)
-    if (since === ended) writeUrl()
+    writeUrl()
   }
 }
