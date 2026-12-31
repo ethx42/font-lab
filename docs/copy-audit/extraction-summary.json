@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 43022,
+    "literals": 43085,
     "text": 3812,
     "rows": 3770,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 21510,
+      "test-file": 21573,
       "type-position": 1070,
       "url/path": 213
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 16216,
+      "literals": 16279,
       "text": 1976,
       "rows": 1927,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 8124,
+        "test-file": 8187,
         "type-position": 329,
         "url/path": 47
       },
@@ -885,6 +885,14 @@
             "type-position": 11
           }
         },
+        "apps/web/src/lib/events.fixture.test.ts": {
+          "literals": 15,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 15
+          }
+        },
         "apps/web/src/lib/events.fixture.ts": {
           "literals": 5,
           "text": 0,
@@ -1223,11 +1231,11 @@
           }
         },
         "apps/web/src/lib/safety.test.ts": {
-          "literals": 891,
+          "literals": 939,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 891
+            "test-file": 939
           }
         },
         "apps/web/src/lib/show-note.test.ts": {
@@ -5423,7 +5431,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 21510,
+      "count": 21573,
       "samples": [
         "node:fs",
         "{line}",
@@ -5628,7 +5636,7 @@
     },
     {
       "file": "apps/web/src/lib/persistence.ts",
-      "line": 573,
+      "line": 589,
       "how": "tells the designer’s own changes from the others by the author (lettering.ts too)",
       "rows": 11
     },
