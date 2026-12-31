@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 44538,
+    "literals": 44551,
     "text": 3843,
     "rows": 3800,
     "skipped": {
@@ -18,7 +18,7 @@
       "identifier": 639,
       "import-specifier": 1559,
       "jsx-whitespace": 1572,
-      "known-key": 71,
+      "known-key": 73,
       "literal-union": 3616,
       "locale-format": 25,
       "markup": 85,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 22853,
+      "test-file": 22864,
       "type-position": 1094,
       "url/path": 215
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 17112,
+      "literals": 17125,
       "text": 2005,
       "rows": 1955,
       "skipped": {
@@ -113,7 +113,7 @@
         "identifier": 270,
         "import-specifier": 563,
         "jsx-whitespace": 1572,
-        "known-key": 30,
+        "known-key": 32,
         "literal-union": 416,
         "locale-format": 23,
         "markup": 6,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 8901,
+        "test-file": 8912,
         "type-position": 337,
         "url/path": 48
       },
@@ -1341,11 +1341,11 @@
           }
         },
         "apps/web/src/lib/stop-work.test.ts": {
-          "literals": 204,
+          "literals": 215,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 204
+            "test-file": 215
           }
         },
         "apps/web/src/lib/store.ts": {
@@ -1436,12 +1436,13 @@
           "skipped": {}
         },
         "apps/web/src/lib/work.ts": {
-          "literals": 23,
+          "literals": 25,
           "text": 5,
           "rows": 5,
           "skipped": {
             "comparison-operand": 2,
             "import-specifier": 3,
+            "known-key": 2,
             "literal-union": 6,
             "type-position": 7
           }
@@ -5388,7 +5389,7 @@
     {
       "rule": "known-key",
       "reason": "a bare word that the code uses elsewhere as a key: type member, object key or comparison",
-      "count": 71,
+      "count": 73,
       "samples": [
         "propose",
         "all",
@@ -5508,7 +5509,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 22853,
+      "count": 22864,
       "samples": [
         "node:fs",
         "{line}",

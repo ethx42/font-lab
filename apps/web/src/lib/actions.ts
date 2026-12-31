@@ -2,7 +2,7 @@ import { ApiError, api, isReplaced } from './api'
 import { acceptRefused, useStore, threeTries } from './store'
 import { expect, look, sanitize, saveNow } from './persistence'
 import { normalizeProposal } from './proposals'
-import { askWork, jobOf, lostWith, NAMED, pageOf, setPage, useWork, type Work } from './work'
+import { askWork, jobOf, NAMED, pageOf, setPage, useWork, type Work } from './work'
 
 /** True (and tells the visitor) when the server is a read-only public demo. */
 export const readOnlyBlocked = (what: string) => {
@@ -32,7 +32,8 @@ const run = async (k: Work) => {
     if (!sent || (e instanceof ApiError && typeof (e.body as { error?: unknown } | null)?.error === 'string')) return never('error', (e as Error).message)
   }
   await askWork(project)
-  setPage(k, project, { mine: { ...mine, begun: true } })
+  // unless it has ended already
+  if (pageOf(k, project).mine) setPage(k, project, { mine: { ...mine, begun: true } })
   if (pageOf(k, project).stop && jobOf(k, project).key === key) await order(k, project, key)
 }
 export const runQa = () => run('qa')

@@ -3177,7 +3177,7 @@
   {
    "key": "web:lib/actions.ts:d3c58341",
    "text": "qa",
-   "at": "apps/web/src/lib/actions.ts:38",
+   "at": "apps/web/src/lib/actions.ts:39",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "other",
@@ -3186,7 +3186,7 @@
   {
    "key": "web:lib/actions.ts:8f4aceea",
    "text": "No se pudo confirmar que el laboratorio recibiera la orden de detener {NAMED}. Vuelve a intentarlo.",
-   "at": "apps/web/src/lib/actions.ts:46",
+   "at": "apps/web/src/lib/actions.ts:47",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "label",
@@ -21822,7 +21822,7 @@
   {
    "key": "web:lib/actions.ts:01f561ac",
    "text": "release",
-   "at": "apps/web/src/lib/actions.ts:39",
+   "at": "apps/web/src/lib/actions.ts:40",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "other",
@@ -21837,7 +21837,7 @@
   {
    "key": "web:lib/actions.ts:9e7fd798",
    "text": "{what} copiado al portapapeles.",
-   "at": "apps/web/src/lib/actions.ts:60",
+   "at": "apps/web/src/lib/actions.ts:61",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21850,7 +21850,7 @@
   {
    "key": "web:lib/actions.ts:1a789818",
    "text": "No se pudo copiar {what}.",
-   "at": "apps/web/src/lib/actions.ts:62",
+   "at": "apps/web/src/lib/actions.ts:63",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21861,7 +21861,7 @@
   {
    "key": "web:lib/actions.ts:c53c624c",
    "text": "el agente",
-   "at": "apps/web/src/lib/actions.ts:83",
+   "at": "apps/web/src/lib/actions.ts:84",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21876,7 +21876,7 @@
   {
    "key": "web:lib/actions.ts:14dab2d5",
    "text": "El servidor no está en marcha: arranca `bun run dev` para usar agentes.",
-   "at": "apps/web/src/lib/actions.ts:85",
+   "at": "apps/web/src/lib/actions.ts:86",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "error",
@@ -21887,7 +21887,7 @@
   {
    "key": "web:lib/actions.ts:d28a4068",
    "text": "aceptar propuestas",
-   "at": "apps/web/src/lib/actions.ts:137",
+   "at": "apps/web/src/lib/actions.ts:138",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21898,7 +21898,7 @@
   {
    "key": "web:lib/actions.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/actions.ts:142",
+   "at": "apps/web/src/lib/actions.ts:143",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -21909,7 +21909,7 @@
   {
    "key": "web:lib/actions.ts:02e770e5",
    "text": "propuesta",
-   "at": "apps/web/src/lib/actions.ts:142",
+   "at": "apps/web/src/lib/actions.ts:143",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -21924,7 +21924,7 @@
   {
    "key": "web:lib/actions.ts:c5ef2861",
    "text": "No se pudo aceptar: {message}",
-   "at": "apps/web/src/lib/actions.ts:144",
+   "at": "apps/web/src/lib/actions.ts:145",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21936,7 +21936,7 @@
   {
    "key": "web:lib/actions.ts:a2c2a654",
    "text": "rechazar propuestas",
-   "at": "apps/web/src/lib/actions.ts:151",
+   "at": "apps/web/src/lib/actions.ts:152",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21947,7 +21947,7 @@
   {
    "key": "web:lib/actions.ts:62fbb321",
    "text": "No se pudo rechazar: {message}",
-   "at": "apps/web/src/lib/actions.ts:156",
+   "at": "apps/web/src/lib/actions.ts:157",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",

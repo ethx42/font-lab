@@ -193,6 +193,23 @@ test('the lab goes away while it runs: that is said; back with it still at work 
   expect(job('release')).toMatchObject({ status: 'done', result: { rev: 2 } })
 })
 
+test('a lab started anew says nothing of one that this page had already heard the end of', async () => {
+  for (const meanwhile of [false, true]) {
+    const going = runRelease(), work = await next()
+    starts('release', work.key)
+    // it may end before its request is answered
+    if (meanwhile) over('release', work.key, { how: 'done' }, release(1))
+    work.answer({ begun: true }, 202)
+    await going
+    if (!meanwhile) over('release', work.key, { how: 'done' }, release(1)), await askWork('x')
+    lab.x = undefined
+    await askWork('x')
+    lab.x = { ...nothing(), release: { running: [], result: release(1) } }
+    await askWork('x')
+    expect(job('release')).toMatchObject({ status: 'done', says: undefined, result: { rev: 1 } })
+  }
+})
+
 test('its request is cut and the work goes on: it still runs here, and its end is heard', async () => {
   const going = runQa(), work = await next()
   starts('qa', work.key)

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { api, type LabWork, type QaResult, type ReleaseResult } from './api'
+import { api, type LabWork, type QaResult, type ReleaseResult, type Told } from './api'
 import { useStore } from './store'
 
 export type Work = keyof LabWork
@@ -22,15 +22,15 @@ export const setPage = (k: Work, id: string, now: Page) => useWork.setState((s) 
 const LATE = { qa: 'El QA terminó antes de poder detenerlo. Este es su resultado.', release: 'El release terminó antes de poder detenerlo. Estos son sus archivos.' }
 export const NAMED = { qa: 'el QA', release: 'el release' }
 /** Nobody answered, or a proxy did: that does not say whether it ended. */
-export const lostWith = (k: Work) => `Se perdió la conexión con el laboratorio y no se sabe cómo terminó ${NAMED[k]}. Comprueba que «bun run dev» sigue en marcha y vuelve a intentarlo.`
+const lostWith = (k: Work) => `Se perdió la conexión con el laboratorio y no se sabe cómo terminó ${NAMED[k]}. Comprueba que «bun run dev» sigue en marcha y vuelve a intentarlo.`
 const jobIn = <K extends Work>(s: State, k: K, id: string): Job<Results[K]> => {
   const lab = s.lab[id], told = lab?.[k], { mine, stop } = s.page[id]?.[k] ?? {}, last = told?.last, result = told?.result as Results[K] | undefined
-  const all = lab?.lost ? [] : told?.running ?? [], ended = !!mine && last?.key === mine.key
-  const one: { key: string; at?: string } | undefined = all.find((r) => r.key === mine?.key) ?? (mine && !mine.begun && !mine.how && !ended ? mine : all[0])
+  const all = lab?.lost ? [] : told?.running ?? []
+  const one: { key: string; at?: string } | undefined = all.find((r) => r.key === mine?.key) ?? (mine && !mine.begun && !mine.how ? mine : all[0])
   const asked = stop && stop.key === (one ?? last)?.key ? stop : undefined
   if (one) return { status: 'running', key: one.key, since: one.at, stopping: !!asked && !asked.says, says: asked?.says, result }
   // the lab knows nothing of the one asked for here: that is what there is to say, until another ends
-  if (mine && !ended && (!last || last.at === mine.seen)) return { status: mine.how ?? 'error', says: mine.says ?? lostWith(k), result }
+  if (mine) return { status: mine.how ?? 'error', says: mine.says ?? lostWith(k), result }
   if (last && last.how !== 'done') return { status: last.how === 'failed' ? 'error' : 'stopped', says: last.message, result }
   return result ? { status: 'done', says: asked && !asked.says ? LATE[k] : undefined, result, ms: last?.ms } : { status: 'idle' }
 }
@@ -41,6 +41,10 @@ export const useJob = <K extends Work>(k: K) => {
   return jobIn(useWork(), k, id)
 }
 
+/** The one asked for here has ended, or another since: from then on what the lab tells is all there is. */
+const heard = ({ last, running }: Told<unknown>, mine?: Mine) =>
+  !!mine && !!last && (last.key === mine.key || (last.at !== mine.seen && (mine.begun || !!mine.how) && !running.some((r) => r.key === mine.key)))
+
 // answers may come in another order than they were asked for
 let turns = 0
 const applied: Record<string, number> = {}
@@ -49,5 +53,6 @@ export const askWork = async (id: string) => {
   const turn = ++turns, said = await api.work(id).catch(() => undefined)
   if (turn < (applied[id] ?? 0)) return
   applied[id] = turn
+  if (said) for (const k of ['qa', 'release'] as const) if (heard(said[k], pageOf(k, id).mine)) setPage(k, id, { mine: undefined })
   useWork.setState((s) => ({ lab: { ...s.lab, [id]: said ?? { ...(s.lab[id] ?? { qa: { running: [] }, release: { running: [] } }), lost: true } } }))
 }

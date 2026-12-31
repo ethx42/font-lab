@@ -642,7 +642,7 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | ink | apps/web/src/components/LetteringInspector.tsx:180 |
-| qa | apps/web/src/lib/actions.ts:38 |
+| qa | apps/web/src/lib/actions.ts:39 |
 | fontlab-events {BASE} | apps/web/src/lib/api.ts:303 |
 | multi | apps/web/src/modes/Tester.tsx:85 |
 | left | apps/web/src/modes/glyph/Canvas.tsx:303 |
@@ -1089,7 +1089,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| No se pudo confirmar que el laboratorio recibiera la orden de detener {NAMED}. Vuelve a intentarlo. | apps/web/src/lib/actions.ts:46 |
+| No se pudo confirmar que el laboratorio recibiera la orden de detener {NAMED}. Vuelve a intentarlo. | apps/web/src/lib/actions.ts:47 |
 
 #### needs-data: a new piece refused by mark until its tries run out: its name, and each one it takes next, held by a piece file with no `rev` (1)
 
