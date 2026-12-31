@@ -5,7 +5,7 @@ import { backToSaved, reconnect, resolveConflict, saveNow } from '../lib/persist
 import { conflictText, diffProjects } from '../lib/proposals'
 import { MOD } from '../lib/hooks'
 import { passing } from '../lib/room'
-import { arrange, sameAs, SETTLES, shownFor, type Row } from '../lib/messages'
+import { arrange, offers, sameAs, SETTLES, shownFor, type Row } from '../lib/messages'
 import * as Ic from './Icons'
 import { useShallow } from 'zustand/react/shallow'
 import { composeWithFont, saveByHand, unsent, useLettering } from '../lib/lettering'
@@ -129,8 +129,8 @@ const inSight = () => globalThis.document?.visibilityState !== 'hidden'
 const Message = ({ t, inUse, takesFocus, errors }: { t: Toast; inUse: boolean; takesFocus: boolean; /** how many wait */ errors: number }) => {
   const dismiss = useStore((s) => s.dismissToast)
   // asked at every change of a document, whatever its condition reads
-  const offers = () => !!t.action && (t.action.can?.() ?? true)
-  const offered = useSyncExternalStore(onDocuments, offers, offers), sight = useSyncExternalStore(onSight, inSight, inSight)
+  const holds = () => offers(t)
+  const offered = useSyncExternalStore(onDocuments, holds, holds), sight = useSyncExternalStore(onSight, inSight, inSight)
   // only time in sight counts: a message that was in use or behind another tab starts again
   useEffect(() => {
     if (inUse || !sight) return
