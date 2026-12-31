@@ -106,14 +106,15 @@ export const skinProblem = ({ id, seed, knobs }: Skin): string | null =>
   : !(Number.isInteger(seed) && fits(seed, SEED)) ? `the seed of the skin is ${shown(seed)}, not a whole number from 0 to ${SEED[1]}`
   : first(Object.entries(knobs), ([k, v]) => { const own = skinDef(id).knobs, s = Object.hasOwn(own, k) && own[k]; return s ? off(`the knob ${k} of the skin`, v, [s.min, s.max]) : null })
 
-type OnAxis = { tag: string; name: string }
+/** A `name` is left out only by a file edited by hand: the door takes no such project, but a release says its places as it reads them. */
+type OnAxis = { tag: string; name?: string }
 /** Whose place: the English names a master by its id and an instance by its name, which is what tells one from another in the document. */
-type Placed = { kind: 'master'; id: string; name: string } | { kind: 'instance'; name: string }
+type Placed = { kind: 'master'; id: string; name?: string } | { kind: 'instance'; name?: string }
 /** Why a place is not whole, for whoever words it. `axis`: the one it has no number for; `stray`: what it names and is no axis; `other`: the master that stands at its default. */
 export type PlaceNote =
   | { code: 'place-missing'; data: Placed & { axis: OnAxis } }
   | { code: 'place-unknown-axis'; data: Placed & { axis: OnAxis; stray: string } }
-  | { code: 'place-taken'; data: Placed & { axis: OnAxis; other: { id: string; name: string } } }
+  | { code: 'place-taken'; data: Placed & { axis: OnAxis; other: { id: string; name?: string } } }
 
 /** What kept `wholePlaces` from completing a place. `there`: the master that already stands at its default. */
 const placeNote = (p: Project, who: Placed, at: Record<string, number>, there?: Master): PlaceNote | null => {
