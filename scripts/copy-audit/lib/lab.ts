@@ -8,7 +8,15 @@ import { erase } from '../../../apps/server/src/disk'
 const REPO = join(import.meta.dir, '../../..')
 const WEB = join(REPO, 'apps/web')
 
-export type Lab = { api: string; web: string; projectsDir: string; stop: () => Promise<void> }
+export type Lab = {
+  api: string
+  web: string
+  projectsDir: string
+  stop: () => Promise<void>
+  /** Ends what `bun run dev` runs, as closing its terminal does; `resume` starts it again over the same folder. */
+  pause: () => Promise<void>
+  resume: () => Promise<void>
+}
 
 /** A child in its own process group: `kill` takes its children too, and nothing outlives this process. */
 export const spawnTree = (cmd: string[], opts: { cwd?: string; env?: Record<string, string | undefined>; tempDirs?: string[] } = {}) => {
@@ -95,9 +103,14 @@ export const startLab = async (
   const projectsDir = join(root, 'projects')
   const dist = join(root, 'dist')
   const children: ReturnType<typeof spawnTree>[] = []
+  const pause = async () => void (await Promise.all(children.splice(0).map((child) => child.kill())))
+  // paused, no child is left to take the folder along
+  const sweep = () => rmSync(root, { recursive: true, force: true })
+  process.on('exit', sweep)
   const stop = async () => {
-    await Promise.all(children.map((child) => child.kill()))
+    await pause()
     await erase(root)
+    process.off('exit', sweep)
   }
 
   const env = {
@@ -119,7 +132,7 @@ export const startLab = async (
   }
   // vite 8 allows one dev server per project folder unless told otherwise, and several audit labs may run at once
   const vite = (...args: string[]) => run(['x', 'vite', ...args, '--bypass-lock'], WEB)
-  const deadline = Date.now() + (mode === 'preview' ? 180_000 : 60_000)
+  let deadline = Date.now() + (mode === 'preview' ? 180_000 : 60_000)
   const fail = (why: string) => new Error(`Lab did not start: ${why}\n${children.map((child) => child.output()).join('\n--\n')}`)
 
   const until = async (done: () => Promise<boolean> | boolean, what: string) => {
@@ -130,13 +143,27 @@ export const startLab = async (
     }
   }
 
+  const listen = ['--host', '127.0.0.1', '--port', String(webPort), '--strictPort']
+  const openApi = async () => {
+    run(['apps/server/src/index.ts'], REPO)
+    await until(async () => (await answers(`${api}/api/projects`)) === 200, 'the API')
+  }
+  const openWeb = async () => {
+    if (mode === 'none') return
+    if (mode === 'preview') vite('preview', '--outDir', dist, ...listen)
+    else vite(...listen)
+    await until(async () => (await answers(web)) === 200, 'the dashboard')
+  }
+  const resume = async () => {
+    deadline = Date.now() + 60_000
+    await openApi()
+    await openWeb()
+  }
+
   try {
     mkdirSync(projectsDir)
     if (seed === 'samples') copySamples(projectsDir)
-    run(['apps/server/src/index.ts'], REPO)
-    await until(async () => (await answers(`${api}/api/projects`)) === 200, 'the API')
-
-    const listen = ['--host', '127.0.0.1', '--port', String(webPort), '--strictPort']
+    await openApi()
     if (mode === 'preview') {
       const build = vite('build', '--outDir', dist, '--emptyOutDir')
       const timer = setTimeout(() => void build.kill(), deadline - Date.now())
@@ -145,14 +172,12 @@ export const startLab = async (
       if (code !== 0) throw fail(`vite build exited with ${code}`)
       await build.kill()
       children.splice(children.indexOf(build), 1)
-      vite('preview', '--outDir', dist, ...listen)
     }
-    if (mode === 'dev') vite(...listen)
-    if (mode !== 'none') await until(async () => (await answers(web)) === 200, 'the dashboard')
+    await openWeb()
   } catch (error) {
     await stop()
     throw error
   }
 
-  return { api, web, projectsDir, stop }
+  return { api, web, projectsDir, stop, pause, resume }
 }
