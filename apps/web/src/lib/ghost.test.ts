@@ -1274,6 +1274,7 @@ for (const [how, mark] of [['unsaid', false], ['with its mark', true]] as const)
     await acceptProposal('a~P')
     await settled()
     expect([asked.filter((x) => x.path.startsWith('POST')).length, there.meta.designer, lsb(st().project), st().dirty, !!st().conflict]).toEqual([0, 'siete', 33, true, true])
+    expect(toasts()).toContain('La propuesta no se aceptó porque hay dos versiones de esta tipografía. Elige primero cuál conservar y acepta otra vez.')
   })
 
 test('«Aceptar» of a piece with the band in view: nothing is accepted, and the work stays on the table', async () => {
@@ -1286,6 +1287,7 @@ test('«Aceptar» of a piece with the band in view: nothing is accepted, and the
   asked = []
   await acceptPiece()
   expect([asked.filter((x) => x.path.startsWith('POST')).length, piece!.text, lt().comp?.text, lt().conflict?.text]).toEqual([0, 'seis', 'mía', 'seis'])
+  expect(toasts().filter((t) => t.startsWith('La propuesta'))).toEqual(['La propuesta no se aceptó porque hay dos versiones de esta pieza. Elige primero cuál conservar y acepta otra vez.'])
 })
 
 // ---- a refused save of a piece that is not on the table any more ----

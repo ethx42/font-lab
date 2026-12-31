@@ -919,7 +919,7 @@ export const acceptLetteringProposal = async (pid: string) => {
   if (preparing || accepting || Date.now() - ACCEPT_HOLD.at < ACCEPT_HOLD.ms) return
   preparing = true
   try {
-    if (!(await leavePiece())) return toast(NOT_SAVED, 'error', `proposal:${pid}`)
+    if (!(await leavePiece())) return L.getState().conflict ? acceptRefused('piece', 'choose', pid) : toast(NOT_SAVED, 'error', `proposal:${pid}`)
     if (L.getState().comp?.name !== prop.name && L.getState().list.some((x) => x.name === prop.name)) {
       await openComposition(prop.name)
       // nobody has looked at what was saved since: the piece is shown as saved, and accepting takes another click

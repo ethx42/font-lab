@@ -38,12 +38,12 @@
    "data:signature": 1
   },
   "unexplained": 6,
-  "rows": 3527,
+  "rows": 3528,
   "seen": 2820,
   "unseenBy": {
    "agent-only-path": 170,
    "needs-external-failure": 169,
-   "needs-data": 129,
+   "needs-data": 130,
    "not-reached": 90,
    "log-only": 80,
    "export-only": 26,
@@ -3946,7 +3946,7 @@
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
-   "reason": "needs-external-failure: Aceptar on a lettering proposal while the open piece has changes its save cannot store (the save answered with an error, or a revision conflict left open)"
+   "reason": "needs-external-failure: Aceptar on a lettering proposal while the open piece has changes its save cannot store (the save answered with an error)"
   },
   {
    "key": "web:lib/lettering.ts:52a3d6a7~1",
@@ -4271,6 +4271,15 @@
    "surface": "Modes and undo history",
    "kind": "label",
    "reason": "needs-data: the word of a kind inside the sentences of a refused accept"
+  },
+  {
+   "key": "web:lib/store.ts:34dff896",
+   "text": "La propuesta no se aceptó porque hay dos versiones de {of}. Elige primero cuál conservar y acepta otra vez.",
+   "at": "apps/web/src/lib/store.ts:61",
+   "package": "web",
+   "surface": "Modes and undo history",
+   "kind": "toast",
+   "reason": "needs-data: Aceptar while the notice with two versions of the typeface or the piece is up; written after the walk, which has not been recorded again"
   },
   {
    "key": "web:lib/store.ts:9043aaf9",
@@ -22432,7 +22441,7 @@
   {
    "key": "web:lib/actions.ts:d28a4068",
    "text": "aceptar propuestas",
-   "at": "apps/web/src/lib/actions.ts:140",
+   "at": "apps/web/src/lib/actions.ts:141",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -22443,7 +22452,7 @@
   {
    "key": "web:lib/actions.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/actions.ts:152",
+   "at": "apps/web/src/lib/actions.ts:153",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -22454,7 +22463,7 @@
   {
    "key": "web:lib/actions.ts:02e770e5",
    "text": "propuesta",
-   "at": "apps/web/src/lib/actions.ts:152",
+   "at": "apps/web/src/lib/actions.ts:153",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -22469,7 +22478,7 @@
   {
    "key": "web:lib/actions.ts:c5ef2861",
    "text": "No se pudo aceptar: {message}",
-   "at": "apps/web/src/lib/actions.ts:160",
+   "at": "apps/web/src/lib/actions.ts:161",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -22481,7 +22490,7 @@
   {
    "key": "web:lib/actions.ts:a2c2a654",
    "text": "rechazar propuestas",
-   "at": "apps/web/src/lib/actions.ts:167",
+   "at": "apps/web/src/lib/actions.ts:168",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -22492,7 +22501,7 @@
   {
    "key": "web:lib/actions.ts:62fbb321",
    "text": "No se pudo rechazar: {message}",
-   "at": "apps/web/src/lib/actions.ts:174",
+   "at": "apps/web/src/lib/actions.ts:175",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",

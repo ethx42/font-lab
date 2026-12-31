@@ -114,9 +114,10 @@ const acceptOn = async (project: string, id: string) => {
     let tried = false
     // a save that has just failed is not repeated at once
     await threeTries(() => useStore.getState().dirty && !(tried && useStore.getState().saveError), () => ((tried = true), saveNow()))
-    // with something to choose, or work not saved, nothing is accepted: it would go over that work. The band, the banner or the status bar says why
+    // with something to choose, or work not saved, nothing is accepted: it would go over that work. Of work not saved, the banner or the status bar says why
     const now = useStore.getState()
-    if (now.project.id === project && (now.conflict || now.dirty)) return null
+    if (now.project.id === project && now.conflict) return acceptRefused('typeface', 'choose', id), null
+    if (now.project.id === project && now.dirty) return null
     const still = here()
     try {
       return { res: await api.accept(id, now.serverMark), on: now.gestureStart ?? now.project, still }

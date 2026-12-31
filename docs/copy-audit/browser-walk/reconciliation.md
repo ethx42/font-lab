@@ -86,13 +86,13 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3527 rows: 2820 seen, 707 not seen, 0 of them without a reason.
+3528 rows: 2820 seen, 708 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
 | agent-only-path | 170 |
 | needs-external-failure | 169 |
-| needs-data | 129 |
+| needs-data | 130 |
 | not-reached | 90 |
 | log-only | 80 |
 | export-only | 26 |
@@ -104,7 +104,7 @@ Data rules:
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 2005 | 1800 | 205 | 0 |
+| web | 2006 | 1800 | 206 | 0 |
 | engine | 715 | 522 | 193 | 0 |
 | lettering | 434 | 335 | 99 | 0 |
 | server | 341 | 142 | 199 | 0 |
@@ -153,10 +153,10 @@ Data rules:
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
 | Lettering engine | 31 | 19 | 12 | 0 |
 | Add glyph dialog | 30 | 29 | 1 | 0 |
+| Modes and undo history | 30 | 25 | 5 | 0 |
 | Projects and history | 30 | 20 | 10 | 0 |
 | Font compiler and QA | 29 | 21 | 8 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
-| Modes and undo history | 29 | 25 | 4 | 0 |
 | Italic dialog | 28 | 27 | 1 | 0 |
 | Breeding room, typefaces | 27 | 22 | 5 | 0 |
 | Glyphs mode | 26 | 26 | 0 | 0 |
@@ -1305,7 +1305,7 @@ Data rules:
 | --- | --- |
 | Recuperar lo que no se guardó | apps/web/src/lib/lettering.ts:755 |
 
-#### needs-external-failure: Aceptar on a lettering proposal while the open piece has changes its save cannot store (the save answered with an error, or a revision conflict left open) (1)
+#### needs-external-failure: Aceptar on a lettering proposal while the open piece has changes its save cannot store (the save answered with an error) (1)
 
 | Text | Source |
 | --- | --- |
@@ -1400,6 +1400,12 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | esta pieza | apps/web/src/lib/store.ts:57 |
+
+#### needs-data: Aceptar while the notice with two versions of the typeface or the piece is up; written after the walk, which has not been recorded again (1)
+
+| Text | Source |
+| --- | --- |
+| La propuesta no se aceptó porque hay dos versiones de {of}. Elige primero cuál conservar y acepta otra vez. | apps/web/src/lib/store.ts:61 |
 
 #### needs-data: an accept refused because the lab has another typeface or piece, which does not get here (1)
 
