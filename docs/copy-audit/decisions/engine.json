@@ -3322,21 +3322,21 @@
     "decision": "change",
     "en": "{kind, select, instance {The instance “{name}” has no position on the axis {axis}, and it names {tag}, which is no axis of this typeface. Correct the name of the axis.} other {The master “{name}” has no position on the axis {axis}, and it names {tag}, which is no axis of this typeface. Correct the name of the axis.}}",
     "es": "{kind, select, instance {La instancia «{name}» no tiene posición en el eje {axis} y nombra {tag}, que no es un eje de esta tipografía. Corrige el nombre del eje.} other {El máster «{name}» no tiene posición en el eje {axis} y nombra {tag}, que no es un eje de esta tipografía. Corrige el nombre del eje.}}",
-    "note": "Engine returns code `refused.positionUnknownAxis` with {kind, name, axis, tag}. {kind} ← master or instance, today inside `who`; {name} ← id of the master or name of the instance; {axis} ← tag: the name of the axis for people, its tag for agents. {tag} ← stray, as it is written. Agents get it as a tool error (agent-facing: English only under the current rule); people read their own language."
+    "note": "Engine returns code `place-unknown-axis` with {kind, name, axis, stray}. {kind} ← master or instance, today inside `who`; {name} ← id of the master or name of the instance; {axis} ← tag: the name of the axis for people, its tag for agents. {tag} ← stray, as it is written. Agents get it as a tool error (agent-facing: English only under the current rule); people read their own language."
   },
   "engine:problems.ts:0e604215": {
     "id": "engine.draw.refused.positionTaken.reason",
     "decision": "change",
     "en": "The master “{name}” has no position on the axis {axis}, and at the default it would be in the same place as the master “{other}”. Give it a number there.",
     "es": "El máster «{name}» no tiene posición en el eje {axis}, y en el valor por defecto quedaría en el mismo sitio que el máster «{other}». Ponle un número.",
-    "note": "Engine returns code `refused.positionTaken` with {name, axis, other}. Only a master gets it: two instances may share a place. {name} ← who, {other} ← there.id; {axis} ← tag: the name of the axis for people, its tag for agents. Agents get it as a tool error (agent-facing: English only under the current rule); people read their own language."
+    "note": "Engine returns code `place-taken` with {name, axis, other}. Only a master gets it: two instances may share a place. {name} ← who, {other} ← there.id; {axis} ← tag: the name of the axis for people, its tag for agents. Agents get it as a tool error (agent-facing: English only under the current rule); people read their own language."
   },
   "engine:problems.ts:cdbded42": {
     "id": "engine.draw.refused.masterPosition.reason",
     "decision": "change",
     "en": "{kind, select, instance {The instance “{name}” has no position on the axis {axis}. Give it a number there.} other {The master “{name}” has no position on the axis {axis}. Give it a number there.}}",
     "es": "{kind, select, instance {La instancia «{name}» no tiene posición en el eje {axis}. Ponle un número.} other {El máster «{name}» no tiene posición en el eje {axis}. Ponle un número.}}",
-    "note": "Engine returns code `refused.masterPosition` with {kind, name, axis}. {kind} ← master or instance, today inside `who`; {name} ← id of the master or name of the instance; {axis} ← tag: the name of the axis for people, its tag for agents. Agents get it as a tool error (agent-facing: English only under the current rule); people read their own language."
+    "note": "Engine returns code `place-missing` with {kind, name, axis}. {kind} ← master or instance, today inside `who`; {name} ← id of the master or name of the instance; {axis} ← tag: the name of the axis for people, its tag for agents. Agents get it as a tool error (agent-facing: English only under the current rule); people read their own language."
   },
   "engine:problems.ts:b9912211": {
     "id": "engine.draw.refused.masterPosition.reason",
