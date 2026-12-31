@@ -13833,5 +13833,12 @@
     "en": "Tracking",
     "es": "Tracking",
     "note": "Name of a step of the view, in the tooltip of undo and redo and in the palette. The same text as the field it comes from."
+  },
+  "web:lib/attempt.ts:46bf4c89": {
+    "id": "app.log.failedPart",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Developer console only; it stays in English in the code, outside the catalogs."
   }
 }
