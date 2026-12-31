@@ -244,11 +244,11 @@ describe('Criadero session', () => {
     expect(undo()).toBe(true)
     expect(useStore.getState().project).toBe(p)
   })
-  /** The session's first litter, whole, with its first child picked. */
+  /** The session's first litter, whole, with a child picked: the first tile is the piece itself. */
   const bred = <G,>(kind: Kind<G>) => {
     openCriadero(kind as Kind<unknown>)
     while (advanceLitter()) continue
-    pick(0)
+    pick(1)
   }
   const said = () => useStore.getState().toasts
   const fontPiece = () => {
