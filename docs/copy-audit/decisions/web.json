@@ -6479,13 +6479,6 @@
     "es": "{cause, select, noAnswer {El laboratorio no respondió y no sabemos si «{family}» se restauró. Mira la papelera antes de volver a intentarlo.} other {No se pudo restaurar «{family}». {reason}}}",
     "note": "L541 and B015. No colon: the reason is a whole sentence from the catalog. Placeholders: {cause} = noAnswer for a timeout or no network, added like in trash.moveFailed.error; {reason} = whole sentence chosen by the error code, never the raw server text."
   },
-  "web:components/Trash.tsx:68575de3": {
-    "id": "trash.move.body",
-    "decision": "change",
-    "en": "{both, select, yes {<b>“{family}”</b>, upright and italic, will move to the Trash with their history, proposals and pieces. You can restore them until you delete them forever, but the undo steps of this session are lost.} other {<b>“{family}”</b> will move to the Trash with its history, proposals and pieces. You can restore it until you delete it forever, but the undo steps of this session are lost.}}",
-    "es": "{both, select, yes {<b>«{family}»</b>, redonda y cursiva, pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarlas mientras no las elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.} other {<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarla mientras no la elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.}}",
-    "note": "Part of one message. L545 for the structure; the loss is said as B026 asks meanwhile. The name of the two halves («{family}, redonda y cursiva») is no longer a piece: title and button carry their own select. Placeholders: {both} = yes when upright and italic go together; {family} = named."
-  },
   "web:components/Trash.tsx:6ec2488b": {
     "id": "trash.restored.toast",
     "decision": "change",
@@ -6543,26 +6536,12 @@
     "es": "{staying, select, italic {Su cursiva se queda y se exporta sola hasta que restaures esta.} other {Su redonda se queda y se exporta sola hasta que restaures esta.}}",
     "note": "Part of one message. L405 for the sentence, L546 for the structure. Placeholders: {staying} = the half that stays: italic, upright."
   },
-  "web:components/Trash.tsx:92276f6a": {
-    "id": "trash.move.body",
-    "decision": "change",
-    "en": "{both, select, yes {<b>“{family}”</b>, upright and italic, will move to the Trash with their history, proposals and pieces. You can restore them until you delete them forever, but the undo steps of this session are lost.} other {<b>“{family}”</b> will move to the Trash with its history, proposals and pieces. You can restore it until you delete it forever, but the undo steps of this session are lost.}}",
-    "es": "{both, select, yes {<b>«{family}»</b>, redonda y cursiva, pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarlas mientras no las elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.} other {<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarla mientras no la elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.}}",
-    "note": "Part of one message. L545 for the structure; the loss is said as B026 asks meanwhile. The name of the two halves («{family}, redonda y cursiva») is no longer a piece: title and button carry their own select. Placeholders: {both} = yes when upright and italic go together; {family} = named."
-  },
   "web:components/Trash.tsx:9e35aed0": {
     "id": "trash.restoreGone.toast",
     "decision": "keep",
     "en": "“{family}” is no longer in the Trash.",
     "es": "«{family}» ya no está en la papelera.",
     "note": "Someone restored it or deleted it from another window."
-  },
-  "web:components/Trash.tsx:a19a6599": {
-    "id": "trash.move.body",
-    "decision": "change",
-    "en": "{both, select, yes {<b>“{family}”</b>, upright and italic, will move to the Trash with their history, proposals and pieces. You can restore them until you delete them forever, but the undo steps of this session are lost.} other {<b>“{family}”</b> will move to the Trash with its history, proposals and pieces. You can restore it until you delete it forever, but the undo steps of this session are lost.}}",
-    "es": "{both, select, yes {<b>«{family}»</b>, redonda y cursiva, pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarlas mientras no las elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.} other {<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarla mientras no la elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.}}",
-    "note": "Part of one message. L545 for the structure; the loss is said as B026 asks meanwhile. The name of the two halves («{family}, redonda y cursiva») is no longer a piece: title and button carry their own select. Placeholders: {both} = yes when upright and italic go together; {family} = named."
   },
   "web:components/Trash.tsx:a286671c": {
     "id": "trash.failure",
@@ -6760,6 +6739,41 @@
     "decision": "keep",
     "en": "No typeface can be opened",
     "es": "Ninguna tipografía se puede abrir",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Trash.tsx:6a7c5565": {
+    "id": "trash.move.body",
+    "decision": "change",
+    "en": "{both, select, yes {<b>“{family}”</b>, upright and italic, will move to the Trash with their history, proposals and pieces. You can restore them until you delete them forever, but the undo steps of this session are lost.} other {<b>“{family}”</b> will move to the Trash with its history, proposals and pieces. You can restore it until you delete it forever, but the undo steps of this session are lost.}}",
+    "es": "{both, select, yes {<b>«{family}»</b>, redonda y cursiva, pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarlas mientras no las elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.} other {<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarla mientras no la elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.}}",
+    "note": "Part of one message. L545 for the structure; the loss is said as B026 asks meanwhile. The name of the two halves («{family}, redonda y cursiva») is no longer a piece: title and button carry their own select. Placeholders: {both} = yes when upright and italic go together; {family} = named."
+  },
+  "web:components/Trash.tsx:abe38d67": {
+    "id": "trash.move.body",
+    "decision": "change",
+    "en": "{both, select, yes {<b>“{family}”</b>, upright and italic, will move to the Trash with their history, proposals and pieces. You can restore them until you delete them forever, but the undo steps of this session are lost.} other {<b>“{family}”</b> will move to the Trash with its history, proposals and pieces. You can restore it until you delete it forever, but the undo steps of this session are lost.}}",
+    "es": "{both, select, yes {<b>«{family}»</b>, redonda y cursiva, pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarlas mientras no las elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.} other {<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarla mientras no la elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.}}",
+    "note": "Part of one message. L545 for the structure; the loss is said as B026 asks meanwhile. The name of the two halves («{family}, redonda y cursiva») is no longer a piece: title and button carry their own select. Placeholders: {both} = yes when upright and italic go together; {family} = named."
+  },
+  "web:components/Trash.tsx:88579d3e": {
+    "id": "trash.move.foreign.body",
+    "decision": "change",
+    "en": "<b>“{family}”</b> will move to the Trash with its history, proposals and pieces. You won’t be able to restore it until the lab can open it.",
+    "es": "<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. No podrás restaurarla hasta que el laboratorio pueda abrirla.",
+    "note": "For a typeface of a newer lab, or that this one does not understand. Placeholders: {family} = named. New wording, waiting for the owner."
+  },
+  "web:components/Trash.tsx:23bebb94": {
+    "id": "projects.empty.unknown.title",
+    "decision": "keep",
+    "en": "Could not check which typefaces there are",
+    "es": "No se pudo comprobar qué tipografías hay",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Trash.tsx:adec7b4f": {
+    "id": "projects.empty.retry.action",
+    "decision": "keep",
+    "en": "Try again",
+    "es": "Reintentar",
     "note": "New wording, waiting for the owner."
   },
   "web:lib/actions.ts:01f561ac": {
@@ -13764,13 +13778,6 @@
     "es": "El archivo dañado no se borra: queda en su carpeta, con otro nombre.",
     "note": "New wording, waiting for the owner."
   },
-  "web:components/Repair.tsx:7939e486": {
-    "id": "app.recover.unsaved.description",
-    "decision": "keep",
-    "en": "What you have on screen and have not saved is not lost: if it does not fit what is recovered, you choose which one to keep.",
-    "es": "Lo que tienes en pantalla sin guardar no se pierde: si no encaja con lo recuperado, eliges con cuál te quedas.",
-    "note": "New wording, waiting for the owner."
-  },
   "web:components/Repair.tsx:b0e21748": {
     "id": "app.recover.later.action",
     "decision": "keep",
@@ -13811,6 +13818,13 @@
     "decision": "keep",
     "en": "Check again",
     "es": "Volver a mirar",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:3a09e4bc": {
+    "id": "app.recover.unsaved.description",
+    "decision": "keep",
+    "en": "What you have on screen is not lost: if it is not the same as what is recovered, you choose which one to keep.",
+    "es": "Lo que tienes en pantalla no se pierde: si no es lo mismo que lo recuperado, eliges con cuál te quedas.",
     "note": "New wording, waiting for the owner."
   },
   "web:lib/damaged.ts:317511e8": {
@@ -13882,6 +13896,13 @@
     "en": "“{label}” cannot be opened, so another typeface was opened.",
     "es": "«{label}» no se puede abrir, así que se abrió otra tipografía.",
     "note": "Placeholders: {label} = the name. New wording, waiting for the owner."
+  },
+  "web:lib/repair.ts:bf763df7": {
+    "id": "app.recover.open.action",
+    "decision": "keep",
+    "en": "Open",
+    "es": "Abrir",
+    "note": "New wording, waiting for the owner."
   },
   "web:lib/view.ts:5d807d6c": {
     "id": "tester.lineHeight.label",

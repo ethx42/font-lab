@@ -2,10 +2,10 @@
  "totals": {
   "rendered": 18256,
   "renderedBy": {
-   "inventory": 7564,
+   "inventory": 7562,
    "data:glyph-name": 6420,
    "data:punctuation": 1547,
-   "fragments": 699,
+   "fragments": 698,
    "data:quantity": 452,
    "composition": 434,
    "data:character": 266,
@@ -27,6 +27,7 @@
    "data:sample-letters": 6,
    "data:generated-css": 5,
    "data:inner-name": 4,
+   "unexplained": 4,
    "data:axis-names": 3,
    "data:generation": 3,
    "data:adhesion-text": 2,
@@ -34,15 +35,14 @@
    "data:absent-value": 1,
    "data:browser-message": 1,
    "data:cut-sample": 1,
-   "data:signature": 1,
-   "unexplained": 1
+   "data:signature": 1
   },
-  "unexplained": 1,
-  "rows": 3476,
-  "seen": 2811,
+  "unexplained": 4,
+  "rows": 3479,
+  "seen": 2812,
   "unseenBy": {
    "agent-only-path": 171,
-   "needs-external-failure": 144,
+   "needs-external-failure": 146,
    "needs-data": 127,
    "log-only": 80,
    "not-reached": 73,
@@ -65,6 +65,53 @@
    "where": [
     "section.review-g > details.issue > div.fix-row > span.grow"
    ]
+  },
+  {
+   "text": "cuando quieras.",
+   "channels": [
+    "text"
+   ],
+   "states": [
+    "delete-one",
+    "delete-pair",
+    "empty-lab",
+    "last-corners",
+    "palette-commands"
+   ],
+   "where": [
+    "div#root > dialog.fitness.trash > div.trash-body > p"
+   ],
+   "source": "apps/server/src/release.ts:216"
+  },
+  {
+   "text": "pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla",
+   "channels": [
+    "text"
+   ],
+   "states": [
+    "delete-one",
+    "delete-pair",
+    "empty-lab",
+    "last-corners",
+    "palette-commands"
+   ],
+   "where": [
+    "div#root > dialog.fitness.trash > div.trash-body > p"
+   ],
+   "source": "apps/web/src/components/Trash.tsx:126"
+  },
+  {
+   "text": "pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas",
+   "channels": [
+    "text"
+   ],
+   "states": [
+    "delete-pair"
+   ],
+   "where": [
+    "div#root > dialog.fitness.trash > div.trash-body > p"
+   ],
+   "source": "apps/web/src/components/Trash.tsx:126"
   }
  ],
  "fromFragments": [
@@ -1945,10 +1992,6 @@
    "state": "complete"
   },
   {
-   "text": "cuando quieras.",
-   "state": "delete-one"
-  },
-  {
    "text": "d de perillas falta dibujar la o",
    "state": "last-corners"
   },
@@ -3200,8 +3243,8 @@
    "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
-   "key": "web:components/Repair.tsx:7939e486",
-   "text": "Lo que tienes en pantalla sin guardar no se pierde: si no encaja con lo recuperado, eliges con cuál te quedas.",
+   "key": "web:components/Repair.tsx:3a09e4bc",
+   "text": "Lo que tienes en pantalla no se pierde: si no es lo mismo que lo recuperado, eliges con cuál te quedas.",
    "at": "apps/web/src/components/Repair.tsx:54",
    "package": "web",
    "surface": "Recovery dialog",
@@ -3290,9 +3333,27 @@
    "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
+   "key": "web:components/Trash.tsx:88579d3e",
+   "text": "pasa a la papelera con su historial, sus propuestas y sus piezas. No podrás recuperarla hasta que el laboratorio pueda abrirla.",
+   "at": "apps/web/src/components/Trash.tsx:126",
+   "package": "web",
+   "surface": "Trash dialog",
+   "kind": "description",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "web:components/Trash.tsx:90f00b66",
    "text": "Ninguna tipografía se puede abrir",
-   "at": "apps/web/src/components/Trash.tsx:218",
+   "at": "apps/web/src/components/Trash.tsx:219",
+   "package": "web",
+   "surface": "Trash dialog",
+   "kind": "heading",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Trash.tsx:23bebb94",
+   "text": "No se pudo comprobar qué tipografías hay",
+   "at": "apps/web/src/components/Trash.tsx:219",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -4057,7 +4118,7 @@
   {
    "key": "web:lib/repair.ts:a2e8156a",
    "text": "El laboratorio no respondió. Comprueba que sigue en marcha y vuelve a intentarlo.",
-   "at": "apps/web/src/lib/repair.ts:27",
+   "at": "apps/web/src/lib/repair.ts:44",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -4066,7 +4127,7 @@
   {
    "key": "web:lib/repair.ts:085ac549",
    "text": "«{label}» sigue sin poderse abrir.",
-   "at": "apps/web/src/lib/repair.ts:35",
+   "at": "apps/web/src/lib/repair.ts:55",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -4075,7 +4136,7 @@
   {
    "key": "web:lib/repair.ts:93365198",
    "text": "«{label}» ya se puede abrir.",
-   "at": "apps/web/src/lib/repair.ts:44",
+   "at": "apps/web/src/lib/repair.ts:64",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -4084,7 +4145,7 @@
   {
    "key": "web:lib/repair.ts:227ba592",
    "text": "«{label}» ya no está en el laboratorio.",
-   "at": "apps/web/src/lib/repair.ts:44",
+   "at": "apps/web/src/lib/repair.ts:64",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -4093,7 +4154,7 @@
   {
    "key": "web:lib/repair.ts:f4471c10",
    "text": "«{label}» está de vuelta, como en su revisión {from}.{0}",
-   "at": "apps/web/src/lib/repair.ts:57",
+   "at": "apps/web/src/lib/repair.ts:79",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -4102,7 +4163,7 @@
   {
    "key": "web:lib/repair.ts:5fabf10e",
    "text": " El archivo dañado sigue en su carpeta: «{kept}».",
-   "at": "apps/web/src/lib/repair.ts:57",
+   "at": "apps/web/src/lib/repair.ts:79",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -4111,7 +4172,7 @@
   {
    "key": "web:lib/repair.ts:76656505",
    "text": "«{label}» no se puede abrir, así que se abrió otra tipografía.",
-   "at": "apps/web/src/lib/repair.ts:79",
+   "at": "apps/web/src/lib/repair.ts:101",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -21535,8 +21596,8 @@
    ]
   },
   {
-   "key": "web:components/Trash.tsx:92276f6a",
-   "text": "pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas",
+   "key": "web:components/Trash.tsx:6a7c5565",
+   "text": "pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas cuando quieras.",
    "at": "apps/web/src/components/Trash.tsx:126",
    "package": "web",
    "surface": "Trash dialog",
@@ -21546,23 +21607,8 @@
    ]
   },
   {
-   "key": "web:components/Trash.tsx:a19a6599",
-   "text": "pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla",
-   "at": "apps/web/src/components/Trash.tsx:126",
-   "package": "web",
-   "surface": "Trash dialog",
-   "kind": "description",
-   "seen": [
-    "delete-one",
-    "delete-pair",
-    "empty-lab",
-    "last-corners",
-    "palette-commands"
-   ]
-  },
-  {
-   "key": "web:components/Trash.tsx:68575de3",
-   "text": "{0} cuando quieras.",
+   "key": "web:components/Trash.tsx:abe38d67",
+   "text": "pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla cuando quieras.",
    "at": "apps/web/src/components/Trash.tsx:126",
    "package": "web",
    "surface": "Trash dialog",
@@ -21889,7 +21935,7 @@
   {
    "key": "web:components/Trash.tsx:aaa1db70",
    "text": "No hay ninguna tipografía",
-   "at": "apps/web/src/components/Trash.tsx:218",
+   "at": "apps/web/src/components/Trash.tsx:219",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21898,9 +21944,24 @@
    ]
   },
   {
+   "key": "web:components/Trash.tsx:adec7b4f",
+   "text": "Reintentar",
+   "at": "apps/web/src/components/Trash.tsx:222",
+   "package": "web",
+   "surface": "Trash dialog",
+   "kind": "button",
+   "seen": [
+    "boot-offline",
+    "font-faults",
+    "italic-unsaved",
+    "judge-breaks",
+    "leave-unsaved"
+   ]
+  },
+  {
    "key": "web:components/Trash.tsx:8d87a767",
    "text": "Nueva tipografía…",
-   "at": "apps/web/src/components/Trash.tsx:221",
+   "at": "apps/web/src/components/Trash.tsx:223",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21915,7 +21976,7 @@
   {
    "key": "web:components/Trash.tsx:b659d687",
    "text": "Papelera ({trashed})",
-   "at": "apps/web/src/components/Trash.tsx:222",
+   "at": "apps/web/src/components/Trash.tsx:224",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -23004,10 +23065,11 @@
    "surface": "Glyph mode, drawing tools",
    "kind": "status",
    "seen": [
+    "delete-one",
+    "delete-pair",
     "drawing-notices",
     "empty-lab",
-    "glyph-paste",
-    "refusal-reasons"
+    "glyph-paste"
    ]
   },
   {
@@ -25440,6 +25502,21 @@
    "kind": "label",
    "seen": [
     "last-corners"
+   ]
+  },
+  {
+   "key": "web:lib/repair.ts:bf763df7",
+   "text": "Abrir",
+   "at": "apps/web/src/lib/repair.ts:52",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "label",
+   "seen": [
+    "agents-running",
+    "bin",
+    "delete-one",
+    "delete-pair",
+    "exports"
    ]
   },
   {

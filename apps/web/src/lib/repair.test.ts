@@ -360,6 +360,18 @@ test('what is on screen, saved at a revision the lab lost, is not replaced by an
   expect([L.getState().comp?.text, L.getState().conflict?.text, L.getState().dirty]).toEqual(['dos', 'uno', true])
 })
 
+test('the echo of the recovery is not told as somebody else saving', async () => {
+  await named('sx', 'uno')
+  await named('sx', 'dos')
+  await boot()
+  await lateRev((r) => at('sx', 'history', `${r}.json`), at('sx', 'project.json'), 2)
+  const it = await asked('sx'), list = api.listProjects
+  // heard as soon as the answer is in, before the page reads the typeface
+  api.listProjects = async () => { S.setState({ conflict: { remote: await held(), author: 'designer', reason: 'remote' } }); return list() }
+  try { await repair(it, 1) } finally { api.listProjects = list }
+  expect([st().conflict?.reason, st().conflict?.author, st().conflict?.remote.meta.designer]).toEqual(['409', undefined, 'uno'])
+})
+
 test('one recovered over an older screen is not said to be of an agent', async () => {
   await named('sx', 'fuera')
   await half(at('sx', 'project.json'))

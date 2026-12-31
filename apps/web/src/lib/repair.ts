@@ -30,7 +30,11 @@ const bring = async (broken: Broken, wanted: Wanted, had?: ReturnType<typeof L.g
     await catchUpLettering()
   } else await Promise.all([syncProjects(), loadBroken()])
   if (!onScreen(broken)) return void (wanted() && (await open(broken)))
-  if (!piece && (await look(project, { reason: '409' })) === 'send') await saveNow()
+  if (piece) return
+  const met = await look(project, { reason: '409' })
+  if (met === 'send') return saveNow()
+  // the echo of the recovery may have put the choice up first, as if somebody else had saved
+  if (met === 'conflict') S.setState((s) => ({ conflict: s.conflict && { remote: s.conflict.remote, reason: '409' } }))
 }
 
 /** As the lab has it by now: with its trouble, without it, or undefined when it is not there any more. */
