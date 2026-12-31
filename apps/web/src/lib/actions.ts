@@ -1,12 +1,8 @@
-import { create } from 'zustand'
-import { api, isReplaced, type QaResult, type ReleaseResult } from './api'
+import { ApiError, api, isReplaced } from './api'
 import { acceptRefused, useStore, threeTries } from './store'
 import { expect, look, sanitize, saveNow } from './persistence'
 import { normalizeProposal } from './proposals'
-
-type Job<T> = { status: 'idle' | 'running' | 'done' | 'error'; result?: T; error?: string; at?: number; ms?: number; rev?: number; /** the project it was asked for */ project?: string }
-
-export const useJobs = create<{ qa: Job<QaResult>; release: Job<ReleaseResult> }>()(() => ({ qa: { status: 'idle' }, release: { status: 'idle' } }))
+import { askWork, jobOf, mark, NAMED, pageOf, seenOf, setPage, taken, unasked, type Work } from './work'
 
 /** True (and tells the visitor) when the server is a read-only public demo. */
 export const readOnlyBlocked = (what: string) => {
@@ -16,29 +12,48 @@ export const readOnlyBlocked = (what: string) => {
   return true
 }
 
-const run = async <K extends 'qa' | 'release'>(k: K, fn: () => Promise<K extends 'qa' ? QaResult : ReleaseResult>) => {
-  if (readOnlyBlocked(k === 'qa' ? 'el QA' : 'el release')) return
-  const t0 = performance.now(), project = useStore.getState().project.id
-  // another project's answer says nothing of this one
-  const last = useJobs.getState()[k].project === project ? useJobs.getState()[k] : {}, current = () => useJobs.getState()[k].project === project
-  useJobs.setState({ [k]: { ...last, project, status: 'running', error: undefined } } as never)
+/** Asks for it. How it goes and how it ends is for the lab to say, as of any other: this page only speaks for itself when it never began. */
+const run = async (k: Work) => {
+  if (readOnlyBlocked(NAMED[k])) return
+  const project = useStore.getState().project.id
+  if (jobOf(k, project).status === 'running') return
+  // `randomUUID` is only there over https or on this computer
+  const key = crypto.getRandomValues(new Uint32Array(4)).join('-'), mine = { key, seen: seenOf(k, project) }
+  const never = (how: 'error' | 'stopped', says: string) => mark(k, project, key, { how, says })
+  setPage(k, project, { mine, stop: undefined })
+  let sent = false
   try {
     await saveNow()
-    const result = await fn()
-    if (current()) useJobs.setState({ [k]: { project, status: 'done', result, at: Date.now(), ms: Math.round(performance.now() - t0), rev: result.rev } } as never)
+    if (pageOf(k, project).stop) return never('stopped', k === 'qa' ? 'El QA se detuvo antes de empezar. Puedes repetirlo cuando quieras.' : 'El release se detuvo antes de empezar. Puedes repetirlo cuando quieras.')
+    sent = true
+    await api.begin(k, project, key)
+    taken(k, project, key)
   } catch (e) {
-    if (current()) useJobs.setState({ [k]: { ...useJobs.getState()[k], status: 'error', error: (e as Error).message, at: Date.now() } } as never)
+    // an answer that is not the lab's own says nothing of whether it began
+    if (!sent || (e instanceof ApiError && typeof (e.body as { error?: unknown } | null)?.error === 'string')) return never('error', (e as Error).message)
   }
+  await askWork(project)
+  // it has been asked for that one, and has told how things are since
+  mark(k, project, key, { begun: true })
+  if (pageOf(k, project).stop?.key === key && pageOf(k, project).mine) await order(k, project, key)
 }
+export const runQa = () => run('qa')
+export const runRelease = () => run('release')
 
-/** The job as this project sees it. */
-export const useJob = <K extends 'qa' | 'release'>(k: K) => {
-  const id = useStore((s) => s.project.id), job = useJobs((s) => s[k])
-  return (job.project === id ? job : { status: 'idle' }) as ReturnType<typeof useJobs.getState>[K]
+/** The lab has the order to stop that one, or this page says that it may not. */
+const order = async (k: Work, project: string, key: string) => {
+  if (await api.stopWork(k, project, key).then((r) => r?.asked === true, () => false)) return
+  // the lab may have ended it, or not have it yet
+  await askWork(project)
+  unasked(k, project, key)
 }
-
-export const runQa = () => run('qa', () => api.qa(useStore.getState().project.id))
-export const runRelease = () => run('release', () => api.release(useStore.getState().project.id))
+/** Asks the lab to stop the one that runs, whoever asked for it. How it ended is told as of any other. One that has not begun yet is stopped as soon as it does. */
+export const stopWork = async (k: Work) => {
+  const project = useStore.getState().project.id, { status, key, stopping } = jobOf(k, project), { mine } = pageOf(k, project)
+  if (status !== 'running' || stopping || !key) return
+  setPage(k, project, { stop: { key } })
+  if (mine?.key !== key || mine.begun) await order(k, project, key)
+}
 
 /** `of`: the typeface what is copied belongs to, the open one unless said; null for what belongs to no document. */
 export const copyText = async (text: string, what: string, of: string | null = useStore.getState().project.id) => {

@@ -13,7 +13,7 @@ export const oldBun = (has = Bun.version, wants = packageManager.split('@')[1]) 
     : undefined
 /** The API has no auth: loopback only unless HOST says otherwise. */
 export const HOST = process.env.HOST ?? '127.0.0.1'
-/** Agents may apply changes directly (mode auto) only when the server opts in. Without it, a run of the app is refused and a tool leaves a proposal (runTool). */
+/** Agents may apply changes directly (mode auto) only when the server opts in. Without it, a run of the app and a tool leave proposals. */
 export const ALLOW_AUTO = process.env.FONTLAB_ALLOW_AUTO === '1'
 /** Public demo: every mutating route answers 403 (preview, render and read-only tools keep working). */
 export const READONLY = process.env.FONTLAB_READONLY === '1'

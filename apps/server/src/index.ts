@@ -18,8 +18,8 @@ if (!READONLY)
   })
 const app = createApp(lab)
 
-/** SSE, releases and QA can stay silent for minutes, and a drawing until its own limit (DRAW_LIMITS), whose answer has to arrive: no idle timeout on those. */
-const LONG = /^\/api\/(events|projects\/[^/]+\/(release|qa|preview|render\.png)|starts\/[^/]+\/render\.png|tools\/[^/]+)$/
+/** SSE, releases, QA and what stops them can stay silent for minutes, and a drawing until its own limit (DRAW_LIMITS), whose answer has to arrive: no idle timeout on those. */
+const LONG = /^\/api\/(events|projects\/[^/]+\/((release|qa)(\/stop)?|preview|render\.png)|starts\/[^/]+\/render\.png|tools\/[^/]+)$/
 
 const server = Bun.serve({
   port: PORT,

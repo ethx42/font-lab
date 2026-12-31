@@ -359,6 +359,7 @@ const impl: Impl = {
     const r = (await lab.releaser.qa(await lab.store.get(projectId))) as {
       rev: number
       mark: string
+      at: string
       companion?: { id: string; rev: number; mark: string; half: string }
       note?: string
       unable?: string[]

@@ -171,7 +171,7 @@ Shared tools: `get_project`, `set_brief`, `propose_params`, `generate_variations
 - The API has no auth and binds to `127.0.0.1` (set `HOST` to expose it).
 - Mutating routes require `Content-Type: application/json` and reject foreign `Origin` headers. Add extra origins with `FONTLAB_CORS`.
 - OpenType `include` statements are refused, and release files are served with a script-free CSP.
-- Agents propose by default. Applying changes directly (`mode: "auto"`) needs a server started with `FONTLAB_ALLOW_AUTO=1`. Without it, a tool called over MCP or HTTP leaves a proposal and says so, and an `auto` run of the in-app agent is refused.
+- Agents propose by default. Applying changes directly (`mode: "auto"`) needs a server started with `FONTLAB_ALLOW_AUTO=1`. Without it, a tool called over MCP or HTTP leaves a proposal and says so, and the in-app agent leaves proposals too: the dashboard says it beside the button.
 - Provider keys are read only from the repo's `.env` (git-ignored), never from the process environment. Each key goes only to its provider's host: `FONTLAB_BASE_URL` (read from `.env` only) selects openai-compatible with `FONTLAB_API_KEY`, and a key needs https off loopback.
 - MCP entries run `bun --cwd=<repo> --no-env-file` with an explicit `FONTLAB_URL`, so a `bunfig.toml` or `.env` in the agent's launch directory is never loaded, and the server refuses a non-loopback `FONTLAB_URL` unless `FONTLAB_ALLOW_REMOTE=1`. Regenerate entries installed earlier with `bun run mcp:config <harness> --write`.
 - `FONTLAB_READONLY=1` (`bun run share:prep`) answers 403 on every mutating route, for public demos.

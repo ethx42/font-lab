@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store'
-import { api, type QaGroup, type QaIssue } from '../lib/api'
-import { useJob, runQa, runRelease, runAgent, copyText, checkAgent } from '../lib/actions'
+import { api, type QaGroup, type QaIssue, type QaResult } from '../lib/api'
+import { runQa, runRelease, stopWork, runAgent, copyText, checkAgent } from '../lib/actions'
+import { askWork, useJob, type Job, type Work } from '../lib/work'
 import { leftOut } from '../lib/leftout'
 import { filesOf } from '../lib/skin'
 import * as Ic from '../components/Icons'
@@ -11,7 +12,7 @@ import { loadTrash } from '../components/Trash'
 import { titleOf } from '../lib/pair'
 
 const SEV_ORDER = ['FATAL', 'ERROR', 'FAIL', 'WARN', 'INFO', 'SKIP', 'PASS']
-const SEV_LABEL: Record<string, string> = { FATAL: 'Fatal', ERROR: 'Error', FAIL: 'Falla', WARN: 'Aviso', INFO: 'Info', SKIP: 'Omitido', PASS: 'Pasa' }
+const SEV_LABEL: Record<string, string> = { FATAL: 'Fatal', ERROR: 'Sin comprobar', FAIL: 'Falla', WARN: 'Aviso', INFO: 'Info', SKIP: 'Omitido', PASS: 'Pasa' }
 
 /** Designer-facing hints for common Font Bakery checks, matched on the check id. */
 const FIXES: [RegExp, string][] = [
@@ -29,7 +30,9 @@ const FIXES: [RegExp, string][] = [
 const fixFor = (i: QaIssue) => FIXES.find(([re]) => re.test(i.id))?.[1]
 
 const kb = (n: number) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`)
-const ago = (t?: number) => (t ? new Date(t).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }) : '')
+/** The time, and the day when it is not today. */
+const isToday = (at: string) => new Date(at).toDateString() === new Date().toDateString()
+const when = (at: string) => new Date(at).toLocaleString('es', { ...(!isToday(at) && { day: 'numeric', month: 'short' }), hour: '2-digit', minute: '2-digit' })
 
 const Skeleton = ({ rows = 4 }: { rows?: number }) => (
   <div style={{ display: 'grid', gap: 8 }} aria-busy="true">
@@ -46,14 +49,15 @@ const Counts = ({ counts }: { counts: Record<string, number> }) => (
 )
 
 const FbGroup = ({ g, qaRole }: { g: QaGroup; qaRole?: string }) => {
-  const bySev = SEV_ORDER.map((sev) => [sev, g.issues.filter((i) => i.status === sev)] as const).filter(([, l]) => l.length)
+  // of a group that broke, none of it counts
+  const bySev = g.error ? [] : SEV_ORDER.map((sev) => [sev, g.issues.filter((i) => i.status === sev)] as const).filter(([, l]) => l.length)
   return (
     <div style={{ marginTop: 12 }}>
       <div className="row" style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 4 }}>
         <strong>Font Bakery · {g.group}</strong>
         <span className="muted">{g.profile}</span>
         <div style={{ flex: 1 }} />
-        <Counts counts={g.counts ?? {}} />
+        <Counts counts={(!g.error && g.counts) || {}} />
       </div>
       {g.error && <p style={{ color: 'var(--red)' }}>{g.error}</p>}
       {bySev.map(([sev, list]) => (
@@ -69,8 +73,8 @@ const FbGroup = ({ g, qaRole }: { g: QaGroup; qaRole?: string }) => {
                 </summary>
                 {i.messages?.map((m, j) => <p key={j} className="muted" style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{m}</p>)}
                 <div className="fix">
-                  {fix ?? 'Sin arreglo conocido en el lab.'}{' '}
-                  {qaRole && <button className="btn sm ai" onClick={() => void runAgent(`Arregla el problema de Font Bakery "${i.id}" (${i.title}). Mensajes: ${i.messages?.join(' | ').slice(0, 400)}`, 'propose', qaRole)}>Pedir arreglo al agente</button>}
+                  {sev === 'ERROR' ? 'Esta comprobación no se pudo hacer, así que no dice nada de la fuente. Repite el QA.' : fix ?? 'Sin arreglo conocido en el lab.'}{' '}
+                  {qaRole && sev !== 'ERROR' && <button className="btn sm ai" onClick={() => void runAgent(`Arregla el problema de Font Bakery "${i.id}" (${i.title}). Mensajes: ${i.messages?.join(' | ').slice(0, 400)}`, 'propose', qaRole)}>Pedir arreglo al agente</button>}
                 </div>
               </details>
             )
@@ -92,6 +96,55 @@ const LeftOut = ({ chars }: { chars: string[] }) => {
     </div>
   )
 }
+
+/** The button that asks for a release or a QA and, while it runs, the one that stops it. They are two, so that a click at the last moment never asks for another. */
+const Ask = ({ work, icon, label, run }: { work: Work; icon: React.ReactNode; label: string; run: () => Promise<void> }) => {
+  const running = useJob(work).status === 'running', online = useStore((s) => s.server === 'online' && !s.readOnly), asks = useRef<HTMLButtonElement>(null)
+  return (
+    <>
+      <button ref={asks} className="btn primary" disabled={!online} aria-disabled={running} onClick={() => void run()}>{icon} {label}</button>
+      {running && <Stop work={work} back={() => asks.current?.focus()} />}
+    </>
+  )
+}
+const Stop = ({ work, back }: { work: Work; back: () => void }) => {
+  const { stopping } = useJob(work), button = useRef<HTMLButtonElement>(null)
+  // it goes away with the keyboard on it: the one beside it takes it
+  useLayoutEffect(() => { const mine = button.current; return () => { if (mine && document.activeElement === mine) back() } }, [])
+  return <button ref={button} className="btn" aria-disabled={!!stopping} onClick={() => void stopWork(work)}><Ic.Pause /> {stopping ? 'Deteniendo…' : work === 'qa' ? 'Detener el QA' : 'Detener el release'}</button>
+}
+/** What the last one asked for came to, in words. */
+const Says = ({ job: { status, says } }: { job: Job<unknown> }) => !!says && <p role={status === 'error' ? 'alert' : 'status'} style={{ margin: '0 0 8px', ...(status === 'error' && { color: 'var(--red)' }) }}>{says}</p>
+
+/** Only a QA with every check made and none failed is a pass. */
+const Verdict = ({ result, qaRole }: { result: QaResult; qaRole?: string }) => {
+  const pair = usePair(), { ots, fontbakery, unable = [], note } = result
+  const failed = ots.filter((o) => !o.pass && !o.unable), unread = ots.some((o) => o.unable)
+  const fails = fontbakery.reduce((n, g) => (g.error ? n : n + (g.counts?.FAIL ?? 0) + (g.counts?.FATAL ?? 0)), 0)
+  const font = fails ? `${fails} ${fails === 1 ? 'fallo' : 'fallos'} de Font Bakery` : unable.length ? '' : 'sin fallos de Font Bakery', undone = unable.length ? `${unable.length} sin comprobar` : ''
+  return (
+    <>
+      <div className="check">
+        <span className={`sev ${failed.length ? 'fail' : unread ? 'error' : 'pass'}`}>{failed.length ? `${failed.length} ${failed.length === 1 ? 'Falla' : 'Fallan'}` : unread ? 'Sin comprobar' : 'Pasa'}</span>
+        <strong>OTS</strong>
+        <span className="muted">{[`${ots.length} ${ots.length === 1 ? 'archivo' : 'archivos'}`, font, undone].filter(Boolean).join(' · ')}</span>
+      </div>
+      {(fails > 0 || failed.length > 0 || unable.length > 0) && <p style={{ margin: '4px 0 0' }}><b>No está listo para publicar.</b> {note ?? (fails || failed.length ? 'Resuelve los fallos y repite el QA.' : 'Repite el QA.')}</p>}
+      {unable.length > 0 && <p style={{ margin: '4px 0 0' }}><b>No se pudieron hacer todas las comprobaciones.</b> De estas no se sabe si la fuente pasa: {unable.join(' · ')}</p>}
+      {note && pair && <button className="btn sm" style={{ marginTop: 8 }} onClick={() => goToPair(pair)}><Ic.Slant /> {pair.label}</button>}
+      {failed.map((o) => <pre className="css" key={o.file} style={{ marginTop: 6 }}>{o.file}: {o.message}</pre>)}
+      {fontbakery.map((g, i) => <FbGroup key={`${g.group}${i}`} g={g} qaRole={qaRole} />)}
+    </>
+  )
+}
+/** With no QA of the files there are, or after one that did not finish: the one before it, told as what it is, and whether these files have none. */
+const EarlierQa = ({ result, qaRole }: { result?: QaResult; qaRole?: string }) =>
+  <>
+    {(!result || result.earlier) && <p className="muted" style={{ margin: result ? '0 0 8px' : 0 }}>No hay ningún resultado de QA de estos archivos.</p>}
+    {result && <details><summary>Resultado del QA anterior: rev {result.rev}{result.at && `, ${when(result.at)}`}</summary><Verdict result={result} qaRole={qaRole} /></details>}
+  </>
+/** One that runs, from when the lab has it: this page may have been opened later. */
+const Since = ({ at }: { at?: string }) => !!at && <p className="muted" style={{ margin: '0 0 8px' }}>{!isToday(at) ? `En marcha desde el ${when(at)}.` : new Date(at).getHours() === 1 ? `En marcha desde la ${when(at)}.` : `En marcha desde las ${when(at)}.`}</p>
 
 /** What goes out with this family: its other half, or the way to get one. */
 const Pair = () => {
@@ -118,12 +171,13 @@ export default function Release() {
   const dirty = useStore((s) => s.dirty)
   const readOnly = useStore((s) => s.readOnly)
   const online = server === 'online' && !readOnly
+  const id = useStore((s) => s.project.id), events = useStore((s) => s.events)
+  // `events`: some may have been missed until the line opened
+  useEffect(() => { if (server === 'online') void askWork(id) }, [server, id, events])
   const [qaRole, setQaRole] = useState<string>()
   useEffect(() => {
     if (online) void checkAgent().then((st) => st?.available && setQaRole(st.roles.find((r) => r.id === 'qa')?.id ?? st.roles[0]?.id))
   }, [online])
-  const otsFail = qa.result?.ots.filter((o) => !o.pass) ?? []
-  const fails = (qa.result?.fontbakery ?? []).reduce((n, g) => n + (g.counts?.FAIL ?? 0) + (g.counts?.FATAL ?? 0) + (g.counts?.ERROR ?? 0), 0)
   const pair = usePair(), mate = pair?.kind === 'mate' ? pair.mate : undefined, project = useStore((s) => s.project), fixed = filesOf(project, mate)
   const stale = (job: { status: string; result?: { mark?: string; companion?: { id: string; rev: number } } }) =>
     // a number does not name a document, and an answer that says no mark does not say which one it is of
@@ -140,26 +194,15 @@ export default function Release() {
         <section className="card">
           <div className="card-h">
             <span className="grow">Control de calidad</span>
-            {qa.status === 'done' && <span className="muted" style={{ fontWeight: 400 }}>{stale(qa) ? 'Desactualizado · ' : ''}{ago(qa.at)} · {Math.round((qa.ms ?? 0) / 1000)} s</span>}
-            <button className="btn primary" disabled={!online || qa.status === 'running'} onClick={() => void runQa()}><Ic.Play /> {qa.status === 'done' ? 'Repetir QA' : 'Ejecutar QA'}</button>
+            {qa.status === 'done' && <span className="muted" style={{ fontWeight: 400 }}>{[stale(qa) && 'Desactualizado', qa.result?.at && when(qa.result.at), qa.ms !== undefined && `${Math.round(qa.ms / 1000)} s`].filter(Boolean).join(' · ')}</span>}
+            <Ask work="qa" icon={<Ic.Play />} label={qa.status === 'done' ? 'Repetir QA' : 'Ejecutar QA'} run={runQa} />
           </div>
           <div className="card-b">
-            {qa.status === 'idle' && <p className="muted" style={{ margin: 0 }}>OTS (el sanitizador que usan Chrome y Firefox) y Font Bakery (perfil universal) sobre los TTF del release. Si no hay release, se genera antes.</p>}
-            {qa.status === 'running' && <><p className="muted" style={{ marginTop: 0 }}>Compilando y revisando. Font Bakery tarda unos segundos…</p><Skeleton rows={6} /></>}
-            {qa.status === 'error' && <p style={{ color: 'var(--red)', margin: 0 }}>{qa.error}</p>}
-            {qa.result && qa.status !== 'running' && (
-              <>
-                <div className="check">
-                  <span className={`sev ${otsFail.length ? 'fail' : 'pass'}`}>{otsFail.length ? `${otsFail.length} Falla` : 'Pasa'}</span>
-                  <strong>OTS</strong>
-                  <span className="muted">{qa.result.ots.length} archivos · {fails ? `${fails} fallos de Font Bakery` : 'sin fallos de Font Bakery'}</span>
-                </div>
-                {(fails > 0 || otsFail.length > 0) && <p style={{ margin: '4px 0 0' }}><b>No está listo para publicar.</b> {qa.result.note ?? 'Resuelve los fallos y repite el QA.'}</p>}
-                {qa.result.note && pair && <button className="btn sm" style={{ marginTop: 8 }} onClick={() => goToPair(pair)}><Ic.Slant /> {pair.label}</button>}
-                {otsFail.map((o) => <pre className="css" key={o.file} style={{ marginTop: 6 }}>{o.file}: {o.message}</pre>)}
-                {qa.result.fontbakery.map((g, i) => <FbGroup key={`${g.group}${i}`} g={g} qaRole={qaRole} />)}
-              </>
-            )}
+            <Says job={qa} />
+            {qa.status === 'idle' && !qa.result && <p className="muted" style={{ margin: 0 }}>OTS (el sanitizador que usan Chrome y Firefox) y Font Bakery (perfil universal) sobre los TTF del release. Si no hay release, se genera antes.</p>}
+            {qa.status === 'running' && <><p className="muted" style={{ marginTop: 0 }}>Preparando y comprobando los archivos. Puede tardar unos minutos…</p><Since at={qa.since} /><Skeleton rows={6} /></>}
+            {qa.status === 'done' && qa.result && <Verdict result={qa.result} qaRole={qaRole} />}
+            {(qa.status === 'error' || qa.status === 'stopped' || (qa.status === 'idle' && qa.result)) && <EarlierQa result={qa.result} qaRole={qaRole} />}
           </div>
         </section>
         </div>
@@ -167,16 +210,17 @@ export default function Release() {
           <section className="card">
             <div className="card-h">
               <span className="grow">Release web</span>
-              {rel.status === 'done' && <span className="muted" style={{ fontWeight: 400 }}>{stale(rel) ? 'Desactualizado · ' : ''}rev {rel.result?.rev ?? rel.rev}</span>}
-              <button className="btn primary" disabled={!online || rel.status === 'running'} onClick={() => void runRelease()}><Ic.Download /> {rel.status === 'done' ? 'Regenerar' : 'Generar release'}</button>
+              {rel.status === 'done' && <span className="muted" style={{ fontWeight: 400 }}>{stale(rel) ? 'Desactualizado · ' : ''}rev {rel.result?.rev}</span>}
+              <Ask work="release" icon={<Ic.Download />} label={rel.status === 'done' ? 'Regenerar' : 'Generar release'} run={runRelease} />
             </div>
             <div className="card-b">
+              <Says job={rel} />
               {fixed && <p className="muted" style={{ margin: rel.result ? '0 0 8px' : 0 }}>{fixed}</p>}
               {rel.status === 'idle' && !fixed && <p className="muted" style={{ margin: 0 }}>Variable WOFF2, estáticos TTF/WOFF2 por instancia, subconjuntos, fonts.css con fallback métrico y un specimen.</p>}
-              {rel.status === 'running' && <Skeleton rows={5} />}
-              {rel.status === 'error' && <p style={{ color: 'var(--red)', margin: 0 }}>{rel.error}</p>}
+              {rel.status === 'running' && <><Since at={rel.since} /><Skeleton rows={5} /></>}
               {rel.result && rel.status !== 'running' && (
                 <>
+                  {rel.status !== 'done' && <p className="muted" style={{ margin: '0 0 8px' }}>Archivos del release anterior (rev {rel.result.rev}):</p>}
                   <table className="files">
                     <tbody>
                       {rel.result.files.map((f) => (
