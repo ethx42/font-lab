@@ -6,7 +6,7 @@ import { leavePiece, switchProject } from '../lib/lettering'
 import { forget, keep, openAnother, settle, syncProjects } from '../lib/persistence'
 import { mateOf, titleOf } from '../lib/pair'
 import { useStore } from '../lib/store'
-import { askAgain, brokenType, loadBroken, SHUT, useBroken } from '../lib/damaged'
+import { askAgain, brokenType, foreign, loadBroken, SHUT, useBroken } from '../lib/damaged'
 import { BrokenList } from './Broken'
 
 /** `both`: asked from the line of a family with its two halves. */
@@ -38,7 +38,7 @@ export const restore = async (gone: TrashEntry, reopen: boolean) => {
     void loadTrash()
     if (e instanceof ApiError && e.status === 404) return toast({ text: `«${family}» ya no está en la papelera.` })
     // one this lab does not understand stays there, and its reason is known already
-    toast({ text: gone.trouble && e instanceof ApiError && e.status === 400 ? `«${family}» sigue en la papelera. ${gone.trouble.why}` : failure(`No se pudo recuperar «${family}»`, e), tone: 'error' })
+    toast({ text: gone.trouble && foreign(gone.trouble) && e instanceof ApiError ? `«${family}» sigue en la papelera. ${gone.trouble.why}` : failure(`No se pudo recuperar «${family}»`, e), tone: 'error' })
   }
 }
 
@@ -53,7 +53,7 @@ const remove = async ({ id, family }: Family) => {
     dropReferences(id)
     if (here) await openAnother(id)
     await Promise.all([syncProjects(), loadBroken(), loadTrash()])
-    toast({ text: `«${family}» está en la papelera.`, action: { label: 'Deshacer', run: () => void restore(gone, here) } })
+    toast({ text: `«${family}» está en la papelera.`, ...(!foreign(gone.trouble) && { action: { label: 'Deshacer', run: () => void restore(gone, here) } }) })
   } catch (e) {
     keep(id)
     // someone else deleted it first
@@ -92,7 +92,7 @@ const Ask = ({ family }: { family: Family }) => {
   const [halves] = useState(() => { const mate = mateOf(projects, family.id), own = projects.find((p) => p.id === family.id); return mate && own ? (own.pair!.half === 'italic' ? [mate, own] : [own, mate]) : null })
   // the open one goes last: what opens in its place is never the half that goes next
   const here = useStore((s) => s.project.id), going: Family[] = halves ? halves.filter((h) => !done.includes(h.id) && (picked === BOTH || h.id === picked)).map((h) => ({ id: h.id, family: titleOf(h) })).sort((a, b) => +(a.id === here) - +(b.id === here)) : [family]
-  const ids = going.map((g) => g.id).join(' '), last = useBroken((s) => !s.types.some((t) => t.id !== family.id)) && projects.every((p) => going.some((g) => g.id === p.id)), named = going.length > 1 ? `${halves![0].family}, redonda y cursiva` : going[0]?.family ?? family.family
+  const stays = useBroken((s) => foreign(s.types.find((t) => t.id === family.id)?.trouble)), ids = going.map((g) => g.id).join(' '), last = useBroken((s) => !s.types.some((t) => t.id !== family.id)) && projects.every((p) => going.some((g) => g.id === p.id)), named = going.length > 1 ? `${halves![0].family}, redonda y cursiva` : going[0]?.family ?? family.family
   useEffect(() => {
     let on = true
     const all = ids.split(' ')
@@ -123,7 +123,7 @@ const Ask = ({ family }: { family: Family }) => {
               {[{ id: BOTH, label: 'Las dos' }, { id: halves[0].id, label: 'Solo la redonda' }, { id: halves[1].id, label: 'Solo la cursiva' }].map((o) => <button key={o.id} type="button" aria-pressed={picked === o.id} disabled={busy || done.length > 0} onClick={() => setPicked(o.id)}>{o.label}</button>)}
             </div>
           )}
-          <p><b>«{named}»</b> {going.length > 1 ? 'pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas' : 'pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla'} cuando quieras.</p>
+          <p><b>«{named}»</b> {going.length > 1 ? 'pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas cuando quieras.' : stays ? 'pasa a la papelera con su historial, sus propuestas y sus piezas. No podrás recuperarla hasta que el laboratorio pueda abrirla.' : 'pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla cuando quieras.'}</p>
           {uses === null ? <span className="skel" style={{ width: 260, height: 10 }} /> : uses === 'unknown' ? <p className="muted">No se pudo comprobar si otras piezas usan sus letras.</p> : uses.length > 0 && <Uses uses={uses} />}
           {halves && going.length === 1 && <p className="muted">Su {going[0].id === halves[0].id ? 'cursiva' : 'redonda'} se queda, y saldrá sola en el release hasta que recuperes esta.</p>}
           {last && <p className="muted">Es la única que tienes: después podrás empezar otra.</p>}
@@ -211,13 +211,15 @@ const Bin = () => {
 
 /** No typeface that opens: recover one, begin one, or bring one back. */
 export const EmptyLab = () => {
-  const trashed = useTrash((s) => s.entries.length), broken = useBroken((s) => s.types), projects = useStore((s) => s.projects), [known, setKnown] = useState(false)
-  useEffect(() => void (loadTrash(), loadBroken().then((all) => all && setKnown(true))), [projects])
+  const trashed = useTrash((s) => s.entries.length), broken = useBroken((s) => s.types), projects = useStore((s) => s.projects), [known, setKnown] = useState<boolean | null>(null)
+  const ask = () => { setKnown((k) => k || null); void loadTrash(); void loadBroken().then((all) => setKnown(!!all)) }
+  useEffect(ask, [projects])
   return (
     <main className="empty-lab">
-      <h1>{broken.length ? 'Ninguna tipografía se puede abrir' : known ? 'No hay ninguna tipografía' : <span className="skel" style={{ width: 180, height: 14, display: 'inline-block' }} />}</h1>
+      <h1>{broken.length ? 'Ninguna tipografía se puede abrir' : known ? 'No hay ninguna tipografía' : known === false ? 'No se pudo comprobar qué tipografías hay' : <span className="skel" style={{ width: 180, height: 14, display: 'inline-block' }} />}</h1>
       <BrokenList all={broken.map(brokenType)} />
       <div>
+        {known === false && <button type="button" className="btn" onClick={ask}>Reintentar</button>}
         <button type="button" className="btn primary" onClick={() => useStore.setState({ startsOpen: true })}>Nueva tipografía…</button>
         {trashed > 0 && <button type="button" className="btn" onClick={openTrash}>Papelera ({trashed})</button>}
       </div>

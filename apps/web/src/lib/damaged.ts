@@ -15,6 +15,9 @@ export const SHUT = '(no se puede abrir)'
 /** What its button does: there is a way back, or only a reason. */
 export const wayOf = ({ recover }: Trouble) => (recover ? 'Recuperar…' : 'Por qué…')
 
+/** Whole, and not for this lab: the trash keeps it until a lab that understands it comes. */
+export const foreign = (trouble?: Trouble) => trouble?.kind === 'newer' || trouble?.kind === 'unclear'
+
 /** `types`: apart from `projects`, which holds what can be opened, so that nothing opens one of these by itself. */
 export const useBroken = create<{ types: Shut[]; asking: Broken | null }>()(() => ({ types: [], asking: null }))
 export const askRepair = (asking: Broken) => useBroken.setState({ asking })

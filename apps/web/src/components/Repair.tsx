@@ -28,7 +28,7 @@ const first = ({ recover }: Trouble) => (recover?.choices ? undefined : recover?
 const Ask = ({ broken }: { broken: Broken }) => {
   const { piece, project } = broken, readOnly = useStore((s) => s.readOnly)
   const [trouble, setTrouble] = useState(broken.trouble), [picked, pick] = useState(first(trouble)), [busy, setBusy] = useState(false), [error, setError] = useState('')
-  const onType = useStore((s) => s.dirty && s.project.id === project), onPiece = useLettering((s) => s.dirty && s.projectId === project && s.comp?.name === piece)
+  const later = (s: { dirty: boolean; serverRev: number }) => s.dirty || s.serverRev > (picked ?? Infinity), onType = useStore((s) => s.project.id === project && later(s)), onPiece = useLettering((s) => s.projectId === project && s.comp?.name === piece && later(s))
   const { recover, why, kind } = trouble, open = useRef(true)
   useEffect(() => { open.current = true; return () => { open.current = false } }, [])
   const run = async (close: () => void, act: () => Promise<Next>) => {
@@ -51,16 +51,16 @@ const Ask = ({ broken }: { broken: Broken }) => {
           <p>{why}</p>
           {recover && <Ways recover={recover} picked={picked} pick={pick} />}
           {recover && kind === 'damaged' && <p className="muted">El archivo dañado no se borra: queda en su carpeta, con otro nombre.</p>}
-          {recover && (piece ? onPiece : onType) && <p>Lo que tienes en pantalla sin guardar no se pierde: si no encaja con lo recuperado, eliges con cuál te quedas.</p>}
+          {recover && (piece ? onPiece : onType) && <p>Lo que tienes en pantalla no se pierde: si no es lo mismo que lo recuperado, eliges con cuál te quedas.</p>}
           {error && <p role="alert" className="fit-error">{error}</p>}
         </div>
         <div className="starts-foot">
           <span className="grow" />
-          <button type="button" className="btn" autoFocus onClick={close}>{recover ? 'Ahora no' : 'Entendido'}</button>
+          <button type="button" className="btn" autoFocus disabled={busy} onClick={close}>{recover ? 'Ahora no' : 'Entendido'}</button>
           {recover
-            ? <button type="button" className="btn primary" disabled={busy || readOnly || picked === undefined} title={readOnly ? 'Solo lectura — demo pública' : undefined} onClick={() => void run(close, () => repair({ ...broken, trouble }, picked!))}>{picked === undefined ? 'Recuperar' : `Recuperar la revisión ${picked}`}</button>
+            ? <button type="button" className="btn primary" disabled={busy || readOnly || picked === undefined} title={readOnly ? 'Solo lectura — demo pública' : undefined} onClick={() => void run(close, () => repair({ ...broken, trouble }, picked!, () => open.current))}>{picked === undefined ? 'Recuperar' : `Recuperar la revisión ${picked}`}</button>
             // only a newer lab opens that one
-            : kind !== 'newer' && <button type="button" className="btn primary" disabled={busy} onClick={() => void run(close, () => lookAgain({ ...broken, trouble }))}>Volver a mirar</button>}
+            : kind !== 'newer' && <button type="button" className="btn primary" disabled={busy} onClick={() => void run(close, () => lookAgain({ ...broken, trouble }, () => open.current))}>Volver a mirar</button>}
         </div>
       </>}
     </Sheet>

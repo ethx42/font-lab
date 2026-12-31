@@ -9,18 +9,20 @@ import { act, createElement } from 'react'
 import { createApp } from '../../../server/src/app'
 import { disk as labDisk } from '../../../server/src/disk'
 import { createLab } from '../../../server/src/lab'
+import { App } from '../App'
+import { Banner } from '../components/Chrome'
 import { CommandPalette } from '../components/CommandPalette'
 import { Repair } from '../components/Repair'
 import { ProjectMenu } from '../components/TopBar'
-import { EmptyLab, restore, useTrash } from '../components/Trash'
+import { EmptyLab, Trash, askDelete, openTrash, restore, useTrash } from '../components/Trash'
 import { Lettering } from '../modes/Lettering'
 import { api } from './api'
 import { disk, windowId } from './copies'
-import { askRepair, brokenPieces, brokenType, useBroken } from './damaged'
+import { askRepair, brokenPieces, brokenType, loadBroken, useBroken } from './damaged'
 import { fieldOf, onScreen, type Fake } from './dom.fixture'
 import { listenWith } from './events.fixture'
 import { loadLettering, saveByHand, useLettering } from './lettering'
-import { boot, resolveConflict, saveNow } from './persistence'
+import { boot, resolveConflict, saveNow, startEvents } from './persistence'
 import { lookAgain, repair, startBroken } from './repair'
 import { begin, reset } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
@@ -337,4 +339,121 @@ test('one of a newer lab stays in the trash, and says why in words for the desig
   const [entry] = await api.trash()
   await restore(entry, true)
   expect([says().at(-1), (await api.trash()).length]).toEqual([`«Nueva» sigue en la papelera. ${entry.trouble!.why}`, 1])
+})
+
+const lateRev = async (path: (rev: number) => string, file: string, rev: number) => { await half(file); await half(path(rev)) }
+
+test('what is on screen, saved at a revision the lab lost, is not replaced by an older one: the designer chooses', async () => {
+  await named('sx', 'uno')
+  await named('sx', 'dos')
+  await boot()
+  await lateRev((r) => at('sx', 'history', `${r}.json`), at('sx', 'project.json'), 2)
+  await repair(await asked('sx'), 1)
+  expect([st().project.meta.designer, !!st().conflict]).toEqual(['dos', true])
+  await resolveConflict('mine')
+  expect((await held()).meta.designer).toBe('dos')
+  await piece('pz', 'uno')
+  await piece('pz', 'dos')
+  await loadLettering('sx')
+  await lateRev((r) => at('sx', 'lettering', 'history', 'pz', `${r}.json`), pieceAt('pz'), 2)
+  await repair(await askPiece('pz'), 1)
+  expect([L.getState().comp?.text, L.getState().conflict?.text, L.getState().dirty]).toEqual(['dos', 'uno', true])
+})
+
+test('one recovered over an older screen is not said to be of an agent', async () => {
+  await named('sx', 'fuera')
+  await half(at('sx', 'project.json'))
+  await repair(await asked('sx'), 1)
+  expect([st().project.meta.designer, says().filter((t) => t.includes('actualizó'))]).toEqual(['fuera', []])
+})
+
+test('while a piece is recovered, what an agent saves of the open typeface is heard', async () => {
+  await piece('pz', 'uno')
+  await loadLettering('sx')
+  await half(pieceAt('pz'))
+  const it = await askPiece('pz'), heard: Record<string, (e: { data: string }) => void> = {}
+  hangUp()
+  hangUp = listenWith(class { close() {} addEventListener(type: string, on: never) { heard[type] = on } })
+  const stop = startEvents()
+  const ours = globalThis.fetch
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    if (init?.method === 'POST') { await named('sx', 'agente'); heard['project:updated']!({ data: JSON.stringify({ id: 'sx', rev: 1, author: 'agent:x' }) }); await new Promise((r) => setTimeout(r, 50)) }
+    return ours(url, init)
+  }) as never
+  await repair(it, 1)
+  await until(() => st().project.meta.designer === 'agente')
+  stop()
+})
+
+test('closed while it recovers, it is not put over what the designer went on to: a notice has the way', async () => {
+  await broken('rota', 'Rota')
+  const it = await asked('rota')
+  expect(await repair(it, 2, () => false)).toBeNull()
+  expect([st().project.id, st().projects.some((p) => p.id === 'rota'), st().toasts.at(-1)?.action?.label]).toEqual(['sx', true, 'Abrir'])
+  await st().toasts.at(-1)!.action!.run()
+  expect(st().project.id).toBe('rota')
+})
+
+test('one of a newer lab goes to the trash with the truth: this lab cannot bring it back', async () => {
+  await call('POST', '/api/projects', { family: 'Nueva', id: 'nueva' })
+  const file = at('nueva', 'project.json')
+  await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), library: 'nube' }))
+  await loadBroken()
+  await ask('nueva')
+  const { trouble } = useBroken.getState().asking!
+  await onScreen(createElement(Trash), async (screen) => {
+    await act(async () => askDelete({ id: 'nueva', family: 'Nueva' }))
+    expect(screen.textContent).toContain('No podrás recuperarla hasta que el laboratorio pueda abrirla.')
+    await until(() => !button(screen, 'Eliminar «Nueva»').prop('disabled'))
+    await button(screen, 'Eliminar «Nueva»').click()
+    await until(() => says().length > 0)
+    expect([says().at(-1), st().toasts.at(-1)?.action]).toEqual(['«Nueva» está en la papelera.', undefined])
+    await act(async () => { useTrash.setState({ asking: null }); openTrash() })
+    await until(() => screen.textContent.includes(trouble.why))
+    expect(screen.textContent).toContain('Nueva (no se puede abrir)')
+  })
+})
+
+test('an empty page that could not ask says so, and asks again', async () => {
+  await half(at('sx', 'project.json'))
+  reset(S, { ...begin(was.project), projects: [] })
+  const ours = globalThis.fetch
+  globalThis.fetch = (async () => { throw new TypeError('Failed to fetch') }) as never
+  await onScreen(createElement(EmptyLab), async (screen) => {
+    await until(() => screen.textContent.includes('No se pudo comprobar qué tipografías hay'))
+    globalThis.fetch = ours
+    await button(screen, 'Reintentar').click()
+    await until(() => screen.all('H1')[0].textContent === 'Ninguna tipografía se puede abrir')
+  })
+})
+
+test('the banner of a save refused by a broken file says its reason and has the way', async () => {
+  await half(at('sx', 'project.json'))
+  edit(5)
+  await saveNow()
+  await loadBroken()
+  const it = await asked('sx')
+  reset(useBroken, { asking: null })
+  await onScreen(createElement(Banner), async (screen) => {
+    expect(screen.textContent).toContain(it.trouble.why)
+    expect(screen.textContent).not.toContain('Volver a lo último guardado')
+    await button(screen, 'Recuperar…').click()
+  })
+  expect(useBroken.getState().asking?.project).toBe('sx')
+})
+
+test('the page itself: with nothing that opens, the list and its dialog', async () => {
+  await half(at('sx', 'project.json'))
+  reset(S, { ...begin(was.project), projects: [], booted: false })
+  Object.assign(globalThis, { document: { documentElement: { dataset: {} }, addEventListener() {}, removeEventListener() {}, visibilityState: 'visible' } })
+  try {
+    await onScreen(createElement(App), async (screen) => {
+      await until(() => screen.textContent.includes('Ninguna tipografía se puede abrir'))
+      await until(() => screen.all('LI').length > 0)
+      await button(screen, 'Recuperar…').click()
+      expect(screen.textContent).toContain('Recuperar tipografía')
+    })
+  } finally {
+    Reflect.deleteProperty(globalThis, 'document')
+  }
 })

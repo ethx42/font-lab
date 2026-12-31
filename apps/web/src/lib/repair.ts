@@ -6,18 +6,31 @@ import { ls, useStore } from './store'
 
 const S = useStore, L = useLettering
 
-/** On the table. What is on screen and not saved goes over it or is compared with it: the page's one rule for a document that comes from the lab. */
-const bring = async ({ project, piece }: Broken) => {
+const onScreen = ({ project, piece }: Broken) => (piece ? L.getState().projectId === project && L.getState().comp?.name === piece : S.getState().project.id === project)
+const open = async (broken: Broken) => {
+  if (!broken.piece) return void (await switchProject(broken.project))
+  if (S.getState().project.id === broken.project) await choosePiece(broken.piece)
+  if (onScreen(broken)) L.setState({ composeWith: null })
+}
+/** `wanted`: whoever asked is still there. Closed meanwhile, it is not put over what they went on to. */
+type Wanted = () => boolean
+
+/**
+ * The lists again, and the document on the table. What is on screen and not saved goes over it or is compared with it: the page's one rule for a document that comes from the lab.
+ * `had`: the piece that was here, saved at a later revision than the one it went back to. This page may hold its only good copy, so the designer chooses.
+ */
+const bring = async (broken: Broken, wanted: Wanted, had?: ReturnType<typeof L.getState>) => {
+  const { project, piece } = broken
   if (piece) {
     if (L.getState().projectId !== project) return
+    if (had && !L.getState().dirty) {
+      const conflict = await api.lettering.get(project, piece).catch(() => null)
+      if (conflict && onScreen(broken) && !L.getState().dirty) L.setState({ comp: had.comp, conflict, dirty: true })
+    }
     await catchUpLettering()
-    if (L.getState().comp?.name !== piece) await choosePiece(piece)
-    if (L.getState().comp?.name === piece) L.setState({ composeWith: null })
-    return
-  }
-  await Promise.all([syncProjects(), loadBroken()])
-  if (S.getState().project.id !== project) return void (await switchProject(project))
-  if ((await look(project, { reason: '409' })) === 'send') await saveNow()
+  } else await Promise.all([syncProjects(), loadBroken()])
+  if (!onScreen(broken)) return void (wanted() && (await open(broken)))
+  if (!piece && (await look(project, { reason: '409' })) === 'send') await saveNow()
 }
 
 /** As the lab has it by now: with its trouble, without it, or undefined when it is not there any more. */
@@ -31,8 +44,11 @@ const said = (e: unknown) => (e instanceof ApiError && (e.body as { error?: unkn
 /** What the dialog says next, or null once the document is on the table. */
 export type Next = { trouble: Trouble; error: string } | null
 
+/** The way to it, for whoever closed the dialog. */
+const opening = (broken: Broken, wanted: Wanted) => (wanted() ? undefined : { label: 'Abrir', run: () => open(broken), can: () => !onScreen(broken) && (!broken.piece || S.getState().project.id === broken.project) })
+
 /** Looked at again: it may be put right by now, or have a way back. `error`: what to say when it is as it was. */
-export const lookAgain = async (broken: Broken, error = `«${broken.label}» sigue sin poderse abrir.`): Promise<Next> => {
+export const lookAgain = async (broken: Broken, wanted: Wanted = () => true, error = `«${broken.label}» sigue sin poderse abrir.`): Promise<Next> => {
   const { toast } = S.getState()
   let row: { trouble?: Trouble } | undefined
   try {
@@ -41,25 +57,27 @@ export const lookAgain = async (broken: Broken, error = `«${broken.label}» sig
     return { trouble: broken.trouble, error: said(e) }
   }
   if (row?.trouble) return { trouble: row.trouble, error }
-  toast({ text: row ? `«${broken.label}» ya se puede abrir.` : `«${broken.label}» ya no está en el laboratorio.` })
-  await (row ? bring(broken) : broken.piece ? catchUpLettering() : Promise.all([syncProjects(), loadBroken()]))
+  toast(row ? { text: `«${broken.label}» ya se puede abrir.`, action: opening(broken, wanted) } : { text: `«${broken.label}» ya no está en el laboratorio.` })
+  await (row ? bring(broken, wanted) : broken.piece ? catchUpLettering() : Promise.all([syncProjects(), loadBroken()]))
   return null
 }
 
 /** From `rev`, as a new revision. An answer that never came may be of one that was done, so what is there is looked at. */
-export const repair = async (broken: Broken, rev: number): Promise<Next> => {
-  const { project, piece, label, trouble } = broken
-  // its echo is met here, with what is on screen
-  expect.accepting = expect.quiet = true
+export const repair = async (broken: Broken, rev: number, wanted: Wanted = () => true): Promise<Next> => {
+  const { project, piece, label, trouble } = broken, here = onScreen(broken), had = L.getState()
+  // the echo of the open typeface is met here, with what is on screen; what others save meanwhile, of anything else, is heard as ever
+  if (here && !piece) expect.accepting = expect.quiet = true
   try {
     const { from, kept } = await (piece ? api.lettering.repair(project, piece, trouble.digest!, rev) : api.repair(project, trouble.digest!, rev))
     expect.accepting = false
-    S.getState().toast({ text: `«${label}» está de vuelta, como en su revisión ${from}.${kept ? ` El archivo dañado sigue en su carpeta: «${kept}».` : ''}`, keep: true })
-    await bring(broken)
+    // saved here at a later revision, which the lab does not have any more: it is work that is only here
+    if (here && !piece && onScreen(broken) && S.getState().serverRev > from) S.setState({ dirty: true })
+    S.getState().toast({ text: `«${label}» está de vuelta, como en su revisión ${from}.${kept ? ` El archivo dañado sigue en su carpeta: «${kept}».` : ''}`, keep: true, action: opening(broken, wanted) })
+    await bring(broken, wanted, here && piece && !had.dirty && had.serverRev > from ? had : undefined)
     return null
   } catch (e) {
     expect.accepting = false
-    return await lookAgain(broken, said(e))
+    return await lookAgain(broken, wanted, said(e))
   } finally {
     expect.accepting = expect.quiet = false
   }
