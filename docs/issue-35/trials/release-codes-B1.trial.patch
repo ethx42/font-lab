@@ -1,0 +1,163 @@
+diff --git a/apps/web/src/lib/actions.ts b/apps/web/src/lib/actions.ts
+index b6cde32a..fd5c4f2a 100644
+--- a/apps/web/src/lib/actions.ts
++++ b/apps/web/src/lib/actions.ts
+@@ -1,3 +1,4 @@
++import { blockedText } from './blocked'
+ import { create } from 'zustand'
+ import { api, isReplaced, type QaResult, type ReleaseResult } from './api'
+ import { acceptRefused, useStore, threeTries } from './store'
+@@ -27,7 +28,7 @@ const run = async <K extends 'qa' | 'release'>(k: K, fn: () => Promise<K extends
+     const result = await fn()
+     if (current()) useJobs.setState({ [k]: { project, status: 'done', result, at: Date.now(), ms: Math.round(performance.now() - t0), rev: result.rev } } as never)
+   } catch (e) {
+-    if (current()) useJobs.setState({ [k]: { ...useJobs.getState()[k], status: 'error', error: (e as Error).message, at: Date.now() } } as never)
++    if (current()) useJobs.setState({ [k]: { ...useJobs.getState()[k], status: 'error', error: blockedText((e as { body?: unknown }).body) ?? (e as Error).message, at: Date.now() } } as never)
+   }
+ }
+ 
+diff --git a/apps/web/src/lib/blocked.test.ts b/apps/web/src/lib/blocked.test.ts
+new file mode 100644
+index 00000000..40a7bcc6
+--- /dev/null
++++ b/apps/web/src/lib/blocked.test.ts
+@@ -0,0 +1,25 @@
++import { expect, test } from 'bun:test'
++import { blockedText } from './blocked'
++
++const who = { kind: 'master', id: 'regular12', name: 'Regular', axis: { tag: 'opsz', name: 'Size' } }, error = 'Release bloqueado: master "regular12" has no place'
++const END = 'Corrígelo en su archivo, project.json: aquí no se puede cambiar.'
++test('a place nobody knows is said in the language of the page, and where it is mended', () => {
++  const said = (code: string, data: object) => blockedText({ error, code, data: { ...who, ...data } })
++  expect(said('place-missing', {})).toBe(`Release bloqueado: el master «regular12» no tiene posición en el eje opsz. ${END}`)
++  expect(said('place-missing', { kind: 'instance', id: undefined, name: 'Bold' })).toBe(`Release bloqueado: la instancia «Bold» no tiene posición en el eje opsz. ${END}`)
++  expect(said('place-unknown-axis', { stray: 'opzs', half: 'italic' })).toBe(`Release bloqueado por la cursiva: el master «regular12» no tiene posición en el eje opsz y nombra opzs, que no es un eje de esta tipografía. ${END}`)
++  expect(said('place-taken', { other: { id: 'light12', name: 'Light' }, earlier: { rev: 4 } })).toBe(`Release bloqueado: el master «regular12» no tiene posición en el eje opsz, y en el valor por defecto quedaría en el mismo sitio que el master «light12». ${END} El release anterior (rev 4) sigue intacto.`)
++})
++test('the other reasons are said as the lab says them', () => {
++  expect(blockedText({ error, code: 'canvas-empty', data: { half: 'upright', earlier: { rev: 0 } } })).toBe('Release bloqueado por la redonda: el lienzo está vacío. Dibuja al menos una letra. El release anterior (rev 0) sigue intacto.')
++})
++test('what this page does not know, or what lacks a part, leaves the sentence of the lab', () => {
++  const odd: unknown[] = [
++    null, 'x', { error }, { error, code: 'canvas-empty' }, { error, code: 'canvas-empty', data: null }, { error, code: 'place-of-tomorrow', data: who }, { error, code: 'toString', data: {} },
++    ...['letters-missing', 'drawings-empty', 'place-missing', 'place-unknown-axis', 'place-taken'].map((code) => ({ error, code, data: {} })),
++    { error, code: 'letters-missing', data: { letters: 'abc' } }, { error, code: 'drawings-empty', data: { letters: ['n'] } }, { error, code: 'place-unknown-axis', data: who }, { error, code: 'place-taken', data: { ...who, other: {} } },
++    { error, code: 'place-missing', data: { ...who, kind: 'corner' } }, { error, code: 'place-missing', data: { ...who, axis: 'opsz' } },
++    { error, code: 'canvas-empty', data: { half: 'bold' } }, { error, code: 'canvas-empty', data: { earlier: {} } },
++  ]
++  expect(odd.map(blockedText)).toEqual(odd.map(() => undefined))
++})
+diff --git a/apps/web/src/lib/blocked.ts b/apps/web/src/lib/blocked.ts
+new file mode 100644
+index 00000000..730097a3
+--- /dev/null
++++ b/apps/web/src/lib/blocked.ts
+@@ -0,0 +1,17 @@
++import type { PlaceNote } from '@lab/engine'
++import { blockOf, sayBlock } from '@lab/lettering'
++
++/** Why a master or an instance has no place on every axis, for the designer. A master goes by its id: two may have one name, and the file is where it is mended. */
++export const placeReason = ({ code, data }: PlaceNote): string => {
++  const none = `${data.kind === 'master' ? `el master «${data.id}»` : `la instancia «${data.name}»`} no tiene posición en el eje ${data.axis.tag}`, mend = 'Corrígelo en su archivo, project.json: aquí no se puede cambiar.'
++  switch (code) {
++    case 'place-missing': return `${none}. ${mend}`
++    case 'place-unknown-axis': return `${none} y nombra ${data.stray}, que no es un eje de esta tipografía. ${mend}`
++    case 'place-taken': return `${none}, y en el valor por defecto quedaría en el mismo sitio que el master «${data.other.id}». ${mend}`
++  }
++}
++/** What stops a release, in the words of the page. Undefined when it is something else, or something that this page does not know: then the lab's own sentence stands. */
++export const blockedText = (body: unknown): string | undefined => {
++  const block = blockOf(body)
++  return block && sayBlock(block, placeReason)
++}
+diff --git a/apps/web/src/modes/Release.test.tsx b/apps/web/src/modes/Release.test.tsx
+index 5aa46880..ef23b3f1 100644
+--- a/apps/web/src/modes/Release.test.tsx
++++ b/apps/web/src/modes/Release.test.tsx
+@@ -3,7 +3,8 @@ import { afterEach, expect, test } from 'bun:test'
+ import { newProject } from '@lab/engine'
+ import { createElement } from 'react'
+ import { renderToStaticMarkup } from 'react-dom/server'
+-import { useJobs } from '../lib/actions'
++import { runRelease, useJobs } from '../lib/actions'
++import { api, ApiError } from '../lib/api'
+ import { useStore } from '../lib/store'
+ import Release from './Release'
+ 
+@@ -35,3 +36,12 @@ test('a release and a QA are of the document they were made from, not of its num
+ test('one that says no mark is never taken for the current one, whatever the page knows of its own', () => {
+   expect([undefined, null, A].map((now) => outOfDate(undefined, now))).toEqual([2, 2, 2])
+ })
++
++test('a release stopped by a place nobody knows is told in the words of the page, and one this page does not know in those of the lab', async () => {
++  const real = api.release, error = 'Release bloqueado: master "regular12" has no place on the axis opsz', data = { kind: 'master', id: 'regular12', name: 'Regular', axis: { tag: 'opsz', name: 'Size' } }
++  useStore.setState({ server: 'online', readOnly: false, dirty: false, project: newProject('demo', 'Demo') })
++  const said = async (code: string) => { api.release = async () => { throw new ApiError(409, { error, code, data }, error) }; await runRelease(); return useJobs.getState().release.error }
++  try {
++    expect([await said('place-missing'), await said('place-of-tomorrow')]).toEqual(['Release bloqueado: el master «regular12» no tiene posición en el eje opsz. Corrígelo en su archivo, project.json: aquí no se puede cambiar.', error])
++  } finally { api.release = real }
++})
+diff --git a/packages/lettering/src/blocked.ts b/packages/lettering/src/blocked.ts
+index acb20d95..f32e8584 100644
+--- a/packages/lettering/src/blocked.ts
++++ b/packages/lettering/src/blocked.ts
+@@ -1,4 +1,5 @@
+ import type { PlaceNote } from '@lab/engine'
++import { refusalOf } from './refusals'
+ 
+ /** The release that was there before, of the typeface that was asked for: nothing touched it, whichever half stops this one. */
+ export type Earlier = { rev: number }
+@@ -17,6 +18,27 @@ export type Block =
+   | { code: 'italic-upright' | 'upright-slanted'; data: Pick<Also, 'earlier'> }
+   | OfPlace<PlaceNote>
+ 
++type Fields = Record<string, any>
++const text = (x: unknown) => typeof x === 'string', texts = (x: unknown) => Array.isArray(x) && x.length > 0 && x.every(text)
++const placed = ({ kind, id, name, axis }: Fields) => text(name) && (kind === 'instance' || (kind === 'master' && text(id))) && text(axis?.tag) && text(axis.name)
++/** What each code has to bring for its sentence to be written. */
++const PLACES: Record<PlaceNote['code'], (data: Fields) => boolean> = {
++  'place-missing': placed,
++  'place-unknown-axis': (d) => placed(d) && text(d.stray),
++  'place-taken': (d) => placed(d) && text(d.other?.id) && text(d.other.name),
++}
++const BLOCKS: Record<Block['code'], (data: Fields) => boolean> = { ...PLACES, 'letters-missing': (d) => texts(d.letters), 'drawings-empty': (d) => texts(d.glyphs), 'canvas-empty': () => true, 'italic-upright': () => true, 'upright-slanted': () => true }
++/** An answer of the lab whose code is in `known` and brings all that it has to; undefined otherwise, and then the sentence of the lab stands. A lab newer than the page may name what the page does not know, or say it with other data. */
++const read = <T>(known: Record<string, (data: Fields) => boolean>, body: unknown): T | undefined => {
++  const said = refusalOf(body)
++  return said && Object.hasOwn(known, said.code) && known[said.code]!(said.data) ? ({ code: said.code, data: said.data } as T) : undefined
++}
++export const placeOf = (body: unknown) => read<PlaceNote>(PLACES, body)
++export const blockOf = (body: unknown): Block | undefined => {
++  const block = read<Block>(BLOCKS, body), { half, earlier }: Also = block?.data ?? {}
++  return (half === undefined || half === 'upright' || half === 'italic') && (earlier === undefined || Number.isInteger(earlier?.rev)) ? block : undefined
++}
++
+ export const intact = (earlier?: Earlier) => (earlier ? ` El release anterior (rev ${earlier.rev}) sigue intacto.` : '')
+ /** A sentence, ended when it was not, and that one after it. */
+ export const withEarlier = (said: string, earlier?: Earlier) => (earlier ? said.replace(/[^.!?]$/, '$&.') + intact(earlier) : said)
+diff --git a/packages/lettering/src/index.ts b/packages/lettering/src/index.ts
+index 5b65017a..c10d0444 100644
+--- a/packages/lettering/src/index.ts
++++ b/packages/lettering/src/index.ts
+@@ -3,7 +3,7 @@ export { STARTS, startOf, type Start } from './starts'
+ export * from './schema'
+ export { visible } from './visible'
+ export { ACCEPT_OUTDATED, FAILURES, failure, failureOf, refusalOf, type Failure, type Refusal, type FailureCode, type What } from './refusals'
+-export { intact, sayBlock, withEarlier, type Block, type Earlier } from './blocked'
++export { blockOf, intact, placeOf, sayBlock, withEarlier, type Block, type Earlier } from './blocked'
+ export * from './types'
+ export { compose, shownChars, BudgetError, MAX_POINTS } from './compose'
+ export { renderSvg, type RenderOpts } from './render'
+diff --git a/scripts/copy-audit/lib/rules.ts b/scripts/copy-audit/lib/rules.ts
+index c71c196b..a406f03d 100644
+--- a/scripts/copy-audit/lib/rules.ts
++++ b/scripts/copy-audit/lib/rules.ts
+@@ -133,7 +133,7 @@ const OWN: Rule[] = [
+   [/^call:default#0 < prop:(lead|lines|text)\b/, text('generated-project-data'), /liquid\/style\.ts$/],
+   // the release: messages, then what the specimen page and the stylesheet say
+   [/^var:ALONE/, text('error'), /server\/src\/release\.ts$/],
+-  [/./, text('error'), /lettering\/src\/blocked\.ts$/],
++  [/./, text('error'), /(lettering\/src|web\/src\/lib)\/blocked\.ts$/],
+   [/./, text('export'), /server\/src\/release\.ts$/, /\/\*/],
+   [/./, skip('markup'), /server\/src\/release\.ts$/, /^ checked$/],
+   [/./, skip('css-value'), /server\/src\/release\.ts$/, /^[\s;]*(@font-face|\}|src:|font-[\w-]+:|body:has)|, sans-serif$| Fallback$|^\{cssStr/],

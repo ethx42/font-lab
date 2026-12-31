@@ -1,0 +1,180 @@
+diff --git a/apps/server/src/errors.ts b/apps/server/src/errors.ts
+index ff9cbf96..410b2c61 100644
+--- a/apps/server/src/errors.ts
++++ b/apps/server/src/errors.ts
+@@ -115,7 +115,7 @@ export const unlisted = (file: string) => (e: unknown): never[] => {
+ }
+ 
+ export const notFound = (what: string) => new HttpError(404, `${what} not found`)
+-export const badRequest = (msg: string) => new HttpError(400, msg)
++export const badRequest = (msg: string, extra?: Extra) => new HttpError(400, msg, extra)
+ export const readOnly = () => new HttpError(403, 'Solo lectura — demo pública: este servidor no acepta cambios.', { readOnly: true })
+ /** The same methods, every one refusing: what a store that is read-only has for writing. */
+ export const refusing = <T extends object>(writes: T): T => Object.fromEntries(Object.keys(writes).map((name) => [name, async () => { throw readOnly() }])) as T
+diff --git a/apps/server/src/gate.ts b/apps/server/src/gate.ts
+index f5b2f358..02864d78 100644
+--- a/apps/server/src/gate.ts
++++ b/apps/server/src/gate.ts
+@@ -1,5 +1,5 @@
+ import { z } from 'zod'
+-import { allDefs, projectProblem, wholePlaces, type Project } from '@lab/engine'
++import { allDefs, projectFault, sayPlace, wholePlaces, type Project } from '@lab/engine'
+ import { LiquidStyleSchema } from '@lab/lettering'
+ import { badRequest } from './errors'
+ import { ProjectSchema } from './specs'
+@@ -11,11 +11,12 @@ const speciesProblem = (p: Project): string | null => {
+   return r?.error ? `species.style: ${z.prettifyError(r.error)}` : null
+ }
+ 
+-/** The door of every project that is stored or drawn from outside (client, patch, history, bin): 400 with the reason, or the typeface with its places whole, which is the same object when they already were. */
++/** The door of every project that is stored or drawn from outside (client, patch, history, bin): 400 with the reason (a place that nobody knows, as data too), or the typeface with its places whole, which is the same object when they already were. */
+ export const checkProject = (p: Project, what = 'invalid project'): Project => {
+-  const r = ProjectSchema.safeParse(p), whole = r.success ? wholePlaces(p) : p, why = r.success ? projectProblem(whole) ?? speciesProblem(whole) : z.prettifyError(r.error)
+-  if (why) throw badRequest(`${what}: ${why}`)
+-  return whole
++  const r = ProjectSchema.safeParse(p), whole = r.success ? wholePlaces(p) : p, fault = r.success ? projectFault(whole) ?? speciesProblem(whole) : z.prettifyError(r.error)
++  if (!fault) return whole
++  const [why, data] = typeof fault === 'string' ? [fault] : [sayPlace(fault), fault]
++  throw badRequest(`${what}: ${why}`, data)
+ }
+ 
+ export const hasGlyph = (p: Project, name: string) => allDefs(p).some((d) => d.name === name)
+diff --git a/apps/server/src/places.test.ts b/apps/server/src/places.test.ts
+index 1b166a9b..4d9408cf 100644
+--- a/apps/server/src/places.test.ts
++++ b/apps/server/src/places.test.ts
+@@ -377,6 +377,13 @@ test('a place nobody knows is said before the letters that are owed: until it is
+   }
+ }, 60_000)
+ 
++test('the door says a place that nobody knows as data too, with the words it had', async () => {
++  await lab.store.create('puerta', 'puerta', () => corners('puerta'))
++  const r = await sendBack('puerta', set('Bold', { wgth: 700 })), error = 'invalid project: instance "Bold" has no place on the axis wght, and it names wgth, which is no axis of this typeface'
++  expect([r.status, r.body]).toEqual([400, { error, code: 'place-unknown-axis', data: { kind: 'instance', name: 'Bold', axis: { tag: 'wght', name: expect.any(String) }, stray: 'wgth' } }])
++  expect((await sendBack('puerta', (p) => { p.masters[0].params.weight = 401 })).body).toEqual({ error: expect.stringContaining('weight is 401') })
++})
++
+ test('what stops a release is said as data too: the place, the half, the glyphs, and the release there was', async () => {
+   const body = async (id: string, work = 'release') => (await call('POST', `/api/projects/${id}/${work}`, {})).body, data = { kind: 'master', id: 'regular12', name: expect.any(String), axis: { tag: 'opsz', name: 'Size' }, stray: 'opzs' }
+   await lab.store.create('dato', 'dato', () => corners('dato'))
+diff --git a/apps/web/src/lib/actions.ts b/apps/web/src/lib/actions.ts
+index fd5c4f2a..8265c35d 100644
+--- a/apps/web/src/lib/actions.ts
++++ b/apps/web/src/lib/actions.ts
+@@ -1,4 +1,4 @@
+-import { blockedText } from './blocked'
++import { blockedText, placeText } from './blocked'
+ import { create } from 'zustand'
+ import { api, isReplaced, type QaResult, type ReleaseResult } from './api'
+ import { acceptRefused, useStore, threeTries } from './store'
+@@ -128,7 +128,7 @@ export const acceptProposal = async (id: string) => {
+     resolveLocal(id, 'accepted')
+     if (res?.project && useStore.getState().project.id === s.project.id) useStore.getState().replaceProject(sanitize(res.project), `Aceptar: ${pr?.title ?? 'propuesta'}`, { serverRev: res.project.rev })
+   } catch (e) {
+-    s.toast({ text: `No se pudo aceptar: ${(e as Error).message}`, tone: 'error' })
++    s.toast({ text: `No se pudo aceptar: ${placeText((e as { body?: unknown }).body) ?? (e as Error).message}`, tone: 'error' })
+   } finally {
+     expect.accepting = expect.quiet = false
+   }
+diff --git a/apps/web/src/lib/blocked.ts b/apps/web/src/lib/blocked.ts
+index 730097a3..2f21730b 100644
+--- a/apps/web/src/lib/blocked.ts
++++ b/apps/web/src/lib/blocked.ts
+@@ -1,5 +1,5 @@
+ import type { PlaceNote } from '@lab/engine'
+-import { blockOf, sayBlock } from '@lab/lettering'
++import { blockOf, placeOf, sayBlock } from '@lab/lettering'
+ 
+ /** Why a master or an instance has no place on every axis, for the designer. A master goes by its id: two may have one name, and the file is where it is mended. */
+ export const placeReason = ({ code, data }: PlaceNote): string => {
+@@ -15,3 +15,8 @@ export const blockedText = (body: unknown): string | undefined => {
+   const block = blockOf(body)
+   return block && sayBlock(block, placeReason)
+ }
++/** The place that kept a change out of the lab, as a sentence of its own. Undefined when it was something else. */
++export const placeText = (body: unknown): string | undefined => {
++  const note = placeOf(body), said = note && placeReason(note)
++  return said && said[0]!.toUpperCase() + said.slice(1)
++}
+diff --git a/apps/web/src/lib/persistence.ts b/apps/web/src/lib/persistence.ts
+index 5121ee05..e1425e70 100644
+--- a/apps/web/src/lib/persistence.ts
++++ b/apps/web/src/lib/persistence.ts
+@@ -1,5 +1,6 @@
+ import { newProject, defaultMaster, wholePlaces, type Project } from '@lab/engine'
+ import { api, ApiError, connectEvents } from './api'
++import { placeText } from './blocked'
+ import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, pendingOf, signIn, snapshotsOf } from './copies'
+ import { type Basis, asking, fromLab, markOf, marked, ofThisBrowser } from './mark'
+ import { letterReason, refusal, wrongLetters } from './limits'
+@@ -381,7 +382,7 @@ export const saveNow = async (again = false): Promise<void> => {
+       } else if (err instanceof ApiError) {
+         console.warn('[font-lab] save refused:', err.message)
+         const kept = await keepPending(project, s.serverMark)
+-        S.setState({ saving: false, ...(S.getState().project.id === project.id && { saveError: err.status >= 500 ? 'el laboratorio falló' : 'el laboratorio no aceptó el cambio', unsaved: { ...explain(s.project, S.getState().saved, err.status), kept } }) })
++        S.setState({ saving: false, ...(S.getState().project.id === project.id && { saveError: err.status >= 500 ? 'el laboratorio falló' : 'el laboratorio no aceptó el cambio', unsaved: { ...explain(s.project, S.getState().saved, err), kept } }) })
+       } else {
+         S.setState({ saving: false, saveError: 'Sin conexión con el servidor' })
+         await goOffline('save failed')
+@@ -397,8 +398,10 @@ export const saveNow = async (again = false): Promise<void> => {
+ }
+ 
+ /** What kept a save out: the letters behind it and why, as far as it can be told from here. */
+-const explain = (p: Project, saved: Project, status: number) => {
++const explain = (p: Project, saved: Project, { status, body }: ApiError) => {
+   if (status >= 500) return { why: 'El laboratorio falló al guardar. Tus cambios siguen aquí.', letters: [] }
++  const place = placeText(body)
++  if (place) return { why: place, letters: [] }
+   const changed = [...new Set([...Object.keys(p.glyphEdits), ...Object.keys(saved.glyphEdits)])].filter((n) => p.glyphEdits[n] !== saved.glyphEdits[n]), wrong = wrongLetters(p).filter((n) => changed.includes(n))
+   if (wrong.length) return { why: letterReason(p, wrong[0]), letters: wrong }
+   const why = refusal(saved, p)
+diff --git a/apps/web/src/lib/safety.test.ts b/apps/web/src/lib/safety.test.ts
+index 9295bd7d..45bfce53 100644
+--- a/apps/web/src/lib/safety.test.ts
++++ b/apps/web/src/lib/safety.test.ts
+@@ -88,6 +88,12 @@ test('a refusal nobody here can explain still names what changed', async () => {
+   st().undo()
+   expect(st().project.glyphEdits.g?.lsb).toBe(7)
+ })
++test('a place that nobody knows is named when it keeps a save out', async () => {
++  slip('g', 7)
++  api.putProject = (async () => { throw new ApiError(400, { error: 'invalid project: x', code: 'place-missing', data: { kind: 'instance', name: 'Bold', axis: { tag: 'wght', name: 'Weight' } } }, 'invalid project: x') }) as never
++  await saveNow()
++  expect(st().unsaved).toMatchObject({ why: 'La instancia «Bold» no tiene posición en el eje wght. Corrígelo en su archivo, project.json: aquí no se puede cambiar.', letters: [] })
++})
+ test('leaving work the server refuses: kept here, and said', async () => {
+   slip('n', 9000)
+   refuse()
+diff --git a/packages/engine/src/problems.ts b/packages/engine/src/problems.ts
+index 84fdbb5a..13226790 100644
+--- a/packages/engine/src/problems.ts
++++ b/packages/engine/src/problems.ts
+@@ -138,7 +138,6 @@ export const sayPlace = (note: PlaceNote): string => {
+ const theMaster = (m: Master): Placed => ({ kind: 'master', id: m.id, name: m.name })
+ const ofMaster = (p: Project, m: Master) => placeNote(p, theMaster(m), m.location, masterThere(p, m))
+ const ofInstance = (p: Project, i: Instance) => placeNote(p, { kind: 'instance', name: i.name }, i.location)
+-const said = (note: PlaceNote | null) => note && sayPlace(note)
+ /**
+  * Why some place is not known, of a master or of an instance, and nothing else about the project.
+  * It reads what nobody has checked yet, as `wholePlaces` does: with no places to read it has nothing to say.
+@@ -146,10 +145,10 @@ const said = (note: PlaceNote | null) => note && sayPlace(note)
+ export const placesProblem = (p: Project): PlaceNote | null =>
+   !hasPlaces(p) ? null : first(p.masters, (m) => ofMaster(p, m)) ?? (placed(p.instances) ? first(p.instances, (i) => ofInstance(p, i)) : null)
+ 
+-/** Why this project cannot be stored or drawn, before anything is built from it; null when it can. */
+-export const projectProblem = (p: Project): string | null => {
+-  const member = first(p.masters, (m) => said(ofMaster(p, m)) ?? paramsProblem(p, masterParams(m), whoIs(theMaster(m))))
+-    ?? first(p.instances, (i) => said(ofInstance(p, i)))
++/** Why this project cannot be stored or drawn, before anything is built from it; null when it can. A place is told as data; the rest, still in words. */
++export const projectFault = (p: Project): PlaceNote | string | null => {
++  const member = first<Master, PlaceNote | string>(p.masters, (m) => ofMaster(p, m) ?? paramsProblem(p, masterParams(m), whoIs(theMaster(m))))
++    ?? first(p.instances, (i) => ofInstance(p, i))
+   if (member) return member
+   const worn = p.skin && skinProblem(p.skin)
+   if (worn) return worn
+@@ -168,3 +167,5 @@ export const projectProblem = (p: Project): string | null => {
+     return null
+   })
+ }
++/** The same in words. */
++export const projectProblem = (p: Project): string | null => { const fault = projectFault(p); return typeof fault === 'object' && fault ? sayPlace(fault) : fault }

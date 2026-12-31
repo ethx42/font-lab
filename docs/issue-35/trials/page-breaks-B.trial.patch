@@ -1,0 +1,349 @@
+diff --git a/apps/web/src/App.tsx b/apps/web/src/App.tsx
+index ce8141e9..6e20fc86 100644
+--- a/apps/web/src/App.tsx
++++ b/apps/web/src/App.tsx
+@@ -16,6 +16,7 @@ import { Complete } from './components/Complete'
+ import { Italic } from './components/Italic'
+ import { EmptyLab, Trash } from './components/Trash'
+ import { Banner, Foot, ModeBar, HelpSheet } from './components/Chrome'
++import { arrives, Guard } from './components/Guard'
+ import { Tester } from './modes/Tester'
+ import { GlyphsGrid } from './modes/GlyphsGrid'
+ import { GlyphEditor } from './modes/GlyphEditor'
+@@ -27,7 +28,7 @@ import { saveByHand, useLettering } from './lib/lettering'
+ 
+ import { acceptProposal } from './lib/actions'
+ 
+-const Release = lazy(() => import('./modes/Release'))
++const Release = lazy(arrives(() => import('./modes/Release')))
+ 
+ export const useGlobalKeys = () =>
+   useEffect(() => {
+@@ -92,7 +93,7 @@ const Canvas = () => {
+           <button className="btn sm ai" disabled={readOnly} title={readOnly ? 'Solo lectura — demo pública' : undefined} onClick={() => void acceptProposal(pid)}>Aceptar</button>
+         </div>
+       )}
+-      <ModeView mode={mode} />
++      <Guard part key={mode}><ModeView mode={mode} /></Guard>
+     </main>
+   )
+ }
+diff --git a/apps/web/src/components/Guard.tsx b/apps/web/src/components/Guard.tsx
+new file mode 100644
+index 00000000..7ad2fe52
+--- /dev/null
++++ b/apps/web/src/components/Guard.tsx
+@@ -0,0 +1,62 @@
++import { Component, type ReactNode } from 'react'
++import { attempt } from '../lib/attempt'
++import { guardPiece, useLettering } from '../lib/lettering'
++import { offers, sameAs, waits } from '../lib/messages'
++import { backUp, saveNow } from '../lib/persistence'
++import { letGo, useStore } from '../lib/store'
++import { whereabouts } from '../lib/whereabouts'
++
++const PLACES = { lab: 'el laboratorio', browser: 'este navegador', window: 'esta ventana' }
++const Reload = () => <button className="btn primary" onClick={() => location.reload()}>Recargar</button>
++
++/** Instead of the page: where the last of the work is, and the messages nobody could see. Every text that changes has an element of its own, with its key: a translator may have taken the last one away. */
++export const PageBroke = () => {
++  const s = useStore(), l = useLettering()
++  const unread = s.toasts.filter((t, i, all) => waits(t) && !all.slice(i + 1).some((x) => sameAs(x) === sameAs(t)))
++  return (
++    <main className="empty-lab broken" role="alert">
++      <h1>La página falló y no se puede mostrar</h1>
++      {whereabouts(s, l).map((x) => (
++        <div key={`${x.name} ${x.place} ${x.why ?? ''}`}>
++          <p>{`Lo último de «${x.name}» está en ${PLACES[x.place]}.${x.why ? ` ${x.why}` : ''}`}</p>
++          <button className="btn" onClick={x.take}>Descargar copia</button>
++        </div>
++      ))}
++      {!!unread.length && <h2>Antes de recargar, lee esto:</h2>}
++      {unread.map((t) => (
++        <div key={`${t.id} ${offers(t)}`}>
++          <p>{t.text}</p>
++          {offers(t) && <button className="btn" onClick={() => t.action!.run() !== false && s.dismissToast(t.id)}>{t.action!.label}</button>}
++        </div>
++      ))}
++      <Reload />
++    </main>
++  )
++}
++
++/** The code of a view did not come: drawing again cannot help, and a reload asks for it again. */
++export class NeverCame extends Error {}
++export const arrives = <T,>(load: () => Promise<T>) => () => load().catch((cause: unknown) => { throw new NeverCame('the view did not arrive', { cause }) })
++
++type Props = { children: ReactNode; /** a view, with the rest of the page still there */ part?: boolean }
++export class Guard extends Component<Props, { error: unknown }> {
++  state = { error: null as unknown }
++  static getDerivedStateFromError = (error: unknown) => ({ error: error ?? new Error('nothing was said') })
++  /** Whoever had something in hand is not there to let it go. All of it is copied and sent now. */
++  componentDidCatch() { for (const run of [letGo, guardPiece, () => void backUp(), () => void saveNow()]) attempt(run) }
++  render() {
++    const { error } = this.state
++    if (!error) return this.props.children
++    if (!this.props.part) return <PageBroke />
++    const never = error instanceof NeverCame
++    return (
++      <div className="empty-state broken" role="alert">
++        <b>{never ? 'Esta vista no se pudo cargar.' : 'Esta vista no se puede mostrar.'}</b> Lo demás sigue funcionando.
++        <div>
++          {!never && <button className="btn" onClick={() => this.setState({ error: null })}>Reintentar</button>}
++          <Reload />
++        </div>
++      </div>
++    )
++  }
++}
+diff --git a/apps/web/src/lib/lettering.ts b/apps/web/src/lib/lettering.ts
+index b649ae7a..232ee31d 100644
+--- a/apps/web/src/lib/lettering.ts
++++ b/apps/web/src/lib/lettering.ts
+@@ -13,7 +13,7 @@ import { always, type About } from './messages'
+ 
+ type Entry = { comp: Composition; label: string }
+ 
+-type LState = {
++export type LState = {
+   projectId: string | null
+   list: LetteringSummary[]
+   comp: Composition | null
+@@ -608,11 +608,12 @@ export const guardPiece = () => {
+   return risk
+ }
+ 
++export const downloadPiece = (comp: Composition) => download(new Blob([JSON.stringify(comp, null, 1)], { type: 'application/json' }), `${comp.name}.json`)
+ /** A piece of the placeholder typeface goes on to another only in this browser's copy. False, and says so, when it could not be kept. */
+ export const keepPlaceholderPiece = async () => {
+   const { projectId, comp } = L.getState()
+   if (projectId !== 'local' || !comp || (await backUpPiece())) return true
+-  const run = () => download(new Blob([JSON.stringify(comp, null, 1)], { type: 'application/json' }), `${comp.name}.json`)
++  const run = () => downloadPiece(comp)
+   useStore.getState().toast({ text: `No se cambió de tipografía: la pieza «${comp.name}» solo está en esta ventana.`, tone: 'error', action: { label: 'Descargar copia', can: always, run } })
+   return false
+ }
+diff --git a/apps/web/src/lib/persistence.ts b/apps/web/src/lib/persistence.ts
+index 90440080..08df1c5d 100644
+--- a/apps/web/src/lib/persistence.ts
++++ b/apps/web/src/lib/persistence.ts
+@@ -415,9 +415,11 @@ export const backToSaved = (letters?: string[]) => {
+   const glyphEdits = { ...project.glyphEdits }
+   letters?.forEach((n) => { if (saved.glyphEdits[n]) glyphEdits[n] = saved.glyphEdits[n]; else delete glyphEdits[n] })
+   S.setState({ past: [...past, { project, label }].slice(-300), future: [], project: letters ? { ...project, glyphEdits } : saved, dirty: !!letters, unsaved: null, saveError: null, lastLabel: label })
+-  if (!letters) void dropPending(project.id)
++  if (!letters) void letCopyGo(project.id)
+ }
+ 
++/** The pending copy goes, and is forgotten: going back to what it held is work with no copy again. */
++const letCopyGo = (id: string) => (S.setState({ copied: null }), dropPending(id))
+ export const offerCopy = (text: string) => { const { project, toast } = S.getState(); toast({ text, tone: 'error', action: { label: 'Descargar copia', can: always, run: () => download(project) } }) }
+ const onlyHere = (p: Project) => `No se puede dejar «${p.meta.family}»: lo último no está guardado ni en el laboratorio ni en este navegador.`
+ let stashed: Project | null = null
+@@ -427,7 +429,7 @@ const stash = async (what: Parameters<typeof newSnapshot>[1]): Promise<'kept' |
+   if (!(await keepSnapshot(project.id, snap))) return 'lost'
+   if (S.getState().project.id === project.id) S.setState((s) => ({ snapshots: [snap, ...s.snapshots] }))
+   stashed = project
+-  await dropPending(project.id)
++  await letCopyGo(project.id)
+   return 'kept'
+ }
+ 
+@@ -645,7 +647,6 @@ export const startEvents = () =>
+ 
+ // ---------- autosave + local backup ----------
+ 
+-let backed: Project | null = null
+ /** The copy under `local/`, after the snapshot of what it had before, when that is owed. */
+ const keepCopy = async (copy: Project, mark: Basis) => {
+   const due = owed.get(copy.id)
+@@ -660,9 +661,10 @@ export const backUp = async () => {
+   const { project, serverRev, serverMark, dirty } = S.getState()
+   if (gone.has(project.id)) return
+   const copy = { ...project, rev: serverRev }, [, kept] = await Promise.all([keepCopy(copy, serverMark), dirty && project.id !== 'local' ? keepPending(copy, serverMark) : true])
+-  if (kept) backed = project
++  // one of a drag still in hand is not the kind that is offered again
++  if (kept && (dirty || project.id === 'local')) S.setState({ copied: project })
+   // saved while the copy was being written
+-  if (!S.getState().dirty) await dropPending(project.id)
++  if (!S.getState().dirty) await letCopyGo(project.id)
+ }
+ 
+ export const startPersistence = () => {
+@@ -671,7 +673,7 @@ export const startPersistence = () => {
+   let backup: ReturnType<typeof setTimeout> | undefined
+   signIn()
+   const hidden = () => { if (document.visibilityState === 'hidden') void (letGo(), backUp(), saveNow(), guardPiece()) }
+-  const leaving = (e: BeforeUnloadEvent) => { if (guardPiece()) e.preventDefault(); const s = S.getState(); if (s.dirty && !s.readOnly && backed !== s.project) { void backUp(); void saveNow(); e.preventDefault() } }
++  const leaving = (e: BeforeUnloadEvent) => { if (guardPiece()) e.preventDefault(); const s = S.getState(); if (s.dirty && !s.readOnly && s.copied !== s.project) { void backUp(); void saveNow(); e.preventDefault() } }
+   document.addEventListener('visibilitychange', hidden)
+   window.addEventListener('beforeunload', leaving)
+   window.addEventListener('hashchange', followUrl)
+diff --git a/apps/web/src/lib/safety.test.ts b/apps/web/src/lib/safety.test.ts
+index 55e7af0e..23e198f7 100644
+--- a/apps/web/src/lib/safety.test.ts
++++ b/apps/web/src/lib/safety.test.ts
+@@ -1825,3 +1825,24 @@ for (const owed of [true, false]) test(`a piece ${owed ? 'just edited is copied
+     expect([lt().gestureStart, copied, puts]).toEqual([null, owed ? 1 : 0, owed ? ['adiós'] : []])
+   }, { put: async (_, c) => (puts.push(c.text), { ...c, rev: (c.rev ?? 0) + 1 }) })
+ })
++
++test('a copy counts as kept only while it is one that is offered again: not one of a drag in hand, nor one that went', async () => {
++  const window = globalThis.window
++  await inPage(async () => {
++    const go = startPersistence(), asks = () => { const e = new Event('beforeunload', { cancelable: true }); globalThis.window.dispatchEvent(e); return e.defaultPrevented }
++    seed(S, { server: 'offline', gestureStart: st().project, project: withGlyphEdit(st().project, 'o', { lsb: 20 }), lastLabel: 'o' })
++    await backUp()
++    S.getState().endGesture('o')
++    expect([st().dirty, held.has(`open/a/${windowId}`), asks()]).toEqual([true, false, true])
++    await Bun.sleep(5)
++    const mine = S.getState().project
++    expect([held.has(`open/a/${windowId}`), S.getState().copied === mine, asks()]).toEqual([true, true, false])
++    S.setState({ dirty: false })
++    await backUp()
++    S.setState({ dirty: true })
++    expect([held.has(`open/a/${windowId}`), S.getState().copied, asks()]).toEqual([false, null, true])
++    await Bun.sleep(5)
++    go()
++  })
++  expect(globalThis.window).toBe(window)
++})
+diff --git a/apps/web/src/lib/store.ts b/apps/web/src/lib/store.ts
+index c7c625e5..3b03b5fa 100644
+--- a/apps/web/src/lib/store.ts
++++ b/apps/web/src/lib/store.ts
+@@ -176,6 +176,8 @@ export type State = {
+   agentRun: string | null
+   agentAvailable: boolean | null
+   toasts: Toast[]
++  /** The open typeface as this browser last kept it to be offered again; null once that copy went. */
++  copied: Project | null
+ 
+   /** False when it was refused (and said why): the project stays as it was. */
+   edit: (label: string, recipe: (base: Project) => Project, opts?: { transient?: boolean; refused?: string }) => boolean
+@@ -249,6 +251,7 @@ export const useStore = create<State>()((set, get) => ({
+   agentRun: null,
+   agentAvailable: null,
+   toasts: [],
++  copied: null,
+ 
+   edit: (label, recipe, opts) => {
+     const s = get()
+diff --git a/apps/web/src/lib/whereabouts.test.ts b/apps/web/src/lib/whereabouts.test.ts
+new file mode 100644
+index 00000000..6fc021c3
+--- /dev/null
++++ b/apps/web/src/lib/whereabouts.test.ts
+@@ -0,0 +1,35 @@
++/// <reference types="bun" />
++import { newProject } from '@lab/engine'
++import { newComposition } from '@lab/lettering'
++import { expect, test } from 'bun:test'
++import { useLettering } from './lettering'
++import { ofThisBrowser } from './mark'
++import { useStore, type Toast } from './store'
++import { whereabouts } from './whereabouts'
++
++const a = newProject('a', 'Alfa'), older = { ...a }, none = newProject('local', 'Lab Sans'), kept = newProject('b', 'Beta'), piece = newComposition('uno', 'hola')
++ofThisBrowser(kept)
++const told: Toast = { id: 1, text: 'Está en las instantáneas.', keep: true }, plain: Toast = { id: 2, text: 'Servidor disponible: reconectado.' }
++const rows: [string, object, object, string[]][] = [
++  ['nothing unsaved', { project: a, saved: a }, {}, ['Alfa lab']],
++  ['nothing unsaved, and a message waits', { project: a, saved: a, toasts: [told] }, {}, []],
++  ['nothing unsaved, and a notice of what is so now', { project: a, saved: a, toasts: [plain] }, {}, ['Alfa lab']],
++  ['nothing unsaved, opened from this browser with no lab', { project: kept, saved: kept }, {}, ['Beta browser']],
++  ['the placeholder, untouched', { project: none, saved: none }, {}, []],
++  ['the placeholder, with work, copied or not', { project: none, dirty: true, copied: none }, {}, ['Lab Sans window']],
++  ['unsaved, no copy yet or none possible', { project: a, dirty: true }, {}, ['Alfa window']],
++  ['unsaved, with a copy of something before', { project: a, dirty: true, copied: older }, {}, ['Alfa window']],
++  ['unsaved, with its copy', { project: a, dirty: true, copied: a }, {}, ['Alfa browser']],
++  ['unsaved, with its copy, and a message waits', { project: a, dirty: true, copied: a, toasts: [told] }, {}, ['Alfa browser']],
++  ['refused by the lab, with its copy', { project: a, dirty: true, copied: a, unsaved: { why: 'No.', letters: [], kept: true } }, {}, ['Alfa browser No.']],
++  ['in hand', { project: a, gestureStart: older }, {}, ['Alfa window']],
++  ['a piece with nothing unsaved', { project: a, saved: a }, { comp: piece }, ['Alfa lab']],
++  ['a piece unsaved, no copy', { project: a, saved: a }, { comp: piece, dirty: true }, ['Alfa lab', 'uno window']],
++  ['a piece unsaved, with its copy', { project: a, saved: a }, { comp: piece, dirty: true, copied: piece }, ['Alfa lab', 'uno browser']],
++  ['a piece in hand', { project: a, saved: a }, { comp: piece, gestureStart: { ...piece } }, ['Alfa lab', 'uno window']],
++  ['both unsaved', { project: a, dirty: true, copied: a }, { comp: piece, dirty: true }, ['Alfa browser', 'uno window']],
++]
++for (const [name, s, l, says] of rows) test(`where the work is: ${name}`, () => {
++  const S = { ...useStore.getState(), dirty: false, gestureStart: null, copied: null, unsaved: null, toasts: [], ...s }, L = { ...useLettering.getState(), comp: null, dirty: false, copied: null, gestureStart: null, ...l }
++  expect(whereabouts(S, L).map((x) => [x.name, x.place, x.why].filter(Boolean).join(' '))).toEqual(says)
++})
+diff --git a/apps/web/src/lib/whereabouts.ts b/apps/web/src/lib/whereabouts.ts
+new file mode 100644
+index 00000000..501c0ff9
+--- /dev/null
++++ b/apps/web/src/lib/whereabouts.ts
+@@ -0,0 +1,23 @@
++import type { Composition } from '@lab/lettering'
++import { download } from './copies'
++import { downloadPiece, unsent, type LState } from './lettering'
++import { fromLab } from './mark'
++import { waits } from './messages'
++import type { State } from './store'
++
++export type Place = 'lab' | 'browser' | 'window'
++/** What is open, where the last of it is, and a way to take it. */
++export type Kept = { name: string; place: Place; why?: string; take: () => void }
++
++/** Where the last of what is open is, told from the stores as they are. `browser` only for a copy that a reload offers; `window` whenever nothing better is sure, and that is always so. */
++export const whereabouts = (s: State, l: LState): Kept[] => {
++  const out = s.dirty || !!s.gestureStart, none = s.project.id === 'local'
++  const typeface: Kept[] = none && !out ? [] : [{
++    name: s.project.meta.family, take: () => download(s.project), ...(out && s.unsaved && { why: s.unsaved.why }),
++    place: !out ? (fromLab(s.saved) ? 'lab' : 'browser') : !none && s.copied === s.project ? 'browser' : 'window',
++  }]
++  const piece: Kept[] = l.comp && unsent(l) ? [{ name: l.comp.name, take: () => downloadPiece(l.comp as Composition), place: l.copied === l.comp ? 'browser' : 'window' }] : []
++  // what went somewhere else is told by a message, and until it is read nothing here may sound as if all were well
++  const unread = s.toasts.some(waits)
++  return [...typeface, ...piece].filter((x) => !(unread && x.place === 'lab'))
++}
+diff --git a/apps/web/src/open.test.tsx b/apps/web/src/open.test.tsx
+index fe6300fa..142d7c90 100644
+--- a/apps/web/src/open.test.tsx
++++ b/apps/web/src/open.test.tsx
+@@ -74,8 +74,8 @@ const withPage = async (run: (page: Page) => Promise<void>, over: { replaceState
+         away: () => act(async () => { up = false; now.onerror?.(); await goOffline() }), back: () => { up = true },
+         line: () => act(async () => { now.onopen?.(); await Bun.sleep(30) }), look: () => act(async () => { for (const f of [...searches.values()]) f(); await Bun.sleep(30) }),
+         broke: async () => {
+-          try { await act(async () => S.setState({ toasts: null as never })) } catch { /* told by whoever drew */ }
+-          S.setState({ toasts: [] })
++          try { await act(async () => S.setState({ projects: null as never })) } catch { /* told by whoever drew */ }
++          await act(async () => S.setState({ projects: [{ id: 'a', family: 'Alfa', rev: 1 }] as never }))
+           await wait()
+           expect(screen.all('FOOTER')).toEqual([])
+         },
+@@ -134,3 +134,10 @@ test('a drag in hand as the page breaks is an edit when the pointer is let go',
+   await wait(1000)
+   expect([!!st().gestureStart, inLab(lab)]).toEqual([false, 20])
+ }))
++
++test('what saves cannot begin: the page does not open, and says so', async () => {
++  const { spyOn } = await import('bun:test'), persistence = await import('./lib/persistence'), told = spyOn(console, 'error').mockImplementation(() => {})
++  const start = spyOn(persistence, 'startPersistence').mockImplementation(() => { throw new Error('start') })
++  S.setState({ project: newProject('local', 'x'), dirty: false, toasts: [] })
++  try { await onScreen(openPage().page, async (screen) => { expect([screen.all('H1').map((x) => x.textContent), screen.all('P').length, screen.all('BUTTON').map((x) => x.textContent)]).toEqual([['La página falló y no se puede mostrar'], 0, ['Recargar']]) }) } finally { start.mockRestore(); told.mockRestore() }
++})
+diff --git a/apps/web/src/open.tsx b/apps/web/src/open.tsx
+index 6d9d7fb0..21bc1c1d 100644
+--- a/apps/web/src/open.tsx
++++ b/apps/web/src/open.tsx
+@@ -1,6 +1,14 @@
+-import { StrictMode } from 'react'
++import { StrictMode, type ReactElement } from 'react'
+ import { App } from './App'
++import { Guard, PageBroke } from './components/Guard'
+ import { startPage } from './lib/page'
+ 
+-/** Begins what lives as long as the tab, and gives what is drawn, which may break. */
+-export const openPage = () => ({ stop: startPage(), page: <StrictMode><App /></StrictMode> })
++/** Begins what lives as long as the tab, and gives what is drawn, which may break. When what saves cannot begin there is no page to work in, and it says so. */
++export const openPage = (): { stop: () => void; page: ReactElement } => {
++  try {
++    return { stop: startPage(), page: <StrictMode><Guard><App /></Guard></StrictMode> }
++  } catch (err) {
++    console.error('[font-lab]', err)
++    return { stop: () => {}, page: <PageBroke /> }
++  }
++}

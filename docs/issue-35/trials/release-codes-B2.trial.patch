@@ -1,0 +1,132 @@
+diff --git a/apps/server/src/builds.ts b/apps/server/src/builds.ts
+index 9e9fdae8..79eab72f 100644
+--- a/apps/server/src/builds.ts
++++ b/apps/server/src/builds.ts
+@@ -152,6 +152,20 @@ const whole = async (next: string, files: Files, leave?: Leave) => {
+     if (size !== bytes) throw new Error(`release not whole: ${name} ${size === null ? 'is missing' : `has ${size} bytes of ${bytes}`}`)
+   }
+ }
++/**
++ * Whether every file that the release there is says it has is in its place, also in the middle of a change. It takes no lock and writes nothing.
++ * Asked while something else is being told, so it never throws, and never makes anybody wait for a disk: what cannot be known in `ms` is not said to be there. Nor is a release that names no files.
++ */
++export const standing = async (dir: string, files: unknown, ms: number): Promise<boolean> => {
++  const look = async () => {
++    if (!Array.isArray(files) || !files.length) return false
++    const build = join(dir, 'build'), at = (await there(build)) ? build : join(dir, 'build.prev')
++    return (await Promise.all((files as Files).map(async ({ name, bytes }) => (await sizeOf(join(at, name))) === bytes))).every(Boolean)
++  }
++  const { promise, resolve } = Promise.withResolvers<boolean>(), late = setTimeout(resolve, ms, false)
++  look().then(resolve, () => resolve(false))
++  return promise.finally(() => clearTimeout(late))
++}
+ /** Down to the disk, before the old one goes. */
+ const keep = async (folder: string, leave?: Leave) => {
+   for (const f of await soon(() => listed(folder), leave)) {
+diff --git a/apps/server/src/places.test.ts b/apps/server/src/places.test.ts
+index 4d9408cf..ae164f68 100644
+--- a/apps/server/src/places.test.ts
++++ b/apps/server/src/places.test.ts
+@@ -6,6 +6,7 @@ import { newProject, outerLibrary, projectProblem, registerLibrary, wholePlaces,
+ import { startOf } from '@lab/lettering/src/starts'
+ import { createApp } from './app'
+ import { checkProject } from './gate'
++import { disk } from './disk'
+ import { createLab } from './lab'
+ import { createReleaser } from './release'
+ import { WorkerError } from './worker'
+@@ -398,6 +399,43 @@ test('what stops a release is said as data too: the place, the half, the glyphs,
+   expect(await body('vaciada')).toEqual({ error: expect.any(String), code: 'canvas-empty', data: { earlier: { rev: 0 } } })
+ }, 60_000)
+ 
++test('the release there was is said to be there only when all its files are, and nobody waits to know it', async () => {
++  await lab.store.create('hueca', 'hueca', () => corners('hueca'))
++  await released('hueca', works)
++  await edit(file('hueca'), (p) => { p.blank.kept = [] })
++  const build = join(root, 'hueca', 'build'), manifest = join(build, 'release.json'), was = await onDisk(manifest), one = join(build, was.files[0].name), real = disk.stat
++  const said = async () => (await call('POST', '/api/projects/hueca/release', {})).body
++  const bare = { error: 'Release bloqueado: el lienzo está vacío. Dibuja al menos una letra.', code: 'canvas-empty', data: {} }, there = { ...bare, error: `${bare.error} El release anterior (rev 0) sigue intacto.`, data: { earlier: { rev: 0 } } }
++  expect(await said()).toEqual(there)
++  for (const files of [[], undefined, 'x', [null]]) { await writeFile(manifest, JSON.stringify({ ...was, files })); expect([files, await said()]).toEqual([files, bare]) }
++  await writeFile(manifest, JSON.stringify(was))
++  // a disk that never answers for one file, and one that refuses it
++  for (const odd of [() => new Promise<never>(() => {}), async () => { throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' }) }]) {
++    disk.stat = ((path: string, ...rest: []) => (String(path) === one ? odd() : real(path, ...rest))) as never
++    const t = performance.now()
++    try { expect(await said()).toEqual(bare) } finally { disk.stat = real }
++    expect(performance.now() - t).toBeLessThan(3000)
++  }
++  expect(await said()).toEqual(there)
++  await rm(one)
++  expect(await said()).toEqual(bare)
++}, 60_000)
++
++test('a release that is stopped answers too when the disk does not say whether the one before is whole', async () => {
++  await lab.store.create('quieta', 'quieta', () => corners('quieta'))
++  await released('quieta', works)
++  const real = disk.stat, begun = Promise.withResolvers<void>(), releaser = createReleaser(lab.store, { request: (_: string, __: unknown, ___: unknown, signal: AbortSignal) => new Promise((_, no) => { begun.resolve(); signal.addEventListener('abort', () => no(signal.reason)) }) } as never)
++  const run = releaser.release('quieta', 'k').then(() => null, (e) => e)
++  await begun.promise
++  disk.stat = ((path: string, ...rest: []) => (String(path).endsWith('One-Regular.ttf') ? new Promise(() => {}) : real(path, ...rest))) as never
++  const t = performance.now()
++  try {
++    expect(await releaser.stop('release', 'quieta', 'k')).toMatchObject({ stopped: true, message: expect.not.stringContaining('sigue intacto') })
++    expect((await run).extra).toMatchObject({ stopped: true })
++  } finally { disk.stat = real }
++  expect(performance.now() - t).toBeLessThan(3000)
++}, 60_000)
++
+ /** The id of the italic made of `id`, a typeface with four corners. */
+ const paired = async (id: string) => {
+   await lab.store.create(id, id, () => corners(id))
+diff --git a/apps/server/src/release.ts b/apps/server/src/release.ts
+index f0863faf..1905b11a 100644
+--- a/apps/server/src/release.ts
++++ b/apps/server/src/release.ts
+@@ -1,7 +1,7 @@
+ import { join } from 'node:path'
+ import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missingChars, owedChars, placesProblem, sameAt, sayPlace, defsOf, type FontIR, type Project } from '@lab/engine'
+ import { intact, sayBlock, withEarlier, type Block, type Earlier } from '@lab/lettering'
+-import { alone, inBuild, readBuilt, replaceBuild, settleBuild, unlessBegun, type Leave } from './builds'
++import { alone, inBuild, readBuilt, replaceBuild, settleBuild, standing, unlessBegun, type Leave } from './builds'
+ import { findArial } from './config'
+ import { changed, writeJson, writeWhole } from './disk'
+ import type { What } from '@lab/lettering'
+@@ -233,7 +233,8 @@ const orStop = <T>(signal: AbortSignal, wait: Promise<T>) => new Promise<T>((res
+   signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+   wait.then(resolve, reject)
+ })
+-const earlierOf = (old?: { rev?: number } | null): Earlier | undefined => (typeof old?.rev === 'number' ? { rev: old.rev } : undefined)
++/** How long a sentence waits to know whether the release there was is whole. */
++const LOOK = 1000
+ 
+ /** Build every release binary, then CSS + specimen, into projects/<id>/build (serialized per project). */
+ export const createReleaser = (store: Store, worker: Worker) => {
+@@ -262,7 +263,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
+     } catch (e) {
+       // any other error is its own, even if the stop came meanwhile
+       if (!ends.signal.aborted || e !== ends.signal.reason) throw end({ how: 'failed', message: e instanceof HttpError && e.extra.unended ? e.message : undefined }), e
+-      const release = await current(id), left = job.made ? ` El release que hizo antes de comprobarlo (rev ${job.made.rev}) sí quedó.` : kind === 'release' ? intact(earlierOf(release)) : ''
++      const release = await current(id), left = job.made ? ` El release que hizo antes de comprobarlo (rev ${job.made.rev}) sí quedó.` : kind === 'release' ? intact(await earlierOf(id, release)) : ''
+       const message = `${STOPPED[kind]}${left}`
+       end({ how: 'stopped', message, release })
+       throw new HttpError(409, message, { stopped: true, release })
+@@ -298,6 +299,9 @@ export const createReleaser = (store: Store, worker: Worker) => {
+     return bytes && JSON.parse(new TextDecoder().decode(bytes))
+   }
+ 
++  /** The release there was, for a sentence that says it is there: only when all of its files are. */
++  const earlierOf = async (id: string, old?: Release): Promise<Earlier | undefined> => (typeof old?.rev === 'number' && (await standing(store.dir(id), old.files, LOOK)) ? { rev: old.rev } : undefined)
++
+   /**
+    * Both halves of a family go out together, whichever is asked for: `mate` is the other one.
+    * What is released is the document as it was read when it was asked for. Another may take its place meanwhile, and nobody who draws waits for a release: this one still goes in, whole, and says which it is by its mark.
+@@ -305,7 +309,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
+   const build = async (p: Project, mate: { project: Project; half: Half } | undefined, { signal }: Job): Promise<Release> => {
+     const lead = mate?.half === 'upright' ? mate.project : p, italic = !mate ? undefined : mate.half === 'italic' ? mate.project : p
+     const ofMate = () => { const block = mate && releaseProblem(mate.project); return block && adding(block, { half: mate.half }) }
+-    const before = async () => earlierOf(await manifestOf(p.id).catch(() => null)), why = releaseProblem(p) ?? ofMate() ?? (italic && pairProblem(lead, italic))
++    const before = async () => earlierOf(p.id, await manifestOf(p.id).catch(() => undefined)), why = releaseProblem(p) ?? ofMate() ?? (italic && pairProblem(lead, italic))
+     if (why) {
+       const earlier = await before(), block = earlier ? adding(why, { earlier }) : why
+       throw new HttpError(409, sayBlock(block, sayPlace), block)
