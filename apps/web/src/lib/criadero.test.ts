@@ -350,8 +350,8 @@ describe('Criadero session', () => {
 
   /** Two documents of each kind: two typefaces, or a piece of the same name in each of two typefaces. */
   const DOCUMENTS = [
-    ['the typeface', 'fuente', (id: string) => seed(useStore, { project: newProject(id, id) })],
-    ['a piece', 'lettering', (id: string) => seed(useLettering, { projectId: id, comp: liquid({ name: 'gota' }) })],
+    ['the typeface', 'fuente', (id: string) => seed(useStore, begin(newProject(id, id)))],
+    ['a piece', 'lettering', (id: string) => { const c = liquid({ name: 'gota' }); seed(useLettering, { projectId: id, comp: c, saved: c }) }],
   ] as const
   const tones = () => said().map((t) => t.tone)
 
