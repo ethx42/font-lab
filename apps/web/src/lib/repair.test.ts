@@ -254,10 +254,11 @@ test('the open piece, with work not saved, keeps it: over what came back, or wit
 test('a piece whose file breaks while it is open says why, and offers the way back', async () => {
   await piece('pz', 'uno')
   await loadLettering('sx')
-  await half(pieceAt('pz'))
   const stop = startBroken()
   try {
     await onScreen(createElement(Lettering), async (screen) => {
+      await until(() => !L.getState().loading)
+      await half(pieceAt('pz'))
       await act(async () => { L.setState((s) => ({ comp: { ...s.comp!, text: 'mio' }, dirty: true })); await saveByHand() })
       await until(() => screen.textContent.includes('está dañado'))
       expect(screen.textContent).toContain('El archivo de la pieza «pz» está dañado')
