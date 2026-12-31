@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 46970,
+    "literals": 47049,
     "text": 3908,
     "rows": 3865,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 24928,
+      "test-file": 25007,
       "type-position": 1130,
       "url/path": 219
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 19075,
+      "literals": 19154,
       "text": 2055,
       "rows": 2005,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 10561,
+        "test-file": 10640,
         "type-position": 362,
         "url/path": 52
       },
@@ -315,6 +315,14 @@
             "import-specifier": 6,
             "jsx-whitespace": 7,
             "literal-union": 1
+          }
+        },
+        "apps/web/src/components/EmptyLab.test.tsx": {
+          "literals": 21,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 21
           }
         },
         "apps/web/src/components/Encargos.tsx": {
@@ -625,11 +633,11 @@
           }
         },
         "apps/web/src/components/Trash.test.tsx": {
-          "literals": 21,
+          "literals": 79,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 21
+            "test-file": 79
           }
         },
         "apps/web/src/components/Trash.tsx": {
@@ -5665,7 +5673,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 24928,
+      "count": 25007,
       "samples": [
         "node:fs",
         "{line}",
