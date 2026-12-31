@@ -233,8 +233,8 @@ Data rules:
 | save gave up | apps/web/src/lib/lettering.ts:513 |
 | [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:619 |
 | [font-lab] offline: | apps/web/src/lib/persistence.ts:224 |
-| [font-lab] save refused: | apps/web/src/lib/persistence.ts:383 |
-| save failed | apps/web/src/lib/persistence.ts:388 |
+| [font-lab] save refused: | apps/web/src/lib/persistence.ts:382 |
+| save failed | apps/web/src/lib/persistence.ts:387 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
 | [font-lab] release: {e} | apps/server/src/builds.ts:105 |
@@ -828,7 +828,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Un agente | apps/web/src/lib/persistence.ts:557 |
+| Un agente | apps/web/src/lib/persistence.ts:556 |
 | Un agente | apps/web/src/lib/proposals.ts:152 |
 
 #### needs-external-failure: the breeding worker stops (2)
@@ -1256,19 +1256,19 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Edición del diseñador | apps/web/src/lib/persistence.ts:345 |
+| Edición del diseñador | apps/web/src/lib/persistence.ts:344 |
 
 #### not-reached: needs a 409 with no project in it and a second request that fails too (1)
 
 | Text | Source |
 | --- | --- |
-| Conflicto de revisión | apps/web/src/lib/persistence.ts:377 |
+| Conflicto de revisión | apps/web/src/lib/persistence.ts:376 |
 
 #### not-reached: name of a local copy; shows in the list of copies only after another window deletes a font with unsaved changes (1)
 
 | Text | Source |
 | --- | --- |
-| Antes de eliminarse | apps/web/src/lib/persistence.ts:470 |
+| Antes de eliminarse | apps/web/src/lib/persistence.ts:469 |
 
 #### needs-data: a proposal that rewrites the edit of a letter without changing anything (1)
 
