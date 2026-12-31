@@ -64,3 +64,13 @@ test('also when another was born with that name before the list was read, so tha
   close()
   expect(['y' in useWork.getState().page, useStore.getState().projects.map((p) => p.id)]).toEqual([false, ['y']])
 })
+
+test('and asks again when the open one comes back, which it never stopped being on the page', async () => {
+  const close = startEvents()
+  await Bun.sleep(0)
+  useStore.setState({ projects: [{ id: 'x', family: 'X' }] })
+  asked = []
+  for (const type of ['project:deleted', 'project:restored']) line!.on.get(type)?.({ data: JSON.stringify({ id: 'x' }) })
+  close()
+  expect(asked).toEqual(['x'])
+})

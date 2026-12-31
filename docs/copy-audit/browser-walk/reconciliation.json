@@ -5454,7 +5454,7 @@
   {
    "key": "server:release.ts:eeb55ba1",
    "text": "El release no se terminó: {causeOf}{intact}",
-   "at": "apps/server/src/release.ts:360",
+   "at": "apps/server/src/release.ts:364",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5463,7 +5463,7 @@
   {
    "key": "server:release.ts:398f6118",
    "text": "release produced no static TTF",
-   "at": "apps/server/src/release.ts:377",
+   "at": "apps/server/src/release.ts:383",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5472,7 +5472,7 @@
   {
    "key": "server:release.ts:eb6d9d66",
    "text": "no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
-   "at": "apps/server/src/release.ts:426",
+   "at": "apps/server/src/release.ts:430",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5481,7 +5481,7 @@
   {
    "key": "server:release.ts:dc45f934",
    "text": "El QA no se terminó: {cause}",
-   "at": "apps/server/src/release.ts:428",
+   "at": "apps/server/src/release.ts:432",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5490,7 +5490,7 @@
   {
    "key": "server:release.ts:316aa5d5",
    "text": "El QA se terminó, pero su resultado no se guardó: {cause}",
-   "at": "apps/server/src/release.ts:457",
+   "at": "apps/server/src/release.ts:461",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5499,7 +5499,7 @@
   {
    "key": "server:release.ts:d2d9acc1",
    "text": "[font-lab] release of {id}: {e}",
-   "at": "apps/server/src/release.ts:465",
+   "at": "apps/server/src/release.ts:469",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "log",
@@ -34004,7 +34004,7 @@
   {
    "key": "server:release.ts:8fb28f88",
    "text": " ({format})",
-   "at": "apps/server/src/release.ts:426",
+   "at": "apps/server/src/release.ts:430",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -34016,7 +34016,7 @@
   {
    "key": "server:release.ts:c5a87f32",
    "text": "{0} más",
-   "at": "apps/server/src/release.ts:426",
+   "at": "apps/server/src/release.ts:430",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",

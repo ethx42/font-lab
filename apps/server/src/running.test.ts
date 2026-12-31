@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rename, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createApp } from './app'
@@ -105,6 +105,10 @@ test('a new release keeps the failures of the QA before it, told as of files tha
   expect((await runTool({ lab: its, projectId: 'remiendo', mode: 'propose', author: 'agent' }, 'run_qa', {})).text).toContain('OTS: 1/1 pass')
   expect(await told()).toMatchObject({ ots: [{ pass: true }] })
   expect(await told()).not.toHaveProperty('earlier')
+  // of a release that is set aside, as when a typeface comes back from the trash with another name
+  const manifest = join(lab.store.dir('remiendo'), 'build', 'release.json')
+  await rename(manifest, `${manifest}.aside`)
+  expect(await told()).toHaveProperty('earlier', true)
   // one that is not whole is nothing to keep, and stops no release
   await Bun.write(join(root, 'remiendo', 'build', 'qa.json'), '{"rev":')
   expect((await ask('release')).files).toHaveLength(3)

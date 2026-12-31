@@ -618,7 +618,7 @@ export const startEvents = () =>
         return void applyRemote(String(data.id ?? data.projectId), Number(data.rev), String(data.author ?? ''), typeof data.mark === 'string' ? { mark: data.mark, from: typeof data.from === 'string' ? data.from : null } : undefined)
       }
       if (type === 'work:changed') return void (pid === s.project.id && askWork(pid))
-      if (type.startsWith('project:')) return void (type === 'project:deleted' && forgetWork(pid), forgetFont(pid), syncProjects())
+      if (type.startsWith('project:')) return void (type === 'project:deleted' ? forgetWork(pid) : pid === s.project.id && askWork(pid), forgetFont(pid), syncProjects())
       if (type.startsWith('proposal') || type === 'agent:proposal') return void loadProposals(s.project.id)
       if (type.startsWith('agent:')) {
         if (pid && pid !== s.project.id) return
