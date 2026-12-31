@@ -26,7 +26,7 @@ export const Ways = ({ recover: { rev, at, choices, passed }, picked, pick }: { 
 const first = ({ recover }: Trouble) => (recover?.choices ? undefined : recover?.rev)
 
 const Ask = ({ broken }: { broken: Broken }) => {
-  const { label, piece, project } = broken, readOnly = useStore((s) => s.readOnly)
+  const { piece, project } = broken, readOnly = useStore((s) => s.readOnly)
   const [trouble, setTrouble] = useState(broken.trouble), [picked, pick] = useState(first(trouble)), [busy, setBusy] = useState(false), [error, setError] = useState('')
   const onType = useStore((s) => s.dirty && s.project.id === project), onPiece = useLettering((s) => s.dirty && s.projectId === project && s.comp?.name === piece)
   const { recover, why, kind } = trouble, open = useRef(true)
@@ -37,7 +37,7 @@ const Ask = ({ broken }: { broken: Broken }) => {
     const next = await act()
     if (!next) return close()
     // closed meanwhile: nobody would read it there
-    if (!open.current) return useStore.getState().toast({ text: `«${label}» ${next.error}`, tone: 'error' })
+    if (!open.current) return useStore.getState().toast({ text: next.error, tone: 'error' })
     setBusy(false)
     if (next.trouble.digest !== trouble.digest || !next.trouble.recover) pick(first(next.trouble))
     setTrouble(next.trouble)

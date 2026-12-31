@@ -1,29 +1,29 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 44059,
-    "text": 3822,
-    "rows": 3780,
+    "literals": 44478,
+    "text": 3858,
+    "rows": 3815,
     "skipped": {
-      "comparison-operand": 1874,
-      "css-class": 980,
+      "comparison-operand": 1880,
+      "css-class": 994,
       "css-value": 161,
-      "dom-attribute": 223,
+      "dom-attribute": 237,
       "dom-event-name": 125,
       "dom-selector": 139,
       "env-variable": 9,
       "glyph-data": 2233,
       "html-attribute": 12,
       "http-header": 72,
-      "identifier": 642,
-      "import-specifier": 1564,
-      "jsx-whitespace": 1577,
+      "identifier": 643,
+      "import-specifier": 1583,
+      "jsx-whitespace": 1605,
       "known-key": 69,
-      "literal-union": 3605,
-      "locale-format": 23,
+      "literal-union": 3607,
+      "locale-format": 24,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1490,
+      "no-letters": 1495,
       "object-key": 525,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,39 +35,39 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 22414,
+      "test-file": 22707,
       "type-position": 1091,
       "url/path": 216
     }
   },
   "inventory": {
-    "rows": 3780,
+    "rows": 3815,
     "byPackage": {
       "engine": 715,
       "lettering": 424,
       "mcp": 59,
       "pipeline": 29,
       "server": 617,
-      "web": 1936
+      "web": 1971
     },
     "byKind": {
       "agent-prompt": 26,
       "agent-result": 190,
       "agent-tool-description": 112,
-      "aria-label": 132,
-      "button": 192,
+      "aria-label": 134,
+      "button": 197,
       "check": 211,
-      "description": 170,
+      "description": 175,
       "document-title": 1,
       "empty-state": 5,
       "error": 432,
       "export": 53,
       "generated-project-data": 189,
       "heading": 33,
-      "hint": 232,
+      "hint": 233,
       "history-message": 216,
       "judge-sentence": 84,
-      "label": 841,
+      "label": 851,
       "log": 84,
       "option": 34,
       "other": 42,
@@ -75,54 +75,54 @@
       "sample-text": 105,
       "shortcut": 60,
       "status": 62,
-      "toast": 88,
-      "tooltip": 166,
+      "toast": 95,
+      "tooltip": 171,
       "warning": 6
     },
     "byAudience": {
       "agent": 338,
       "both": 1405,
-      "person": 2037
+      "person": 2072
     },
     "byLanguage": {
       "en": 854,
-      "es": 2617,
+      "es": 2649,
       "mixed": 8,
-      "neutral": 301
+      "neutral": 304
     },
     "persisted": 559,
     "logicReads": 245,
-    "plural": 94,
-    "fragment": 532,
-    "withVariables": 1089
+    "plural": 96,
+    "fragment": 535,
+    "withVariables": 1104
   },
   "packages": {
     "web": {
-      "literals": 16816,
-      "text": 1985,
-      "rows": 1936,
+      "literals": 17235,
+      "text": 2021,
+      "rows": 1971,
       "skipped": {
-        "comparison-operand": 798,
-        "css-class": 980,
+        "comparison-operand": 804,
+        "css-class": 994,
         "css-value": 133,
-        "dom-attribute": 223,
+        "dom-attribute": 237,
         "dom-event-name": 81,
         "dom-selector": 30,
         "html-attribute": 12,
         "http-header": 35,
-        "identifier": 273,
-        "import-specifier": 569,
-        "jsx-whitespace": 1577,
+        "identifier": 274,
+        "import-specifier": 588,
+        "jsx-whitespace": 1605,
         "known-key": 30,
-        "literal-union": 410,
-        "locale-format": 21,
+        "literal-union": 412,
+        "locale-format": 22,
         "markup": 6,
-        "no-letters": 414,
+        "no-letters": 419,
         "object-key": 55,
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 8631,
+        "test-file": 8924,
         "type-position": 335,
         "url/path": 50
       },
@@ -199,6 +199,17 @@
           "rows": 0,
           "skipped": {
             "test-file": 35
+          }
+        },
+        "apps/web/src/components/Broken.tsx": {
+          "literals": 14,
+          "text": 2,
+          "rows": 2,
+          "skipped": {
+            "css-class": 4,
+            "dom-attribute": 3,
+            "import-specifier": 1,
+            "jsx-whitespace": 4
           }
         },
         "apps/web/src/components/Chrome.tsx": {
@@ -514,6 +525,21 @@
             "no-letters": 4
           }
         },
+        "apps/web/src/components/Repair.tsx": {
+          "literals": 82,
+          "text": 23,
+          "rows": 22,
+          "skipped": {
+            "comparison-operand": 2,
+            "css-class": 10,
+            "dom-attribute": 11,
+            "import-specifier": 7,
+            "jsx-whitespace": 24,
+            "literal-union": 1,
+            "locale-format": 1,
+            "no-letters": 3
+          }
+        },
         "apps/web/src/components/Review.tsx": {
           "literals": 200,
           "text": 56,
@@ -599,9 +625,9 @@
           }
         },
         "apps/web/src/components/Trash.tsx": {
-          "literals": 226,
-          "text": 65,
-          "rows": 57,
+          "literals": 227,
+          "text": 66,
+          "rows": 58,
           "skipped": {
             "comparison-operand": 4,
             "css-class": 48,
@@ -803,6 +829,14 @@
             "comparison-operand": 2,
             "import-specifier": 3,
             "type-position": 2
+          }
+        },
+        "apps/web/src/lib/damaged.ts": {
+          "literals": 9,
+          "text": 3,
+          "rows": 3,
+          "skipped": {
+            "import-specifier": 6
           }
         },
         "apps/web/src/lib/digest.ts": {
@@ -1230,6 +1264,26 @@
             "literal-union": 13,
             "no-letters": 16,
             "type-position": 15
+          }
+        },
+        "apps/web/src/lib/repair.test.ts": {
+          "literals": 293,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 293
+          }
+        },
+        "apps/web/src/lib/repair.ts": {
+          "literals": 20,
+          "text": 7,
+          "rows": 7,
+          "skipped": {
+            "comparison-operand": 4,
+            "identifier": 1,
+            "import-specifier": 5,
+            "literal-union": 1,
+            "no-letters": 2
           }
         },
         "apps/web/src/lib/room.test.ts": {
@@ -5143,7 +5197,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1564,
+      "count": 1583,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5173,7 +5227,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1874,
+      "count": 1880,
       "samples": [
         "http:",
         "https:",
@@ -5189,7 +5243,7 @@
     {
       "rule": "jsx-whitespace",
       "reason": "white space between elements",
-      "count": 1577,
+      "count": 1605,
       "samples": [
         ""
       ]
@@ -5197,7 +5251,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1490,
+      "count": 1495,
       "samples": [
         "../../..",
         "",
@@ -5207,7 +5261,7 @@
     {
       "rule": "css-class",
       "reason": "class names",
-      "count": 980,
+      "count": 994,
       "samples": [
         "stage-pad",
         "skel",
@@ -5227,7 +5281,7 @@
     {
       "rule": "dom-attribute",
       "reason": "an attribute or property the browser reads, not a person",
-      "count": 223,
+      "count": 237,
       "samples": [
         "status",
         "button",
@@ -5237,7 +5291,7 @@
     {
       "rule": "locale-format",
       "reason": "a locale or an option of a date or number format; every use is listed in `localeFixes`",
-      "count": 23,
+      "count": 24,
       "samples": [
         "es",
         "numeric",
@@ -5343,7 +5397,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3605,
+      "count": 3607,
       "samples": [
         "base64",
         "reads",
@@ -5363,7 +5417,7 @@
     {
       "rule": "identifier",
       "reason": "an id, tag, knob or tool name that travels as data and is matched exactly",
-      "count": 642,
+      "count": 643,
       "samples": [
         "demo",
         "list_projects",
@@ -5473,7 +5527,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 22414,
+      "count": 22707,
       "samples": [
         "node:fs",
         "{line}",
@@ -5513,8 +5567,14 @@
       "code": "toLocaleDateString('es')"
     },
     {
+      "file": "apps/web/src/components/Repair.tsx",
+      "line": 10,
+      "col": 14,
+      "code": "Intl.ListFormat('es')"
+    },
+    {
       "file": "apps/web/src/components/Trash.tsx",
-      "line": 141,
+      "line": 142,
       "col": 36,
       "code": "toLocaleString('es', …)"
     },

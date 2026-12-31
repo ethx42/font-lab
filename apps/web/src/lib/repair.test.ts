@@ -136,7 +136,7 @@ test('one put right meanwhile opens when it is looked at again; one that is gone
   await copyFile(at('va', 'project.json'), at('copia'))
   await half(at('va', 'project.json'))
   const it = await asked('va')
-  expect(await lookAgain(it)).toEqual({ trouble: it.trouble, error: 'Sigue sin poderse abrir.' })
+  expect(await lookAgain(it)).toEqual({ trouble: it.trouble, error: '«Va» sigue sin poderse abrir.' })
   await copyFile(at('copia'), at('va', 'project.json'))
   expect([await lookAgain(it), st().project.id, says().at(-1)]).toEqual([null, 'va', '«Va» ya se puede abrir.'])
   await rm(at('va'), { recursive: true })

@@ -32,7 +32,7 @@ const said = (e: unknown) => (e instanceof ApiError && (e.body as { error?: unkn
 export type Next = { trouble: Trouble; error: string } | null
 
 /** Looked at again: it may be put right by now, or have a way back. `error`: what to say when it is as it was. */
-export const lookAgain = async (broken: Broken, error = 'Sigue sin poderse abrir.'): Promise<Next> => {
+export const lookAgain = async (broken: Broken, error = `«${broken.label}» sigue sin poderse abrir.`): Promise<Next> => {
   const { toast } = S.getState()
   let row: { trouble?: Trouble } | undefined
   try {
