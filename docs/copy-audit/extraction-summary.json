@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 47556,
+    "literals": 47622,
     "text": 3908,
     "rows": 3865,
     "skipped": {
-      "comparison-operand": 1918,
+      "comparison-operand": 1919,
       "css-class": 1001,
       "css-value": 165,
       "dom-attribute": 242,
@@ -23,7 +23,7 @@
       "locale-format": 26,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1512,
+      "no-letters": 1513,
       "object-key": 529,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -32,10 +32,10 @@
       "python-data": 586,
       "python-docstring": 36,
       "seed-name": 46,
-      "storage-key": 50,
-      "string-operation": 102,
+      "storage-key": 51,
+      "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 25499,
+      "test-file": 25561,
       "type-position": 1132,
       "url/path": 219
     }
@@ -98,11 +98,11 @@
   },
   "packages": {
     "web": {
-      "literals": 19661,
+      "literals": 19727,
       "text": 2055,
       "rows": 2005,
       "skipped": {
-        "comparison-operand": 834,
+        "comparison-operand": 835,
         "css-class": 1001,
         "css-value": 137,
         "dom-attribute": 242,
@@ -117,12 +117,12 @@
         "literal-union": 421,
         "locale-format": 24,
         "markup": 6,
-        "no-letters": 430,
+        "no-letters": 431,
         "object-key": 56,
-        "storage-key": 40,
-        "string-operation": 20,
+        "storage-key": 41,
+        "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 11132,
+        "test-file": 11194,
         "type-position": 364,
         "url/path": 52
       },
@@ -787,21 +787,21 @@
           }
         },
         "apps/web/src/lib/copies.ts": {
-          "literals": 49,
+          "literals": 53,
           "text": 2,
           "rows": 2,
           "skipped": {
-            "comparison-operand": 1,
+            "comparison-operand": 2,
             "dom-selector": 1,
             "http-header": 1,
             "identifier": 6,
             "import-specifier": 5,
             "literal-union": 3,
             "locale-format": 1,
-            "no-letters": 4,
+            "no-letters": 5,
             "object-key": 4,
-            "storage-key": 19,
-            "string-operation": 2
+            "storage-key": 20,
+            "string-operation": 3
           }
         },
         "apps/web/src/lib/criadero-fuente.ts": {
@@ -1378,11 +1378,11 @@
           }
         },
         "apps/web/src/lib/safety.test.ts": {
-          "literals": 1078,
+          "literals": 1140,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1078
+            "test-file": 1140
           }
         },
         "apps/web/src/lib/saves.fixture.ts": {
@@ -5396,7 +5396,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1918,
+      "count": 1919,
       "samples": [
         "http:",
         "https:",
@@ -5420,7 +5420,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1512,
+      "count": 1513,
       "samples": [
         "../../..",
         "",
@@ -5540,7 +5540,7 @@
     {
       "rule": "storage-key",
       "reason": "a key in the browser storage, a cache or a lock",
-      "count": 50,
+      "count": 51,
       "samples": [
         "{id}:lettering-proposals",
         "{pid}:lettering-resolve",
@@ -5556,7 +5556,7 @@
     {
       "rule": "string-operation",
       "reason": "what a split, replace, pad or join works with",
-      "count": 102,
+      "count": 103,
       "samples": [
         ";",
         "/build/",
@@ -5696,7 +5696,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 25499,
+      "count": 25561,
       "samples": [
         "node:fs",
         "{line}",
@@ -5749,7 +5749,7 @@
     },
     {
       "file": "apps/web/src/lib/copies.ts",
-      "line": 108,
+      "line": 137,
       "col": 185,
       "code": "toLocaleString('sv')"
     },

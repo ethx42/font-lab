@@ -1113,7 +1113,7 @@ test('nothing else puts a document of the lab, or its number and mark, in the pl
   // Being listed proves nothing about that: the list only makes a new writer be looked at
   expect([...found].sort()).toEqual([
     'lib/actions.ts: acceptProposal', 'lib/lettering.ts: BARE', 'lib/lettering.ts: acceptLetteringProposal', 'lib/lettering.ts: adoptSaved', 'lib/lettering.ts: createComposition',
-    'lib/lettering.ts: openComposition', 'lib/lettering.ts: openLeft', 'lib/lettering.ts: putBack', 'lib/lettering.ts: putDown',
+    'lib/lettering.ts: openComposition', 'lib/lettering.ts: openLeft', 'lib/lettering.ts: putBack', 'lib/lettering.ts: recoverLeft',
     'lib/lettering.ts: replacePiece', 'lib/lettering.ts: resolveLetteringConflict', 'lib/lettering.ts: saveLettering', 'lib/lettering.ts: turnTo', 'lib/lettering.ts: useLettering',
     'lib/persistence.ts: adopt', 'lib/persistence.ts: compare', 'lib/persistence.ts: goOffline', 'lib/persistence.ts: held',
     'lib/persistence.ts: recoverSnapshot', 'lib/persistence.ts: resolveConflict', 'lib/persistence.ts: saveNow', 'lib/persistence.ts: takeTheirs', 'lib/store.ts: useStore',

@@ -3564,7 +3564,7 @@
   {
    "key": "web:lib/copies.ts:e85182ab",
    "text": "{family} {toLocaleString}.json",
-   "at": "apps/web/src/lib/copies.ts:108",
+   "at": "apps/web/src/lib/copies.ts:137",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -3780,7 +3780,7 @@
   {
    "key": "web:lib/lettering.ts:9b858a74",
    "text": "pieza",
-   "at": "apps/web/src/lib/lettering.ts:260",
+   "at": "apps/web/src/lib/lettering.ts:258",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "generated-project-data",
@@ -3789,7 +3789,7 @@
   {
    "key": "web:lib/lettering.ts:30f71955",
    "text": "«{name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos?",
-   "at": "apps/web/src/lib/lettering.ts:273",
+   "at": "apps/web/src/lib/lettering.ts:271",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "warning",
@@ -3798,7 +3798,7 @@
   {
    "key": "web:lib/lettering.ts:43cc3ae8",
    "text": "{author} actualizó la pieza (rev {now}).",
-   "at": "apps/web/src/lib/lettering.ts:411",
+   "at": "apps/web/src/lib/lettering.ts:407",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3807,7 +3807,7 @@
   {
    "key": "web:lib/lettering.ts:52a3d6a7",
    "text": "Un agente",
-   "at": "apps/web/src/lib/lettering.ts:411",
+   "at": "apps/web/src/lib/lettering.ts:407",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3816,7 +3816,7 @@
   {
    "key": "web:lib/lettering.ts:5ca40061",
    "text": "Ya había otra pieza llamada «{was}»: la tuya ahora se llama «{now}».",
-   "at": "apps/web/src/lib/lettering.ts:519",
+   "at": "apps/web/src/lib/lettering.ts:517",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3825,7 +3825,7 @@
   {
    "key": "web:lib/lettering.ts:edb27dd3",
    "text": "Editar lettering",
-   "at": "apps/web/src/lib/lettering.ts:575",
+   "at": "apps/web/src/lib/lettering.ts:574",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -3834,7 +3834,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:586",
+   "at": "apps/web/src/lib/lettering.ts:585",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3843,7 +3843,7 @@
   {
    "key": "web:lib/lettering.ts:51d8385e",
    "text": "save adopted: an earlier attempt had landed",
-   "at": "apps/web/src/lib/lettering.ts:586",
+   "at": "apps/web/src/lib/lettering.ts:585",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3852,7 +3852,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476~1",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:593",
+   "at": "apps/web/src/lib/lettering.ts:592",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3861,7 +3861,7 @@
   {
    "key": "web:lib/lettering.ts:b2c7e255",
    "text": "name taken: saved under another",
-   "at": "apps/web/src/lib/lettering.ts:593",
+   "at": "apps/web/src/lib/lettering.ts:592",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3870,7 +3870,7 @@
   {
    "key": "web:lib/lettering.ts:8a4fb278",
    "text": "save conflict",
-   "at": "apps/web/src/lib/lettering.ts:595",
+   "at": "apps/web/src/lib/lettering.ts:594",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3879,7 +3879,7 @@
   {
    "key": "web:lib/lettering.ts:68a366eb",
    "text": "Conflicto de revisión",
-   "at": "apps/web/src/lib/lettering.ts:597",
+   "at": "apps/web/src/lib/lettering.ts:596",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3888,7 +3888,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476~2",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:603",
+   "at": "apps/web/src/lib/lettering.ts:602",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3897,7 +3897,7 @@
   {
    "key": "web:lib/lettering.ts:439134bf",
    "text": "save retry scheduled",
-   "at": "apps/web/src/lib/lettering.ts:603",
+   "at": "apps/web/src/lib/lettering.ts:602",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3906,7 +3906,7 @@
   {
    "key": "web:lib/lettering.ts:9b36fcfa",
    "text": "save gave up",
-   "at": "apps/web/src/lib/lettering.ts:604",
+   "at": "apps/web/src/lib/lettering.ts:603",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3915,7 +3915,7 @@
   {
    "key": "web:lib/lettering.ts:3790d0f4",
    "text": "No se cambió de tipografía: la pieza «{name}» solo está en esta ventana.",
-   "at": "apps/web/src/lib/lettering.ts:705",
+   "at": "apps/web/src/lib/lettering.ts:706",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3924,7 +3924,7 @@
   {
    "key": "web:lib/lettering.ts:6568f66d",
    "text": "[font-lab] unreadable copy of a piece: {projectId}/{window}",
-   "at": "apps/web/src/lib/lettering.ts:713",
+   "at": "apps/web/src/lib/lettering.ts:714",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3933,7 +3933,7 @@
   {
    "key": "web:lib/lettering.ts:b7e37fa9",
    "text": "Recuperar lo que no se guardó",
-   "at": "apps/web/src/lib/lettering.ts:723",
+   "at": "apps/web/src/lib/lettering.ts:724",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -3942,7 +3942,7 @@
   {
    "key": "web:lib/lettering.ts:f316968c",
    "text": "La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez.",
-   "at": "apps/web/src/lib/lettering.ts:872",
+   "at": "apps/web/src/lib/lettering.ts:869",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3951,7 +3951,7 @@
   {
    "key": "web:lib/lettering.ts:52a3d6a7~1",
    "text": "Un agente",
-   "at": "apps/web/src/lib/lettering.ts:967",
+   "at": "apps/web/src/lib/lettering.ts:964",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3960,7 +3960,7 @@
   {
    "key": "web:lib/lettering.ts:87828869",
    "text": "El pie de esta pieza usa “{id}”, que no se puede abrir. En el menú de tipografías pone por qué.",
-   "at": "apps/web/src/lib/lettering.ts:1039",
+   "at": "apps/web/src/lib/lettering.ts:1036",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3969,7 +3969,7 @@
   {
    "key": "web:lib/lettering.ts:be7b0033",
    "text": "El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
-   "at": "apps/web/src/lib/lettering.ts:1040",
+   "at": "apps/web/src/lib/lettering.ts:1037",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3978,7 +3978,7 @@
   {
    "key": "web:lib/lettering.ts:099d09e1",
    "text": "Esta pieza toma sus letras de “{id}”, que no se puede abrir. En el menú de tipografías pone por qué.",
-   "at": "apps/web/src/lib/lettering.ts:1042",
+   "at": "apps/web/src/lib/lettering.ts:1039",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3987,7 +3987,7 @@
   {
    "key": "web:lib/lettering.ts:5b83ab58",
    "text": "Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
-   "at": "apps/web/src/lib/lettering.ts:1043",
+   "at": "apps/web/src/lib/lettering.ts:1040",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -24401,7 +24401,7 @@
   {
    "key": "web:lib/lettering.ts:b85e282c",
    "text": "No se pudo cargar el lettering: {why}.",
-   "at": "apps/web/src/lib/lettering.ts:251",
+   "at": "apps/web/src/lib/lettering.ts:249",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -24412,7 +24412,7 @@
   {
    "key": "web:lib/lettering.ts:1de32308",
    "text": "«{name}» tiene cambios sin guardar: sigue abierta para no perderlos.",
-   "at": "apps/web/src/lib/lettering.ts:280",
+   "at": "apps/web/src/lib/lettering.ts:278",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -24423,7 +24423,7 @@
   {
    "key": "web:lib/lettering.ts:c946faa3",
    "text": "No se pudo abrir el proyecto: {why}.",
-   "at": "apps/web/src/lib/lettering.ts:306",
+   "at": "apps/web/src/lib/lettering.ts:304",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -24434,7 +24434,7 @@
   {
    "key": "web:lib/lettering.ts:68e5d951",
    "text": "No se pudo abrir «{name}»: {why}.",
-   "at": "apps/web/src/lib/lettering.ts:346",
+   "at": "apps/web/src/lib/lettering.ts:342",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -24445,7 +24445,7 @@
   {
    "key": "web:lib/lettering.ts:0406fea9",
    "text": "Cambio remoto ({author})",
-   "at": "apps/web/src/lib/lettering.ts:410",
+   "at": "apps/web/src/lib/lettering.ts:406",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -24457,7 +24457,7 @@
   {
    "key": "web:lib/lettering.ts:168fedf2",
    "text": "agente",
-   "at": "apps/web/src/lib/lettering.ts:410",
+   "at": "apps/web/src/lib/lettering.ts:406",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -24468,7 +24468,7 @@
   {
    "key": "web:lib/lettering.ts:877534ab",
    "text": "No se pudo guardar: {why}. Reintentando…",
-   "at": "apps/web/src/lib/lettering.ts:477",
+   "at": "apps/web/src/lib/lettering.ts:475",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -24481,7 +24481,7 @@
   {
    "key": "web:lib/lettering.ts:8e146be7",
    "text": "No se pudo guardar{0}: {why}. Los cambios siguen sin guardar; pulsa Guardar para reintentar.",
-   "at": "apps/web/src/lib/lettering.ts:477",
+   "at": "apps/web/src/lib/lettering.ts:475",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -24492,7 +24492,7 @@
   {
    "key": "web:lib/lettering.ts:19c2b7da",
    "text": " tras {attempt} intentos",
-   "at": "apps/web/src/lib/lettering.ts:477",
+   "at": "apps/web/src/lib/lettering.ts:475",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -24503,7 +24503,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:595",
+   "at": "apps/web/src/lib/lettering.ts:594",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -24514,7 +24514,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~1",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:604",
+   "at": "apps/web/src/lib/lettering.ts:603",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -24525,7 +24525,7 @@
   {
    "key": "web:lib/lettering.ts:6153a527",
    "text": "Usar versión del servidor (rev {rev})",
-   "at": "apps/web/src/lib/lettering.ts:614",
+   "at": "apps/web/src/lib/lettering.ts:613",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -24536,7 +24536,7 @@
   {
    "key": "web:lib/lettering.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/lettering.ts:705",
+   "at": "apps/web/src/lib/lettering.ts:706",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "button",
@@ -24550,7 +24550,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~2",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:889",
+   "at": "apps/web/src/lib/lettering.ts:886",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -24561,7 +24561,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~3",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:893",
+   "at": "apps/web/src/lib/lettering.ts:890",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -24572,7 +24572,7 @@
   {
    "key": "web:lib/lettering.ts:18f07d54",
    "text": "Propuesta de lettering aceptada.",
-   "at": "apps/web/src/lib/lettering.ts:908",
+   "at": "apps/web/src/lib/lettering.ts:905",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -24583,7 +24583,7 @@
   {
    "key": "web:lib/lettering.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/lettering.ts:913",
+   "at": "apps/web/src/lib/lettering.ts:910",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -24594,7 +24594,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~4",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:917",
+   "at": "apps/web/src/lib/lettering.ts:914",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -24605,7 +24605,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~5",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:956",
+   "at": "apps/web/src/lib/lettering.ts:953",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -24616,7 +24616,7 @@
   {
    "key": "web:lib/lettering.ts:86f905e6",
    "text": "{String} propone lettering: {String2}",
-   "at": "apps/web/src/lib/lettering.ts:967",
+   "at": "apps/web/src/lib/lettering.ts:964",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -24627,7 +24627,7 @@
   {
    "key": "web:lib/lettering.ts:0608c405",
    "text": "agent",
-   "at": "apps/web/src/lib/lettering.ts:967",
+   "at": "apps/web/src/lib/lettering.ts:964",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -24638,7 +24638,7 @@
   {
    "key": "web:lib/lettering.ts:939bb46a",
    "text": "local",
-   "at": "apps/web/src/lib/lettering.ts:1226",
+   "at": "apps/web/src/lib/lettering.ts:1223",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
