@@ -2140,6 +2140,27 @@ test('what is typed over a save on its way comes back on what that save left', (
   expect([now()?.text, copies(), offers()]).toEqual(['dos', [], []])
 }))
 
+test('a save on its way says nothing of what is left in another typeface, though both pieces have one name', () => twoTypefaces(async (now) => {
+  const { get, put } = api.lettering, { promise, resolve } = Promise.withResolvers<void>()
+  let other = { ...piece, text: 'de b', rev: 7 }
+  const inB = () => marked(structuredClone(other), `b ${other.rev}`)
+  api.lettering.get = async (id, ...rest) => (id === 'b' ? inB() : get(id, ...rest))
+  api.lettering.put = async (id, c, ...rest) => { if (id === 'b') return other = { ...c, rev: c.rev! + 1 } as typeof other, inB(); await promise; return put(id, c, ...rest) }
+  type('de a')
+  const saving = saveLettering()
+  await loadLettering('b')
+  await openComposition('logo')
+  type('mía en b')
+  await loadLettering('c')
+  resolve()
+  await saving
+  await loadLettering('b')
+  await openComposition('logo')
+  expect([lt().comp?.text, lt().conflict, offers()]).toEqual(['mía en b', null, []])
+  await saveLettering()
+  expect([lt().comp?.text, lt().conflict, offers(), other.text, other.rev, now()?.text]).toEqual(['mía en b', null, [], 'mía en b', 8, 'de a'])
+}))
+
 test('what this window left on another version than the lab has now is offered, and nothing of it is sent', () => twoTypefaces(async (now, _, sent) => {
   const { get } = api.lettering
   type('mía')

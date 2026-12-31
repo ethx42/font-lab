@@ -194,7 +194,7 @@ const setAside = ({ projectId, comp, copied, dirty, saving, serverRev, serverMar
   if (!projectId || !comp || !dirty || copied === comp) return null
   const aside = holdPiece(projectId, { at: Date.now(), comp: { ...comp, rev: serverRev }, mark: serverMark })
   leaving.set(comp, aside)
-  if (saving && sending && sending !== comp) overSave.set(sending, aside)
+  if (saving && sending && sending.comp !== comp && sending.of === whose({ projectId, comp })) overSave.set(sending.comp, aside)
   // one being written now is of before too
   outdo(aside), drops++
   if (!isGone(projectId)) void takeHeld(aside).then(() => inMemory(aside) || sweep(projectId, comp.name))
@@ -209,7 +209,7 @@ const tabled = async (c: LeftPiece) => { if ((await backUpPiece()) || inMemory(c
 /** The copy that a piece became as it left: a save of it that was on its way makes it safe. */
 const leaving = new WeakMap<Composition, LeftPiece>()
 /** The save on its way, and what left the table made over one: it stands on what that save leaves. */
-let sending: Composition | null = null
+let sending: { comp: Composition; of: string } | null = null
 const overSave = new WeakMap<Composition, LeftPiece>()
 /** What changes with the typeface: nothing of the one before stays in view, and its unsaved work is kept for it. */
 const turnTo = (projectId: string): Partial<LState> => {
@@ -570,7 +570,7 @@ export const saveLettering = async (attempt = 1): Promise<void> => {
   // this is the try that was due
   clearTimeout(retry)
   L.setState({ saving: true, retrying: false })
-  sending = sent
+  sending = { comp: sent, of: whose(s) }
   const done = (rev: number, mark: string | null) => {
     const now = L.getState(), kept = { ...sent, rev }
     // it left meanwhile, and that very work is safe now
