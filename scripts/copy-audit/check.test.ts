@@ -241,3 +241,15 @@ test('what a message is about is a key, and its text beside it is still a text',
   const { rows, problems } = await extracted(body, {})
   expect([rows.map((r) => r.text), problems]).toEqual([['Aceptada.'], []])
 })
+
+test('the third value of the small `toast` of the piece is a key, and its first is still a text', async () => {
+  const body = 'const toast = (text: string, tone: string | undefined, about: string) => [text, tone, about]\nexport const say = (id: string) => toast(\'Aceptada.\', undefined, `proposal:${id}`)\n'
+  const { rows, problems } = await extracted(body, {})
+  expect([rows.map((r) => r.text), problems]).toEqual([['Aceptada.'], []])
+})
+
+test('only a key is skipped under `about`: a sentence there is a text', async () => {
+  const body = 'export const say = (id: string) => [{ about: \'Settings for your project\' }, { about: \'lab\' }, { about: `proposal:${id}` }]\n'
+  const { rows, problems } = await extracted(body, {})
+  expect([rows.map((r) => r.text), problems]).toEqual([['Settings for your project'], []])
+})

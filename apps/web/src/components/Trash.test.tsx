@@ -70,6 +70,19 @@ test('the button of the offer goes when the typeface leaves the bin by another w
   } finally { useTrash.setState({ asking: null, entries: [] }) }
 })
 
+test('the list read after a delete is kept as read: an entry that has left the bin is not put back', async () => {
+  const gone = { entry: 'g--20260101T000000000Z', id: 'g', family: 'Gala', deletedAt: '2026-01-01T00:00:00.000Z' }
+  useStore.setState({ toasts: [] })
+  useTrash.setState({ asking: { id: 'g', family: 'Gala' }, entries: [] })
+  // another window brought it back, or erased it, before the list was read
+  Object.assign(api, { projectUses: async () => [], deleteProject: async () => gone, listProjects: async () => [{ id: useStore.getState().project.id, family: 'x' }], trash: async () => [] })
+  try {
+    await onScreen(createElement(Trash), (screen) => press(screen, 'Eliminar «Gala»'))
+    const offer = useStore.getState().toasts.at(-1)!
+    expect([useTrash.getState().entries, offers(offer)]).toEqual([[], false])
+  } finally { useTrash.setState({ asking: null, entries: [] }) }
+})
+
 test('a typeface deleted for good takes away the offer to bring it back', async () => {
   const gone = { entry: 'f--20260101T000000000Z', id: 'f', family: 'Fresno', deletedAt: '2026-01-01T00:00:00.000Z' }
   useStore.setState({ toasts: [] })

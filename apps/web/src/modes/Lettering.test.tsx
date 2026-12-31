@@ -343,6 +343,36 @@ test('an export that failed is no longer said once the file is there', () =>
     }
   }))
 
+test('a good export of a piece does not take away the failure of one by the same name in another typeface', () =>
+  mounted(createElement(LetteringView, { comp: mono }), mono, ['espina', 'otra'], async (screen) => {
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'document'), render = api.lettering.render, was = useStore.getState().project
+    const png = () => act(async () => on(screen.all('BUTTON').find((b) => b.textContent.trim() === 'PNG')!).onClick({}))
+    const under = async (project: typeof was) => {
+      useStore.setState({ project })
+      useLettering.setState({ projectId: project.id })
+      await drained()
+    }
+    const said = () => useStore.getState().toasts.map((t) => t.tone)
+    try {
+      Object.defineProperty(globalThis, 'document', { configurable: true, value: { createElement: () => ({ click() {} }) } })
+      useStore.setState({ toasts: [] })
+      await under(was)
+      api.lettering.render = async () => { throw new Error('no') }
+      await png()
+      expect(said()).toEqual(['error'])
+      api.lettering.render = (async () => ({ blob: new Blob(['x']) })) as never
+      await under(newProject('otra', 'Otra'))
+      await png()
+      expect(said()).toEqual(['error'])
+      await under(was)
+      await png()
+      expect(said()).toEqual([])
+    } finally {
+      had ? Object.defineProperty(globalThis, 'document', had) : Reflect.deleteProperty(globalThis, 'document')
+      api.lettering.render = render
+    }
+  }))
+
 /** An agent's save of the typeface or of the piece, its message on screen, and then a press on its «Deshacer» after `before`. */
 const pressAfter = (kind: 'typeface' | 'piece', before: () => void, check: (stays: boolean) => void, keys?: (screen: Fake) => Promise<void>) =>
   mounted(createElement(Toasts), mono, ['espina'], async (screen) => {

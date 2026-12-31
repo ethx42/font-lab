@@ -67,6 +67,24 @@ test('a piece that could not be left is no longer said once it can', async () =>
   } finally { useLettering.setState(was, true) }
 })
 
+test('leaving a piece does not take away what was said of one by the same name in another typeface', async () => {
+  const comp = newComposition('rotulo', 'Hamburgo'), was = useLettering.getState()
+  let fails = true
+  Object.assign(api, { lettering: { ...api.lettering, put: async () => { if (fails) throw new ApiError(400, {}, 'no'); return { ...comp, rev: 2 } } } })
+  const under = (projectId: string) => useLettering.setState({ projectId, comp, saved: null, dirty: true, saving: false, conflict: null, serverRev: 1, past: [], future: [], gestureStart: null })
+  try {
+    under('a')
+    expect(await leavePiece()).toBe(false)
+    fails = false
+    under('b')
+    expect(await leavePiece()).toBe(true)
+    expect(S().toasts.map((t) => t.tone)).toEqual(['error'])
+    under('a')
+    expect(await leavePiece()).toBe(true)
+    expect(S().toasts).toEqual([])
+  } finally { useLettering.setState(was, true) }
+})
+
 /** A browser's storage of sketches that refuses while `fails` says so. */
 const storage = (fails: () => boolean) => {
   const answered = () => {
