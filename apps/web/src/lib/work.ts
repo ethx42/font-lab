@@ -4,8 +4,8 @@ import { useStore } from './store'
 
 export type Work = keyof LabWork
 type Results = { qa: QaResult; release: ReleaseResult }
-/** The one this page asked for. Until it is `begun` only the page knows of it; `how` and `says`: it never began. `seen`: the last that the lab told of when it was asked for, null when there was none; without it that is not known yet. */
-type Mine = { key: string; begun?: boolean; how?: 'error' | 'stopped'; says?: string; seen?: string | null }
+/** The one this page asked for. Until it is `begun` only the page knows of it; `how` and `says`: it never began. `seen`: the last that the lab told of when it was asked for, null when there was none; without it that is not known yet. `had`: the turn of the last question when the lab said that it has it. */
+type Mine = { key: string; begun?: boolean; had?: number; how?: 'error' | 'stopped'; says?: string; seen?: string | null }
 /** The one this page asked to stop, and why that could not be asked. */
 type Stop = { key: string; says?: string }
 type Page = { mine?: Mine; stop?: Stop }
@@ -42,9 +42,14 @@ export const useJob = <K extends Work>(k: K) => {
   return jobIn(useWork(), k, id)
 }
 
-/** The one asked for here has ended, or another since: from then on what the lab tells is all there is. */
-const heard = ({ last, running }: Told<unknown>, mine: Mine) =>
-  !!last && (last.key === mine.key || (mine.seen !== undefined && last.at !== mine.seen && (mine.begun || !!mine.how) && !running.some((r) => r.key === mine.key)))
+/** How long until it is asked again after no answer, and twice as long each time, up to `most`. */
+export const AGAIN = { ms: 500, most: 16_000 }
+// answers may come in another order than they were asked for: `last` is the turn of the last question, `heard` that of the newest answer
+let turns = 0
+const asks: Record<string, { last: number; heard: number; again?: ReturnType<typeof setTimeout> }> = {}, asksOf = (id: string) => (asks[id] ??= { last: 0, heard: 0 })
+/** The one asked for here has ended, or another since: from then on what the lab tells is all there is. `turn`: that of the question that this answers. Asked when the lab had it already, one that is not at work has ended, and before the last did. */
+const heard = ({ last, running }: Told<unknown>, mine: Mine, turn: number) =>
+  !!last && (last.key === mine.key || (!running.some((r) => r.key === mine.key) && (turn > (mine.had ?? Infinity) || (mine.seen !== undefined && last.at !== mine.seen && (mine.begun || !!mine.how)))))
 const lastOf = (told: Told<unknown>) => told.last?.at ?? null
 /** What the lab told of by now, for one that is asked for: nothing is known of a lab that has not been heard, or no longer answers. */
 export const seenOf = (k: Work, id: string) => { const lab = useWork.getState().lab[id]; return lab && !lab.lost ? lastOf(lab[k]) : undefined }
@@ -54,19 +59,16 @@ export const mark = (k: Work, id: string, key: string, now: Partial<Mine>) => {
   const { mine } = pageOf(k, id), lab = useWork.getState().lab[id]
   if (mine?.key !== key) return
   const then = { ...mine, ...now }
-  setPage(k, id, { mine: lab && !lab.lost && heard(lab[k], then) ? undefined : then })
+  setPage(k, id, { mine: lab && !lab.lost && heard(lab[k], then, asksOf(id).heard) ? undefined : then })
 }
+/** The lab says that it has that one. */
+export const taken = (k: Work, id: string, key: string) => mark(k, id, key, { had: turns })
 /** The order to stop that one may not have reached the lab: the button is given back, unless it has ended. By its own name, since the lab may be telling nothing at the moment. */
 export const unasked = (k: Work, id: string, key: string) => {
   if (pageOf(k, id).stop?.key !== key || useWork.getState().lab[id]?.[k].last?.key === key) return
   setPage(k, id, { stop: { key, says: `No se pudo confirmar que el laboratorio recibiera la orden de detener ${NAMED[k]}. Vuelve a intentarlo.` } })
 }
 
-/** How long until it is asked again after no answer, and twice as long each time, up to `most`. */
-export const AGAIN = { ms: 500, most: 16_000 }
-// answers may come in another order than they were asked for: `last` is the turn of the last question, `heard` that of the newest answer
-let turns = 0
-const asks: Record<string, { last: number; heard: number; again?: ReturnType<typeof setTimeout> }> = {}, asksOf = (id: string) => (asks[id] ??= { last: 0, heard: 0 })
 /** Asks the lab how the releases and the QA of a project are: on opening it, each time the line with the lab opens, and when `work:changed` says that something did. With no answer it asks again by itself, while the project is open and the lab is there. */
 export const askWork = async (id: string, wait = AGAIN.ms) => {
   const turn = ++turns, ask = asksOf(id)
@@ -79,7 +81,7 @@ export const askWork = async (id: string, wait = AGAIN.ms) => {
     ask.heard = turn
     for (const k of ['qa', 'release'] as const) {
       const { mine } = pageOf(k, id)
-      if (mine && heard(said[k], mine)) setPage(k, id, { mine: undefined })
+      if (mine && heard(said[k], mine, turn)) setPage(k, id, { mine: undefined })
       else if (mine && mine.seen === undefined) setPage(k, id, { mine: { ...mine, seen: lastOf(said[k]) } })
     }
     return useWork.setState((s) => ({ lab: { ...s.lab, [id]: said } }))

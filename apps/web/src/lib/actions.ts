@@ -2,7 +2,7 @@ import { ApiError, api, isReplaced } from './api'
 import { acceptRefused, useStore, threeTries } from './store'
 import { expect, look, sanitize, saveNow } from './persistence'
 import { normalizeProposal } from './proposals'
-import { askWork, jobOf, mark, NAMED, pageOf, seenOf, setPage, unasked, type Work } from './work'
+import { askWork, jobOf, mark, NAMED, pageOf, seenOf, setPage, taken, unasked, type Work } from './work'
 
 /** True (and tells the visitor) when the server is a read-only public demo. */
 export const readOnlyBlocked = (what: string) => {
@@ -27,6 +27,7 @@ const run = async (k: Work) => {
     if (pageOf(k, project).stop) return never('stopped', k === 'qa' ? 'El QA se detuvo antes de empezar. Puedes repetirlo cuando quieras.' : 'El release se detuvo antes de empezar. Puedes repetirlo cuando quieras.')
     sent = true
     await api.begin(k, project, key)
+    taken(k, project, key)
   } catch (e) {
     // an answer that is not the lab's own says nothing of whether it began
     if (!sent || (e instanceof ApiError && typeof (e.body as { error?: unknown } | null)?.error === 'string')) return never('error', (e as Error).message)

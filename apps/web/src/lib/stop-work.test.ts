@@ -408,6 +408,35 @@ test('the lab answers that it does not have the one to stop: the button is given
   expect(job('qa')).toMatchObject({ status: 'done', says: expect.stringContaining('antes de poder detenerlo') })
 })
 
+test('the first answer to come tells of another that ended after it: the lab had said that it has it, so its own end was missed and that one is what there is', async () => {
+  slow = true
+  over('release', 'before', { how: 'done' }, release(1))
+  // asked on opening, and still on its way
+  const opening = askWork('x'), a = await next(), before = structuredClone(lab.x!), going = runRelease(), work = await next()
+  work.answer({ begun: true }, 202)
+  const own = await next()
+  over('release', work.key, { how: 'done' }, release(2)); over('release', 'theirs', { how: 'failed', message: 'roto' })
+  own.answer(lab.x!)
+  await going
+  expect(job('release')).toMatchObject({ status: 'error', says: 'roto', result: { rev: 2 } })
+  a.answer(before)
+  await opening
+  expect(job('release').says).toBe('roto')
+})
+
+test('what was asked before the lab had it says nothing of it', async () => {
+  slow = true
+  over('release', 'before', { how: 'done' }, release(1))
+  const opening = askWork('x'), a = await next(), going = runRelease(), work = await next()
+  work.answer({ begun: true }, 202)
+  const own = await next()
+  a.answer(lab.x!)
+  await opening
+  own.lose()
+  await going
+  expect(job('release')).toMatchObject({ status: 'error', says: expect.stringContaining('No se sabe'), result: { rev: 1 } })
+})
+
 test('a typeface born with the name of one that was deleted has nothing of it, not even an answer that was on its way', async () => {
   const list = [{ id: 'x', family: 'X' }, { id: 'y', family: 'Y' }]
   useStore.setState({ projects: list })
