@@ -18,8 +18,8 @@ export const Encargos = ({ comp, missing }: { comp: Composition; missing: string
   const unsaved = missing.filter((ch) => !list.some((e) => e.char === ch))
   if (!list.length && !unsaved.length) return null
   const flip = (e: Encargo) =>
-    api.lettering.markEncargo(id, e.char, e.status === 'pedido' ? 'descartado' : 'pedido').then((next) => setGot({ id, list: next }))
-      .catch((x) => useStore.getState().toast({ text: x instanceof Error ? x.message : String(x), tone: 'error' }))
+    api.lettering.markEncargo(id, e.char, e.status === 'pedido' ? 'descartado' : 'pedido').then((next) => (setGot({ id, list: next }), useStore.getState().settle(`order:${id}/${e.char}`)))
+      .catch((x) => useStore.getState().toast({ about: `order:${id}/${e.char}`, text: x instanceof Error ? x.message : String(x), tone: 'error' }))
   return (
     <section aria-label="Encargos">
       <div className="cov"><span>Encargos: letras por dibujar</span></div>

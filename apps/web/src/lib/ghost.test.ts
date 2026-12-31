@@ -582,6 +582,20 @@ for (const [how, rev] of [['its number', 6], ['its mark', 5]] as const) {
   })
 }
 
+test('a piece refused and then accepted leaves nothing said of the refusal', async () => {
+  await openPiece()
+  offer()
+  atAccept(() => {
+    piece = { ...piece!, text: 'otra', rev: 6 }
+    onLetteringEvent('lettering:updated', { projectId: 'a', name: 'rotulo', rev: 6, author: 'designer', mark: markOf(piece) })
+  })
+  await acceptPiece()
+  expect(toasts()).toEqual([PIECE_CHANGED])
+  offer(6)
+  await acceptPiece()
+  expect(st().toasts.filter((t) => t.tone === 'error').map((t) => t.text)).toEqual([])
+})
+
 test('a piece refused when another one is on the table: nothing is said', async () => {
   await openPiece()
   offer()

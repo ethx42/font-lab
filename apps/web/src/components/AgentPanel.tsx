@@ -113,7 +113,7 @@ const McpHelp = ({ reason, detail }: { reason: 'offline' | 'nokey'; detail?: str
       )}
       <span>{reason === 'offline' ? 'Después' : 'O sin clave'}: usa tu propio agente por MCP (Claude Code, Codex, Cursor, Copilot, opencode, DeepSeek Harness…). El repo ya incluye la configuración de proyecto de varios; para el resto, este comando imprime la tuya con rutas absolutas:</span>
       <pre>{cmd}</pre>
-      <button className="btn sm" style={{ justifySelf: 'start' }} onClick={() => void copyText(cmd, 'Comando')}><Ic.Copy /> Copiar</button>
+      <button className="btn sm" style={{ justifySelf: 'start' }} onClick={() => void copyText(cmd, 'Comando', null)}><Ic.Copy /> Copiar</button>
       <span>Sus propuestas llegan aquí. Pide, por ejemplo: «Usa el proyecto {id}, mira el specimen y propón más contraste en Bold».</span>
     </div>
   )

@@ -5,6 +5,7 @@ import type { Drawn, Kind } from './criadero'
 import type { TileJob } from './criadero.worker'
 import { lacking, lackSays, projectFor, saveByHand, useLettering } from './lettering'
 import { useStore } from './store'
+import { wayBack } from './way-back'
 
 /** An autosave may be on its way (the server is slow while it renders a finish). */
 const settled = () => new Promise<void>((done) => {
@@ -30,7 +31,7 @@ const propose = async (piece: string, input: (comp: Composition) => Parameters<t
   if (!projectId || !comp || dirty || conflict) throw new Error('El lettering tiene cambios sin guardar: guárdalos y vuelve a intentarlo.')
   const id = (await api.lettering.propose(projectId, input(comp))).data?.proposalId ?? ''
   useLettering.setState({ proposals: await api.lettering.proposals(projectId).catch(() => useLettering.getState().proposals) })
-  return { id, show: () => useLettering.setState({ previewProposal: id }) }
+  return { id, show: { can: () => useLettering.getState().proposals.some((p) => p.id === id), run: () => useLettering.setState({ previewProposal: id }) } }
 }
 
 /** The designer's pick applied to the open piece, if it is still the one bred, as one edit; undone only while that edit is the
@@ -39,15 +40,9 @@ const applyTo = (piece: string, label: string, recipe: (c: Composition) => Compo
   const s = useLettering.getState()
   if (s.comp?.name !== piece) throw new Error(`La cría era para «${piece}», pero ahora está abierta otra pieza: no se ha aplicado.`)
   s.edit(label, recipe)
-  const entry = useLettering.getState().past.at(-1)
-  return {
-    undo: () => {
-      const now = useLettering.getState()
-      if (now.past.at(-1) === entry && now.comp?.name === piece && !now.gestureStart) return now.undo(), true
-      useStore.getState().toast({ text: `La pieza cambió después de aplicar «${label}»: deshazlo con ⌘Z en el lienzo.` })
-      return false
-    },
-  }
+  const way = wayBack(useLettering, (x) => `${x.projectId}/${x.comp?.name}`)
+  const undo = () => way.run() || (useStore.getState().toast({ text: `La pieza cambió después de aplicar «${label}»: deshazlo con ⌘Z en el lienzo.` }), false)
+  return { undo, can: way.can }
 }
 
 // ---- tiles and measures drawn by a few workers ---------------------------------------------------------
