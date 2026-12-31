@@ -132,7 +132,9 @@ const OWN: Rule[] = [
   [/^call:goOffline#0/, text('log')],
   [/^call:default#0 < prop:(lead|lines|text)\b/, text('generated-project-data'), /liquid\/style\.ts$/],
   // the release: messages, then what the specimen page and the stylesheet say
-  [/^returned < var:(releaseProblem|pairProblem)|^call:replace#1|^var:ALONE/, text('error'), /server\/src\/release\.ts$/],
+  [/^var:ALONE/, text('error'), /server\/src\/release\.ts$/],
+  // that file holds the sentences of a blocked release and nothing else: any text of it is an error
+  [/./, text('error'), /lettering\/src\/blocked\.ts$/],
   [/./, text('export'), /server\/src\/release\.ts$/, /\/\*/],
   [/./, skip('markup'), /server\/src\/release\.ts$/, /^ checked$/],
   [/./, skip('css-value'), /server\/src\/release\.ts$/, /^[\s;]*(@font-face|\}|src:|font-[\w-]+:|body:has)|, sans-serif$| Fallback$|^\{cssStr/],
@@ -388,7 +390,7 @@ export const classify = (l: Lit, outer: Verdict | null, vocab: Set<string>): Ver
 const SPANISH_KEPT: Partial<Record<Skip, RegExp>> = {
   'glyph-data': /^[^\s]+$|^.{1,3}( .{1,3})*$/u,
   'comparison-operand': /^.*$/s, // `extract.ts` links each one to the rows it reads, or lists it alone in `logicReaders`
-  'string-operation': /^(de el |Release bloqueado:)$/,
+  'string-operation': /^de el $/,
   'type-position': /./, 'object-key': /./, 'markup': /./, 'import-specifier': /./, 'pdf-syntax': /%PDF/,
   'python-docstring': /./,
 }
@@ -410,7 +412,7 @@ const AUDIENCE: [file: RegExp, kinds: Kind[] | null, who: Audience][] = [
   [/^packages\/engine/, null, 'both'], // the same finding is on the card and in `run_checks`; labels and hints are in the specs
   [/lettering\/src\/(starts|skins\/|osario\/|menguante\/|sanitize|schema|liquid\/style|breed)/, ['error', 'hint', 'description', 'option', 'agent-result'], 'both'],
   [/lettering\/src\/skins\//, null, 'both'],
-  [/lettering\/src\/(compose|layout|knobs)/, ['error'], 'both'],
+  [/lettering\/src\/(compose|layout|knobs|blocked)/, ['error'], 'both'],
   [/^packages\/lettering/, null, 'person'],
 ]
 export const audienceOf = (l: Lit, kind: Kind): Audience => kind === 'history-message' && !persistedOf(l, kind) ? 'person' : AUDIENCE.find(([f, k]) => f.test(l.file) && (!k || k.includes(kind)))![2]
@@ -434,7 +436,6 @@ export const LOGIC_READERS: LogicReader[] = [
   { file: 'apps/web/src/components/Review.tsx', needle: 'c.id + c.title', how: 'the title is part of the React key of the row', reads: engineTitle },
   { file: 'apps/web/src/components/Review.tsx', needle: "!== 'All rights reserved'", how: 'compares the licence with the default one', reads: (r) => r.text === 'All rights reserved' },
   { file: 'apps/web/src/components/Review.tsx', needle: "vendor !== 'NONE'", how: 'compares the vendor with the default one', reads: (r) => r.text === 'NONE' && /project\.ts$/.test(r.file) },
-  { file: 'apps/server/src/release.ts', needle: "replace('Release bloqueado:'", how: 'replaces the opening words to name the other half of the family', reads: (r) => /^Release bloqueado:/.test(r.text) },
   { file: 'packages/engine/src/drawing-lint.ts', needle: "detail.split(' ')[0]", how: 'groups the remarks by the first word of their detail', reads: (r) => /drawing-lint\.ts$/.test(r.file) && /detail/.test(r.context) },
   { file: 'packages/engine/src/project.ts', needle: 'export const styleName =', how: 'tests the name of the style to add «Italic» once', reads: (r) => /engine\/src\/.*(presets|project)\.ts$/.test(r.file) && /^(Regular|Italic|\{name\} Italic)$/.test(r.text) },
   { file: 'apps/server/src/tools.ts', needle: 'BRIEF_BIAS', how: 'regular expressions with Spanish words read the brief to bias the variations', reads: (r) => r.kind === 'generated-project-data' && /prop:(purpose|personality|references|constraints)|call:(sans|roman)/.test(r.context) },

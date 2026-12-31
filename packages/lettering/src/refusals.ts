@@ -42,6 +42,13 @@ export const failure = (error: string, what: What, changed: boolean): Failure =>
   const { code, again } = typeof what === 'string' ? { code: what, again: FAILURES[what] } : what
   return { error, code, again: again && !changed }
 }
+/** What the lab would not do (4xx), said for a program: `data` is what its sentence is made from. It has no `again`: the same request is refused again until something changes. */
+export type Refusal = { error: string; code: string; data: Record<string, unknown> }
+/** The refusal in an answer of the lab, whatever its code; undefined when it has none. */
+export const refusalOf = (body: unknown): Refusal | undefined => {
+  const { error, code, data } = (body ?? {}) as Partial<Refusal>
+  return typeof error === 'string' && typeof code === 'string' && data && typeof data === 'object' && !Array.isArray(data) ? { error, code, data } : undefined
+}
 /** The failure in an answer of the lab, whatever its code; undefined when it is not one. */
 export const failureOf = (body: unknown): Failure | undefined => {
   const { error, code, again } = (body ?? {}) as Partial<Failure>

@@ -395,6 +395,52 @@ test('nor an italic when a master of its upright has none', async () => {
   refusedWith(await released(italic, choke), `Release bloqueado por la redonda: ${await doorSays('dupla')}`)
 })
 
+test('what stops a release is said as data too: the place, the half, the glyphs, and the release there was', async () => {
+  const body = async (id: string, work = 'release') => (await call('POST', `/api/projects/${id}/${work}`, {})).body, data = { kind: 'master', id: 'regular12', name: expect.any(String), axis: { tag: 'opsz', name: 'Size' }, stray: 'opzs' }
+  await lab.store.create('dato', 'dato', () => corners('dato'))
+  expect((await released('dato', works)).status).toBe(200)
+  await edit(file('dato'), set('regular12', { wght: 400, opzs: 12 }))
+  const said = { error: expect.stringContaining('sigue intacto'), code: 'place-unknown-axis', data: { ...data, earlier: { rev: 0 } } }
+  expect([await body('dato'), await body('dato', 'qa')]).toEqual([said, said])
+  const italic = await paired('datos')
+  await edit(file(italic), set('regular12', { wght: 400, opzs: 12 }))
+  expect(await body('datos')).toEqual({ error: expect.any(String), code: 'place-unknown-axis', data: { ...data, half: 'italic' } })
+  const both = await paired('datas')
+  expect((await released('datas', works)).status).toBe(200)
+  await edit(file(both), set('regular12', { wght: 400, opzs: 12 }))
+  expect(await body('datas')).toEqual({ error: expect.stringContaining('sigue intacto'), code: 'place-unknown-axis', data: { ...data, half: 'italic', earlier: { rev: 0 } } })
+  await lab.store.create('hueca', 'hueca', () => corners('hueca'))
+  expect((await released('hueca', works)).status).toBe(200)
+  await edit(file('hueca'), (p) => { p.blank.kept = [] })
+  expect(await body('hueca')).toEqual({ error: expect.any(String), code: 'canvas-empty', data: { earlier: { rev: 0 } } })
+}, 60_000)
+
+test('a file with no name on a master or an axis is answered with no name in the data, and by the id and the tag', async () => {
+  await byHand('anonimo', (p) => { delete p.masters.find((m: any) => m.id === 'regular12').name; delete p.axes.find((a: any) => a.tag === 'opsz').name; set('regular12', { wght: 400, opzs: 12 })(p) })
+  const r = await call('POST', '/api/projects/anonimo/release', {})
+  expect([r.status, r.body]).toEqual([409, {
+    error: 'Release bloqueado: master "regular12" has no place on the axis opsz, and it names opzs, which is no axis of this typeface',
+    code: 'place-unknown-axis', data: { kind: 'master', id: 'regular12', axis: { tag: 'opsz' }, stray: 'opzs' },
+  }])
+})
+
+test('the letters a release owes are said as characters, with the release there was when there was one', async () => {
+  const whole = outerLibrary('menguante')!, short = { ...whole, glyphs: () => whole.glyphs().filter((g) => g.unicode !== 0xf1 && g.unicode !== 0xe9) }
+  await lab.store.create('merma', 'merma', () => startOf('menguante')!.make('merma', 'Merma'))
+  const stopped = async () => { const r = await call('POST', '/api/projects/merma/release', {}); return [r.status, r.body] }
+  const owed = 'Release bloqueado: faltan 2 letras por dibujar (é ñ)', data = { letters: ['é', 'ñ'] }
+  try {
+    registerLibrary('menguante', short)
+    expect(await stopped()).toEqual([409, { error: owed, code: 'letters-missing', data }])
+    registerLibrary('menguante', whole)
+    expect((await released('merma', works)).status).toBe(200)
+    registerLibrary('menguante', short)
+    expect(await stopped()).toEqual([409, { error: `${owed}. El release anterior (rev 0) sigue intacto.`, code: 'letters-missing', data: { ...data, earlier: { rev: 0 } } }])
+  } finally {
+    registerLibrary('menguante', whole)
+  }
+}, 60_000)
+
 // what is not a place that nobody knows goes on as before
 
 /** What the compiler was given to build, of a release of `id` that stops there. */

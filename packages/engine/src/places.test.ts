@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import * as engine from './index'
-import { newProject, placeAt, probesOf, projectProblem, projectToIR, sameAt, wholePlaces, type Project } from './index'
+import { newProject, placeAt, placesProblem, probesOf, projectProblem, projectToIR, sameAt, sayPlace, wholePlaces, type PlaceNote, type Project } from './index'
 
 const x = newProject('x', 'X'), grow = { tag: 'GROW', name: 'Grow', min: 0, default: 0, max: 100 }
 /** Two axes, a master at each end of the second, and one instance that names only the weight. */
@@ -143,6 +143,23 @@ test('the refusal of a place that is not whole names who it is, the axis, and wh
   expect([why('regular12', { wght: 400 }), why('Bold', { wght: 700, opsz: 12, GONE: 5 })]).toEqual([`master "regular12" ${none}`, null])
 })
 
+test('the data of a place that is not whole says what the file has: a name that was never written is not made up', () => {
+  // as of a file edited by hand: the door takes no such project, and a release reads it as it is
+  const nameless = (q: Project) => { const drop = <T extends { name: string }>({ name: _, ...rest }: T) => rest; return { ...q, axes: q.axes.map(drop), masters: q.masters.map(drop), instances: q.instances.map(drop) } as unknown as Project }
+  const said = (id: string, location: Record<string, number>) => placesProblem(nameless(moved(corners(), id, location)))
+  const axis = { tag: 'opsz' }
+  const stray: PlaceNote = { code: 'place-unknown-axis', data: { kind: 'master', id: 'regular12', axis, stray: 'opzs' } }
+  expect(said('regular12', { wght: 400, opzs: 12 })).toEqual(stray)
+  expect(sayPlace(stray)).toBe('master "regular12" has no place on the axis opsz, and it names opzs, which is no axis of this typeface')
+  const taken: PlaceNote = { code: 'place-taken', data: { kind: 'master', id: 'regular72', axis, other: { id: 'regular12' } } }
+  expect(said('regular72', { wght: 400 })).toEqual(taken)
+  // an instance has no id: with no name, its kind and the axis are all there is to say of it
+  const instance: PlaceNote = { code: 'place-missing', data: { kind: 'instance', axis } }
+  const short = nameless(corners())
+  short.instances[0]!.location = { wght: 300 }
+  expect(placesProblem(short)).toEqual(instance)
+})
+
 /** Each master in the order given and in the other one: what is said of two must not depend on which comes first. */
 const eitherWay = <T,>(q: Project, f: (q: Project) => T): T[] => [q, { ...q, masters: [...q.masters].reverse() }].map(f)
 
@@ -187,20 +204,27 @@ test('a default that changes after the places were written moves neither a maste
 })
 
 test('the places alone are asked about in the words of the door, and nothing else is', () => {
-  const { placesProblem } = engine, whole = corners()
+  const { placesProblem } = engine, whole = corners(), said = (q: Project) => sayPlace(placesProblem(q)!)
   const heavy = { ...whole, masters: whole.masters.map((m, i) => (i ? m : { ...m, params: { ...m.params, weight: 401 } })) }
   expect([placesProblem(whole), placesProblem(heavy)]).toEqual([null, null])
   for (const [who, location] of [['regular12', { wght: 400, opzs: 12 }], ['regular72', { wght: 400 }], ['Bold', { wgth: 700 }]] as const) {
     const q = moved(heavy, who, location), alone = moved(whole, who, location)
-    expect([placesProblem(q), placesProblem(alone)]).toEqual(Array(2).fill(projectProblem(alone)))
-    expect(placesProblem(q)).toContain(`"${who}" has no place on the axis`)
+    expect([said(q), said(alone)]).toEqual(Array(2).fill(projectProblem(alone)))
+    expect(said(q)).toContain(`"${who}" has no place on the axis`)
   }
 })
 
+test('a place nobody knows is said as data: whose it is, the axis, and what kept the default from being taken', () => {
+  const q = corners(), note = (id: string, location: Record<string, number>) => engine.placesProblem(moved(q, id, location)), at = (tag: string) => ({ tag, name: q.axes.find((a) => a.tag === tag)!.name }), named = (id: string) => ({ id, name: q.masters.find((m) => m.id === id)!.name }), master = (id: string) => ({ kind: 'master' as const, ...named(id) })
+  expect(note('regular12', { wght: 400, opzs: 12 })).toEqual({ code: 'place-unknown-axis', data: { ...master('regular12'), axis: at('opsz'), stray: 'opzs' } })
+  expect(note('regular72', { wght: 400 })).toEqual({ code: 'place-taken', data: { ...master('regular72'), axis: at('opsz'), other: named('regular12') } })
+  expect(note('Bold', { opsz: 12 })).toEqual({ code: 'place-missing', data: { kind: 'instance', name: 'Bold', axis: at('wght') } })
+})
+
 test('of two places nobody knows, the one named is the one that the door names: a master before an instance', () => {
-  const q = moved(moved(corners(), 'regular12', { wght: 400, opzs: 12 }), 'Bold', { wgth: 700 }), why = engine.placesProblem(q)
+  const q = moved(moved(corners(), 'regular12', { wght: 400, opzs: 12 }), 'Bold', { wgth: 700 }), why = sayPlace(engine.placesProblem(q)!)
   expect(why).toStartWith('master "regular12"')
-  expect(why).toBe(projectProblem(q))
+  expect(why).toBe(projectProblem(q)!)
 })
 
 test('the question of the places reads what nobody has checked: with no places to read it has nothing to say', () => {

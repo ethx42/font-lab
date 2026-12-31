@@ -10,7 +10,7 @@ import type { Bone, Skel } from './organic/skeletons'
 import { XH } from './organic/skeletons'
 import type { End, LetterPlan, LetterSource } from './types'
 
-export type { Project } from '@lab/engine'
+export type { PlaceNote, Project } from '@lab/engine'
 export { LITTER, breedLitter, type Breed, type Level, type Locks } from '@lab/engine'
 
 const toOutline = (c: Contour): Outline => ({
