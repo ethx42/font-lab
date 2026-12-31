@@ -24,3 +24,9 @@ export const inOrder = <T>() => {
     did: (change: Change) => (done.push({ at: ++last, change }), change),
   }
 }
+
+/** An order for each typeface: what is asked or done in one says nothing of the list of another. As many as typefaces were opened. */
+export const inOrderOf = <T>() => {
+  const orders = new Map<string, ReturnType<typeof inOrder<T>>>()
+  return (project: string) => orders.get(project) ?? orders.set(project, inOrder<T>()).get(project)!
+}

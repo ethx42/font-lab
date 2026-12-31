@@ -782,6 +782,65 @@ test('a piece made with no typeface at all is offered in the one that opens, and
   expect([lt().comp?.name, lt().comp?.text, lt().dirty, copies(), lt().list.map((x) => x.name)]).toEqual(['logo-2', 'suelta', false, [], ['logo', 'logo-2']])
 }))
 
+test('another typeface opened while the lab is away: no edit or undo of the piece that was open goes to it, and that work is kept for its own', () => withPiece(async () => {
+  const sent: string[] = [], { list, get, put } = api.lettering
+  Object.assign(api.lettering, {
+    list: async (id: string) => (id === 'a' ? list(id) : [{ name: 'logo', rev: 1 }]),
+    get: async (id: string, name: string) => (id === 'a' ? get(id, name) : { ...piece, text: 'de b' }),
+    put: async (id: string, c: Composition, ...rest: [string]) => (sent.push(`${id}: ${c.text}`), id === 'a' ? put(id, c, ...rest) : { ...c, rev: 2 }),
+  })
+  for (const away of ['connecting', 'offline'] as const) {
+    held.clear()
+    await loadLettering('a')
+    seed(S, { server: away })
+    type(`mía ${away}`)
+    await loadLettering('b')
+    await Bun.sleep(5)
+    expect([lt().projectId, lt().comp, lt().past.length, lt().dirty, texts()]).toEqual(['b', null, 0, false, [`logo/${windowId}: mía ${away}`]])
+    type('en b')
+    lt().undo()
+    seed(S, { server: 'online' })
+    await loadLettering('b')
+    await Bun.sleep(5)
+    expect([lt().comp?.text, sent]).toEqual(['de b', []])
+    type('otra')
+    lt().undo()
+    await saveLettering()
+    expect(sent.filter((x) => !x.startsWith('b: '))).toEqual([])
+    sent.length = 0
+    // back in its own, it is there again, and is saved there
+    await loadLettering('a')
+    await Bun.sleep(5)
+    expect(lt().comp?.text).toBe(`mía ${away}`)
+    await saveLettering()
+    expect([sent.every((x) => x === `a: mía ${away}`), sent.length > 0, lt().dirty]).toEqual([true, true, false])
+    sent.length = 0
+  }
+}))
+
+test('a piece made before any typeface was open stays when one opens with no lab', () => withPiece(async () => {
+  seed(S, { server: 'offline' })
+  reset(L, { projectId: null, comp: null, saved: null, serverRev: 0, serverMark: null, past: [], future: [], dirty: false })
+  await createComposition('logo', 'antes')
+  await loadLettering('local')
+  expect([lt().projectId, lt().comp?.text, lt().dirty]).toEqual(['local', 'antes', true])
+}))
+
+test('back in the typeface with the lab still away, its piece is there as it was, with its steps', () => withPiece(async () => {
+  seed(S, { server: 'offline' })
+  type('uno')
+  type('dos')
+  await loadLettering('b')
+  await loadLettering('a')
+  expect([lt().comp?.text, lt().past.length, lt().dirty, offers()]).toEqual(['dos', 2, true, []])
+  lt().undo()
+  expect(lt().comp?.text).toBe('uno')
+  seed(S, { server: 'online' })
+  await loadLettering('a')
+  await Bun.sleep(5)
+  expect([lt().comp?.text, lt().dirty, copies()]).toEqual(['uno', false, []])
+}))
+
 // ---------- what the offer and the copy of a piece never do ----------
 
 /** A copy in this browser, of `key` = `<project>/<piece>/<window>`. */

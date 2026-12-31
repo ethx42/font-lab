@@ -12,7 +12,7 @@ import { fieldOf, onScreen, type Fake } from '../lib/dom.fixture'
 import { catchUpLettering, loadLettering, onLetteringEvent, rejectLetteringProposal, saveLettering, useLettering, whose } from '../lib/lettering'
 import { rejectProposal } from '../lib/actions'
 import { markOf } from '../lib/mark'
-import { catchUp, syncProjects } from '../lib/persistence'
+import { catchUp, openProject, syncProjects } from '../lib/persistence'
 import { useStore } from '../lib/store'
 import Release from '../modes/Release'
 import { AgentPanel } from './AgentPanel'
@@ -460,4 +460,79 @@ test('the open piece meets the later one of the lab with the next list there is,
   expect(L().serverRev).toBe(1)
   await lists[1].answer(row(2))
   expect([L().serverRev, L().comp?.text]).toEqual([2, two.text])
+})
+
+const ids = () => [L().list.map((x) => x.name), L().proposals.map((p) => p.id)]
+
+test('coming back to a typeface, its older list of pieces serves though that of another was read since, and none of another is in view meanwhile', async () => {
+  const { lists, offers, row } = onTable(), out = catchUpLettering(), there = loadLettering('q')
+  await lists[1].answer([{ name: 'ajena', rev: 1, trouble: 'x' }])
+  await offers[1].answer([{ id: 'of-q' }])
+  await there
+  expect(ids()).toEqual([['ajena'], ['of-q']])
+  const back = loadLettering('p')
+  expect(ids()).toEqual([[], []])
+  await lists[2].fail()
+  await offers[2].fail()
+  await back
+  expect(ids()).toEqual([[], []])
+  await lists[0].answer(row(1))
+  await offers[0].answer([{ id: 'of-p' }])
+  await out
+  expect(ids()).toEqual([['rotulo'], ['of-p']])
+})
+
+test('a proposal rejected in one typeface is not taken from the list of another, and stays rejected in its own', async () => {
+  const { offers, lists } = onTable(), { promise, resolve } = Promise.withResolvers<unknown>()
+  Object.assign(api.lettering, { reject: () => promise })
+  useLettering.setState({ proposals: [{ id: 'x' }, { id: 'y' }] as never })
+  const out = catchUpLettering(), done = rejectLetteringProposal('x'), there = loadLettering('q')
+  await act(async () => resolve({}))
+  await lists[1].answer([])
+  await offers[1].answer([{ id: 'x' }])
+  await there
+  expect(ids()[1]).toEqual(['x'])
+  const back = loadLettering('p')
+  for (const o of offers.slice(2)) await o.fail()
+  for (const l of lists.slice(2)) await l.fail()
+  await Promise.all([back, done])
+  await offers[0].answer([{ id: 'x' }, { id: 'y' }])
+  await lists[0].answer([])
+  await out
+  expect(ids()[1]).toEqual(['y'])
+})
+
+test('the same for what is proposed for a typeface', async () => {
+  const { calls, offer, shown } = proposed(), { promise, resolve } = Promise.withResolvers<unknown>(), had = globalThis.location
+  Object.assign(globalThis, { location: { hash: '' } })
+  Object.assign(api, { reject: () => promise, getProject: async (id: string) => ({ ...newProject(id, id), rev: 1 }) })
+  useStore.setState({ proposals: [{ ...offer('x') }] as never })
+  const out = catchUp(), done = rejectProposal('x'), there = openProject('otra')
+  await act(async () => {})
+  expect(shown()).toEqual([])
+  await act(async () => resolve({}))
+  await done
+  await calls[1].answer([offer('x')])
+  await there
+  expect(shown()).toEqual(['x pending'])
+  const back = openProject('demo')
+  await act(async () => {})
+  expect(shown()).toEqual([])
+  await calls[2].fail()
+  await back
+  await calls[0].answer([offer('x'), offer('y')])
+  await out
+  expect(shown()).toEqual(['y pending', 'x rejected'])
+  Object.assign(globalThis, { location: had })
+})
+
+test('a load that is out when the lab goes lands nowhere once another typeface is open', async () => {
+  const { lists, offers, row } = onTable(), out = loadLettering('p')
+  useStore.setState({ server: 'connecting' })
+  await loadLettering('q')
+  expect([L().projectId, L().comp, L().loading, ...ids()]).toEqual(['q', null, false, [], []])
+  await lists[0].answer(row(2))
+  await offers[0].answer([{ id: 'of-p' }])
+  await out
+  expect([L().projectId, L().comp, L().loading, ...ids()]).toEqual(['q', null, false, [], []])
 })

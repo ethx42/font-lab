@@ -1112,7 +1112,7 @@ test('nothing else puts a document of the lab, or its number and mark, in the pl
   // one that writes what it waited for takes here() before it asks, and does not write if that is no longer the place.
   // Being listed proves nothing about that: the list only makes a new writer be looked at
   expect([...found].sort()).toEqual([
-    'lib/actions.ts: acceptProposal', 'lib/lettering.ts: acceptLetteringProposal', 'lib/lettering.ts: adoptSaved', 'lib/lettering.ts: createComposition',
+    'lib/actions.ts: acceptProposal', 'lib/lettering.ts: BARE', 'lib/lettering.ts: acceptLetteringProposal', 'lib/lettering.ts: adoptSaved', 'lib/lettering.ts: createComposition',
     'lib/lettering.ts: openComposition', 'lib/lettering.ts: openLeft', 'lib/lettering.ts: putBack', 'lib/lettering.ts: recoverLeft',
     'lib/lettering.ts: replacePiece', 'lib/lettering.ts: resolveLetteringConflict', 'lib/lettering.ts: saveLettering', 'lib/lettering.ts: useLettering',
     'lib/persistence.ts: adopt', 'lib/persistence.ts: compare', 'lib/persistence.ts: goOffline', 'lib/persistence.ts: held',
@@ -1936,11 +1936,17 @@ test('a piece’s message, with another typeface opened while the lab is being r
   const back = reconnect()
   try {
     expect([await switchProject('b'), st().server]).toEqual([true, 'connecting'])
-    // what the view of the piece does with another typeface open: the piece of the first stays on screen, under the second
+    // what the view of the piece does with another typeface open: the piece of the first is not on screen under the second
     await loadLettering('b')
-    expect([lt().projectId, lt().comp?.text, offers()]).toEqual(['b', 'del agente', false])
+    expect([lt().projectId, lt().comp, offers()]).toEqual(['b', null, false])
     expect(message()!.action!.run()).toBe(false)
-    expect([lt().comp?.text, lt().dirty, lt().past.length, !!message()]).toEqual(['del agente', false, 1, true])
+    expect([lt().comp, lt().dirty, lt().past.length, !!message()]).toEqual([null, false, 0, true])
+    // one of its own, of the same name and with a step: neither that nor what is being dragged is touched
+    const own = { ...piece!, text: 'de b' }
+    seed(useLettering, { comp: own, saved: own, serverRev: own.rev, serverMark: markOf(own) })
+    lt().edit('Texto', (c) => ({ ...c, text: 'otra de b' }))
+    expect(message()!.action!.run()).toBe(false)
+    expect([lt().comp?.text, lt().past.length, !!message()]).toEqual(['otra de b', 1, true])
     lt().edit('Texto', (c) => ({ ...c, text: 'arrastrada' }), { transient: true })
     const gesture = lt().gestureStart
     expect([message()!.action!.run(), lt().gestureStart === gesture, lt().comp?.text]).toEqual([false, true, 'arrastrada'])

@@ -9,7 +9,7 @@ import { useBroken } from './damaged'
 import { later } from './later'
 import { type Basis, asking, markOf, marked } from './mark'
 import { isGone, openProject, settle } from './persistence'
-import { inOrder } from './turns'
+import { type inOrder, inOrderOf } from './turns'
 import { acceptRefused, goToType, useStore, threeTries } from './store'
 import { wayBack } from './way-back'
 import { always, type About } from './messages'
@@ -180,28 +180,48 @@ let openCtrl: AbortController | null = null
 const supersede = (prev: AbortController | null) => (prev?.abort(), new AbortController())
 
 type Order<T> = ReturnType<typeof inOrder<T>>
-const listInOrder = inOrder<LetteringSummary[]>(), proposalsInOrder = inOrder<LetteringProposal[]>()
+const listInOrder = inOrderOf<LetteringSummary[]>(), proposalsInOrder = inOrderOf<LetteringProposal[]>()
+
+/** Nothing on the table: the piece, its steps and what it was made on go together, for they are of one typeface. */
+const BARE = { comp: null, saved: null, copied: null, serverRev: 0, serverMark: null, dirty: false, conflict: null, gestureStart: null, past: [], future: [], lastLabel: '', selected: null, previewProposal: null, error: null } satisfies Partial<LState>
+/** What was on the table of each typeface left while there was no lab to read it from again. */
+const tables = new Map<string, Partial<LState>>()
+/** What changes with the typeface: nothing of the one before stays in view, and its unsaved work is kept for it. */
+const turnTo = (projectId: string): Partial<LState> => {
+  if (online()) tables.clear()
+  const { projectId: from, comp } = L.getState()
+  // made before any was open, with no lab: it goes on in the first one
+  if (from === projectId || (from === null && comp && !online())) return {}
+  openCtrl?.abort()
+  if (!online()) L.getState().endGesture()
+  // made with no typeface open, and not copied yet
+  void backUpPiece()
+  const was = L.getState(), back = tables.get(projectId)
+  tables.delete(projectId)
+  if (!online() && was.projectId && was.comp) tables.set(was.projectId, Object.fromEntries(Object.keys(BARE).map((k) => [k, was[k as keyof typeof BARE]])))
+  return { ...BARE, list: [], proposals: [], left: [], composeWith: was.composeWith === projectId ? projectId : null, ...back }
+}
 
 export const loadLettering = async (projectId: string) => {
   if (!online()) {
+    // one that is out would land over what is shown without a lab, and maybe under another typeface
+    loadCtrl?.abort()
     // without the list, a piece made with no typeface could take the name of a saved one: its offer waits
     search++
-    L.setState((s) => ({ projectId, list: [], proposals: [], left: s.left.filter((x) => x.project === projectId) }))
+    const turned = turnTo(projectId)
+    L.setState((s) => ({ projectId, list: [], proposals: [], loading: false, left: s.left.filter((x) => x.project === projectId), ...turned }))
     if (useStore.getState().server !== 'offline') return
     if (!L.getState().comp) await openLeft(projectId)
     // a piece is open and untouched: whether this browser keeps anything is asked all the same
     else if (!L.getState().dirty) L.setState({ uncopied: !(await canKeep()) })
     return
   }
-  const ctrl = (loadCtrl = supersede(loadCtrl))
-  const switched = L.getState().projectId !== projectId
-  if (switched) openCtrl?.abort()
-  // made with no typeface open, and not copied yet
-  if (switched) void backUpPiece()
-  L.setState({ projectId, loading: true, ...(switched ? { comp: null, saved: null, copied: null, left: [], dirty: false, conflict: null, gestureStart: null, past: [], future: [], selected: null, previewProposal: null, composeWith: L.getState().composeWith === projectId ? projectId : null, error: null } : {}) })
-  const pieces = listInOrder.ask(), offers = proposalsInOrder.ask()
+  const ctrl = (loadCtrl = supersede(loadCtrl)), turned = turnTo(projectId)
+  L.setState({ projectId, loading: true, ...turned })
+  const pieces = listInOrder(projectId).ask(), offers = proposalsInOrder(projectId).ask()
   try {
     const [all, offered] = await Promise.all([api.lettering.list(projectId, ctrl.signal), api.lettering.proposals(projectId, ctrl.signal).catch((e) => (isAbort(e) ? Promise.reject(e) : null))])
+    if (ctrl.signal.aborted) return
     const list = pieces.take(all) ?? L.getState().list, proposals = offered ? offers.take(offered) : offers.late() ? null : []
     // an error left by a failed save stays until the save goes through
     L.setState({ list, proposals: proposals ?? L.getState().proposals, loading: false, ...(L.getState().dirty ? {} : { error: null }) })
@@ -211,7 +231,7 @@ export const loadLettering = async (projectId: string) => {
     resave()
     await findLeft(projectId)
   } catch (e) {
-    if (!isAbort(e)) L.setState({ loading: false, error: `No se pudo cargar el lettering: ${why(e)}.` })
+    if (!isAbort(e) && !ctrl.signal.aborted) L.setState({ loading: false, error: `No se pudo cargar el lettering: ${why(e)}.` })
   }
 }
 
@@ -373,8 +393,8 @@ export const adoptSaved = async (name: string, rev: number, author = '', mark?: 
 }
 
 /** Reads one of the two lists again, unless another project took its place. Gives what is known by then, or null when neither this nor a later one was read. */
-const refresh = <K extends 'list' | 'proposals'>(key: K, order: Order<LState[K]>, ask: (projectId: string) => Promise<LState[K]>) => async (projectId: string) => {
-  const turn = order.ask(), answer = await ask(projectId).catch(() => null)
+const refresh = <K extends 'list' | 'proposals'>(key: K, order: (projectId: string) => Order<LState[K]>, ask: (projectId: string) => Promise<LState[K]>) => async (projectId: string) => {
+  const turn = order(projectId).ask(), answer = await ask(projectId).catch(() => null)
   if (L.getState().projectId !== projectId) return null
   const now = answer && turn.take(answer)
   if (now) L.setState({ [key]: now } as Pick<LState, K>)
@@ -393,7 +413,10 @@ export const refreshList = async (projectId: string, meets = false) => {
 }
 export const refreshProposals = refresh('proposals', proposalsInOrder, (id) => api.lettering.proposals(id))
 /** One that was accepted or rejected here. */
-const resolved = (pid: string) => L.setState((s) => ({ proposals: proposalsInOrder.did((all) => all.filter((p) => p.id !== pid))(s.proposals) }))
+const resolved = (projectId: string, pid: string) => {
+  const change = proposalsInOrder(projectId).did((all) => all.filter((p) => p.id !== pid))
+  if (L.getState().projectId === projectId) L.setState((s) => ({ proposals: change(s.proposals) }))
+}
 
 export const createComposition = async (name: string, text: string, source?: Composition['source']) => {
   openCtrl?.abort()
@@ -541,7 +564,7 @@ export const saveLettering = async (attempt = 1): Promise<void> => {
       // never saved: theirs is another piece, so there is nothing to choose between
       if (remote && !s.saved && !s.serverRev && !sent.rev) {
         // without a fresh list no name is known to be free, and no more names are tried than a save is sent: both are a failed save
-        const { take } = listInOrder.ask(), listed = await api.lettering.list(s.projectId).catch((err) => ((failure = err), null))
+        const { take } = listInOrder(s.projectId).ask(), listed = await api.lettering.list(s.projectId).catch((err) => ((failure = err), null))
         if (listed && attempt <= SAVE_RETRY.max) return (logApi('warn', 'name taken: saved under another', line), saveRenamed(s.projectId, sent.name, listed, take, attempt + 1))
       } else {
         logApi('error', 'save conflict', line)
@@ -845,7 +868,7 @@ export const acceptLetteringProposal = async (pid: string) => {
   const still = here()
   try {
     const { composition } = await api.lettering.accept(pid, open ? serverRev : 0, open ? serverMark ?? undefined : null), now = L.getState()
-    resolved(pid)
+    resolved(projectId!, pid)
     toast('Propuesta de lettering aceptada.', undefined, `proposal:${pid}`)
     // still on the table: another piece opened meanwhile, or this one opened again, is not replaced
     const same = open ? still() : now.comp === comp && !now.dirty && !now.gestureStart
@@ -893,7 +916,8 @@ const meetRefused = async (projectId: string, name: string, on: Composition | nu
 }
 
 export const rejectLetteringProposal = async (pid: string) => {
-  await api.lettering.reject(pid).then(() => (resolved(pid), useStore.getState().settle(`proposal:${pid}`)), (e) => toast(errText(e), 'error', `proposal:${pid}`))
+  const { projectId: own } = L.getState()
+  await api.lettering.reject(pid).then(() => (own && resolved(own, pid), useStore.getState().settle(`proposal:${pid}`)), (e) => toast(errText(e), 'error', `proposal:${pid}`))
   const { projectId, previewProposal } = L.getState()
   if (previewProposal === pid) L.setState({ previewProposal: null })
   if (projectId) await refreshProposals(projectId)

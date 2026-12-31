@@ -9,7 +9,7 @@ import { useStore, closeGesture, letGo, threeTries, ls, hour, newSnapshot, snaps
 import { normalizeProposal, type Proposal } from './proposals'
 import { wayBack } from './way-back'
 import { always } from './messages'
-import { inOrder } from './turns'
+import { inOrder, inOrderOf } from './turns'
 import { askWork, forgetWork } from './work'
 
 const S = useStore
@@ -24,9 +24,9 @@ export const sanitize = (p: Project): Project => marked(wholePlaces({
   features: p.features ?? { extra: '' },
 }), markOf(p))
 
-export const proposalsInOrder = inOrder<Proposal[]>()
+export const proposalsInOrder = inOrderOf<Proposal[]>()
 const loadProposals = async (id: string) => {
-  const { take } = proposalsInOrder.ask()
+  const { take } = proposalsInOrder(id).ask()
   try {
     const raw = await api.proposals(id), proposals = S.getState().project.id === id && take(raw.map(normalizeProposal).reverse())
     if (proposals) S.setState({ proposals })
@@ -60,6 +60,7 @@ const adopt = (p: Project) => {
     glyph: urlState.glyph && project ? urlState.glyph : S.getState().glyph,
     // a preview belongs to the project it was opened in
     previewProposal: null,
+    ...(project.id !== S.getState().project.id && { proposals: [] }),
   })
   S.getState().replaceProject(project, 'Abrir proyecto', { asBaseline: true, serverRev: project.rev, history: false })
   // the offline placeholder must not become the project to reopen

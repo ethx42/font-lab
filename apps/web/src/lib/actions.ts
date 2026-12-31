@@ -102,9 +102,9 @@ export const stopAgent = async () => {
   if (id) await api.agentStop(id).catch(() => {})
 }
 
-const resolveLocal = (id: string, status: string) => {
-  const s = useStore.getState()
-  useStore.setState({ proposals: proposalsInOrder.did((all) => all.map((p) => (p.id === id ? { ...p, status } : p)))(s.proposals), previewProposal: s.previewProposal === id ? null : s.previewProposal })
+const resolveLocal = (project: string, id: string, status: string) => {
+  const s = useStore.getState(), change = proposalsInOrder(project).did((all) => all.map((p) => (p.id === id ? { ...p, status } : p)))
+  if (s.project.id === project) useStore.setState({ proposals: change(s.proposals), previewProposal: s.previewProposal === id ? null : s.previewProposal })
 }
 
 /** Accepts over the typeface on screen. If the lab has another, that one is met first: when it had only gone on from here it is asked once more; when it is another, or it cannot be met, nothing is accepted (null) and why is on screen. Nothing else is announced from here, and nothing at all of a typeface that is no longer open. */
@@ -140,7 +140,7 @@ export const acceptProposal = async (id: string) => {
   try {
     const res = await acceptOn(s.project.id, id)
     if (!res) return
-    resolveLocal(id, 'accepted')
+    resolveLocal(s.project.id, id, 'accepted')
     useStore.getState().settle(`proposal:${id}`)
     if (res?.project && useStore.getState().project.id === s.project.id) useStore.getState().replaceProject(sanitize(res.project), `Aceptar: ${pr?.title ?? 'propuesta'}`, { serverRev: res.project.rev })
   } catch (e) {
@@ -152,9 +152,10 @@ export const acceptProposal = async (id: string) => {
 
 export const rejectProposal = async (id: string) => {
   if (readOnlyBlocked('rechazar propuestas')) return
+  const { id: project } = useStore.getState().project
   try {
     await api.reject(id)
-    resolveLocal(id, 'rejected')
+    resolveLocal(project, id, 'rejected')
     useStore.getState().settle(`proposal:${id}`)
   } catch (e) {
     useStore.getState().toast({ about: `proposal:${id}`, text: `No se pudo rechazar: ${(e as Error).message}`, tone: 'error' })
