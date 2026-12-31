@@ -508,7 +508,44 @@ test('a press let go outside ends the use of the keyboard: the pointer left, and
   messages(async (screen) => {
     await say('Una.', offer)
     await way.keyboard.enter(screen)
-    await send(screen, 'onPointerLeave', { currentTarget: { querySelector: () => null } })
+    // the focus is on a button of the row, with no ring
+    await send(screen, 'onPointerLeave', { currentTarget: { querySelector: (what: string) => (what === ':focus-visible' ? null : {}) } })
+    await say('Nueva.', offer)
+    expect(shown(screen)).toEqual(['Nueva.'])
+  }))
+
+/** A key pressed on a button of the row that has the focus. The browser draws the ring first; for a key held with Ctrl it draws none. */
+const key = (screen: Fake, ring: boolean) => send(screen, 'onKeyDown', { target: { matches: (what: string) => what !== ':focus-visible' || ring }, currentTarget: {} })
+
+test('a key on a button where the pointer left the focus is use by the keyboard, until the pointer clicks', () =>
+  messages(async (screen) => {
+    const { focus } = Fake.prototype
+    let handed = 0
+    Fake.prototype.focus = () => void handed++
+    try {
+      await say('Una.', offer)
+      await say('Falló.', error)
+      await key(screen, true)
+      await pass(25_000)
+      expect(shown(screen)).toEqual(['Falló.'])
+      await closeBy(screen, 0)
+      expect([shown(screen), handed]).toEqual([['Una.'], 1])
+      await say('Otra.', offer)
+      expect(shown(screen)).toEqual(['Una.'])
+      await pass(600)
+      await closeBy(screen, 1)
+      expect([shown(screen), handed]).toEqual([['Otra.'], 1])
+      await say('Nueva.', offer)
+      expect(shown(screen)).toEqual(['Nueva.'])
+    } finally { Fake.prototype.focus = focus }
+  }))
+
+test('a key that brings no ring, such as Ctrl+Z, or that is pressed on the row itself, is not use', () =>
+  messages(async (screen) => {
+    const itself = { matches: () => true }
+    await say('Una.', offer)
+    await key(screen, false)
+    await send(screen, 'onKeyDown', { target: itself, currentTarget: itself })
     await say('Nueva.', offer)
     expect(shown(screen)).toEqual(['Nueva.'])
   }))
