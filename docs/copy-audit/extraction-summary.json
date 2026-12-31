@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 44159,
+    "literals": 44197,
     "text": 3815,
     "rows": 3773,
     "skipped": {
-      "comparison-operand": 1863,
+      "comparison-operand": 1864,
       "css-class": 971,
       "css-value": 160,
       "dom-attribute": 222,
@@ -15,8 +15,8 @@
       "glyph-data": 2233,
       "html-attribute": 12,
       "http-header": 70,
-      "identifier": 680,
-      "import-specifier": 1558,
+      "identifier": 678,
+      "import-specifier": 1559,
       "jsx-whitespace": 1565,
       "known-key": 69,
       "literal-union": 3594,
@@ -35,8 +35,8 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 22545,
-      "type-position": 1085,
+      "test-file": 22582,
+      "type-position": 1086,
       "url/path": 212
     }
   },
@@ -98,11 +98,11 @@
   },
   "packages": {
     "web": {
-      "literals": 17155,
+      "literals": 17193,
       "text": 1978,
       "rows": 1929,
       "skipped": {
-        "comparison-operand": 799,
+        "comparison-operand": 800,
         "css-class": 971,
         "css-value": 132,
         "dom-attribute": 222,
@@ -110,8 +110,8 @@
         "dom-selector": 30,
         "html-attribute": 12,
         "http-header": 33,
-        "identifier": 311,
-        "import-specifier": 566,
+        "identifier": 309,
+        "import-specifier": 567,
         "jsx-whitespace": 1565,
         "known-key": 30,
         "literal-union": 409,
@@ -122,8 +122,8 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 8962,
-        "type-position": 344,
+        "test-file": 8999,
+        "type-position": 345,
         "url/path": 46
       },
       "files": {
@@ -776,24 +776,25 @@
           }
         },
         "apps/web/src/lib/criadero.test.ts": {
-          "literals": 166,
+          "literals": 190,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 166
+            "test-file": 190
           }
         },
         "apps/web/src/lib/criadero.ts": {
-          "literals": 43,
+          "literals": 44,
           "text": 11,
           "rows": 11,
           "skipped": {
-            "identifier": 5,
-            "import-specifier": 5,
+            "comparison-operand": 1,
+            "identifier": 3,
+            "import-specifier": 6,
             "known-key": 1,
             "literal-union": 7,
             "no-letters": 6,
-            "type-position": 8
+            "type-position": 9
           }
         },
         "apps/web/src/lib/criadero.worker.ts": {
@@ -1121,11 +1122,11 @@
           "skipped": {}
         },
         "apps/web/src/lib/messages.test.ts": {
-          "literals": 97,
+          "literals": 110,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 97
+            "test-file": 110
           }
         },
         "apps/web/src/lib/messages.ts": {
@@ -5134,7 +5135,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1558,
+      "count": 1559,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5144,7 +5145,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1085,
+      "count": 1086,
       "samples": [
         "answered",
         "lost",
@@ -5164,7 +5165,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1863,
+      "count": 1864,
       "samples": [
         "http:",
         "https:",
@@ -5354,7 +5355,7 @@
     {
       "rule": "identifier",
       "reason": "an id, tag, knob or tool name that travels as data and is matched exactly",
-      "count": 680,
+      "count": 678,
       "samples": [
         "demo",
         "list_projects",
@@ -5464,7 +5465,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 22545,
+      "count": 22582,
       "samples": [
         "node:fs",
         "{line}",

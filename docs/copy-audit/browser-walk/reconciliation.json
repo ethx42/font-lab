@@ -21615,7 +21615,7 @@
   {
    "key": "web:lib/actions.ts:9e7fd798",
    "text": "{what} copiado al portapapeles.",
-   "at": "apps/web/src/lib/actions.ts:46",
+   "at": "apps/web/src/lib/actions.ts:48",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21628,7 +21628,7 @@
   {
    "key": "web:lib/actions.ts:1a789818",
    "text": "No se pudo copiar {what}.",
-   "at": "apps/web/src/lib/actions.ts:48",
+   "at": "apps/web/src/lib/actions.ts:50",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21639,7 +21639,7 @@
   {
    "key": "web:lib/actions.ts:c53c624c",
    "text": "el agente",
-   "at": "apps/web/src/lib/actions.ts:69",
+   "at": "apps/web/src/lib/actions.ts:71",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21654,7 +21654,7 @@
   {
    "key": "web:lib/actions.ts:14dab2d5",
    "text": "El servidor no está en marcha: arranca `bun run dev` para usar agentes.",
-   "at": "apps/web/src/lib/actions.ts:71",
+   "at": "apps/web/src/lib/actions.ts:73",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "error",
@@ -21665,7 +21665,7 @@
   {
    "key": "web:lib/actions.ts:d28a4068",
    "text": "aceptar propuestas",
-   "at": "apps/web/src/lib/actions.ts:123",
+   "at": "apps/web/src/lib/actions.ts:125",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21676,7 +21676,7 @@
   {
    "key": "web:lib/actions.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/actions.ts:129",
+   "at": "apps/web/src/lib/actions.ts:131",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -21687,7 +21687,7 @@
   {
    "key": "web:lib/actions.ts:02e770e5",
    "text": "propuesta",
-   "at": "apps/web/src/lib/actions.ts:129",
+   "at": "apps/web/src/lib/actions.ts:131",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -21702,7 +21702,7 @@
   {
    "key": "web:lib/actions.ts:c5ef2861",
    "text": "No se pudo aceptar: {message}",
-   "at": "apps/web/src/lib/actions.ts:131",
+   "at": "apps/web/src/lib/actions.ts:133",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21714,7 +21714,7 @@
   {
    "key": "web:lib/actions.ts:a2c2a654",
    "text": "rechazar propuestas",
-   "at": "apps/web/src/lib/actions.ts:138",
+   "at": "apps/web/src/lib/actions.ts:140",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21725,7 +21725,7 @@
   {
    "key": "web:lib/actions.ts:62fbb321",
    "text": "No se pudo rechazar: {message}",
-   "at": "apps/web/src/lib/actions.ts:144",
+   "at": "apps/web/src/lib/actions.ts:146",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -22125,7 +22125,7 @@
   {
    "key": "web:lib/criadero.ts:6fd2f051",
    "text": "Menos",
-   "at": "apps/web/src/lib/criadero.ts:75",
+   "at": "apps/web/src/lib/criadero.ts:76",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -22140,7 +22140,7 @@
   {
    "key": "web:lib/criadero.ts:0c77aeec",
    "text": "Media",
-   "at": "apps/web/src/lib/criadero.ts:76",
+   "at": "apps/web/src/lib/criadero.ts:77",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -22155,7 +22155,7 @@
   {
    "key": "web:lib/criadero.ts:e4f75d52",
    "text": "Más",
-   "at": "apps/web/src/lib/criadero.ts:77",
+   "at": "apps/web/src/lib/criadero.ts:78",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -22170,7 +22170,7 @@
   {
    "key": "web:lib/criadero.ts:929dfe2b",
    "text": "Criadero {steps}",
-   "at": "apps/web/src/lib/criadero.ts:222",
+   "at": "apps/web/src/lib/criadero.ts:223",
    "package": "web",
    "surface": "Breeding room",
    "kind": "history-message",
@@ -22181,7 +22181,7 @@
   {
    "key": "web:lib/criadero.ts:c4d4e346",
    "text": "G{generation} {picks}",
-   "at": "apps/web/src/lib/criadero.ts:222",
+   "at": "apps/web/src/lib/criadero.ts:223",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -22196,7 +22196,7 @@
   {
    "key": "web:lib/criadero.ts:20f5a27a",
    "text": "#{0}",
-   "at": "apps/web/src/lib/criadero.ts:222",
+   "at": "apps/web/src/lib/criadero.ts:223",
    "package": "web",
    "surface": "Breeding room",
    "kind": "label",
@@ -22211,7 +22211,7 @@
   {
    "key": "web:lib/criadero.ts:6efb5407",
    "text": "Esa ya es la pieza actual.",
-   "at": "apps/web/src/lib/criadero.ts:234",
+   "at": "apps/web/src/lib/criadero.ts:238",
    "package": "web",
    "surface": "Breeding room",
    "kind": "toast",
@@ -22223,7 +22223,7 @@
   {
    "key": "web:lib/criadero.ts:45039690",
    "text": "{label}: aplicada a la pieza.",
-   "at": "apps/web/src/lib/criadero.ts:239",
+   "at": "apps/web/src/lib/criadero.ts:244",
    "package": "web",
    "surface": "Breeding room",
    "kind": "toast",
@@ -22236,7 +22236,7 @@
   {
    "key": "web:lib/criadero.ts:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/lib/criadero.ts:239",
+   "at": "apps/web/src/lib/criadero.ts:244",
    "package": "web",
    "surface": "Breeding room",
    "kind": "button",
@@ -22251,7 +22251,7 @@
   {
    "key": "web:lib/criadero.ts:53c63e10",
    "text": "Propuesta {id} creada. Acéptala o recházala en Propuestas.",
-   "at": "apps/web/src/lib/criadero.ts:268",
+   "at": "apps/web/src/lib/criadero.ts:275",
    "package": "web",
    "surface": "Breeding room",
    "kind": "toast",
@@ -22266,7 +22266,7 @@
   {
    "key": "web:lib/criadero.ts:49b37229",
    "text": "Ver",
-   "at": "apps/web/src/lib/criadero.ts:268",
+   "at": "apps/web/src/lib/criadero.ts:275",
    "package": "web",
    "surface": "Breeding room",
    "kind": "button",
