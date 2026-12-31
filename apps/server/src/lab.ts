@@ -24,7 +24,7 @@ export const createLab = (opts: { root?: string; baseUrl?: string; readOnly?: bo
   const bus = createBus()
   const fast = createWorker('preview')
   // Espina, the slowest, takes 3 s and 80 MB
-  const checker = createWorker('funciones', { most: { cpu: 8, memory: 2 ** 30 } })
+  const checker = createWorker('funciones', { most: { cpu: 7, memory: 2 ** 30 } })
   const preview = createPreview(fast), features = createFeatures(checker, drawKerned)
   const store = createStore(opts.root ?? PROJECTS_DIR, bus, opts.readOnly ?? READONLY, features.vet)
   const batch = createWorker('batch')

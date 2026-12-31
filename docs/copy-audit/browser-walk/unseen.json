@@ -440,7 +440,7 @@
   "server:features.ts:9434be01": "agent-only-path: kept inside the server",
   "server:worker.ts:8609e1ae": "agent-only-path: kept inside the server",
   "server:worker.ts:4675f70c": "log-only",
-  "server:store.ts:7fc48608": "agent-only-path: whoever asked has gone, so nobody reads it",
   "server:lab.ts:ef48b0e1": "needs-external-failure: a compiler that does not answer, or a typeface that keeps changing, while the OpenType features of a proposal are checked; written after the walk, which has not been recorded again",
-  "server:preview.ts:75c71722": "needs-data: a typeface whose OpenType features do not compile; written after the walk, which has not been recorded again"
+  "server:preview.ts:75c71722": "needs-data: a typeface whose OpenType features do not compile; written after the walk, which has not been recorded again",
+  "server:errors.ts:7fc48608": "agent-only-path: whoever asked has gone, so nobody reads it"
 }

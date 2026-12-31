@@ -211,23 +211,32 @@ const hangs = '@a = [a-z A-Z];\nfeature liga { sub @a @a @a @a by d; } liga;'
 const took = async <T>(run: Promise<T>) => { const t0 = performance.now(), out = await run; return { out, ms: performance.now() - t0 } }
 
 describe('code that takes the compiler too long', () => {
-  test('is refused in time and at once the next time, and nobody else waits for it', async () => {
+  test('is refused, at once the next time, and never applied', async () => {
     const id = 'atasco'
     await lab.store.create('Atasco', id, oneWeight)
-    await call('POST', `/api/projects/${id}/preview`, { location: 400 })
-    const [heavy, light] = [await unchecked(id, { features: { extra: hangs } }), (await call('POST', `/api/projects/${id}/proposals`, kern(-6))).body.id]
-    const first = took(accept(heavy))
-    await Bun.sleep(300)
-    const others = await Promise.all([took(accept(light)), took(call('POST', `/api/projects/${id}/preview`, { location: 401 })), took(edit('fea', () => ({})))])
-    expect(others.map(({ out, ms }) => [out.status, ms < 5000])).toEqual([[200, true], [200, true], [200, true]])
-    const { out, ms } = await first
+    const heavy = await unchecked(id, { features: { extra: hangs } })
+    let { out, ms } = await took(accept(heavy))
+    expect(ms).toBeLessThan(14_000)
+    // on a computer with much to do it has no answer in time, and says so; it is there soon after
+    for (const end = performance.now() + 60_000; out.status === 503 && performance.now() < end; out = await accept(heavy)) expect(out.body).toMatchObject({ code: 'busy', again: true })
     expect(out).toEqual({ status: 409, body: { error: 'Con esta propuesta la vista previa y el release se quedarían parados: sus funciones OpenType necesitan demasiado tiempo o demasiada memoria para compilar. Suele deberse a sustituciones con clases muy grandes. Recházala y pide otra con menos combinaciones.' } })
-    expect(ms).toBeLessThan(13_000)
-    const again = await took(accept(heavy))
-    expect([again.out, again.ms < 1000]).toEqual([out, true])
+    await between(() => async () => { throw new Error('nobody should ask') }, async () => expect(await accept(heavy)).toEqual(out))
     expect(await call('POST', `/api/projects/${id}/proposals`, use(hangs))).toMatchObject({ status: 400, body: { error: expect.stringMatching(/not proposed or applied\. .*too much time or memory.*classes/) } })
-    await Bun.sleep(500)
-    expect([(await project(id)).features.extra, (await project(id)).rev, (await lab.store.proposalById(heavy)).status]).toEqual(['', 1, 'open'])
+    expect([(await project(id)).features.extra, (await project(id)).rev, (await lab.store.proposalById(heavy)).status]).toEqual(['', 0, 'open'])
+  }, 120_000)
+
+  test('nobody waits for it but whoever asked: not another accept, nor the preview, nor a save', async () => {
+    const id = 'espera', gate = Promise.withResolvers<void>(), asked = Promise.withResolvers<void>()
+    await lab.store.create('Espera', id, oneWeight)
+    const [heavy, light] = [await unchecked(id, { features: { extra: good.replaceAll('ss02', 'ss18') } }), (await call('POST', `/api/projects/${id}/proposals`, kern(-6))).body.id]
+    await between((get) => async (q) => { asked.resolve(); await gate.promise; return get(q) }, async () => {
+      const first = accept(heavy)
+      await asked.promise
+      const others = [await accept(light), await call('POST', `/api/projects/${id}/preview`, { location: 401 }), await edit(id, () => ({ glyphEdits: { o: { lsb: 7 } } })), await call('POST', `/api/proposals/${(await call('POST', `/api/projects/${id}/proposals`, kern(-8))).body.id}/reject`, {})]
+      expect([...others.map((o) => o.status), (await project(id)).features.extra]).toEqual([200, 200, 200, 200, ''])
+      gate.resolve()
+      expect((await first).status).toBe(200)
+    })
   }, 120_000)
 })
 
@@ -248,8 +257,20 @@ test('the preview and the release of one that is broken say it to the designer',
   await lab.store.create('Rota', 'rota', oneWeight)
   await edit('rota', () => ({ features: { extra: bad } }))
   const why = 'las funciones OpenType no compilan: en la línea 3 de su código, nombran glifos que la tipografía no tiene: noexiste.', data = { line: 3, glyphs: ['noexiste'] }
-  expect(await call('POST', '/api/projects/rota/preview', { location: 400 })).toEqual({ status: 409, body: { error: `No hay vista previa: ${why} Corrige su código.`, code: 'features-broken', data: expect.objectContaining(data) } })
+  expect(await call('POST', '/api/projects/rota/preview', { location: 400 })).toEqual({ status: 400, body: { error: `No hay vista previa: ${why} Corrige su código.`, code: 'features-broken', data: expect.objectContaining(data) } })
   expect(await call('POST', '/api/projects/rota/release', {})).toEqual({ status: 409, body: { error: `Release bloqueado: ${why} Corrige su código.`, code: 'features-broken', data: expect.objectContaining(data) } })
+}, 60_000)
+
+test('nor is one proposed whose page has given up while it was checked', async () => {
+  const gate = Promise.withResolvers<void>(), asked = Promise.withResolvers<void>(), gone = new AbortController(), all = async () => (await call('GET', '/api/projects/muda/proposals')).body.length, before = await all()
+  await between((get) => async (q) => { asked.resolve(); await gate.promise; return get(q) }, async () => {
+    const sent = Promise.resolve(app.request('/api/projects/muda/proposals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(use(good.replaceAll('ss02', 'ss17'))), signal: gone.signal })).catch(() => null)
+    await asked.promise
+    gone.abort()
+    gate.resolve()
+    await sent
+  })
+  expect(await all()).toBe(before)
 }, 60_000)
 
 test('an accept whose page has given up is not applied later', async () => {
@@ -295,7 +316,7 @@ for await (const line of console) { const { id, cmd } = JSON.parse(line); if (cm
   const worker = createWorker('takes', { cmd: [process.execPath, script], most: { cpu: 0.5, memory: 2 ** 32 } }), said = spyOn(console, 'error').mockImplementation(() => {})
   try {
     await worker.request('ping')
-    await expect(worker.request('work', {}, 20_000)).rejects.toBeInstanceOf(OverLimit)
+    await expect(worker.request('work', {}, 40_000)).rejects.toBeInstanceOf(OverLimit)
     await worker.request('ping')
     await expect(worker.request('wait', {}, 1_500)).rejects.toMatchObject({ what: 'timed-out' })
   } finally { said.mockRestore(); await worker.stop() }

@@ -306,7 +306,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     const id = c.req.param('id'), rev = parsed.data.patch?.restore
     // nobody could accept one of a save that cannot be used
     if (rev !== undefined) await store.snapshot(id, rev, { use: true })
-    return c.json(await store.propose(id, parsed.data as Parameters<typeof store.propose>[1]), 201)
+    return c.json(await store.propose(id, parsed.data as Parameters<typeof store.propose>[1], askerOf(c)), 201)
   })
 
   app.post('/api/proposals/:pid/accept', async (c) => {

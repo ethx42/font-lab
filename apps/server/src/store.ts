@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { isItalic, isStatic, italicOf, italicProblem, newProject, wholePlaces, type Project } from '@lab/engine'
 import type { Bus } from './events'
 import { mending, putAway } from './builds'
-import { HttpError, Unopenable, notFound, refusing, unnoted, unsaved, unlisted } from './errors'
+import { HttpError, Unopenable, abandoned, notFound, refusing, unnoted, unsaved, unlisted } from './errors'
 import { answerFor, aside, changed, listed, readBytes, readJson, setAside, writeJson, writeWhole } from './disk'
 import { checkProject } from './gate'
 import { Replaced, appliedIn, readHistory, replace, type Basis, type HistoryEntry } from './history'
@@ -31,7 +31,7 @@ export const madeOn = (mark?: string | null): Exclude<Basis, { damaged: string }
 export type Vet = { basis: (from: Project, to: Project) => string; check: (from: Project, to: Project, accepting: boolean, until?: number) => Promise<void> }
 /** Whoever changes a document asks first about `to`, with no lock held: nobody waits for the answer but them. */
 class Unasked extends Error { constructor(readonly basis: string, readonly from: Project, readonly to: Project) { super('to be checked first') } }
-/** The longest an accept waits for its checks (ms): the page waits 15 s for the whole of it. */
+/** The longest that the page waits for the checks (ms): it gives up at 15 s, whatever it asked for. */
 const CHECKING = 11_000
 
 const releasing = () => new HttpError(409, 'Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después.')
@@ -339,11 +339,13 @@ export const createStore = (root: string, bus?: Bus, readOnly = false, vet?: Vet
     return (p: Project): Project => (back ? { ...back, accepted: p.accepted } : applyPatch(p, patch))
   }
 
-  const propose = async (id: string, input: { author: string; title: string; rationale: string; patch: ProposalPatch }) => {
+  /** `asker`: the page that waits for it, as in `resolve`. */
+  const propose = async (id: string, input: { author: string; title: string; rationale: string; patch: ProposalPatch }, asker?: AbortSignal) => {
     const p = await get(id)
     // what could not be accepted is refused now, with its reason
     const next = (await outcomeOf(id, input.patch, { use: true }))(p)
-    if (vet?.basis(p, next)) await vet.check(p, next, false)
+    if (vet?.basis(p, next)) await vet.check(p, next, false, asker && performance.now() + CHECKING)
+    if (asker?.aborted) throw abandoned()
     const proposal: Proposal = { ...input, id: `${id}~${crypto.randomUUID().slice(0, 8)}`, projectId: id, status: 'open', baseRev: p.rev, createdAt: new Date().toISOString() }
     await mutateProposals(id, (all) => all.push(proposal))
     bus?.emit('proposal:created', proposal)
@@ -400,7 +402,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false, vet?: Vet
 
   /** `mark`: of the typeface as the designer has it in view. `asker`: whoever asked is gone, and was told that it was not done; so it is not, unless it was being written. */
   const resolve = async (pid: string, status: 'accepted' | 'rejected', mark?: string, asker?: AbortSignal) => (await proposalById(pid)) && asking(true, (passed) => using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:resolve`, async () => {
-    const stay = () => { if (asker?.aborted) throw new HttpError(503, 'Request abandoned', null) }
+    const stay = () => { if (asker?.aborted) throw abandoned() }
     stay()
     const prop = await proposalById(pid)
     if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)

@@ -23,6 +23,9 @@ export class HttpError extends Error {
   }
 }
 
+/** Whoever asked has gone, and nobody reads it. */
+export const abandoned = () => new HttpError(503, 'Request abandoned', null)
+
 /** Where a damaged document can go back to. With `choices` its files do not tell which one it was at, and the designer says. `passed`: newer ones that cannot be read. */
 export type Choice = { rev: number; at: string; message: string; /** it was the document's, for certain */ sure: boolean }
 export type Good = { rev: number; at: string }

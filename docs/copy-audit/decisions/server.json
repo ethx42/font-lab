@@ -3607,13 +3607,6 @@
     "es": "[{name}] non-JSON output: {line}",
     "note": "Console log of the server for developers: stays in the code, in English."
   },
-  "server:worker.ts:7fc48608": {
-    "id": "server.error.request.abandoned",
-    "decision": "remove",
-    "en": "Request abandoned",
-    "es": "Request abandoned",
-    "note": "Answer to a request whose sender has already gone (its signal was aborted): nobody reads it. A code is enough."
-  },
   "server:worker.ts:913a237c": {
     "id": "server.log.worker.timeout",
     "decision": "remove",
@@ -4594,13 +4587,6 @@
     "es": "[{name}] {cmd} took {Math} MB and {0} s: restarting",
     "note": "Console log of the server for developers: stays in the code, in English."
   },
-  "server:store.ts:7fc48608": {
-    "id": "server.error.request.abandoned",
-    "decision": "remove",
-    "en": "Request abandoned",
-    "es": "Request abandoned",
-    "note": "Answer to a request whose sender has already gone (its signal was aborted): nobody reads it. A code is enough."
-  },
   "server:ir.ts:d7c0f5e2": {
     "id": "server.error.timeout",
     "decision": "change",
@@ -4620,6 +4606,13 @@
     "decision": "change",
     "en": "There is no preview: {reason}",
     "es": "No hay vista previa: {reason}",
-    "note": "409, code `features-broken`. {reason} (today {sayFeatures}) = export.blocked.features.error without its opening. New wording, waiting for the owner."
+    "note": "400, code `features-broken`. {reason} (today {sayFeatures}) = export.blocked.features.error without its opening. New wording, waiting for the owner."
+  },
+  "server:errors.ts:7fc48608": {
+    "id": "server.error.request.abandoned",
+    "decision": "remove",
+    "en": "Request abandoned",
+    "es": "Request abandoned",
+    "note": "Answer to a request whose sender has already gone (its signal was aborted): nobody reads it. A code is enough."
   }
 }

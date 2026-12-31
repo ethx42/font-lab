@@ -48,7 +48,7 @@ export const createPreview = (worker: Worker) => {
     const { ttf: b64 } = await worker.request<{ ttf: string }>('compile_preview', { ir: await drawIR(p, location, undefined, signal) }, undefined, signal).catch((e) => {
       if (!(e instanceof FeaturesError)) throw e
       const data = e.in(p.features.extra)
-      throw new HttpError(409, `No hay vista previa: ${sayFeatures(data)}`, { code: 'features-broken', data })
+      throw new HttpError(400, `No hay vista previa: ${sayFeatures(data)}`, { code: 'features-broken', data })
     })
     const ttf = Buffer.from(b64, 'base64')
     remember(key, ttf)

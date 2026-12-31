@@ -2,7 +2,7 @@ import type { Subprocess } from 'bun'
 import { PIPELINE_DIR } from './config'
 import type { Broken } from '@lab/lettering'
 import { endTree, usageOf, type Who } from './ending'
-import { HttpError, inWriting } from './errors'
+import { HttpError, abandoned, inWriting } from './errors'
 
 export type Failed = { op: 'writing' | 'reading'; code: string; path: string }
 export class WorkerError extends Error {
@@ -41,7 +41,8 @@ const introduced = (line: string): Who | undefined => {
   return Number.isSafeInteger(Number(pid)) && Number(pid) > 1 && Number(pid) !== process.pid ? { pid: Number(pid), job: JSON.parse(job) } : undefined
 }
 
-const TIMEOUTS: Record<string, number> = { ping: 30_000, compile_preview: 30_000, check_features: 9_000, metrics: 30_000, build_release: 300_000, qa: 1_500_000 }
+const WINDOWS = process.platform === 'win32'
+const TIMEOUTS: Record<string, number> = { ping: 30_000, compile_preview: 30_000, check_features: WINDOWS ? 8_000 : 30_000, metrics: 30_000, build_release: 300_000, qa: 1_500_000 }
 
 /**
  * Persistent client for `python -m fontlab.worker` (JSON lines). One request in flight at a time;
@@ -187,13 +188,13 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[];
       timer: setTimeout(() => {
         if (current?.id !== id) return
         console.error(`[${name}] ${job.cmd} exceeded ${job.timeout} ms: restarting`)
-        cut(opts.most && process.platform === 'win32' ? new OverLimit(job.cmd) : new HttpError(503, `Tardó más de ${job.timeout / 1000} s y se detuvo (${name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.`, 'timed-out'))
+        cut(opts.most && WINDOWS ? new OverLimit(job.cmd) : new HttpError(503, `Tardó más de ${job.timeout / 1000} s y se detuvo (${name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.`, 'timed-out'))
       }, job.timeout),
     }
     try {
       proc!.stdin.write(JSON.stringify({ id, cmd: job.cmd, payload: job.payload }) + '\n')
       void proc!.stdin.flush()
-      if (opts.most && process.platform !== 'win32') void watch(id, opts.most)
+      if (opts.most && !WINDOWS) void watch(id, opts.most)
     } catch (e) {
       fail(new WorkerLost(`${name} worker write failed: ${e}`))
       void kill()
@@ -206,7 +207,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[];
       if (stopped) return reject(new WorkerLost(`${name} worker stopped`))
       const job: Job = { ...request, waiters: [{ resolve, reject }] }, abandon = () => {
         const i = queue.indexOf(job)
-        if (i >= 0) return queue.splice(i, 1), reject(ends ? signal!.reason : new HttpError(503, 'Request abandoned', null))
+        if (i >= 0) return queue.splice(i, 1), reject(ends ? signal!.reason : abandoned())
         if (!ends || current?.waiters !== job.waiters) return
         cut(signal!.reason)
       }

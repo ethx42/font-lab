@@ -271,7 +271,7 @@ describe('python worker', () => {
         const res = await req('/api/projects/demo/preview', { json: { location: 400, project: { ...p, features: { extra } } } })
         expect(res.status).toBe(400)
         const { error } = await res.json()
-        expect(error).toContain('OpenType features')
+        expect(error).toContain('las funciones OpenType no compilan')
         expect(error).not.toMatch(/etc|root:|\.py|Traceback/)
       }
       const ro = createApp(lab, { readOnly: true })
