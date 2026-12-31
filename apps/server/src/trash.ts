@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { aside, erase as eraseAll, flush, held, makeFolder, move as moveInTurn, pause, readJson, there, writeJson } from './disk'
-import { HttpError, diskCause, notFound } from './errors'
+import { HttpError, Unopenable, diskCause, notFound } from './errors'
 import { namesIn } from './names'
 import type { Trouble } from './errors'
 import { checkProject } from './gate'
@@ -122,9 +122,10 @@ export const trashOf = (root: string, under: <T>(what: string, run: Promise<T>) 
     return async (move: Move) => {
       const e = await describe(entry)
       if (!e) throw notFound(`trash entry "${entry}"`)
+      // one that is whole and not understood stays where it is, with the reason the list gives
+      if (e.trouble && ['newer', 'unclear'].includes(e.trouble.kind)) throw new Unopenable(e.trouble, e.family)
       const id = await free(e.id), from = join(bin, entry)
-      // one that is whole and not understood stays where it is, with the reason of the door below
-      if (e.trouble && !['newer', 'unclear'].includes(e.trouble.kind)) {
+      if (e.trouble) {
         // what cannot be read cannot be told of a new id
         if (id !== e.id) throw new HttpError(409, `«${e.family}» no se puede abrir, y otra tipografía ocupa su sitio, «${e.id}». Manda la otra a la papelera y vuelve a intentarlo.`)
         await move(from, join(root, id))

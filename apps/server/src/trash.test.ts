@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { existsSync } from 'node:fs'
 import * as fs from 'node:fs/promises'
-import { cp, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { newProject, type Project } from '@lab/engine'
@@ -607,4 +607,20 @@ describe('a folder that another program holds for a moment', () => {
       } finally { go.resolve(); disk.open = open }
     }
   }, 20_000)
+})
+
+test('one that this lab does not understand is not restored: it says what the list says, and stays as it was', async () => {
+  await lab.store.create('Futura', 'futura')
+  const path = join(root, 'futura', 'project.json'), was = JSON.parse(await readFile(path, 'utf8'))
+  for (const [change, kind] of [[{ library: 'nube' }, 'newer'], [{ skin: { id: 'escarcha', seed: 1, knobs: {} } }, 'newer'], [{ masters: [] }, 'unclear']] as const) {
+    await writeFile(path, JSON.stringify({ ...was, ...change }))
+    const { entry } = await lab.store.remove('futura'), kept = join(root, '_papelera', entry), file = await readFile(join(kept, 'project.json'), 'utf8')
+    const listed = (await lab.store.trashed()).find((e) => e.entry === entry)!
+    const r = await call('POST', `/api/trash/${entry}/restore`)
+    expect([kind, r.status, r.body]).toEqual([kind, 422, { error: listed.trouble!.why, trouble: listed.trouble }])
+    expect(listed.trouble!.kind).toBe(kind)
+    expect([(await lab.store.trashed()).find((e) => e.entry === entry), await readFile(join(kept, 'project.json'), 'utf8')]).toEqual([listed, file])
+    // it was moved by hand, as the designer would after updating the lab
+    await rename(kept, join(root, 'futura'))
+  }
 })

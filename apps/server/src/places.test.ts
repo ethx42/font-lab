@@ -165,17 +165,15 @@ test('a damaged file goes back to a revision that leaves an axis out, and it is 
   expect(at(await onDisk(file('mend')), 'regular12')).toEqual(WHOLE)
 })
 
-test('a revision that holds no typeface is answered without one', async () => {
+test('a revision that holds no typeface, or whose file holds nothing, is refused and named', async () => {
   await byHand('empty', () => {})
   await edit(revision('empty'), (s) => { delete s.project })
-  expect(Object.keys((await call('GET', '/api/projects/empty/history/0')).body)).not.toContain('project')
-})
-
-test('a revision whose file holds nothing is answered as it is', async () => {
   await byHand('nothing', () => {})
   await writeFile(revision('nothing'), 'null')
-  const r = await call('GET', '/api/projects/nothing/history/0')
-  expect([r.status, r.body]).toEqual([200, null])
+  for (const id of ['empty', 'nothing']) {
+    const r = await call('GET', `/api/projects/${id}/history/0`)
+    expect([id, r.status, r.body.data]).toEqual([id, 422, expect.objectContaining({ rev: 0, kind: 'damaged' })])
+  }
 })
 
 // ---------- the bin ----------

@@ -4090,6 +4090,48 @@
     "es": " o la ",
     "note": "part of one message. Between the revisions it may be. New wording, approved by the owner."
   },
+  "server:repair.ts:7bae25e0": {
+    "id": "server.error.save.locked",
+    "decision": "keep",
+    "en": "The lab may not read revision {rev} of {whose}. Nothing was changed: let it read “{file}”, in the projects folder, and the folder it is in, and try again, or choose another revision.",
+    "es": "El laboratorio no tiene permiso para leer la revisión {rev} de {whose}. No se ha cambiado nada: da permiso de lectura a «{file}», dentro de la carpeta de proyectos, y a la carpeta donde está, y vuelve a intentarlo, o elige otra revisión.",
+    "note": "{whose}: the typeface or the piece. New wording, not yet seen by the owner."
+  },
+  "server:repair.ts:0ad2a45b": {
+    "id": "server.error.save.disk",
+    "decision": "keep",
+    "en": "The disk did not let revision {rev} of {whose} be read{0}. Nothing was changed: check that the disk is connected and try again.",
+    "es": "El disco no dejó leer la revisión {rev} de {whose}{0}. No se ha cambiado nada: comprueba que el disco está conectado y vuelve a intentarlo.",
+    "note": "{whose}: the typeface or the piece. {0}: the code of the system, in brackets. New wording, not yet seen by the owner."
+  },
+  "server:repair.ts:b04a1d5d~1": {
+    "id": "server.error.save.disk",
+    "decision": "keep",
+    "en": " ({code})",
+    "es": " ({code})",
+    "note": "part of one message. New wording, not yet seen by the owner."
+  },
+  "server:repair.ts:421db4e9": {
+    "id": "server.error.save.newer",
+    "decision": "keep",
+    "en": "Revision {rev} of {whose} cannot be opened: {why}. Nothing was changed: update the lab to open it, or choose another revision.",
+    "es": "La revisión {rev} de {whose} {why}. No se ha cambiado nada: actualiza el laboratorio para abrirla, o elige otra revisión.",
+    "note": "{whose}: the typeface or the piece. {why}: what it needs, one of repair.why. New wording, not yet seen by the owner."
+  },
+  "server:repair.ts:171f4f6f": {
+    "id": "server.error.save.unclear",
+    "decision": "keep",
+    "en": "Revision {rev} of {whose} is whole, but this lab does not understand it: “{why}” does not fit. It may come from another version of the lab, or have been changed outside it. Nothing was changed: try updating the lab, or choose another revision.",
+    "es": "La revisión {rev} de {whose} está entera, pero este laboratorio no la entiende: no le encaja «{why}». Puede venir de otra versión del laboratorio o haberse cambiado fuera de él. No se ha cambiado nada: prueba a actualizar el laboratorio, o elige otra revisión.",
+    "note": "{whose}: the typeface or the piece. {why}: the fields that do not fit. New wording, not yet seen by the owner."
+  },
+  "server:repair.ts:5cd1bc51": {
+    "id": "server.error.save.damaged",
+    "decision": "keep",
+    "en": "Revision {rev} of {whose} is damaged and cannot be opened. Nothing was changed, and the damage is only in that revision: the others are still in the history. Choose another, or put back a backup copy of its file, “{file}”, in the projects folder.",
+    "es": "La revisión {rev} de {whose} está dañada y no se puede abrir. No se ha cambiado nada, y el daño es solo de esa revisión: las demás siguen en el historial. Elige otra, o repón una copia de seguridad de su archivo, «{file}», dentro de la carpeta de proyectos.",
+    "note": "{whose}: the typeface or the piece. New wording, not yet seen by the owner."
+  },
   "server:release.ts:39f6417f": {
     "id": "release.stopped.status",
     "decision": "keep",

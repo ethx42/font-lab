@@ -81,7 +81,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3435 rows: 2805 seen, 630 not seen, 0 of them without a reason.
+3441 rows: 2811 seen, 630 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -102,7 +102,7 @@ Data rules:
 | web | 1928 | 1791 | 137 | 0 |
 | engine | 715 | 522 | 193 | 0 |
 | lettering | 424 | 332 | 92 | 0 |
-| server | 336 | 139 | 197 | 0 |
+| server | 342 | 145 | 197 | 0 |
 | pipeline | 29 | 21 | 8 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -122,7 +122,7 @@ Data rules:
 | Agent panel | 97 | 96 | 1 | 0 |
 | Glyph mode, drawing tools | 95 | 93 | 2 | 0 |
 | Command palette | 88 | 87 | 1 | 0 |
-| Drawing processes | 81 | 12 | 69 | 0 |
+| Drawing processes | 87 | 18 | 69 | 0 |
 | Breeding room | 78 | 74 | 4 | 0 |
 | Skins | 77 | 66 | 11 | 0 |
 | Starting points | 74 | 53 | 21 | 0 |
@@ -251,8 +251,8 @@ Data rules:
 | encargos: {0} | apps/server/src/lettering/store.ts:111 |
 | [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
 | [font-lab] release of {id}: {e} | apps/server/src/release.ts:419 |
-| [font-lab] {folder}: {e} | apps/server/src/repair.ts:254 |
-| [font-lab] {to}: {x} | apps/server/src/repair.ts:343 |
+| [font-lab] {folder}: {e} | apps/server/src/repair.ts:258 |
+| [font-lab] {to}: {x} | apps/server/src/repair.ts:371 |
 | [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:67 |
 | [{name}] non-JSON output: {line} | apps/server/src/worker.ts:85 |
 | [{name}] output ended | apps/server/src/worker.ts:101 |
@@ -440,34 +440,34 @@ Data rules:
 | lleva la piel {shown}, que este laboratorio no tiene | apps/server/src/repair.ts:31 |
 | es de la versión {schemaVersion} del formato, y este laboratorio entiende hasta la {SCHEMA_VERSION} | apps/server/src/repair.ts:50 |
 | usa {shown} en {path}, que este laboratorio no tiene | apps/server/src/repair.ts:56 |
-| la tipografía «{title}» | apps/server/src/repair.ts:82 |
-| la pieza «{title}» | apps/server/src/repair.ts:87 |
-| Este laboratorio no puede leer las {ENOUGH} revisiones más nuevas de su historial, que guarda {saves}. Las demás no se han mirado. | apps/server/src/repair.ts:208 |
-| Ninguna de las revisiones de su historial se puede leer en este laboratorio. Su carpeta sigue en el disco. | apps/server/src/repair.ts:209 |
-| Su historial guarda la revisión {rev}, que este laboratorio lee bien. | apps/server/src/repair.ts:210 |
-| Su historial guarda {saves} revisiones, y la más nueva que este laboratorio lee bien es la {rev}. | apps/server/src/repair.ts:211 |
-| Su historial no se deja leer ahora: vuelve a mirarlo en un momento. | apps/server/src/repair.ts:214 |
-| Su revisión {rev} {why}: actualiza el laboratorio antes de recuperarla, para no perder lo último. | apps/server/src/repair.ts:218 |
-| Su revisión {rev} está entera, pero este laboratorio no la entiende: no le encaja «{why}». No se vuelve a una anterior, para no perder lo último. | apps/server/src/repair.ts:218 |
-| Ninguna de sus revisiones se puede leer. Su carpeta sigue en el disco, por si tienes una copia de seguridad del archivo. | apps/server/src/repair.ts:220 |
-| Su historial conserva la revisión {rev}, la última que se puede leer. | apps/server/src/repair.ts:222 |
-| Su historial conserva la revisión {rev}, aunque no se sabe si llegó a guardarse. | apps/server/src/repair.ts:223 |
-| Su historial conserva las revisiones {namesOfRevs}, y no se sabe si la más nueva llegó a guardarse. | apps/server/src/repair.ts:224 |
-| Este laboratorio no puede abrir {subject}: {why}. Actualiza el laboratorio para abrirla. Su archivo no se ha tocado. | apps/server/src/repair.ts:228 |
-| Este laboratorio no entiende el archivo de {subject}: no le encaja «{why}». Puede venir de otra versión del laboratorio o haberse cambiado fuera de él, y no se … | apps/server/src/repair.ts:229 |
-| El laboratorio no tiene permiso para leer el archivo de {subject}. No se ha cambiado nada: da permiso de lectura a {shown} y a su carpeta, y vuelve a abrirla. | apps/server/src/repair.ts:235 |
-| El disco no dejó leer el archivo de {subject}{0}. No se ha cambiado nada: comprueba que el disco está conectado y vuelve a abrirla. | apps/server/src/repair.ts:236 |
-| El archivo de {subject} es un enlace, y el archivo al que lleva no está. No se ha cambiado nada: conecta el disco donde está, o vuelve a ponerlo en su sitio. | apps/server/src/repair.ts:242 |
-| En el lugar del archivo de {subject} hay una carpeta, {shown}. No se ha cambiado nada: llévala a otro sitio y vuelve a abrirla. | apps/server/src/repair.ts:243 |
-| {0} No se ha cambiado nada. {pastOf} | apps/server/src/repair.ts:259 |
-| Falta el archivo de {subject}, así que no se puede abrir. | apps/server/src/repair.ts:259 |
-| El archivo de {subject} está dañado y no se puede abrir. | apps/server/src/repair.ts:259 |
-| Ya se puede abrir {doc}: no hace falta recuperarla. | apps/server/src/repair.ts:309 |
-| No se sabe cuál fue la última revisión que se guardó: puede ser la {choices}. No se cambió nada. | apps/server/src/repair.ts:316 |
-|  o la  | apps/server/src/repair.ts:316 |
-| La revisión {chosen} no es una de las que se pueden recuperar. No se cambió nada. | apps/server/src/repair.ts:318 |
-| Recuperada de la revisión {rev} | apps/server/src/repair.ts:336 |
-| «{family}» no se puede abrir, y otra tipografía ocupa su sitio, «{id}». Manda la otra a la papelera y vuelve a intentarlo. | apps/server/src/trash.ts:129 |
+| la tipografía «{title}» | apps/server/src/repair.ts:86 |
+| la pieza «{title}» | apps/server/src/repair.ts:91 |
+| Este laboratorio no puede leer las {ENOUGH} revisiones más nuevas de su historial, que guarda {saves}. Las demás no se han mirado. | apps/server/src/repair.ts:212 |
+| Ninguna de las revisiones de su historial se puede leer en este laboratorio. Su carpeta sigue en el disco. | apps/server/src/repair.ts:213 |
+| Su historial guarda la revisión {rev}, que este laboratorio lee bien. | apps/server/src/repair.ts:214 |
+| Su historial guarda {saves} revisiones, y la más nueva que este laboratorio lee bien es la {rev}. | apps/server/src/repair.ts:215 |
+| Su historial no se deja leer ahora: vuelve a mirarlo en un momento. | apps/server/src/repair.ts:218 |
+| Su revisión {rev} {why}: actualiza el laboratorio antes de recuperarla, para no perder lo último. | apps/server/src/repair.ts:222 |
+| Su revisión {rev} está entera, pero este laboratorio no la entiende: no le encaja «{why}». No se vuelve a una anterior, para no perder lo último. | apps/server/src/repair.ts:222 |
+| Ninguna de sus revisiones se puede leer. Su carpeta sigue en el disco, por si tienes una copia de seguridad del archivo. | apps/server/src/repair.ts:224 |
+| Su historial conserva la revisión {rev}, la última que se puede leer. | apps/server/src/repair.ts:226 |
+| Su historial conserva la revisión {rev}, aunque no se sabe si llegó a guardarse. | apps/server/src/repair.ts:227 |
+| Su historial conserva las revisiones {namesOfRevs}, y no se sabe si la más nueva llegó a guardarse. | apps/server/src/repair.ts:228 |
+| Este laboratorio no puede abrir {subject}: {why}. Actualiza el laboratorio para abrirla. Su archivo no se ha tocado. | apps/server/src/repair.ts:232 |
+| Este laboratorio no entiende el archivo de {subject}: no le encaja «{why}». Puede venir de otra versión del laboratorio o haberse cambiado fuera de él, y no se … | apps/server/src/repair.ts:233 |
+| El laboratorio no tiene permiso para leer el archivo de {subject}. No se ha cambiado nada: da permiso de lectura a {shown} y a su carpeta, y vuelve a abrirla. | apps/server/src/repair.ts:239 |
+| El disco no dejó leer el archivo de {subject}{0}. No se ha cambiado nada: comprueba que el disco está conectado y vuelve a abrirla. | apps/server/src/repair.ts:240 |
+| El archivo de {subject} es un enlace, y el archivo al que lleva no está. No se ha cambiado nada: conecta el disco donde está, o vuelve a ponerlo en su sitio. | apps/server/src/repair.ts:246 |
+| En el lugar del archivo de {subject} hay una carpeta, {shown}. No se ha cambiado nada: llévala a otro sitio y vuelve a abrirla. | apps/server/src/repair.ts:247 |
+| {0} No se ha cambiado nada. {pastOf} | apps/server/src/repair.ts:263 |
+| Falta el archivo de {subject}, así que no se puede abrir. | apps/server/src/repair.ts:263 |
+| El archivo de {subject} está dañado y no se puede abrir. | apps/server/src/repair.ts:263 |
+| Ya se puede abrir {doc}: no hace falta recuperarla. | apps/server/src/repair.ts:337 |
+| No se sabe cuál fue la última revisión que se guardó: puede ser la {choices}. No se cambió nada. | apps/server/src/repair.ts:344 |
+|  o la  | apps/server/src/repair.ts:344 |
+| La revisión {chosen} no es una de las que se pueden recuperar. No se cambió nada. | apps/server/src/repair.ts:346 |
+| Recuperada de la revisión {rev} | apps/server/src/repair.ts:364 |
+| «{family}» no se puede abrir, y otra tipografía ocupa su sitio, «{id}». Manda la otra a la papelera y vuelve a intentarlo. | apps/server/src/trash.ts:130 |
 
 #### needs-data: the reason a completed letter falls back to the knobs: needs an alphabet whose drawn letters have this very flaw (28)
 
@@ -555,7 +555,7 @@ Data rules:
 | El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:411 |
 | {message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:167 |
 | No se guardó. | apps/server/src/store.ts:167 |
-| Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:172 |
+| Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:173 |
 
 #### agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for (16)
 
@@ -680,7 +680,7 @@ Data rules:
 | basedOn: {z} | apps/server/src/mark.ts:13 |
 | invalid project id "{base}" | apps/server/src/store.ts:187 |
 | trash entry "{entry}" | apps/server/src/trash.ts:124 |
-| trash entry "{entry}" | apps/server/src/trash.ts:155 |
+| trash entry "{entry}" | apps/server/src/trash.ts:156 |
 | no control characters | packages/lettering/src/liquid/style.ts:12 |
 
 #### export-only: names of the axes, instances and description that go into the compiled font of the elastic library (10)
@@ -1453,19 +1453,19 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| changes what is drawn | apps/server/src/store.ts:359 |
+| changes what is drawn | apps/server/src/store.ts:358 |
 
 #### not-reached: needs a proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:370 |
+| proposal already {status} | apps/server/src/store.ts:369 |
 
 #### needs-external-failure: rejecting a proposal that was applied when the lab stopped before noting it (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:386 |
+| proposal already {status} | apps/server/src/store.ts:385 |
 
 #### needs-external-failure: a folder another program holds open (Windows) (1)
 
@@ -1483,7 +1483,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| not restored | apps/server/src/trash.ts:133 |
+| not restored | apps/server/src/trash.ts:134 |
 
 #### needs-external-failure: a process that the system does not let end; written after the walk, which has not been recorded again (1)
 

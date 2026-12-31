@@ -1,11 +1,11 @@
 import { lstat, readdir, rm } from 'node:fs/promises'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, join, relative, sep } from 'node:path'
 import { isItalic, isLibrary, isSkin, isStatic, wholePlaces, type Project } from '@lab/engine'
 import { CompositionSchema, SCHEMA_VERSION, migrate, type Composition } from '@lab/lettering'
 import { absent, aside, readBytes, readHead, readJson, readText, writeWhole } from './disk'
-import { HttpError, Unopenable, diskCause, diskCode, inReading, notFound, type Choice, type Good, type Recover, type Trouble } from './errors'
+import { HttpError, Unopenable, behind, diskCause, diskCode, inReading, notFound, type Choice, type Good, type Recover, type Trouble } from './errors'
 import { checkProject } from './gate'
-import { appliedIn, changedSince, type Basis, type HistoryEntry } from './history'
+import { appliedIn, changedSince, readSave, type Basis, type HistoryEntry } from './history'
 import { move } from './trash'
 
 /** What a document that cannot be opened is, and the way back from its own past. Reading here writes nothing. */
@@ -70,21 +70,25 @@ export type Stored<T> = {
   /** the number of its first save */
   first: number
   read: Reading<T>
-  /** the document inside one of its saves */
+  /** the document inside one of its saves, when it could be saved again */
   saved: Reading<T>
+  /** what is inside one, as it stands */
+  inside: (save: any) => unknown
   /** what it is called, from as much of it as there is */
   title: (raw: any) => string
   subject: (title: string) => string
+  /** the same, for a program */
+  named: (title: string) => { family: string } | { piece: string }
 }
 export const typefaceIn = (dir: string, id = basename(dir)): Stored<Project> => ({
   root: dirname(dir), path: join(dir, 'project.json'), folder: join(dir, 'history'), proposals: join(dir, 'proposals.json'), first: 0, home: id,
-  read: project, saved: (save) => savedProject(save?.project),
-  title: (raw) => (typeof raw?.meta?.family === 'string' ? raw.meta.family : id), subject: (title) => `la tipografía «${title}»`,
+  read: project, saved: (save) => savedProject(save?.project), inside: (save) => save?.project,
+  title: (raw) => (typeof raw?.meta?.family === 'string' ? raw.meta.family : id), subject: (title) => `la tipografía «${title}»`, named: (family) => ({ family }),
 })
 export const pieceIn = (dir: string, name: string): Stored<Composition> => ({
   root: dirname(dirname(dir)), path: join(dir, `${name}.json`), folder: join(dir, 'history', name), proposals: join(dir, 'proposals.json'), first: 1, home: basename(dirname(dir)),
-  read: composition, saved: (save) => composition(save?.composition),
-  title: () => name, subject: (title) => `la pieza «${title}»`,
+  read: composition, saved: (save) => composition(save?.composition), inside: (save) => save?.composition,
+  title: () => name, subject: (title) => `la pieza «${title}»`, named: (piece) => ({ piece }),
 })
 
 /** undefined when there is none, null when what is there does not parse. Any other failure to read says nothing of the file, and is thrown. */
@@ -284,6 +288,30 @@ export const open = async <T>(doc: Stored<T>): Promise<T | null> => {
   // its line comes after its file, and so does a second save
   if (saves.every((rev) => rev === first) && !(await strict(readText(join(folder, 'index.jsonl'))))?.trim()) return null
   return broken('lost', LOST)
+}
+
+/**
+ * One save of its history and the document in it, or undefined when there is none. One that cannot be opened is refused by its number, and says nothing against the document or the other saves:
+ * it carries no `trouble`, which is the document's own. `changing`: it is read for a change, which a history that is shut stops as it stops any other.
+ */
+export const openSave = async <T>(doc: Stored<T>, rev: number, changing = false): Promise<{ save: any; content: T } | undefined> => {
+  const file = relative(doc.root, join(doc.folder, `${rev}.json`)).split(sep).join('/')
+  const which = async () => { const seen = await glance(open(doc)).catch(() => null), title = seen?.title ?? doc.title(seen?.content); return { title, whose: doc.subject(title) } }
+  const refused = (kind: Trouble['kind'], title: string, why: string) => new HttpError(422, why, { code: 'save-unopenable', data: { rev, kind, ...doc.named(title), file } })
+  const save = await readSave(doc.folder, rev).catch(async (e) => {
+    if (e instanceof SyntaxError) return null
+    if (changing) await behind(doc.folder)(e).catch((x) => { if (x.writing) throw x })
+    const { title, whose } = await which(), code = codeOf(e)
+    if (locked(e)) throw refused('unreadable', title, `El laboratorio no tiene permiso para leer la revisión ${rev} de ${whose}. No se ha cambiado nada: da permiso de lectura a «${file}», dentro de la carpeta de proyectos, y a la carpeta donde está, y vuelve a intentarlo, o elige otra revisión.`)
+    throw new HttpError(503, `El disco no dejó leer la revisión ${rev} de ${whose}${code && ` (${code})`}. No se ha cambiado nada: comprueba que el disco está conectado y vuelve a intentarlo.`, { code: 'unreadable', again: true })
+  })
+  if (save === undefined) return
+  const content = doc.read(doc.inside(save))
+  if (content && !(content instanceof Foreign)) return { save, content }
+  const { title, whose } = await which()
+  if (content instanceof Foreign) throw refused(content.kind, title, content.kind === 'newer' ? `La revisión ${rev} de ${whose} ${content.why}. No se ha cambiado nada: actualiza el laboratorio para abrirla, o elige otra revisión.`
+    : `La revisión ${rev} de ${whose} está entera, pero este laboratorio no la entiende: no le encaja «${content.why}». Puede venir de otra versión del laboratorio o haberse cambiado fuera de él. No se ha cambiado nada: prueba a actualizar el laboratorio, o elige otra revisión.`)
+  throw refused('damaged', title, `La revisión ${rev} de ${whose} está dañada y no se puede abrir. No se ha cambiado nada, y el daño es solo de esa revisión: las demás siguen en el historial. Elige otra, o repón una copia de seguridad de su archivo, «${file}», dentro de la carpeta de proyectos.`)
 }
 
 /** In the lab, whether it can be opened or not. */

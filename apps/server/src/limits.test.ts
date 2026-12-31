@@ -116,7 +116,7 @@ test('a skin goes with its project: history, the bin, and back through the door'
   const { entry } = (await call('DELETE', '/api/projects/vestida')).body, binned = join(root, '_papelera', entry, 'project.json')
   await Bun.write(binned, JSON.stringify({ ...(await Bun.file(binned).json()), skin: { ...skin, id: 'nadie' } }))
   const out = await call('POST', `/api/trash/${entry}/restore`, {})
-  expect([out.status, out.body.error]).toEqual([400, expect.stringContaining('skin')])
+  expect([out.status, out.body.error]).toEqual([422, expect.stringContaining('lleva la piel «nadie», que este laboratorio no tiene')])
 })
 
 test('a place on the axis that is not a number is refused', async () => {

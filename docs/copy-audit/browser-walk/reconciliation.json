@@ -38,8 +38,8 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3435,
-  "seen": 2805,
+  "rows": 3441,
+  "seen": 2811,
   "unseenBy": {
    "agent-only-path": 171,
    "needs-data": 127,
@@ -5254,7 +5254,7 @@
   {
    "key": "server:repair.ts:5fd01e7e",
    "text": "la tipografía «{title}»",
-   "at": "apps/server/src/repair.ts:82",
+   "at": "apps/server/src/repair.ts:86",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5263,7 +5263,7 @@
   {
    "key": "server:repair.ts:1e861089",
    "text": "la pieza «{title}»",
-   "at": "apps/server/src/repair.ts:87",
+   "at": "apps/server/src/repair.ts:91",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5272,7 +5272,7 @@
   {
    "key": "server:repair.ts:540ab77f",
    "text": "Este laboratorio no puede leer las {ENOUGH} revisiones más nuevas de su historial, que guarda {saves}. Las demás no se han mirado.",
-   "at": "apps/server/src/repair.ts:208",
+   "at": "apps/server/src/repair.ts:212",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5281,7 +5281,7 @@
   {
    "key": "server:repair.ts:be6b84ea",
    "text": "Ninguna de las revisiones de su historial se puede leer en este laboratorio. Su carpeta sigue en el disco.",
-   "at": "apps/server/src/repair.ts:209",
+   "at": "apps/server/src/repair.ts:213",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5290,7 +5290,7 @@
   {
    "key": "server:repair.ts:ed90be71",
    "text": "Su historial guarda la revisión {rev}, que este laboratorio lee bien.",
-   "at": "apps/server/src/repair.ts:210",
+   "at": "apps/server/src/repair.ts:214",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5299,7 +5299,7 @@
   {
    "key": "server:repair.ts:ac458b3d",
    "text": "Su historial guarda {saves} revisiones, y la más nueva que este laboratorio lee bien es la {rev}.",
-   "at": "apps/server/src/repair.ts:211",
+   "at": "apps/server/src/repair.ts:215",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5308,7 +5308,7 @@
   {
    "key": "server:repair.ts:5cf0f8ed",
    "text": "Su historial no se deja leer ahora: vuelve a mirarlo en un momento.",
-   "at": "apps/server/src/repair.ts:214",
+   "at": "apps/server/src/repair.ts:218",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5317,7 +5317,7 @@
   {
    "key": "server:repair.ts:1e55a727",
    "text": "Su revisión {rev} {why}: actualiza el laboratorio antes de recuperarla, para no perder lo último.",
-   "at": "apps/server/src/repair.ts:218",
+   "at": "apps/server/src/repair.ts:222",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5326,7 +5326,7 @@
   {
    "key": "server:repair.ts:bfcf7751",
    "text": "Su revisión {rev} está entera, pero este laboratorio no la entiende: no le encaja «{why}». No se vuelve a una anterior, para no perder lo último.",
-   "at": "apps/server/src/repair.ts:218",
+   "at": "apps/server/src/repair.ts:222",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5335,7 +5335,7 @@
   {
    "key": "server:repair.ts:72585906",
    "text": "Ninguna de sus revisiones se puede leer. Su carpeta sigue en el disco, por si tienes una copia de seguridad del archivo.",
-   "at": "apps/server/src/repair.ts:220",
+   "at": "apps/server/src/repair.ts:224",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5344,7 +5344,7 @@
   {
    "key": "server:repair.ts:5f28e28b",
    "text": "Su historial conserva la revisión {rev}, la última que se puede leer.",
-   "at": "apps/server/src/repair.ts:222",
+   "at": "apps/server/src/repair.ts:226",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5353,7 +5353,7 @@
   {
    "key": "server:repair.ts:20c4c63f",
    "text": "Su historial conserva la revisión {rev}, aunque no se sabe si llegó a guardarse.",
-   "at": "apps/server/src/repair.ts:223",
+   "at": "apps/server/src/repair.ts:227",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5362,7 +5362,7 @@
   {
    "key": "server:repair.ts:d6825f04",
    "text": "Su historial conserva las revisiones {namesOfRevs}, y no se sabe si la más nueva llegó a guardarse.",
-   "at": "apps/server/src/repair.ts:224",
+   "at": "apps/server/src/repair.ts:228",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5371,7 +5371,7 @@
   {
    "key": "server:repair.ts:bdcc1d32",
    "text": "Este laboratorio no puede abrir {subject}: {why}. Actualiza el laboratorio para abrirla. Su archivo no se ha tocado.",
-   "at": "apps/server/src/repair.ts:228",
+   "at": "apps/server/src/repair.ts:232",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5380,7 +5380,7 @@
   {
    "key": "server:repair.ts:9d1fac26",
    "text": "Este laboratorio no entiende el archivo de {subject}: no le encaja «{why}». Puede venir de otra versión del laboratorio o haberse cambiado fuera de él, y no se sabe cuál de las dos. Su archivo no se ha tocado: prueba a actualizar el laboratorio y, si sigue igual, repón una copia de seguridad.",
-   "at": "apps/server/src/repair.ts:229",
+   "at": "apps/server/src/repair.ts:233",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5389,7 +5389,7 @@
   {
    "key": "server:repair.ts:75f52906",
    "text": "El laboratorio no tiene permiso para leer el archivo de {subject}. No se ha cambiado nada: da permiso de lectura a {shown} y a su carpeta, y vuelve a abrirla.",
-   "at": "apps/server/src/repair.ts:235",
+   "at": "apps/server/src/repair.ts:239",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5398,7 +5398,7 @@
   {
    "key": "server:repair.ts:273683aa",
    "text": "El disco no dejó leer el archivo de {subject}{0}. No se ha cambiado nada: comprueba que el disco está conectado y vuelve a abrirla.",
-   "at": "apps/server/src/repair.ts:236",
+   "at": "apps/server/src/repair.ts:240",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5407,7 +5407,7 @@
   {
    "key": "server:repair.ts:2feaa81f",
    "text": "El archivo de {subject} es un enlace, y el archivo al que lleva no está. No se ha cambiado nada: conecta el disco donde está, o vuelve a ponerlo en su sitio.",
-   "at": "apps/server/src/repair.ts:242",
+   "at": "apps/server/src/repair.ts:246",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5416,7 +5416,7 @@
   {
    "key": "server:repair.ts:431a52c0",
    "text": "En el lugar del archivo de {subject} hay una carpeta, {shown}. No se ha cambiado nada: llévala a otro sitio y vuelve a abrirla.",
-   "at": "apps/server/src/repair.ts:243",
+   "at": "apps/server/src/repair.ts:247",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5425,7 +5425,7 @@
   {
    "key": "server:repair.ts:e211611e",
    "text": "[font-lab] {folder}: {e}",
-   "at": "apps/server/src/repair.ts:254",
+   "at": "apps/server/src/repair.ts:258",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5434,7 +5434,7 @@
   {
    "key": "server:repair.ts:25d1298c",
    "text": "{0} No se ha cambiado nada. {pastOf}",
-   "at": "apps/server/src/repair.ts:259",
+   "at": "apps/server/src/repair.ts:263",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5443,7 +5443,7 @@
   {
    "key": "server:repair.ts:83e818dc",
    "text": "Falta el archivo de {subject}, así que no se puede abrir.",
-   "at": "apps/server/src/repair.ts:259",
+   "at": "apps/server/src/repair.ts:263",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5452,7 +5452,7 @@
   {
    "key": "server:repair.ts:158d13a2",
    "text": "El archivo de {subject} está dañado y no se puede abrir.",
-   "at": "apps/server/src/repair.ts:259",
+   "at": "apps/server/src/repair.ts:263",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5461,7 +5461,7 @@
   {
    "key": "server:repair.ts:7d36b70b",
    "text": "Ya se puede abrir {doc}: no hace falta recuperarla.",
-   "at": "apps/server/src/repair.ts:309",
+   "at": "apps/server/src/repair.ts:337",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5470,7 +5470,7 @@
   {
    "key": "server:repair.ts:e22e9ed4",
    "text": "No se sabe cuál fue la última revisión que se guardó: puede ser la {choices}. No se cambió nada.",
-   "at": "apps/server/src/repair.ts:316",
+   "at": "apps/server/src/repair.ts:344",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5479,7 +5479,7 @@
   {
    "key": "server:repair.ts:1d9ff8c0",
    "text": " o la ",
-   "at": "apps/server/src/repair.ts:316",
+   "at": "apps/server/src/repair.ts:344",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5488,7 +5488,7 @@
   {
    "key": "server:repair.ts:67f608ed",
    "text": "La revisión {chosen} no es una de las que se pueden recuperar. No se cambió nada.",
-   "at": "apps/server/src/repair.ts:318",
+   "at": "apps/server/src/repair.ts:346",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5497,7 +5497,7 @@
   {
    "key": "server:repair.ts:10bdb5dd",
    "text": "Recuperada de la revisión {rev}",
-   "at": "apps/server/src/repair.ts:336",
+   "at": "apps/server/src/repair.ts:364",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "history-message",
@@ -5506,7 +5506,7 @@
   {
    "key": "server:repair.ts:721e5e9e",
    "text": "[font-lab] {to}: {x}",
-   "at": "apps/server/src/repair.ts:343",
+   "at": "apps/server/src/repair.ts:371",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5614,7 +5614,7 @@
   {
    "key": "server:store.ts:d4ae3fbb",
    "text": "changes what is drawn",
-   "at": "apps/server/src/store.ts:359",
+   "at": "apps/server/src/store.ts:358",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5623,7 +5623,7 @@
   {
    "key": "server:store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:370",
+   "at": "apps/server/src/store.ts:369",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5632,7 +5632,7 @@
   {
    "key": "server:store.ts:1cdb66a3~1",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:386",
+   "at": "apps/server/src/store.ts:385",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5704,7 +5704,7 @@
   {
    "key": "server:trash.ts:52bd2113",
    "text": "«{family}» no se puede abrir, y otra tipografía ocupa su sitio, «{id}». Manda la otra a la papelera y vuelve a intentarlo.",
-   "at": "apps/server/src/trash.ts:129",
+   "at": "apps/server/src/trash.ts:130",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5713,7 +5713,7 @@
   {
    "key": "server:trash.ts:fa98c1fc",
    "text": "not restored",
-   "at": "apps/server/src/trash.ts:133",
+   "at": "apps/server/src/trash.ts:134",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5722,7 +5722,7 @@
   {
    "key": "server:trash.ts:01823e52~1",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:155",
+   "at": "apps/server/src/trash.ts:156",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5731,7 +5731,7 @@
   {
    "key": "server:trash.ts:4b31af7f",
    "text": "Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause}",
-   "at": "apps/server/src/trash.ts:172",
+   "at": "apps/server/src/trash.ts:173",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -33730,7 +33730,7 @@
   {
    "key": "server:repair.ts:b04a1d5d",
    "text": " ({code})",
-   "at": "apps/server/src/repair.ts:236",
+   "at": "apps/server/src/repair.ts:240",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -33740,9 +33740,96 @@
    ]
   },
   {
+   "key": "server:repair.ts:7bae25e0",
+   "text": "El laboratorio no tiene permiso para leer la revisión {rev} de {whose}. No se ha cambiado nada: da permiso de lectura a «{file}», dentro de la carpeta de proyectos, y a la carpeta donde está, y vuelve a intentarlo, o elige otra revisión.",
+   "at": "apps/server/src/repair.ts:305",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "other",
+   "seen": [
+    "blank-canvas",
+    "breeding-notes",
+    "complete",
+    "criadero-font",
+    "criadero-lettering"
+   ]
+  },
+  {
+   "key": "server:repair.ts:0ad2a45b",
+   "text": "El disco no dejó leer la revisión {rev} de {whose}{0}. No se ha cambiado nada: comprueba que el disco está conectado y vuelve a intentarlo.",
+   "at": "apps/server/src/repair.ts:306",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "seen": [
+    "blank-canvas",
+    "breeding-notes",
+    "complete",
+    "criadero-font",
+    "criadero-lettering"
+   ]
+  },
+  {
+   "key": "server:repair.ts:b04a1d5d~1",
+   "text": " ({code})",
+   "at": "apps/server/src/repair.ts:306",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "seen": [
+    "complete",
+    "topbar"
+   ]
+  },
+  {
+   "key": "server:repair.ts:421db4e9",
+   "text": "La revisión {rev} de {whose} {why}. No se ha cambiado nada: actualiza el laboratorio para abrirla, o elige otra revisión.",
+   "at": "apps/server/src/repair.ts:312",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "other",
+   "seen": [
+    "blank-canvas",
+    "breeding-notes",
+    "complete",
+    "criadero-font",
+    "criadero-lettering"
+   ]
+  },
+  {
+   "key": "server:repair.ts:171f4f6f",
+   "text": "La revisión {rev} de {whose} está entera, pero este laboratorio no la entiende: no le encaja «{why}». Puede venir de otra versión del laboratorio o haberse cambiado fuera de él. No se ha cambiado nada: prueba a actualizar el laboratorio, o elige otra revisión.",
+   "at": "apps/server/src/repair.ts:313",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "other",
+   "seen": [
+    "blank-canvas",
+    "breeding-notes",
+    "complete",
+    "criadero-font",
+    "criadero-lettering"
+   ]
+  },
+  {
+   "key": "server:repair.ts:5cd1bc51",
+   "text": "La revisión {rev} de {whose} está dañada y no se puede abrir. No se ha cambiado nada, y el daño es solo de esa revisión: las demás siguen en el historial. Elige otra, o repón una copia de seguridad de su archivo, «{file}», dentro de la carpeta de proyectos.",
+   "at": "apps/server/src/repair.ts:314",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "other",
+   "seen": [
+    "blank-canvas",
+    "breeding-notes",
+    "complete",
+    "criadero-font",
+    "criadero-lettering"
+   ]
+  },
+  {
    "key": "server:repair.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/repair.ts:336",
+   "at": "apps/server/src/repair.ts:364",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -33757,7 +33844,7 @@
   {
    "key": "server:repair.ts:a097d1a2",
    "text": "No se pudo recuperar {doc}: {cause}",
-   "at": "apps/server/src/repair.ts:345",
+   "at": "apps/server/src/repair.ts:373",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -34008,7 +34095,7 @@
   {
    "key": "server:store.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/server/src/store.ts:308",
+   "at": "apps/server/src/store.ts:307",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34023,7 +34110,7 @@
   {
    "key": "server:store.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/store.ts:310",
+   "at": "apps/server/src/store.ts:309",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34034,7 +34121,7 @@
   {
    "key": "server:store.ts:4f11db2a",
    "text": "proposal \"{pid}\"",
-   "at": "apps/server/src/store.ts:340",
+   "at": "apps/server/src/store.ts:339",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34045,7 +34132,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:376",
+   "at": "apps/server/src/store.ts:375",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
