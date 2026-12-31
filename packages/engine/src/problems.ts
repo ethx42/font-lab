@@ -39,7 +39,7 @@ const OPTIONS = new Map(PARAM_SPECS.flatMap((s) => (s.options ? [[s.key as strin
 const fits = (v: unknown, [lo, hi]: Range) => typeof v === 'number' && v >= lo && v <= hi
 const shown = (v: unknown) => (typeof v === 'number' ? String(tidy(v)) : JSON.stringify(v)?.slice(0, 40))
 const off = (what: string, v: unknown, r: Range) => (fits(v, r) ? null : `${what} is ${shown(v)}, out of range (${r[0]} to ${r[1]})`)
-const first = <T>(xs: readonly T[], f: (x: T, i: number) => string | null) => { for (let i = 0; i < xs.length; i++) { const why = f(xs[i], i); if (why) return why } return null }
+const first = <T, R>(xs: readonly T[], f: (x: T, i: number) => R | null) => { for (let i = 0; i < xs.length; i++) { const why = f(xs[i], i); if (why) return why } return null }
 
 /** Why no letter can be drawn with these params. A key nobody here reads is let through: a library may keep its own. */
 const knobsProblem = (params: Params): string | null => {
@@ -106,29 +106,50 @@ export const skinProblem = ({ id, seed, knobs }: Skin): string | null =>
   : !(Number.isInteger(seed) && fits(seed, SEED)) ? `the seed of the skin is ${shown(seed)}, not a whole number from 0 to ${SEED[1]}`
   : first(Object.entries(knobs), ([k, v]) => { const own = skinDef(id).knobs, s = Object.hasOwn(own, k) && own[k]; return s ? off(`the knob ${k} of the skin`, v, [s.min, s.max]) : null })
 
-/** Why a place is not whole, and what kept `wholePlaces` from completing it. `there`: the master that already stands at its default. */
-const placeProblem = (p: Project, who: string, at: Record<string, number>, there?: { id: string }): string | null => {
-  const tag = p.axes.find((a) => typeof at[a.tag] !== 'number')?.tag, stray = strayTag(p.axes, at)
-  return tag === undefined ? null
-    : stray !== undefined ? `${who} has no place on the axis ${tag}, and it names ${stray}, which is no axis of this typeface`
-    : there ? `${who} has no place on the axis ${tag}, and at the default it would stand where master "${there.id}" does`
-    : `${who} has no place on the axis ${tag}`
+type OnAxis = { tag: string; name: string }
+/** Whose place: the English names a master by its id and an instance by its name, which is what tells one from another in the document. */
+type Placed = { kind: 'master'; id: string; name: string } | { kind: 'instance'; name: string }
+/** Why a place is not whole, for whoever words it. `axis`: the one it has no number for; `stray`: what it names and is no axis; `other`: the master that stands at its default. */
+export type PlaceNote =
+  | { code: 'place-missing'; data: Placed & { axis: OnAxis } }
+  | { code: 'place-unknown-axis'; data: Placed & { axis: OnAxis; stray: string } }
+  | { code: 'place-taken'; data: Placed & { axis: OnAxis; other: { id: string; name: string } } }
+
+/** What kept `wholePlaces` from completing a place. `there`: the master that already stands at its default. */
+const placeNote = (p: Project, who: Placed, at: Record<string, number>, there?: Master): PlaceNote | null => {
+  const lacks = p.axes.find((a) => typeof at[a.tag] !== 'number'), stray = strayTag(p.axes, at)
+  if (!lacks) return null
+  const axis = { tag: lacks.tag, name: lacks.name }
+  return stray !== undefined ? { code: 'place-unknown-axis', data: { ...who, axis, stray } }
+    : there ? { code: 'place-taken', data: { ...who, axis, other: { id: there.id, name: there.name } } }
+    : { code: 'place-missing', data: { ...who, axis } }
+}
+const whoIs = (who: Placed) => (who.kind === 'master' ? `master "${who.id}"` : `instance "${who.name}"`)
+/** The same in English, for the door and for agents. */
+export const sayPlace = (note: PlaceNote): string => {
+  const who = whoIs(note.data), { tag } = note.data.axis
+  switch (note.code) {
+    case 'place-missing': return `${who} has no place on the axis ${tag}`
+    case 'place-unknown-axis': return `${who} has no place on the axis ${tag}, and it names ${note.data.stray}, which is no axis of this typeface`
+    case 'place-taken': return `${who} has no place on the axis ${tag}, and at the default it would stand where master "${note.data.other.id}" does`
+  }
 }
 
-const masterName = (m: Master) => `master "${m.id}"`
-const ofMaster = (p: Project, m: Master) => placeProblem(p, masterName(m), m.location, masterThere(p, m))
-const ofInstance = (p: Project, i: Instance) => placeProblem(p, `instance "${i.name}"`, i.location)
+const theMaster = (m: Master): Placed => ({ kind: 'master', id: m.id, name: m.name })
+const ofMaster = (p: Project, m: Master) => placeNote(p, theMaster(m), m.location, masterThere(p, m))
+const ofInstance = (p: Project, i: Instance) => placeNote(p, { kind: 'instance', name: i.name }, i.location)
+const said = (note: PlaceNote | null) => note && sayPlace(note)
 /**
  * Why some place is not known, of a master or of an instance, and nothing else about the project.
  * It reads what nobody has checked yet, as `wholePlaces` does: with no places to read it has nothing to say.
  */
-export const placesProblem = (p: Project): string | null =>
+export const placesProblem = (p: Project): PlaceNote | null =>
   !hasPlaces(p) ? null : first(p.masters, (m) => ofMaster(p, m)) ?? (placed(p.instances) ? first(p.instances, (i) => ofInstance(p, i)) : null)
 
 /** Why this project cannot be stored or drawn, before anything is built from it; null when it can. */
 export const projectProblem = (p: Project): string | null => {
-  const member = first(p.masters, (m) => ofMaster(p, m) ?? paramsProblem(p, masterParams(m), masterName(m)))
-    ?? first(p.instances, (i) => ofInstance(p, i))
+  const member = first(p.masters, (m) => said(ofMaster(p, m)) ?? paramsProblem(p, masterParams(m), whoIs(theMaster(m))))
+    ?? first(p.instances, (i) => said(ofInstance(p, i)))
   if (member) return member
   const worn = p.skin && skinProblem(p.skin)
   if (worn) return worn

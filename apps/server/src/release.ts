@@ -1,5 +1,6 @@
 import { join } from 'node:path'
-import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missingChars, owedChars, placesProblem, sameAt, defsOf, type FontIR, type Project } from '@lab/engine'
+import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missingChars, owedChars, placesProblem, sameAt, sayPlace, defsOf, type FontIR, type Project } from '@lab/engine'
+import { intact, sayBlock, withEarlier, type Block, type Earlier } from '@lab/lettering'
 import { alone, inBuild, readBuilt, replaceBuild, settleBuild, unlessBegun, type Leave } from './builds'
 import { findArial } from './config'
 import { changed, writeJson, writeWhole } from './disk'
@@ -52,22 +53,25 @@ export const foldCase = (p: Project, ir: FontIR): FontIR => {
   return pairs.length ? { ...ir, cmap: { ...ir.cmap, ...Object.fromEntries(pairs.map(([have, lack]) => [lack, ir.cmap[have]])) } } : ir
 }
 
-const releaseProblem = (p: Project): string | null => {
+const releaseProblem = (p: Project): Block | null => {
   // first: a place nobody knows would reach the compiler as the default, or stop it with no word
   const unplaced = placesProblem(p)
-  if (unplaced) return `Release bloqueado: ${unplaced}`
+  if (unplaced) return unplaced
   const owed = owedChars(p), empty = p.blank ? [] : defsOf(p).filter((d) => isEmptyDrawing(p, d.name)).map((d) => d.name)
-  if (!p.blank && owed.length) return `Release bloqueado: faltan ${owed.length} letras por dibujar (${owed.slice(0, 30).join(' ')}${owed.length > 30 ? '…' : ''})`
-  if (empty.length) return `Release bloqueado: ${empty.length === 1 ? 'esta letra tiene' : 'estas letras tienen'} el dibujo vacío: ${empty.slice(0, 30).join(' ')}. Dibújalas o quita su dibujo.`
-  if (p.blank && !defsOf(releasable(p)).some((d) => d.name !== '.notdef' && d.category !== 'space')) return 'Release bloqueado: el lienzo está vacío. Dibuja al menos una letra.'
+  if (!p.blank && owed.length) return { code: 'letters-missing', data: { letters: owed } }
+  if (empty.length) return { code: 'drawings-empty', data: { glyphs: empty } }
+  if (p.blank && !defsOf(releasable(p)).some((d) => d.name !== '.notdef' && d.category !== 'space')) return { code: 'canvas-empty', data: {} }
   return null
 }
 
 /** Why an upright and its italic cannot go out as one family. */
-const pairProblem = (upright: Project, italic: Project): string | null =>
-  !isItalic(italic) ? 'Release bloqueado: la cursiva tiene algún master sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus masters.'
-  : upright.masters.some((m) => masterParams(m).slant > 0) ? 'Release bloqueado: la redonda tiene algún master inclinado, y sus archivos se llamarían como los de la cursiva. Ponlos rectos.'
+const pairProblem = (upright: Project, italic: Project): Block | null =>
+  !isItalic(italic) ? { code: 'italic-upright', data: {} }
+  : upright.masters.some((m) => masterParams(m).slant > 0) ? { code: 'upright-slanted', data: {} }
   : null
+
+/** The same, with more to say. */
+const adding = (block: Block, more: { half?: Half }) => ({ ...block, data: { ...block.data, ...more } }) as Block
 
 /** The one thing Font Bakery cannot forgive an italic that travels without its upright. */
 const ALONE = 'Esta cursiva salió sola. El fallo «ital_axis» dice que falta su redonda: los programas enlazan las dos para que el botón de cursiva funcione. Se quita al publicarla junto a su redonda. Hasta entonces el release no está listo.'
@@ -229,7 +233,7 @@ const orStop = <T>(signal: AbortSignal, wait: Promise<T>) => new Promise<T>((res
   signal.addEventListener('abort', () => reject(signal.reason), { once: true })
   wait.then(resolve, reject)
 })
-const intact = (old?: { rev?: number } | null) => (typeof old?.rev === 'number' ? ` El release anterior (rev ${old.rev}) sigue intacto.` : '')
+const earlierOf = (old?: { rev?: number } | null): Earlier | undefined => (typeof old?.rev === 'number' ? { rev: old.rev } : undefined)
 
 /** Build every release binary, then CSS + specimen, into projects/<id>/build (serialized per project). */
 export const createReleaser = (store: Store, worker: Worker) => {
@@ -258,7 +262,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
     } catch (e) {
       // any other error is its own, even if the stop came meanwhile
       if (!ends.signal.aborted || e !== ends.signal.reason) throw end({ how: 'failed', message: e instanceof HttpError && e.extra.unended ? e.message : undefined }), e
-      const release = await current(id), left = job.made ? ` El release que hizo antes de comprobarlo (rev ${job.made.rev}) sí quedó.` : kind === 'release' ? intact(release) : ''
+      const release = await current(id), left = job.made ? ` El release que hizo antes de comprobarlo (rev ${job.made.rev}) sí quedó.` : kind === 'release' ? intact(earlierOf(release)) : ''
       const message = `${STOPPED[kind]}${left}`
       end({ how: 'stopped', message, release })
       throw new HttpError(409, message, { stopped: true, release })
@@ -300,16 +304,17 @@ export const createReleaser = (store: Store, worker: Worker) => {
    */
   const build = async (p: Project, mate: { project: Project; half: Half } | undefined, { signal }: Job): Promise<Release> => {
     const lead = mate?.half === 'upright' ? mate.project : p, italic = !mate ? undefined : mate.half === 'italic' ? mate.project : p
-    const why = releaseProblem(p) ?? (mate && releaseProblem(mate.project)?.replace('Release bloqueado:', `Release bloqueado por la ${mate.half === 'italic' ? 'cursiva' : 'redonda'}:`)) ?? (italic && pairProblem(lead, italic))
+    const ofMate = () => { const block = mate && releaseProblem(mate.project); return block && adding(block, { half: mate.half }) }
+    const why = releaseProblem(p) ?? ofMate() ?? (italic && pairProblem(lead, italic))
     try {
-      if (why) throw new HttpError(409, why)
+      if (why) throw new HttpError(409, sayBlock(why, sayPlace))
       return (await replaceBuild(store.dir(p.id), (outDir, write) => fill(p, lead, italic, mate, outDir, write, signal), (run) => store.under(p.id, run), leaveOf(p.id, signal))).release
     } catch (e) {
       if (signal.aborted && e === signal.reason) throw e
-      const kept = intact(await manifestOf(p.id).catch(() => null))
-      if (e instanceof HttpError) throw e.saying(kept ? e.message.replace(/[^.!?]$/, '$&.') + kept : e.message)
+      const earlier = earlierOf(await manifestOf(p.id).catch(() => null))
+      if (e instanceof HttpError) throw e.saying(withEarlier(e.message, earlier))
       console.error(e)
-      throw new HttpError(500, `El release no se terminó: ${causeOf(e, store.root, p.id)}${kept}`, codeFor(e, store.root, p.id))
+      throw new HttpError(500, `El release no se terminó: ${causeOf(e, store.root, p.id)}${intact(earlier)}`, codeFor(e, store.root, p.id))
     }
   }
 
