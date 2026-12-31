@@ -576,14 +576,16 @@ describe('a folder that another program holds for a moment', () => {
 
   test('a delete is told after six tries also when somebody is always writing in it', async () => {
     await lab.store.create('Ocupada', 'ocupada')
-    let writing = true
-    const writer = (async () => { while (writing) { await lab.store.using('ocupada', () => Bun.sleep(30)).catch(() => {}); await Bun.sleep(5) } })()
-    try {
-      const tries = await moving(at('ocupada'), async () => { throw refusal() }, async () => {
-        expect(await lab.store.remove('ocupada').then(() => 'done', (e) => e.status)).toBe(409)
-      })
-      expect(tries).toBe(6)
-    } finally { writing = false; await writer }
+    const writes: Promise<unknown>[] = []
+    const tries = await moving(at('ocupada'), async (i) => {
+      // begun in the wait after this try, and still going at the next one; not for ever, should the tries not end
+      if (i < 12) setTimeout(() => writes.push(lab.store.using('ocupada', () => Bun.sleep(100 * 2 ** ((i - 1) % 6))).catch(() => {})), 20)
+      throw refusal()
+    }, async () => {
+      expect(await lab.store.remove('ocupada').then(() => 'done', (e) => e.status)).toBe(409)
+    })
+    expect(tries).toBe(6)
+    await Promise.all(writes)
   }, 20_000)
 
   test('one that comes back under another id is written once, and again only if the id is taken meanwhile', async () => {
