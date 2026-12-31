@@ -35,7 +35,7 @@ type LState = {
   retrying: boolean
   /** the piece as the server is known to hold it: undoing back to it leaves nothing to save */
   saved: Composition | null
-  /** What was sent of the piece since `saved` and got no answer: the lab may have it all the same. */
+  /** What was sent of the piece since `saved` and got no answer: the lab may have it all the same. Only what the one on the table comes from (`within`), so no more than there are steps to undo. */
   unanswered: Composition[]
   /** the piece as this browser holds it in its copy */
   copied: Composition | null
@@ -515,6 +515,11 @@ const tryLater = (attempt: number) => {
     L.setState({ retrying: false })
   }, SAVE_RETRY.ms)
 }
+/** Of what was never answered, what the piece on the table goes on from. What was undone here is no longer ours: if the lab has the same, it may be another's. */
+const within = ({ unanswered, comp, gestureStart, past }: LState) => {
+  const from = new Set([comp, gestureStart, ...past.map((e) => e.comp)])
+  return unanswered.filter((c) => from.has(c))
+}
 const sameContent = (a: Composition, b: Composition) => {
   const strip = (c: Composition) => JSON.stringify({ ...parseComposition(c), rev: 0, updatedAt: undefined })
   try {
@@ -604,7 +609,7 @@ export const saveLettering = async (attempt = 1): Promise<void> => {
       // another piece or typeface took its place while it was read: none of this is about what is on the table, and what waited behind is sent
       if (!onTable()) return L.setState({ saving: false }), resave()
       // a save that was never answered can still have landed: the server holds exactly these changes, or those of an earlier try, and the work goes on from them
-      const landed = remote && [sent, ...L.getState().unanswered].find((c) => sameContent(remote, c))
+      const landed = remote && [sent, ...within(L.getState())].find((c) => sameContent(remote, c))
       if (landed) logApi('warn', 'save adopted: an earlier attempt had landed', line)
       if (landed === sent) return void done(remote!.rev ?? s.serverRev + 1, markOf(remote!))
       if (landed) return L.setState({ saving: false, saved: remote, unanswered: [], serverRev: remote!.rev ?? 0, serverMark: markOf(remote!) }), saveLettering(attempt)
@@ -623,7 +628,7 @@ export const saveLettering = async (attempt = 1): Promise<void> => {
     }
     // it is not on the table any more: this browser has its copy, which is offered when its typeface opens. What is there now may be waiting
     if (!onTable()) return L.setState({ saving: false }), resave()
-    if (transient(e)) L.setState((s) => ({ unanswered: [...s.unanswered.filter((c) => c !== sent), sent] }))
+    if (transient(e)) L.setState((s) => ({ unanswered: [...within(s).filter((c) => c !== sent), sent] }))
     const again = transient(failure) && attempt <= SAVE_RETRY.max
     if (again) logApi('warn', 'save retry scheduled', line)
     else if (attempt > 1 || transient(failure)) logApi('error', 'save gave up', line)
@@ -899,8 +904,10 @@ const NOT_SAVED = 'La propuesta no se aceptó porque la pieza no se pudo guardar
 /** After an Accept that did something, or an answer to an offer, the next of either is ignored for `ms`: the second half of a double click lands on what took its place. */
 export const ACCEPT_HOLD = { ms: 1000, at: 0 }
 
-/** Where the note that goes with a proposal's Accept is: none if nothing is replaced, the strip over the canvas while it is in preview, else under the proposal. */
-export const acceptNoteId = (p: LetteringProposal, s: Pick<LState, 'comp' | 'list' | 'previewProposal' | 'composeWith'>) => {
+/** Where the note that goes with a proposal's Accept is: none if nothing is replaced or there are versions to choose between, the strip over the canvas while it is in preview, else under the proposal. */
+export const acceptNoteId = (p: LetteringProposal, s: Pick<LState, 'comp' | 'list' | 'previewProposal' | 'composeWith' | 'conflict'>) => {
+  // nothing is accepted before that choice is made
+  if (s.conflict) return undefined
   if (s.comp?.name !== p.name && !s.list.some((x) => x.name === p.name)) return undefined
   return s.previewProposal === p.id && !s.composeWith ? 'accept-note' : `accept-note-${p.id}`
 }
@@ -936,7 +943,7 @@ export const acceptLetteringProposal = async (pid: string) => {
     const same = open ? still() : now.comp === comp && !now.dirty && !now.gestureStart
     if (now.projectId !== projectId || !same) return
     // work done while the lab answered is not covered: the designer chooses, as with a typeface
-    if (open && (midway(now) || !sameContent(now.comp!, comp))) return L.setState({ conflict: composition })
+    if (open && !sameContent(now.comp!, comp)) return L.setState({ conflict: composition })
     if (!open) L.setState({ comp: null })
     replacePiece(composition, `Aceptar: ${prop.title}`)
   } catch (e) {

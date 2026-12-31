@@ -91,6 +91,12 @@ test('a drag in hand stays in the hand', async () => {
   expect([st().project.glyphEdits.o?.lsb, st().dirty]).toEqual([55, true])
 })
 
+test('a drag begun before accepting stays in the hand too', async () => {
+  st().setGlyphEdit('o', (e) => ({ ...e, lsb: 55 }), 'o', true)
+  await accepting(() => {})
+  expect([st().project.glyphEdits.o?.lsb, !!st().gestureStart, !!st().conflict]).toEqual([55, true, true])
+})
+
 test('an edit the lab has in its answer already is not asked about', async () => {
   await accepting(() => S.setState({ project: { ...st().project, kerning: { ...st().project.kerning, manual: { 'n o': -5 } } }, dirty: true }))
   expect([st().project.kerning.manual['n o'], st().dirty, st().conflict, st().serverRev]).toEqual([-5, false, null, (await held()).rev])
@@ -100,6 +106,34 @@ test('nothing done meanwhile: the answer is on screen, as one step', async () =>
   await accepting(() => {})
   expect([st().project.kerning.manual['n o'], st().dirty, st().conflict, st().past.at(-1)?.label]).toEqual([-5, false, null, 'Aceptar: k'])
 })
+
+for (const more of [false, true])
+  test(`the band answered with «Mantener la mía» before the accept is: its answer is of before, and does not cover what was saved${more ? ', nor an edit after it' : ''}`, async () => {
+    await accepting(async () => {
+      edit(77)
+      await saveNow()
+      expect(!!st().conflict).toBe(true)
+      await resolveConflict('mine')
+      await saveNow()
+      if (more) edit(78)
+    })
+    await saveNow()
+    const there = await held(), lsb = more ? 78 : 77
+    expect([there.glyphEdits.o?.lsb, st().project.glyphEdits.o?.lsb, st().serverRev, st().dirty, st().conflict]).toEqual([lsb, lsb, there.rev, false, null])
+  })
+
+const nothing = {
+  'an edit undone': () => { st().edit('Editar', (p) => withGlyphEdit(p, 'o', { lsb: 77 })); st().undo() },
+  'an edit undone, and its save refused with a band': async () => { st().edit('Editar', (p) => withGlyphEdit(p, 'o', { lsb: 77 })); st().undo(); await saveNow() },
+  'an edit undone, and its save on its way': () => { st().edit('Editar', (p) => withGlyphEdit(p, 'o', { lsb: 77 })); st().undo(); void saveNow() },
+  'a drag that changed nothing, still held': () => st().edit('Arrastrar', (p) => ({ ...p }), { transient: true }),
+}
+for (const [what, during] of Object.entries(nothing))
+  test(`${what} while the lab answers is no work: the accepted one is on screen, and nothing is asked`, async () => {
+    await accepting(during)
+    await saveNow()
+    expect([st().project.kerning.manual['n o'], st().conflict, st().dirty, st().gestureStart, st().serverRev]).toEqual([-5, null, false, null, (await held()).rev])
+  })
 
 test('another typeface opened meanwhile stays on screen', async () => {
   await call('POST', '/api/projects', { family: 'Y', id: 'sy' })

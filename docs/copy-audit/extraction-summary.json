@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 47934,
+    "literals": 48049,
     "text": 3911,
     "rows": 3866,
     "skipped": {
@@ -35,8 +35,8 @@
       "storage-key": 49,
       "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 25864,
-      "type-position": 1132,
+      "test-file": 25978,
+      "type-position": 1133,
       "url/path": 219
     }
   },
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 20039,
+      "literals": 20154,
       "text": 2058,
       "rows": 2006,
       "skipped": {
@@ -122,8 +122,8 @@
         "storage-key": 39,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 11497,
-        "type-position": 364,
+        "test-file": 11611,
+        "type-position": 365,
         "url/path": 52
       },
       "files": {
@@ -691,6 +691,14 @@
             "test-file": 9
           }
         },
+        "apps/web/src/lib/accepting.test.ts": {
+          "literals": 94,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 94
+          }
+        },
         "apps/web/src/lib/actions.ts": {
           "literals": 62,
           "text": 15,
@@ -1136,15 +1144,15 @@
           }
         },
         "apps/web/src/lib/lettering.test.ts": {
-          "literals": 763,
+          "literals": 767,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 763
+            "test-file": 767
           }
         },
         "apps/web/src/lib/lettering.ts": {
-          "literals": 193,
+          "literals": 194,
           "text": 53,
           "rows": 53,
           "skipped": {
@@ -1159,7 +1167,7 @@
             "no-letters": 27,
             "object-key": 1,
             "string-operation": 1,
-            "type-position": 22,
+            "type-position": 23,
             "url/path": 2
           }
         },
@@ -1378,11 +1386,11 @@
           }
         },
         "apps/web/src/lib/safety.test.ts": {
-          "literals": 1286,
+          "literals": 1302,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1286
+            "test-file": 1302
           }
         },
         "apps/web/src/lib/saves.fixture.ts": {
@@ -5384,7 +5392,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1132,
+      "count": 1133,
       "samples": [
         "answered",
         "lost",
@@ -5704,7 +5712,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 25864,
+      "count": 25978,
       "samples": [
         "node:fs",
         "{line}",

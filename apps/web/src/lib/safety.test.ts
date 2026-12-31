@@ -1714,6 +1714,30 @@ test('a later save that went in and was never answered is not somebody else’s:
   expect([at.get('logo')?.text, lt().comp?.text, lt().conflict?.text]).toEqual(['de otra', 'cuatro', 'de otra'])
 }))
 
+test('work that was never answered for and is undone here is not taken for ours when another saves the same', () => withPiece(async () => {
+  const at = serverWith({ ...piece }), { put } = api.lettering
+  await loadLettering('a')
+  api.lettering.put = async () => { throw new TypeError('Failed to fetch') }
+  type('igual')
+  await saveLettering()
+  lt().undo()
+  api.lettering.put = put
+  at.set('logo', { ...piece, text: 'igual', rev: lt().serverRev + 1 })
+  type('dos')
+  await saveLettering()
+  await settled()
+  expect([at.get('logo')?.text, lt().comp?.text, lt().conflict?.text]).toEqual(['igual', 'dos', 'igual'])
+}))
+
+test('what is remembered of saves never answered has a limit', () => withPiece(async () => {
+  serverWith({ ...piece })
+  await loadLettering('a')
+  api.lettering.put = async () => { throw new TypeError('Failed to fetch') }
+  for (let i = 0; i < 300; i++) { type(`t${i}`); await saveLettering() }
+  expect(lt().unanswered.length).toBeLessThanOrEqual(201)
+  expect(lt().unanswered.at(-1)?.text).toBe('t299')
+}))
+
 test('a new piece is not renamed on an old list: with none to be had it stays unsaved, and nothing is asked', () => withPiece(async () => {
   const at = serverWith(piece), { max } = SAVE_RETRY
   SAVE_RETRY.max = 0

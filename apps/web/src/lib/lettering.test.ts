@@ -502,6 +502,17 @@ test('a gesture in course when the accept is answered stays in the hand, and the
   seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
 
+test('a drag that changed nothing, still held when the accept is answered, is no work: nothing is asked', async () => {
+  const s = () => useLettering.getState()
+  const { proposed } = proposing(async () => {
+    s().edit('Tracking', (c) => ({ ...c }), { transient: true })
+    return { composition: { ...proposed, rev: 4 } }
+  })
+  await acceptLetteringProposal('espina~L1')
+  expect([s().comp?.text, s().conflict, s().dirty]).toEqual(['propuesta', null, false])
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
+})
+
 for (const keep of ['mine', 'theirs'] as const)
   test(`an edit made while the accept is answered stays on the table, unsent, until the designer chooses: ${keep}`, async () => {
     const s = () => useLettering.getState(), sent: [string, number?][] = []
@@ -601,6 +612,8 @@ test('the note beside Accept is shown once, and only where a piece is replaced',
   expect([note(p), note(fresh), note(p, { list: [] }), note(p, { comp: null })]).toEqual(['accept-note-espina~L1', undefined, 'accept-note-espina~L1', 'accept-note-espina~L1'])
   // in preview the strip over the canvas has it
   expect([note(p, { previewProposal: p.id }), note(fresh, { previewProposal: fresh.id })]).toEqual(['accept-note', undefined])
+  // with something to choose, accepting replaces nothing
+  expect([note(p, { conflict: piece }), note(p, { conflict: piece, previewProposal: p.id })]).toEqual([undefined, undefined])
   // behind the «Componer con…» form there is no strip
   expect(note(p, { previewProposal: p.id, composeWith: 'demo' })).toBe('accept-note-espina~L1')
 })
