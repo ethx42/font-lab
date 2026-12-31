@@ -2,7 +2,7 @@ import { ApiError, api, isReplaced } from './api'
 import { acceptRefused, useStore, threeTries } from './store'
 import { expect, look, sanitize, saveNow } from './persistence'
 import { normalizeProposal } from './proposals'
-import { askWork, jobOf, knows, pageOf, setPage, useWork, type Work } from './work'
+import { askWork, jobOf, lostWith, NAMED, pageOf, setPage, useWork, type Work } from './work'
 
 /** True (and tells the visitor) when the server is a read-only public demo. */
 export const readOnlyBlocked = (what: string) => {
@@ -12,59 +12,46 @@ export const readOnlyBlocked = (what: string) => {
   return true
 }
 
-const NAMED = { qa: 'el QA', release: 'el release' }
-/** Why it did not finish. An error that is not the lab's own (nobody answered, or a proxy did) does not say whether it did. */
-const whyNot = (k: Work, sent: boolean | undefined, e: unknown) =>
-  !sent || (e instanceof ApiError && typeof (e.body as { error?: unknown } | null)?.error === 'string') ? (e as Error).message
-  : `Se perdió la conexión con el laboratorio y no se sabe cómo terminó ${NAMED[k]}. Comprueba que «bun run dev» sigue en marcha y vuelve a intentarlo.`
-
-/** Asks for it and waits. How it ended is for the lab to say, as of any other: this page only speaks for itself when the lab knows nothing of it. */
+/** Asks for it. How it goes and how it ends is for the lab to say, as of any other: this page only speaks for itself when it never began. */
 const run = async (k: Work) => {
   if (readOnlyBlocked(NAMED[k])) return
   const project = useStore.getState().project.id
   if (jobOf(k, project).status === 'running') return
   // `randomUUID` is only there over https or on this computer
-  const key = crypto.getRandomValues(new Uint32Array(4)).join('-')
-  const over = (how: 'error' | 'stopped', says: string) => setPage(k, project, { mine: { key, how, says, seen: useWork.getState().lab[project]?.[k].last?.at } })
-  setPage(k, project, { mine: { key }, stop: undefined })
-  let sent = false, failed: unknown
+  const key = crypto.getRandomValues(new Uint32Array(4)).join('-'), mine = { key, seen: useWork.getState().lab[project]?.[k].last?.at }
+  const never = (how: 'error' | 'stopped', says: string) => setPage(k, project, { mine: { ...mine, how, says } })
+  setPage(k, project, { mine, stop: undefined })
+  let sent = false
   try {
     await saveNow()
-    if (pageOf(k, project).stop) return over('stopped', k === 'qa' ? 'El QA se detuvo antes de empezar. Puedes repetirlo cuando quieras.' : 'El release se detuvo antes de empezar. Puedes repetirlo cuando quieras.')
-    setPage(k, project, { mine: { key, sent: (sent = true) } })
-    await api[k](project, key)
+    if (pageOf(k, project).stop) return never('stopped', k === 'qa' ? 'El QA se detuvo antes de empezar. Puedes repetirlo cuando quieras.' : 'El release se detuvo antes de empezar. Puedes repetirlo cuando quieras.')
+    sent = true
+    await api.begin(k, project, key)
   } catch (e) {
-    failed = e
+    // an answer that is not the lab's own says nothing of whether it began
+    if (!sent || (e instanceof ApiError && typeof (e.body as { error?: unknown } | null)?.error === 'string')) return never('error', (e as Error).message)
   }
-  if (sent) await askWork(project)
-  const known = knows(k, project, key)
-  // done, and the lab went away before it said more: what there was is not its result
-  if (failed ? known : known !== undefined) return setPage(k, project, { mine: undefined })
-  over('error', whyNot(k, sent, failed))
+  await askWork(project)
+  setPage(k, project, { mine: { ...mine, begun: true } })
+  if (pageOf(k, project).stop && jobOf(k, project).key === key) await order(k, project, key)
 }
 export const runQa = () => run('qa')
 export const runRelease = () => run('release')
 
-/**
- * Asks the lab to stop the one that runs, whoever asked for it. How it ended is told as of any other.
- * A stop may overtake the request it is meant for, and then finds nothing: it is asked again until that one is answered.
- */
+/** The lab has the order to stop that one, or this page says that it may not. */
+const order = async (k: Work, project: string, key: string) => {
+  try {
+    await api.stopWork(k, project, key)
+  } catch {
+    if (jobOf(k, project).key === key) setPage(k, project, { stop: { key, says: `No se pudo confirmar que el laboratorio recibiera la orden de detener ${NAMED[k]}. Vuelve a intentarlo.` } })
+  }
+}
+/** Asks the lab to stop the one that runs, whoever asked for it. How it ended is told as of any other. One that has not begun yet is stopped as soon as it does. */
 export const stopWork = async (k: Work) => {
   const project = useStore.getState().project.id, { status, key, stopping } = jobOf(k, project), { mine } = pageOf(k, project)
   if (status !== 'running' || stopping || !key) return
-  const going = () => { const now = jobOf(k, project); return now.key === key && now.status === 'running' }
   setPage(k, project, { stop: { key } })
-  if (mine?.key === key && !mine.sent) return
-  try {
-    while (going()) {
-      const { stopped } = await api.stopWork(k, project, key)
-      await askWork(project)
-      if (stopped) return
-      if (going()) await new Promise((r) => setTimeout(r, 200))
-    }
-  } catch {
-    if (going()) setPage(k, project, { stop: { key, says: `No se pudo confirmar que el laboratorio recibiera la orden de detener ${NAMED[k]}. Vuelve a intentarlo.` } })
-  }
+  if (mine?.key !== key || mine.begun) await order(k, project, key)
 }
 
 export const copyText = async (text: string, what: string) => {

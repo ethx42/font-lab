@@ -180,12 +180,10 @@ export const api = {
       return { status: res.status, value: { buf, ms: Number(res.headers.get('x-preview-ms')) || Math.round(performance.now() - t0) } }
     })
   },
-  /** `key` names it for `stopWork`. */
-  release: (id: string, key: string) => req<unknown>(`/api/projects/${encodeURIComponent(id)}/release`, { method: 'POST', json: {}, timeout: 0, headers: { 'idempotency-key': key } }),
-  qa: (id: string, key: string) => req<unknown>(`/api/projects/${encodeURIComponent(id)}/qa`, { method: 'POST', json: {}, timeout: 0, headers: { 'idempotency-key': key } }),
+  /** Asks for it by a name, and hears only that it has begun: `work` tells the rest. */
+  begin: (work: 'release' | 'qa', id: string, key: string) => req<unknown>(`/api/projects/${encodeURIComponent(id)}/${work}`, { method: 'POST', json: { wait: false }, headers: { 'idempotency-key': key } }),
   work: (id: string) => req<LabWork>(`/api/projects/${encodeURIComponent(id)}/work`),
-  /** Answers once that work is over. `stopped: false`: it ended by itself, or the lab does not have it, or not yet. */
-  stopWork: (work: 'release' | 'qa', id: string, key: string) => req<{ stopped: boolean }>(`/api/projects/${encodeURIComponent(id)}/${work}/stop`, { method: 'POST', json: { key }, timeout: 0 }),
+  stopWork: (work: 'release' | 'qa', id: string, key: string) => req<unknown>(`/api/projects/${encodeURIComponent(id)}/${work}/stop`, { method: 'POST', json: { key, wait: false } }),
   proposals: async (id: string) => pick<RawProposal[]>(await req(`/api/projects/${encodeURIComponent(id)}/proposals`), 'proposals', 'items') ?? [],
   reject: (pid: string) => req<unknown>(`/api/proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
   /** An ordinary proposal from the dashboard (the Criadero): the designer accepts or rejects it like any other. */

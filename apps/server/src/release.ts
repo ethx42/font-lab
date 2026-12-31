@@ -217,6 +217,7 @@ const STOPPED: Record<Work, string> = {
   release: 'Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras.',
   qa: 'Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras.',
 }
+const BROKE = { qa: 'El QA no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.', release: 'El release no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.' }
 const LATE: Record<Work, string> = {
   release: 'La orden de detenerlo llegó tarde: el release se terminó.',
   qa: 'La orden de detenerlo llegó tarde: el QA se terminó.',
@@ -276,7 +277,7 @@ export const createReleaser = (store: Store, worker: Worker, bus?: Bus) => {
       return out
     } catch (e) {
       // any other error is its own, even if the stop came meanwhile
-      if (!ends.signal.aborted || e !== ends.signal.reason) throw end({ how: 'failed', message: e instanceof HttpError && e.extra.unended ? e.message : undefined }, e instanceof HttpError ? e.message : `${kind === 'qa' ? 'El QA' : 'El release'} no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.`), e
+      if (!ends.signal.aborted || e !== ends.signal.reason) throw end({ how: 'failed', message: e instanceof HttpError && e.extra.unended ? e.message : undefined }, e instanceof HttpError ? e.message : BROKE[kind]), e
       const release = await current(id), left = job.made ? ` El release que hizo antes de comprobarlo (rev ${job.made.rev}) sí quedó.` : kind === 'release' ? intact(earlierOf(release)) : ''
       const message = `${STOPPED[kind]}${left}`
       end({ how: 'stopped', message, release }, message)
@@ -284,12 +285,18 @@ export const createReleaser = (store: Store, worker: Worker, bus?: Bus) => {
     }
   }
 
-  /** Stops the work asked with that `key`, and no other, and answers once it is over with what really happened: its result may have been taking its place. */
-  const stop = async (kind: Work, id: string, key: string) => {
+  /** Asks the work of that `key` to end, and answers at once: false when there is none, or not yet. */
+  const order = async (kind: Work, id: string, key: string) => {
     const job = asked.get(nameOf(kind, id, key))
     if (!job) await store.get(id)
     job?.end()
-    const over = await job?.ended
+    return !!job
+  }
+
+  /** Stops the work asked with that `key`, and no other, and answers once it is over with what really happened: its result may have been taking its place. */
+  const stop = async (kind: Work, id: string, key: string) => {
+    await order(kind, id, key)
+    const over = await asked.get(nameOf(kind, id, key))?.ended
     if (over?.how === 'stopped') return { stopped: true, message: over.message, release: over.release }
     const message = !over ? 'No hay nada que detener: ese trabajo no está en marcha en este laboratorio.' : over.how === 'done' ? LATE[kind] : over.message ?? 'No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué.'
     return { stopped: false, message, release: await current(id) }
@@ -449,7 +456,7 @@ export const createReleaser = (store: Store, worker: Worker, bus?: Bus) => {
     for (const { id } of await store.list()) await store.using(id, () => settleBuild(store.dir(id), (run) => store.under(id, run))).catch((e) => console.warn(`[font-lab] release of ${id}: ${e}`))
   }
 
-  return { release, qa, stop, tell, /** every one there is, as when each is asked to stop */ stopAll: () => working.forEach(({ end }) => end()), settle }
+  return { release, qa, order, stop, tell, /** every one there is, as when each is asked to stop */ stopAll: () => working.forEach(({ end }) => end()), settle }
 }
 
 export type Releaser = ReturnType<typeof createReleaser>

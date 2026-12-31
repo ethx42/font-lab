@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, test } from 'bun:test'
+import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -99,4 +99,40 @@ test('a typeface born with the name of one that was deleted has no work behind i
   await lab.store.erase(gone.entry)
   await lab.store.create('Efímera', 'efimera', oneWeight)
   expect((await told('efimera')).body).toEqual({ release: { running: [] }, qa: { running: [] } })
+}, 30_000)
+
+test('asked not to wait, the lab answers when it begins, and when it has the order to stop: what comes of them is told', async () => {
+  const { here, go, wait } = gate(), { post, app, told } = over((cmd) => (cmd === 'qa' ? wait() : undefined))
+  await lab.store.create('Pronta', 'pronta', oneWeight)
+  const ask = async (path: string, key: string, body: object) => { const r = await app.request(`/api/projects/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify(body) }); return [r.status, await r.json()] }
+  // not there yet
+  expect(await ask('pronta/qa/stop', 's0', { key: 'mine', wait: false })).toEqual([200, { asked: false }])
+  // both are answered while the work is still held
+  expect(await ask('pronta/qa', 'mine', { wait: false })).toEqual([202, { begun: true }])
+  expect((await told('pronta')).body.qa.running).toEqual([{ key: 'mine', at: expect.any(String) }])
+  // sent again, it is not done twice
+  expect(await ask('pronta/qa', 'mine', { wait: false })).toEqual([202, { begun: true }])
+  expect((await told('pronta')).body.qa.running).toHaveLength(1)
+  await here
+  expect(await ask('pronta/qa/stop', 's1', { key: 'mine', wait: false })).toEqual([200, { asked: true }])
+  expect((await told('pronta')).body.qa.running).toHaveLength(1)
+  // whoever waits hears it once it is over
+  const waits = post('pronta/qa/stop', { key: 'mine' })
+  go()
+  expect(((await (await waits).json()) as any).stopped).toBe(true)
+  expect((await told('pronta')).body.qa).toMatchObject({ running: [], last: { key: 'mine', how: 'stopped' } })
+  expect((await ask('no-esta/qa', 'k', { wait: false }))[0]).toBe(404)
+  expect((await ask('no-esta/qa/stop', 'k2', { key: 'k', wait: false }))[0]).toBe(404)
+}, 30_000)
+
+test('one that fails with nobody waiting is told, and is left in the log of the server', async () => {
+  const { post, told, its } = over((cmd) => { if (cmd === 'qa') throw new Error('roto') }), logged = spyOn(console, 'error').mockImplementation(() => {})
+  try {
+    await lab.store.create('Sola', 'sola', oneWeight)
+    const over = new Promise<void>((yes) => its.bus.subscribe(({ event }) => { if (event === 'work:changed') void told('sola').then(({ body }) => body.qa.last && yes()) }))
+    expect((await post('sola/qa', { wait: false })).status).toBe(202)
+    await over
+    expect((await told('sola')).body.qa).toMatchObject({ running: [], last: { how: 'failed', message: expect.stringContaining('El QA no se terminó') } })
+    expect(logged).toHaveBeenCalled()
+  } finally { logged.mockRestore() }
 }, 30_000)

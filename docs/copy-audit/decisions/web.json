@@ -6766,7 +6766,7 @@
     "note": "Read by the person in the agents panel, so it is an error and not a console line. The command leaves it, as in L314. Override, kind: the person reads it as an error.",
     "kind": "error"
   },
-  "web:lib/actions.ts:16dcc370": {
+  "web:lib/work.ts:16dcc370": {
     "id": "app.readOnly.blocked.toast",
     "decision": "change",
     "en": "{action, select, checks {File checks are off in this public demo.} export {Export is off in this public demo.} agent {Agents are off in this public demo.} accept {Accepting proposals is off in this public demo.} other {Rejecting proposals is off in this public demo.}}",
@@ -6846,21 +6846,21 @@
     "kind": "other",
     "persisted": false
   },
-  "web:lib/actions.ts:e0d09039": {
+  "web:lib/work.ts:e0d09039": {
     "id": "app.readOnly.blocked.toast",
     "decision": "change",
     "en": "{action, select, checks {File checks are off in this public demo.} export {Export is off in this public demo.} agent {Agents are off in this public demo.} accept {Accepting proposals is off in this public demo.} other {Rejecting proposals is off in this public demo.}}",
     "es": "{action, select, checks {En esta demostración pública no se pueden comprobar los archivos.} export {En esta demostración pública no se puede exportar.} agent {En esta demostración pública no se pueden usar agentes.} accept {En esta demostración pública no se pueden aceptar propuestas.} other {En esta demostración pública no se pueden rechazar propuestas.}}",
     "note": "Part of one message. L551. The words for {what} become the keys of the select. Placeholders: {action} = checks, export, agent, accept, reject."
   },
-  "web:lib/actions.ts:176005f7": {
+  "web:lib/work.ts:176005f7": {
     "id": "app.job.stop.late.status",
     "decision": "change",
     "en": "{work, select, checks {The file checks finished before they could be stopped. This is their result.} other {The export finished before it could be stopped. These are its files.}}",
     "es": "{work, select, checks {Las comprobaciones terminaron antes de poder detenerlas. Este es su resultado.} other {La exportación terminó antes de poder detenerla. Estos son sus archivos.}}",
     "note": "Part of one message. {work} = checks, export. Over the result of the one that finished. New wording, not seen by the reviewers."
   },
-  "web:lib/actions.ts:63205d73": {
+  "web:lib/work.ts:63205d73": {
     "id": "app.job.stop.late.status",
     "decision": "change",
     "en": "{work, select, checks {The file checks finished before they could be stopped. This is their result.} other {The export finished before it could be stopped. These are its files.}}",
@@ -6888,7 +6888,7 @@
     "es": "{work, select, checks {No se pudo confirmar que el laboratorio recibiera la orden de detener las comprobaciones. Vuelve a intentarlo.} other {No se pudo confirmar que el laboratorio recibiera la orden de detener la exportación. Vuelve a intentarlo.}}",
     "note": "{work} = checks, export; it replaces today’s {NAMED}. The work goes on and its button is back. New wording, not seen by the reviewers."
   },
-  "web:lib/actions.ts:6e5524ee": {
+  "web:lib/work.ts:6e5524ee": {
     "id": "app.job.lost.error",
     "decision": "change",
     "en": "{work, select, checks {The connection to the lab was lost, and we don’t know how the file checks ended. Make sure <code>bun run dev</code> is still running and try again.} other {The connection to the lab was lost, and we don’t know how the export ended. Make sure <code>bun run dev</code> is still running and try again.}}",
@@ -10890,7 +10890,7 @@
     "es": "Falta la licencia o está incompleta. Puedes exportar sin ella. Rellena «Licencia» y «URL de la licencia» en «Información de la fuente», por ejemplo con la SIL OFL 1.1.",
     "note": "The names in quotation marks are fields of Font info. The control Go to “{field}” / Ir a «{field}» goes beside it (P130). SIL OFL 1.1 is the name of a license. New wording, not seen by the reviewers."
   },
-  "web:modes/Release.tsx:33f70ef6": {
+  "web:modes/Release.tsx:c3ae7112": {
     "id": "export.fileChecks.when.status",
     "decision": "change",
     "en": "{stale, select, yes {Out of date · {when, dateTime}} other {{when, dateTime}}}",
@@ -11157,14 +11157,14 @@
     "es": "Escribe la versión con el formato 1.000 en «Información de la fuente».",
     "note": "The names in quotation marks are fields of Font info. The control Go to “{field}” / Ir a «{field}» goes beside it (P130). 1.000 is data: the same in both languages. New wording, not seen by the reviewers."
   },
-  "web:modes/Release.tsx:d33ae011": {
+  "web:modes/Release.tsx:bda11319": {
     "id": "export.fileChecks.when.status",
     "decision": "change",
     "en": "{stale, select, yes {Out of date · {when, dateTime}} other {{when, dateTime}}}",
     "es": "{stale, select, yes {Desactualizadas · {when, dateTime}} other {{when, dateTime}}}",
     "note": "Part of one message. {stale}: yes when the design changed after the check. {when} (today {ago}): the moment, printed by Intl. How long it took ({Math}) goes (L639)."
   },
-  "web:modes/Release.tsx:d33ae011~1": {
+  "web:modes/Release.tsx:d33ae011": {
     "id": "export.fonts.revision.status",
     "decision": "change",
     "en": "{stale, select, yes {Out of date · Revision {revision}} other {Revision {revision}}}",
@@ -11248,26 +11248,33 @@
     "es": "Detener la exportación",
     "note": "Verb. Beside the button that exports, only while it runs. New wording, not seen by the reviewers."
   },
-  "web:modes/Release.tsx:2d4b08a2": {
+  "web:modes/Release.tsx:ad888683": {
     "id": "export.fileChecks.earlier.none",
     "decision": "keep",
-    "en": "This page has no earlier result.",
-    "es": "Esta página no tiene ningún resultado anterior.",
-    "note": "After file checks that failed or were stopped. It speaks of the page, since after a reload the lab may have one. New wording, not seen by the reviewers."
+    "en": "There is no earlier result for these files.",
+    "es": "No hay ningún resultado anterior de estos archivos.",
+    "note": "After file checks that failed or were stopped, when the lab has no result of others. New wording, not seen by the reviewers."
   },
-  "web:modes/Release.tsx:312be8fe": {
+  "web:modes/Release.tsx:5b0bb493": {
     "id": "export.fileChecks.earlier.title",
     "decision": "change",
-    "en": "Result of the earlier file checks: revision {revision}, {when, time}",
-    "es": "Resultado de las comprobaciones anteriores: revisión {revision}, {when, time}",
-    "note": "Summary of a folded block, after file checks that failed or were stopped. {revision} is today’s {rev}, {when} today’s {ago}. New wording, not seen by the reviewers."
+    "en": "{timed, select, yes {Result of the earlier file checks: revision {revision}, {when, dateTime}} other {Result of the earlier file checks: revision {revision}}}",
+    "es": "{timed, select, yes {Resultado de las comprobaciones anteriores: revisión {revision}, {when, dateTime}} other {Resultado de las comprobaciones anteriores: revisión {revision}}}",
+    "note": "Summary of a folded block, after file checks that failed or were stopped. {revision} is today’s {rev}. {timed}: no for a result saved before results said when. New wording, not seen by the reviewers."
   },
-  "web:modes/Release.tsx:703e8daa": {
-    "id": "export.fileChecks.earlier.elsewhere",
+  "web:modes/Release.tsx:bc400ef6": {
+    "id": "export.fileChecks.earlier.title",
     "decision": "change",
-    "en": "The last file checks that finished are of revision {revision}, and this page doesn’t have their result.",
-    "es": "Las últimas comprobaciones que terminaron son de la revisión {revision}, y esta página no tiene su resultado.",
-    "note": "{revision} is today’s {rev}, told by the lab: another tab ran them, or the page was reloaded. New wording, not seen by the reviewers."
+    "en": "{timed, select, yes {Result of the earlier file checks: revision {revision}, {when, dateTime}} other {Result of the earlier file checks: revision {revision}}}",
+    "es": "{timed, select, yes {Resultado de las comprobaciones anteriores: revisión {revision}, {when, dateTime}} other {Resultado de las comprobaciones anteriores: revisión {revision}}}",
+    "note": "Summary of a folded block, after file checks that failed or were stopped. {revision} is today’s {rev}. {timed}: no for a result saved before results said when. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:aca609af": {
+    "id": "export.work.since.status",
+    "decision": "change",
+    "en": "Running since {when, time}.",
+    "es": "En marcha desde: {when, time}.",
+    "note": "Under a release or file checks at work, whoever asked for them. {when}: when the lab began, with the day if it is not today. New wording, not seen by the reviewers."
   },
   "web:modes/Release.tsx:96dbfa72": {
     "id": "export.fileChecks.incomplete.notice",

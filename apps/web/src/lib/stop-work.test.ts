@@ -7,8 +7,8 @@ import { begin, noRefusal, reset, seed } from './state.fixture'
 import { useStore } from './store'
 import { askWork, jobOf, useWork, type Work } from './work'
 
-/** A release and a QA that run for minutes. The lab here answers when the test says, one request at a time, so what is told is the order. What it has is `lab`, and it says so at once unless `slow`. */
-type Asked = { path: string; key: unknown; signal: unknown; answer: (body: object, status?: number) => void; lose: () => void }
+/** A release and a QA that run for minutes, and are answered as soon as they begin. The lab here answers when the test says, one request at a time, so what is told is the order. What it has is `lab`, and it says so at once unless `slow`. */
+type Asked = { path: string; key: unknown; body: any; answer: (body: object, status?: number) => void; lose: () => void }
 const realFetch = globalThis.fetch, before = useStore.getState(), open = (id: string) => seed(useStore, { ...begin(newProject(id, id)), server: 'online', readOnly: false, dirty: false })
 let asked: Asked[], waiting: ((a: Asked) => void)[], quiet: { mockRestore: () => void }[], lab: Record<string, LabWork | undefined>, slow: boolean
 /** The next request that the page sends. */
@@ -28,9 +28,9 @@ const over = (k: Work, key: unknown, last: object, result?: object, id = 'x') =>
 beforeEach(() => {
   asked = []; waiting = []; lab = { x: nothing(), y: nothing() }; slow = false
   quiet = [spyOn(console, 'error').mockImplementation(() => {}), spyOn(console, 'warn').mockImplementation(() => {})]
-  globalThis.fetch = ((path: string, { headers, body, signal }: RequestInit) => {
+  globalThis.fetch = ((path: string, { headers, body }: RequestInit = {}) => {
     const { promise, resolve, reject } = Promise.withResolvers<Response>()
-    const a: Asked = { path, key: path.endsWith('/stop') ? JSON.parse(String(body)).key : (headers as Record<string, string>)?.['idempotency-key'], signal, answer: (b, status = 200) => resolve(new Response(JSON.stringify(b), { status })), lose: () => reject(new TypeError('Failed to fetch')) }
+    const sent = body && JSON.parse(String(body)), a: Asked = { path, key: path.endsWith('/stop') ? sent.key : (headers as Record<string, string>)?.['idempotency-key'], body: sent, answer: (b, status = 200) => resolve(new Response(JSON.stringify(b), { status })), lose: () => reject(new TypeError('Failed to fetch')) }
     const its = path.match(/projects\/(\w+)\/work$/)?.[1]
     if (its && !slow) return lab[its] ? a.answer(lab[its]) : a.lose(), promise
     const got = waiting.shift()
@@ -46,56 +46,63 @@ const release = (rev: number) => ({ rev, mark: `m${rev}`, at: `2026-12-31T10:00:
 const works = [['qa', runQa, checked], ['release', runRelease, release]] as const
 const STOPPED = { how: 'stopped', message: 'Se detuvo antes de terminar.' }
 
-test.each(works)('%s: stopped in time, by the name it was asked with, and in the words of the lab', async (k, run) => {
+/** Asked for here, and begun. */
+const begun = async (k: Work, run: () => Promise<void>, id = 'x') => { const going = run(), work = await next(); starts(k, work.key, id); work.answer({ begun: true }, 202); await going; return work.key }
+
+test.each(works)('%s: it is answered when it begins, shown while it runs, and its result comes in when the lab says that it ended', async (k, run, result) => {
   const going = run(), work = await next()
-  expect([work.path, job(k).status, work.signal]).toEqual([`/api/projects/x/${k}`, 'running', undefined])
-  starts(k, work.key)
-  const stopping = stopWork(k), stop = await next()
-  expect([stop.path, stop.key]).toEqual([`/api/projects/x/${k}/stop`, work.key])
+  expect([work.path, work.body, job(k).status, job(k).since]).toEqual([`/api/projects/x/${k}`, { wait: false }, 'running', undefined])
   expect(work.key).toBeString()
-  expect(job(k)).toMatchObject({ status: 'running', stopping: true })
-  // pressed again, it asks for nothing more
+  starts(k, work.key)
+  work.answer({ begun: true }, 202)
+  await going
+  expect(job(k)).toMatchObject({ status: 'running', key: work.key, since: '2026-12-31T10:00:00.000Z' })
+  // one at a time
+  await run()
+  expect(asked).toEqual([])
+  over(k, work.key, { how: 'done', ms: 5 }, result(2))
+  await askWork('x')
+  expect(job(k)).toEqual({ status: 'done', says: undefined, ms: 5, result: result(2) as never })
+})
+
+test.each(works)('%s: stopped by the name it was asked with, once, and it still runs until the lab says how it ended', async (k, run) => {
+  const key = await begun(k, run), stopping = stopWork(k), stop = await next()
+  expect([stop.path, stop.body, job(k).stopping]).toEqual([`/api/projects/x/${k}/stop`, { key, wait: false }, true])
   await stopWork(k)
   expect(asked).toEqual([])
-  over(k, work.key, STOPPED)
-  work.answer({ stopped: true })
-  await going
-  stop.answer({ stopped: true })
+  stop.answer({ asked: true })
   await stopping
+  expect(job(k)).toMatchObject({ status: 'running', stopping: true })
+  over(k, key, STOPPED)
+  await askWork('x')
   expect(job(k)).toEqual({ status: 'stopped', says: 'Se detuvo antes de terminar.', result: undefined })
 })
 
-test.each(works)('%s: a stop that overtakes its request finds nothing, and is asked again until it does', async (k, run) => {
-  const going = run(), work = await next(), stopping = stopWork(k)
-  for (let i = 0; i < 2; i++) {
-    (await next()).answer({ stopped: false })
-    expect(job(k)).toMatchObject({ status: 'running', stopping: true, says: undefined })
-  }
-  const found = await next()
-  expect(found.key).toBe(work.key)
-  over(k, work.key, STOPPED)
-  found.answer({ stopped: true })
-  await stopping
-  work.answer({ stopped: true })
+test.each(works)('%s: a stop pressed before it has begun is sent as soon as it does, and not before', async (k, run) => {
+  const going = run(), work = await next()
+  await stopWork(k)
+  expect([asked, job(k).stopping]).toEqual([[], true])
+  starts(k, work.key)
+  work.answer({ begun: true }, 202)
+  const stop = await next()
+  expect(stop.key).toBe(work.key)
+  stop.answer({ asked: true })
   await going
-  expect(job(k)).toMatchObject({ status: 'stopped', says: 'Se detuvo antes de terminar.' })
+  expect(job(k)).toMatchObject({ status: 'running', stopping: true })
 })
 
-test.each(works)('%s: too late, it finished and that is what is said, whichever answer comes first', async (k, run, result) => {
-  for (const first of ['work', 'stop']) {
-    const going = run(), work = await next(), stopping = stopWork(k), stop = await next()
-    over(k, work.key, { how: 'done', ms: 10 }, result(2))
-    const late = () => stop.answer({ stopped: false }), done = () => work.answer(result(2))
-    if (first === 'work') { done(); await going; late() } else { late(); await Promise.resolve(); done(); await going }
-    // asked again in between, it hears the same
-    while (await Promise.race([stopping.then(() => false), Bun.sleep(0).then(() => true)])) asked.shift()?.answer({ stopped: false })
+test.each(works)('%s: too late, it finished and that is what is said, whether or not the order was answered by then', async (k, run, result) => {
+  for (const first of ['end', 'stop']) {
+    const key = await begun(k, run), stopping = stopWork(k), stop = await next()
+    if (first === 'stop') { stop.answer({ asked: true }); await stopping }
+    over(k, key, { how: 'done' }, result(2))
+    await askWork('x')
+    if (first === 'end') { stop.lose(); await stopping }
     expect(job(k)).toMatchObject({ status: 'done', result: { rev: 2 }, says: expect.stringMatching(/terminó antes de poder detenerlo/) })
   }
   // and the next one does not say it
-  const going = run(), work = await next()
-  over(k, work.key, { how: 'done' }, result(3))
-  work.answer(result(3))
-  await going
+  over(k, await begun(k, run), { how: 'done' }, result(3))
+  await askWork('x')
   expect([job(k).status, job(k).says]).toEqual(['done', undefined])
 })
 
@@ -107,81 +114,86 @@ test.each(works)('%s: stopped before the lab was asked, it is not asked', async 
 })
 
 test('a stop that could not be asked gives the button back, and the work goes on to its own end', async () => {
-  const going = runQa(), work = await next()
+  const key = await begun('qa', runQa)
   for (const fail of [(a: Asked) => a.lose(), (a: Asked) => a.answer({ error: 'x' }, 500)]) {
     const stopping = stopWork('qa')
     fail(await next())
     await stopping
     expect(job('qa')).toMatchObject({ status: 'running', stopping: false, says: expect.stringMatching(/No se pudo confirmar.*Vuelve a intentarlo\.$/) })
   }
-  over('qa', work.key, { how: 'done' }, checked(1))
-  work.answer(checked(1))
-  await going
-  expect(job('qa').status).toBe('done')
+  over('qa', key, { how: 'done' }, checked(1))
+  await askWork('x')
+  expect(job('qa')).toMatchObject({ status: 'done', says: undefined })
 })
 
 test('each project has its own: one that runs is still there, and can be stopped, after another ran meanwhile', async () => {
-  const first = runQa(), one = await next()
+  const one = await begun('qa', runQa)
   open('y')
-  const second = runQa(), two = await next()
-  expect([one.path, two.path]).toEqual(['/api/projects/x/qa', '/api/projects/y/qa'])
-  over('qa', two.key, { how: 'done' }, checked(7), 'y')
-  two.answer(checked(7))
-  await second
+  over('qa', await begun('qa', runQa, 'y'), { how: 'done' }, checked(7), 'y')
+  await askWork('y')
   expect([job('qa').status, job('qa', 'y').status]).toEqual(['running', 'done'])
   open('x')
   const stopping = stopWork('qa'), stop = await next()
-  expect(stop.key).toBe(one.key)
-  over('qa', one.key, STOPPED)
-  stop.answer({ stopped: true })
-  one.answer({ stopped: true })
-  await Promise.all([first, stopping])
-  expect([job('qa').status, job('qa', 'y').result?.rev]).toEqual(['stopped', 7])
+  expect([stop.path, stop.key]).toEqual(['/api/projects/x/qa/stop', one])
+  stop.answer({ asked: true })
+  await stopping
 })
 
-test('one that runs is not asked for twice, and with nothing running there is nothing to stop', async () => {
-  await stopWork('qa')
-  const going = runQa(), work = await next()
-  await runQa()
-  expect(asked).toEqual([])
-  work.answer(checked(1))
-  await going
+test('with nothing running there is nothing to stop', async () => {
   await stopWork('qa')
   expect(asked).toEqual([])
 })
 
 test('one that failed keeps the earlier result as an earlier one, and one the lab never began says why', async () => {
   lab.x!.qa.result = checked(3) as never
-  let going = runQa(), work = await next()
-  over('qa', work.key, { how: 'failed', message: 'El QA no se terminó.' })
-  work.answer({ error: 'El QA no se terminó.' }, 500)
-  await going
+  over('qa', await begun('qa', runQa), { how: 'failed', message: 'El QA no se terminó.' })
+  await askWork('x')
   expect(job('qa')).toEqual({ status: 'error', says: 'El QA no se terminó.', result: checked(3) as never })
-  going = runQa()
+  const going = runQa()
   ;(await next()).answer({ error: 'Solo lectura.' }, 403)
   await going
-  expect(job('qa')).toMatchObject({ status: 'error', says: 'Solo lectura.' })
+  expect(job('qa')).toMatchObject({ status: 'error', says: 'Solo lectura.', result: { rev: 3 } })
   // and once another ends, that is the last
   over('qa', 'other', { how: 'done' }, checked(4))
   await askWork('x')
   expect(job('qa')).toMatchObject({ status: 'done', result: { rev: 4 } })
 })
 
+const LOST = { status: 'error', says: expect.stringMatching(/^Se perdió la conexión.*no se sabe cómo terminó el release.*vuelve a intentarlo\.$/), result: { rev: 1 } }
 test('when nobody answers, the page says that it does not know how it ended, and an earlier result is not taken for its own', async () => {
   over('release', 'before', { how: 'done' }, release(1))
   await askWork('x')
   const was = lab.x
-  for (const gone of [(a: Asked) => a.lose(), (a: Asked) => a.answer({}, 502), (a: Asked) => a.answer(release(2))]) {
+  for (const gone of [(a: Asked) => a.lose(), (a: Asked) => a.answer({}, 502), (a: Asked) => a.answer({ begun: true }, 202)]) {
     lab.x = was
     const going = runRelease(), work = await next()
     lab.x = undefined
     gone(work)
     await going
-    expect(job('release')).toMatchObject({ status: 'error', says: expect.stringMatching(/^Se perdió la conexión.*no se sabe cómo terminó el release.*vuelve a intentarlo\.$/), result: { rev: 1 } })
+    expect(job('release')).toMatchObject(LOST)
   }
 })
 
-test('the line of the request is cut and the work goes on: it still runs here, and its end is heard', async () => {
+test('the lab goes away while it runs: that is said; back with it still at work it runs again, and started anew it knows nothing of it', async () => {
+  over('release', 'before', { how: 'done' }, release(1))
+  await askWork('x')
+  const key = await begun('release', runRelease), was = lab.x
+  lab.x = undefined
+  await askWork('x')
+  expect(job('release')).toMatchObject(LOST)
+  lab.x = was
+  await askWork('x')
+  expect(job('release')).toMatchObject({ status: 'running', key })
+  lab.x = { ...nothing(), release: { running: [], result: release(1) } }
+  await askWork('x')
+  expect(job('release')).toMatchObject(LOST)
+  // and it can be asked for again
+  over('release', await begun('release', runRelease), { how: 'done' }, release(2))
+  await askWork('x')
+  expect(job('release')).toMatchObject({ status: 'done', result: { rev: 2 } })
+})
+
+test('its request is cut and the work goes on: it still runs here, and its end is heard', async () => {
   const going = runQa(), work = await next()
   starts('qa', work.key)
   work.lose()
@@ -189,6 +201,16 @@ test('the line of the request is cut and the work goes on: it still runs here, a
   expect(job('qa')).toMatchObject({ status: 'running', key: work.key })
   over('qa', work.key, { how: 'done' }, checked(2))
   await askWork('x')
+  expect(job('qa')).toMatchObject({ status: 'done', result: { rev: 2 } })
+})
+
+test('one that ends before its request is answered is not shown as running again', async () => {
+  const going = runQa(), work = await next()
+  over('qa', work.key, { how: 'done' }, checked(2))
+  await askWork('x')
+  expect(job('qa')).toMatchObject({ status: 'done', result: { rev: 2 } })
+  work.answer({ begun: true }, 202)
+  await going
   expect(job('qa')).toMatchObject({ status: 'done', result: { rev: 2 } })
 })
 
@@ -201,10 +223,9 @@ test.each(works)('%s: one that this page did not ask for is shown, can be stoppe
   expect(asked).toEqual([])
   const stopping = stopWork(k), stop = await next()
   expect([stop.path, stop.key, job(k).stopping]).toEqual([`/api/projects/x/${k}/stop`, 'theirs', true])
-  over(k, 'theirs', STOPPED)
-  stop.answer({ stopped: true })
+  stop.answer({ asked: true })
   await stopping
-  expect(job(k)).toMatchObject({ status: 'stopped', says: 'Se detuvo antes de terminar.' })
+  over(k, 'theirs', STOPPED)
   starts(k, 'another')
   await askWork('x')
   expect(job(k)).toMatchObject({ status: 'running', key: 'another', stopping: false })

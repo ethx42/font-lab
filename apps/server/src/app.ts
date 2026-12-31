@@ -252,13 +252,20 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
 
   // the `Idempotency-Key` of the request is its name for a stop. One that was stopped is an answer, `{stopped: true, message, release?, kept?}`, and not a failure: whoever waits asked for it
   for (const work of ['release', 'qa'] as const) {
-    app.post(`/api/projects/:id/${work}`, async (c) => c.json(await lab.releaser[work](c.req.param('id'), c.req.header('idempotency-key')).catch((e) => { if (e instanceof HttpError && e.extra.stopped) return { message: e.message, ...e.extra }; throw e })))
-    // the button waits until the release or the QA has been sent: a stop that arrives before it finds nothing, and the work is done
-    /** Body: {key}. It ends that work alone, and answers `{stopped, message, release?}` once it is over. For the designer: no agent tool reaches it. */
+    /** Body: {wait?}. With `wait: false` it answers once the work has begun, 202, and `/work` tells how it goes: a browser has few lines with the lab, and this takes minutes. */
+    app.post(`/api/projects/:id/${work}`, async (c) => {
+      const { wait } = await body<{ wait?: unknown }>(c), id = c.req.param('id'), key = c.req.header('idempotency-key')
+      if (wait === false) await store.get(id)
+      const done = lab.releaser[work](id, key)
+      if (wait !== false) return c.json(await done.catch((e) => { if (e instanceof HttpError && e.extra.stopped) return { message: e.message, ...e.extra }; throw e }))
+      done.catch((e) => { if (!(e instanceof HttpError)) console.error(e) })
+      return c.json({ begun: true }, 202)
+    })
+    /** Body: {key, wait?}. It ends that work alone, and answers `{stopped, message, release?}` once it is over; with `wait: false`, `{asked}` at once: false when the lab does not have it, or not yet. For the designer: no agent tool reaches it. */
     app.post(`/api/projects/:id/${work}/stop`, async (c) => {
-      const { key } = await body<{ key?: unknown }>(c)
+      const { key, wait } = await body<{ key?: unknown; wait?: unknown }>(c), id = c.req.param('id')
       if (typeof key !== 'string' || !key) throw badRequest(`key: the Idempotency-Key that the ${work} was asked with`)
-      return c.json(await lab.releaser.stop(work, c.req.param('id'), key))
+      return c.json(wait === false ? { asked: await lab.releaser.order(work, id, key) } : await lab.releaser.stop(work, id, key))
     })
   }
 
