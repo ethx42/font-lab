@@ -1,17 +1,17 @@
 import { lstat, readdir, rm } from 'node:fs/promises'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { isItalic, isLibrary, isSkin, isStatic, wholePlaces, type Project } from '@lab/engine'
-import { CompositionSchema, SCHEMA_VERSION, migrate, type Composition } from '@lab/lettering'
+import { CompositionSchema, SCHEMA_VERSION, migrate, refuseSave, type Composition } from '@lab/lettering'
 import { absent, aside, readBytes, readHead, readJson, readText, writeWhole } from './disk'
 import { HttpError, Unopenable, behind, diskCause, diskCode, inReading, notFound, type Choice, type Good, type Recover, type Trouble } from './errors'
-import { checkProject } from './gate'
+import { examine } from './gate'
 import { appliedIn, changedSince, readSave, type Basis, type HistoryEntry } from './history'
 import { move } from './trash'
 
 /** What a document that cannot be opened is, and the way back from its own past. Reading here writes nothing. */
 
 /** Whole, and not a document this lab understands. `newer`: `why` is the thing it names that this lab does not have. `unclear`: the fields that do not fit. */
-class Foreign { constructor(readonly kind: 'newer' | 'unclear', readonly why: string) {} }
+class Foreign { constructor(readonly kind: 'newer' | 'unclear', readonly why: string, /** in English, for agents */ readonly reason?: string) {} }
 /** What is stored, as it is, when this lab can open it; null when no lab would have written it. */
 type Reading<T> = (raw: any) => T | Foreign | null
 
@@ -19,7 +19,7 @@ const isObject = (raw: unknown): raw is Record<string, any> => !!raw && typeof r
 /** `{}` too is damage: there is no word in it of a document of any lab, so nothing is lost by going back. With a single field, it is not for the lab to say. */
 const holdsNone = (raw: unknown) => !isObject(raw) || !Object.keys(raw).length
 const shown = (word: unknown) => `«${String(word).slice(0, 40)}»`
-const unfit = (fields: string[]) => new Foreign('unclear', [...new Set(fields)].slice(0, 3).join(', '))
+const unfit = (fields: string[], reason?: string) => new Foreign('unclear', [...new Set(fields)].slice(0, 3).join(', '), reason)
 
 /** The lists ask these two of every typeface, and one that has no answer would leave them without the others. */
 const drawable = (p: any) => { try { isItalic(p); isStatic(p); return true } catch { return false } }
@@ -37,12 +37,8 @@ const project: Reading<Project> = (raw) => {
 const savedProject: Reading<Project> = (raw) => {
   const p = project(raw)
   if (!p || p instanceof Foreign) return p
-  try {
-    return checkProject(p)
-  } catch (e) {
-    if (e instanceof HttpError) return unfit(['project'])
-    throw e
-  }
+  const seen = examine(p)
+  return 'why' in seen ? unfit(seen.fields, seen.why) : seen.whole
 }
 const composition: Reading<Composition> = (raw) => {
   if (holdsNone(raw)) return null
@@ -290,28 +286,36 @@ export const open = async <T>(doc: Stored<T>): Promise<T | null> => {
   return broken('lost', LOST)
 }
 
+/** What a save is read for. `use`: to be the document again, or to be drawn as if it were. `changing`: a change waits for it, which a history that is shut stops as it stops any other. */
+export type Purpose = { use?: true; changing?: true; /** a proposal asks for that very revision */ proposal?: true }
 /**
  * One save of its history and the document in it, or undefined when there is none. One that cannot be opened is refused by its number, and says nothing against the document or the other saves:
- * it carries no `trouble`, which is the document's own. `changing`: it is read for a change, which a history that is shut stops as it stops any other.
+ * it carries no `trouble`, which is the document's own.
  */
-export const openSave = async <T>(doc: Stored<T>, rev: number, changing = false): Promise<{ save: any; content: T } | undefined> => {
+export const openSave = async <T>(doc: Stored<T>, rev: number, { use, changing, proposal }: Purpose = {}): Promise<{ save: any; content: T } | undefined> => {
   const file = relative(doc.root, join(doc.folder, `${rev}.json`)).split(sep).join('/')
   const which = async () => { const seen = await glance(open(doc)).catch(() => null), title = seen?.title ?? doc.title(seen?.content); return { title, whose: doc.subject(title) } }
-  const refused = (kind: Trouble['kind'], title: string, why: string) => new HttpError(422, why, { code: 'save-unopenable', data: { rev, kind, ...doc.named(title), file } })
+  const refused = async (what: { kind: 'damaged' | 'lost' | 'unreadable' } | { kind: 'newer'; needs: string } | { kind: 'unclear'; field: string; reason?: string }) => {
+    const { title, whose } = await which(), { error, code, data } = refuseSave({ rev, ...what, ...doc.named(title), file, ...(proposal && { proposal }) }, whose)
+    return new HttpError(what.kind === 'lost' ? 404 : 422, error, { code, data })
+  }
   const save = await readSave(doc.folder, rev).catch(async (e) => {
     if (e instanceof SyntaxError) return null
     if (changing) await behind(doc.folder)(e).catch((x) => { if (x.writing) throw x })
-    const { title, whose } = await which(), code = codeOf(e)
-    if (locked(e)) throw refused('unreadable', title, `El laboratorio no tiene permiso para leer la revisión ${rev} de ${whose}. No se ha cambiado nada: da permiso de lectura a «${file}», dentro de la carpeta de proyectos, y a la carpeta donde está, y vuelve a intentarlo, o elige otra revisión.`)
+    if (locked(e)) throw await refused({ kind: 'unreadable' })
+    const { whose } = await which(), code = codeOf(e)
     throw new HttpError(503, `El disco no dejó leer la revisión ${rev} de ${whose}${code && ` (${code})`}. No se ha cambiado nada: comprueba que el disco está conectado y vuelve a intentarlo.`, { code: 'unreadable', again: true })
   })
-  if (save === undefined) return
-  const content = doc.read(doc.inside(save))
-  if (content && !(content instanceof Foreign)) return { save, content }
-  const { title, whose } = await which()
-  if (content instanceof Foreign) throw refused(content.kind, title, content.kind === 'newer' ? `La revisión ${rev} de ${whose} ${content.why}. No se ha cambiado nada: actualiza el laboratorio para abrirla, o elige otra revisión.`
-    : `La revisión ${rev} de ${whose} está entera, pero este laboratorio no la entiende: no le encaja «${content.why}». Puede venir de otra versión del laboratorio o haberse cambiado fuera de él. No se ha cambiado nada: prueba a actualizar el laboratorio, o elige otra revisión.`)
-  throw refused('damaged', title, `La revisión ${rev} de ${whose} está dañada y no se puede abrir. No se ha cambiado nada, y el daño es solo de esa revisión: las demás siguen en el historial. Elige otra, o repón una copia de seguridad de su archivo, «${file}», dentro de la carpeta de proyectos.`)
+  if (save === undefined) {
+    const lines = await readText(join(doc.folder, 'index.jsonl')).catch(() => undefined)
+    if (lines?.split('\n').some((line) => line.startsWith(`{"rev":${rev},`))) throw await refused({ kind: 'lost' })
+    return
+  }
+  const content = use ? doc.saved(save) : doc.read(doc.inside(save))
+  if (!content) throw await refused({ kind: 'damaged' })
+  if (!(content instanceof Foreign)) return { save, content }
+  const { kind, why, reason } = content
+  throw await refused(kind === 'newer' ? { kind, needs: why } : { kind, field: why, ...(reason && { reason }) })
 }
 
 /** In the lab, whether it can be opened or not. */

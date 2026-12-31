@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { cp, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DEFAULT_PARAMS, newProject, type Project } from '@lab/engine'
@@ -93,12 +93,14 @@ test('proposals, history and the bin go through the same door', async () => {
   const file = join(root, 'dos', 'history', '0.json'), snap = await Bun.file(file).json()
   await Bun.write(file, JSON.stringify({ ...snap, project: bold(snap.project, { xHeight: 0 }) }))
   const back = await call('POST', '/api/projects/dos/restore', { rev: 0 })
-  expect([back.status, back.body.error, (await lab.store.get('dos')).rev]).toEqual([400, expect.stringContaining('xHeight is 0'), 1])
+  expect([back.status, back.body.data.field, back.body.data.reason, (await lab.store.get('dos')).rev]).toEqual([422, 'masters.bold', expect.stringContaining('xHeight is 0'), 1])
 
   const { entry } = (await call('DELETE', '/api/projects/dos')).body, binned = join(root, '_papelera', entry, 'project.json')
   await Bun.write(binned, JSON.stringify(bold(await Bun.file(binned).json(), { weight: 1e9 })))
+  // back under its own id it is the file it was; under another it is written again, and that is the door
+  await cp(join(root, 'una'), join(root, 'dos'), { recursive: true })
   const out = await call('POST', `/api/trash/${entry}/restore`, {})
-  expect([out.status, out.body.error, (await call('GET', '/api/trash')).body.length]).toEqual([400, expect.stringContaining('weight is 1000000000'), 1])
+  expect([out.status, out.body.reason, (await call('GET', '/api/trash')).body.length]).toEqual([409, expect.stringContaining('weight is 1000000000'), 1])
 })
 
 test('a skin goes with its project: history, the bin, and back through the door', async () => {

@@ -9,7 +9,7 @@ import { checkProject } from './gate'
 import { Replaced, appliedIn, readHistory, replace, type Basis, type HistoryEntry } from './history'
 import { applyPatch, redraws, type Proposal, type ProposalPatch } from './patch'
 import { namesIn } from './names'
-import { glance, isThere, mend, open, openSave, typefaceIn, type Told } from './repair'
+import { glance, isThere, mend, open, openSave, typefaceIn, type Purpose, type Told } from './repair'
 import { insist, pairAt, trashOf, type Half, type Move, type Pair, type TrashEntry } from './trash'
 
 export type { HistoryEntry }
@@ -298,14 +298,14 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     return readHistory(join(dir(id), 'history'), rev, (fn) => using(id, () => withLock(id, fn)), readOnly)
   }
 
-  const snapshot = async (id: string, rev: number, changing = false): Promise<Snapshot> => {
-    const found = validId(id) ? await openSave(typefaceIn(dir(id)), rev, changing) : undefined
+  const snapshot = async (id: string, rev: number, purpose?: Purpose): Promise<Snapshot> => {
+    const found = validId(id) ? await openSave(typefaceIn(dir(id)), rev, purpose) : undefined
     if (!found) throw notFound(`rev ${rev} of "${id}"`)
     return { ...found.save, project: found.content }
   }
 
   const restore = async (id: string, rev: number, author = 'designer', mark?: string) => {
-    const snap = await snapshot(id, rev, true)
+    const snap = await snapshot(id, rev, { use: true, changing: true })
     return update(id, () => snap.project, { author, message: `Restore rev ${rev}` }, madeOn(mark))
   }
 
@@ -342,7 +342,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
 
   /** Apply a proposal patch onto the latest project as a new rev authored by the proposing agent. */
   const applyProposalPatch = async (id: string, patch: ProposalPatch, meta: SaveMeta, basedOn?: Basis, check?: (from: Project, to: Project) => void) => {
-    const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore, true)).project
+    const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore, { use: true, changing: true, ...(meta.proposal && { proposal: true }) })).project
     return update(id, (p) => {
       // the notices the designer wants as they are belong to no revision: an agent's restore leaves them
       const next = back ? { ...back, accepted: p.accepted } : applyPatch(p, patch)

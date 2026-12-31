@@ -355,8 +355,8 @@ test('opening or restoring a damaged revision is refused with its number, and wh
     expect((await lab.store.get('servida')).rev).toBe(1)
     // a folder where the save should be is no save, and a release file with a name too long for the system is not there
     for (const f of files) await rm(f), await mkdir(f)
-    const none = (of: string) => [404, { error: `rev 1 of "${of}" not found` }]
-    expect([await ask(`${face}/history/1`), await ask(`${face}/restore`, { rev: 1 }), await ask(`${piece}/history/1`)]).toEqual([none('servida'), none('servida'), none('rotulo')] as never)
+    const none = (of: string) => [404, expect.objectContaining({ error: expect.stringMatching(new RegExp(`^Falta el archivo de la revisión 1 de la .+ «${of}»`)) })]
+    expect([await ask(`${face}/history/1`), await ask(`${face}/restore`, { rev: 1 }), await ask(`${piece}/history/1`)]).toEqual([none('Servida'), none('Servida'), none('rotulo')] as never)
     await mkdir(join(dir, 'servida', 'build'), { recursive: true })
     expect(await ask(`/files/servida/build/${'n'.repeat(300)}`)).toEqual([404, { error: 'file not found' }])
   } finally {

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test'
-import { chmod, cp, mkdtemp, readFile, readdir, rm, truncate, writeFile } from 'node:fs/promises'
+import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, truncate, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newComposition, refusalOf } from '@lab/lettering'
@@ -31,6 +31,11 @@ const ASKS: [string, Kind, () => ReturnType<typeof call>][] = [
   ['accepting', TYPEFACE, () => call('POST', `/api/proposals/${back}/accept`, {})],
   ['the revision of a piece', PIECE, () => call('GET', '/api/projects/x/lettering/pz/history/1')],
 ]
+const BY_PROPOSAL = ['the image of a proposal', 'the image tool', 'the checks tool', 'accepting'], GIVEN = ['the revision', 'the revision of a piece']
+/** One asked for by a proposal has no other to choose. */
+const sentence = (who: string, said: string) => `${said}${BY_PROPOSAL.includes(who) ? ' Si no se puede arreglar, rechaza la propuesta.' : ''}`
+const copyOf = (who: string, kind: Kind) => sentence(who, `${BY_PROPOSAL.includes(who) ? 'Repón' : 'Prueba con otra revisión, o repón'} una copia de seguridad de «${kind.place}», dentro de la carpeta de proyectos.`)
+const dataOf = (who: string, kind: Kind, of: string) => ({ rev: 1, kind: of, ...(kind === TYPEFACE ? { family: 'Equis' } : { piece: 'pz' }), file: kind.place, ...(BY_PROPOSAL.includes(who) && { proposal: true }) })
 const edit = (change: (save: any) => object) => async (path: string) => writeFile(path, JSON.stringify(change(JSON.parse(await readFile(path, 'utf8')))))
 const inside = (change: object) => edit((s) => ({ ...s, ...(s.project ? { project: { ...s.project, ...change } } : { composition: { ...s.composition, ...change } }) }))
 const DAMAGE: Record<string, (path: string) => Promise<unknown>> = {
@@ -76,8 +81,8 @@ test('a damaged save is named, with what to do, whoever asks for it, and nothing
     let was: string[][] = []
     const r = await spoiled(kind, async (path) => { await spoil(path); was = await files() }, ask)
     expect([harm, who, r.status, r.body]).toEqual([harm, who, 422, {
-      error: `La revisión 1 de ${kind.subject} está dañada y no se puede abrir. No se ha cambiado nada, y el daño es solo de esa revisión: las demás siguen en el historial. Elige otra, o repón una copia de seguridad de su archivo, «${kind.place}», dentro de la carpeta de proyectos.`,
-      code: 'save-unopenable', data: { rev: 1, kind: 'damaged', ...(kind === TYPEFACE ? { family: 'Equis' } : { piece: 'pz' }), file: kind.place },
+      error: `La revisión 1 de ${kind.subject} está dañada y no se puede abrir. No se ha cambiado nada. ${copyOf(who, kind)}`,
+      code: 'save-unopenable', data: dataOf(who, kind, 'damaged'),
     }])
     expect(refusalOf(r.body)?.code).toBe('save-unopenable')
     expect([harm, who, await files()]).toEqual([harm, who, was])
@@ -86,15 +91,15 @@ test('a damaged save is named, with what to do, whoever asks for it, and nothing
 
 test('one of a newer lab says what it needs, and one that is not understood says what does not fit', async () => {
   const CASES: [Kind, object, string, string][] = [
-    [TYPEFACE, { library: 'nube' }, 'newer', 'La revisión 1 de la tipografía «Equis» usa las letras «nube», que este laboratorio no tiene. No se ha cambiado nada: actualiza el laboratorio para abrirla, o elige otra revisión.'],
-    [PIECE, { schemaVersion: 2 }, 'newer', 'La revisión 1 de la pieza «pz» es de la versión 2 del formato, y este laboratorio entiende hasta la 1. No se ha cambiado nada: actualiza el laboratorio para abrirla, o elige otra revisión.'],
-    [TYPEFACE, { masters: [] }, 'unclear', 'La revisión 1 de la tipografía «Equis» está entera, pero este laboratorio no la entiende: no le encaja «masters». Puede venir de otra versión del laboratorio o haberse cambiado fuera de él. No se ha cambiado nada: prueba a actualizar el laboratorio, o elige otra revisión.'],
-    [PIECE, { text: 3 }, 'unclear', 'La revisión 1 de la pieza «pz» está entera, pero este laboratorio no la entiende: no le encaja «text». Puede venir de otra versión del laboratorio o haberse cambiado fuera de él. No se ha cambiado nada: prueba a actualizar el laboratorio, o elige otra revisión.'],
+    [TYPEFACE, { library: 'nube' }, 'newer', 'La revisión 1 de la tipografía «Equis» usa las letras «nube», que este laboratorio no tiene. No se ha cambiado nada: actualiza el laboratorio para abrirla.'],
+    [PIECE, { schemaVersion: 2 }, 'newer', 'La revisión 1 de la pieza «pz» es de la versión 2 del formato, y este laboratorio entiende hasta la 1. No se ha cambiado nada: actualiza el laboratorio para abrirla.'],
+    [TYPEFACE, { masters: [] }, 'unclear', 'Este laboratorio no entiende la revisión 1 de la tipografía «Equis»: no le encaja «masters». No se ha cambiado nada: prueba a actualizar el laboratorio.'],
+    [PIECE, { text: 3 }, 'unclear', 'Este laboratorio no entiende la revisión 1 de la pieza «pz»: no le encaja «text». No se ha cambiado nada: prueba a actualizar el laboratorio.'],
   ]
   for (const [of, change, why, error] of CASES) for (const [who, kind, ask] of ASKS) {
     if (kind !== of) continue
     const r = await spoiled(kind, inside(change), ask)
-    expect([who, r.status, r.body.error, r.body.data?.kind]).toEqual([who, 422, error, why])
+    expect([who, r.status, r.body.error, r.body.data?.kind]).toEqual([who, 422, sentence(who, error), why])
   }
 })
 
@@ -104,7 +109,7 @@ test('one that the disk does not let read says so: a permission has to be given,
     const refuse = <A extends unknown[], T>(as: (path: string, ...rest: A) => T) => (path: string, ...rest: A) => { if (path === kind.file('1.json')) throw Object.assign(new Error(code), { code }); return as(path, ...rest) }
     const r = await spoiled(kind, async () => { Object.assign(disk, { read: refuse(read as never), json: refuse(json as never) }) }, () => ask().finally(() => Object.assign(disk, { read, json })))
     expect([who, r.status, r.body.error]).toEqual([who, status, code === 'EACCES'
-      ? `El laboratorio no tiene permiso para leer la revisión 1 de ${kind.subject}. No se ha cambiado nada: da permiso de lectura a «${kind.place}», dentro de la carpeta de proyectos, y a la carpeta donde está, y vuelve a intentarlo, o elige otra revisión.`
+      ? sentence(who, `El laboratorio no tiene permiso para leer la revisión 1 de ${kind.subject}. No se ha cambiado nada: da permiso de lectura a «${kind.place}», dentro de la carpeta de proyectos, y a su carpeta, y vuelve a intentarlo.`)
       : `El disco no dejó leer la revisión 1 de ${kind.subject} (EIO). No se ha cambiado nada: comprueba que el disco está conectado y vuelve a intentarlo.`])
     expect(r.body).toMatchObject(more)
   }
@@ -113,7 +118,7 @@ test('one that the disk does not let read says so: a permission has to be given,
 test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the same with a real file that may not be read', async () => {
   for (const [who, kind, ask] of ASKS) {
     const r = await spoiled(kind, (path) => chmod(path, 0), ask)
-    expect([who, r.status, r.body.data]).toEqual([who, 422, { rev: 1, kind: 'unreadable', ...(kind === TYPEFACE ? { family: 'Equis' } : { piece: 'pz' }), file: kind.place }])
+    expect([who, r.status, r.body.data]).toEqual([who, 422, dataOf(who, kind, 'unreadable')])
   }
 })
 
@@ -125,11 +130,40 @@ test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('with the 
   }
 })
 
-test('one that is not there is not found, and one that is well is given', async () => {
-  for (const [who, kind, ask] of ASKS) {
-    expect([who, (await spoiled(kind, (path) => rm(path), ask)).status]).toEqual([who, 404])
-    expect([who, (await spoiled(kind, async () => {}, ask)).status]).toEqual([who, 200])
+/** What a file edited by hand may lack, or have wrong, and still open: the part of it that is named. */
+const UNFIT: [string, (project: any) => void, string][] = [
+  ...['kerning', 'axes', 'instances', 'glyphEdits'].map((key): [string, (p: any) => void, string] => [`no ${key}`, (p) => { delete p[key] }, key]),
+  ['no params', (p) => { delete p.masters[0].params }, 'masters.0.params'],
+  ['a skin that is a number', (p) => { p.skin = 3 }, 'skin'],
+  ['a param out of range', (p) => { p.masters[1].params.xHeight = 0 }, 'masters.regular'],
+  ['a letter that cannot be', (p) => { p.glyphEdits = { n: { lsb: -1e9 } } }, 'glyphEdits.n.lsb'],
+]
+test('one that opens and could not be saved again is given as it is, and refused to whoever would use it, with the part that does not fit', async () => {
+  for (const [name, change, field] of UNFIT) for (const [who, kind, ask] of ASKS) {
+    if (kind === PIECE) continue
+    const r = await spoiled(kind, edit((s) => { change(s.project); return s }), ask), given = GIVEN.includes(who)
+    expect([name, who, r.status, r.body.error]).toEqual([name, who, ...(given ? [200, undefined] : [422, sentence(who, `Este laboratorio no entiende la revisión 1 de la tipografía «Equis»: no le encaja «${field}». No se ha cambiado nada: prueba a actualizar el laboratorio.`)])])
+    if (!given) expect([name, who, r.body.data]).toEqual([name, who, { ...dataOf(who, kind, 'unclear'), field, reason: expect.any(String) }])
   }
+  // and nothing was proposed
+  const before = JSON.parse(await readFile(join(whole, 'x', 'proposals.json'), 'utf8')).length
+  await spoiled(TYPEFACE, edit((s) => { delete s.project.kerning; return s }), () => tool('restore', { rev: 1, rationale: 'r' }))
+  expect(JSON.parse(await readFile(at('proposals.json'), 'utf8')).length).toBe(before)
+}, 60_000)
+
+test('one that the history lists and is not there, or is a folder, says so; one that nobody lists is only not found', async () => {
+  const gone: Record<string, (path: string) => Promise<unknown>> = { missing: (path) => rm(path), folder: async (path) => { await rm(path); await mkdir(path) } }
+  for (const [harm, spoil] of Object.entries(gone)) for (const [who, kind, ask] of ASKS) {
+    const r = await spoiled(kind, spoil, ask)
+    expect([harm, who, r.status, r.body]).toEqual([harm, who, 404, {
+      error: `Falta el archivo de la revisión 1 de ${kind.subject}, aunque su historial la nombra. No se ha cambiado nada. ${copyOf(who, kind)}`, code: 'save-unopenable', data: dataOf(who, kind, 'lost'),
+    }])
+  }
+  for (const rev of ['99', '-1', '1.5', 'x']) for (const kind of [TYPEFACE, PIECE]) expect([rev, (await call('GET', `${kind.url}/history/${rev}`))]).toEqual([rev, { status: 404, body: { error: expect.stringMatching(/^rev .* not found$/) } }])
+})
+
+test('one that is well is given and used', async () => {
+  for (const [who, kind, ask] of ASKS) expect([who, (await spoiled(kind, async () => {}, ask)).status]).toEqual([who, 200])
 }, 60_000)
 
 test('the rest of the history is listed, with the line of the spoiled one or without it', async () => {

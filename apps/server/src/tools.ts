@@ -3,7 +3,6 @@ import * as engine from '@lab/engine'
 import { PARAM_SPECS, GENES, allDefs, contourPoints, defaultMaster, defsOf, isEmptyDrawing, masterParams, paramApplies, paramInapplicable, paramsOf, pathContours, sameAt, type Drawing, type Params, type Project } from '@lab/engine'
 import { completeAlphabet, defOf, masterOf, ownGlyph, proof, readOutline, retouchFrom, shapeFrom } from './draw'
 import { badRequest } from './errors'
-import { checkProject } from './gate'
 import { checksOf, comparisonOf, complete, renderPng, spacingOf } from './ir'
 import type { Lab } from './lab'
 import { applyPatch, clampParams, draws, type GlyphEditPatch, type ProposalPatch } from './patch'
@@ -42,7 +41,7 @@ const withProposal = async (lab: Lab, p: Project, id: string) => {
     throw piece ? badRequest(`proposal ${id} is for the lettering piece "${piece.name}": look at it with render_lettering {"proposalId": "${id}"}`) : e
   })
   if (prop.projectId !== projectId) throw badRequest(`proposal ${id} belongs to ${prop.projectId}`)
-  return prop.patch.restore !== undefined ? checkProject((await lab.store.snapshot(projectId, prop.patch.restore)).project) : applyPatch(p, prop.patch)
+  return prop.patch.restore !== undefined ? (await lab.store.snapshot(projectId, prop.patch.restore, { use: true, proposal: true })).project : applyPatch(p, prop.patch)
 }
 
 /** Engine render of the project (optionally with a proposal applied or a hypothetical param set), and the characters it does not have. */
@@ -392,7 +391,7 @@ const impl: Impl = {
   },
 
   restore: async (ctx, { rev, title, rationale }) => {
-    await ctx.lab.store.snapshot(ctx.projectId, rev)
+    await ctx.lab.store.snapshot(ctx.projectId, rev, { use: true })
     return commit(ctx, title ?? `Restore rev ${rev}`, rationale, { restore: rev })
   },
 }

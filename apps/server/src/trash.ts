@@ -1,10 +1,10 @@
 import { readdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { aside, erase as eraseAll, flush, held, makeFolder, move as moveInTurn, pause, readJson, there, writeJson } from './disk'
-import { HttpError, Unopenable, diskCause, notFound } from './errors'
+import { HttpError, diskCause, notFound } from './errors'
 import { namesIn } from './names'
 import type { Trouble } from './errors'
-import { checkProject } from './gate'
+import { examine } from './gate'
 import { glance, open, typefaceIn } from './repair'
 
 /** Deleted projects, whole, beside the others: no project id starts with an underscore. */
@@ -123,7 +123,7 @@ export const trashOf = (root: string, under: <T>(what: string, run: Promise<T>) 
       const e = await describe(entry)
       if (!e) throw notFound(`trash entry "${entry}"`)
       // one that is whole and not understood stays where it is, with the reason the list gives
-      if (e.trouble && ['newer', 'unclear'].includes(e.trouble.kind)) throw new Unopenable(e.trouble, e.family)
+      if (e.trouble && ['newer', 'unclear'].includes(e.trouble.kind)) throw new HttpError(422, `${e.trouble.why} Sigue en la papelera.`, { trouble: e.trouble })
       const id = await free(e.id), from = join(bin, entry)
       if (e.trouble) {
         // what cannot be read cannot be told of a new id
@@ -131,8 +131,14 @@ export const trashOf = (root: string, under: <T>(what: string, run: Promise<T>) 
         await move(from, join(root, id))
         return e
       }
-      const inside: string = checkProject(await jsonAt(join(from, 'project.json')), 'not restored').id
-      if ((id !== e.id || id !== inside) && !(told === id && inside === id)) await aside(() => relabel(from, [e.id, inside], id))
+      // under its own id it goes back as it was, whatever it lacks: it opened there. Only one that has to be written again passes the door
+      const raw = await readJson(join(from, 'project.json')), inside: string = raw.id
+      if ((id !== e.id || id !== inside) && !(told === id && inside === id)) {
+        const seen = examine(raw)
+        if ('why' in seen) throw new HttpError(409, id !== e.id ? `Otra tipografía ocupa el sitio de «${e.family}», «${e.id}», y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «${seen.fields[0]}». Manda la otra a la papelera y vuelve a intentarlo. «${e.family}» sigue en la papelera.`
+          : `El archivo de «${e.family}» dice que es «${inside}», y para devolverla a su sitio, «${e.id}», este laboratorio tendría que entenderlo todo: no le encaja «${seen.fields[0]}». Prueba a actualizar el laboratorio. «${e.family}» sigue en la papelera.`, { reason: seen.why })
+        await aside(() => relabel(from, [e.id, inside], id))
+      }
       told = id
       await move(from, join(root, id))
       return { ...e, id }

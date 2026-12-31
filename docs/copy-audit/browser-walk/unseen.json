@@ -156,7 +156,6 @@
  "server:trash.ts:01823e52~1": "agent-only-path: the dashboard never sends a request this malformed; only another client of the API gets it",
  "server:trash.ts:40b75433": "needs-external-failure: a folder another program holds open (Windows)",
  "server:trash.ts:a43861f9": "needs-external-failure: a _papelera folder that the server cannot read",
- "server:trash.ts:fa98c1fc": "needs-external-failure: a folder that cannot be moved back from the trash",
  "web:App.tsx:333a3085": "not-reached: fallback for a proposal that left the list while it is shown on the canvas",
  "web:components/AddGlyph.tsx:2950d503": "unreachable: the field keeps only the last character typed (`.slice(-1)` in its onChange), so there is never more than one: candidate for removal",
  "web:components/AgentPanel.tsx:6b1fb898": "not-reached: needs a restore proposal whose revision cannot be read; the ones tried were read",
@@ -336,5 +335,15 @@
  "server:errors.ts:1f4decb2": "needs-external-failure: a disk that is full, read-only or closed to the lab; written after the walk, which has not been recorded again",
  "server:errors.ts:6a6296d1": "needs-external-failure: a disk that is full, read-only or closed to the lab; written after the walk, which has not been recorded again",
  "server:store.ts:c6c8aa5a": "needs-external-failure: a disk that is full, read-only or closed to the lab; written after the walk, which has not been recorded again",
- "server:store.ts:2531c822": "needs-external-failure: a disk that is full, read-only or closed to the lab; written after the walk, which has not been recorded again"
+ "server:store.ts:2531c822": "needs-external-failure: a disk that is full, read-only or closed to the lab; written after the walk, which has not been recorded again",
+ "server:trash.ts:36441ec6": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
+ "server:trash.ts:035bbb43": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
+ "server:trash.ts:69f0bd63": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
+ "lettering:saves.ts:3af9df3f": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
+ "lettering:saves.ts:23f508ef": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
+ "lettering:saves.ts:9bb4c359": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
+ "lettering:saves.ts:700583ba": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
+ "lettering:saves.ts:7f641800": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
+ "lettering:saves.ts:7c10880e": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
+ "lettering:saves.ts:7067ffd4": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again"
 }
