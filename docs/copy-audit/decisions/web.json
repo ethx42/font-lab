@@ -944,6 +944,20 @@
     "es": "MISTRAL_API_KEY",
     "note": "name of an environment variable: code, not translated"
   },
+  "web:components/Broken.tsx:c8627398": {
+    "id": "app.broken.list.label",
+    "decision": "keep",
+    "en": "Cannot be opened",
+    "es": "No se pueden abrir",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Broken.tsx:0561d99f": {
+    "id": "app.broken.open.accessibleName",
+    "decision": "change",
+    "en": "{action} “{label}”",
+    "es": "{action} «{label}»",
+    "note": "Accessible name; it starts with the words in view. Placeholders: {action} = app.broken.recover.action or app.broken.reason.action; {label} = the name. New wording, waiting for the owner."
+  },
   "web:components/AgentPanel.tsx:b7b23f9e": {
     "id": "agent.applyMode.auto.hint",
     "decision": "change",
@@ -6479,13 +6493,6 @@
     "es": "{cause, select, noAnswer {El laboratorio no respondió y no sabemos si «{family}» se restauró. Mira la papelera antes de volver a intentarlo.} other {No se pudo restaurar «{family}». {reason}}}",
     "note": "L541 and B015. No colon: the reason is a whole sentence from the catalog. Placeholders: {cause} = noAnswer for a timeout or no network, added like in trash.moveFailed.error; {reason} = whole sentence chosen by the error code, never the raw server text."
   },
-  "web:components/Trash.tsx:68575de3": {
-    "id": "trash.move.body",
-    "decision": "change",
-    "en": "{both, select, yes {<b>“{family}”</b>, upright and italic, will move to the Trash with their history, proposals and pieces. You can restore them until you delete them forever, but the undo steps of this session are lost.} other {<b>“{family}”</b> will move to the Trash with its history, proposals and pieces. You can restore it until you delete it forever, but the undo steps of this session are lost.}}",
-    "es": "{both, select, yes {<b>«{family}»</b>, redonda y cursiva, pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarlas mientras no las elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.} other {<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarla mientras no la elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.}}",
-    "note": "Part of one message. L545 for the structure; the loss is said as B026 asks meanwhile. The name of the two halves («{family}, redonda y cursiva») is no longer a piece: title and button carry their own select. Placeholders: {both} = yes when upright and italic go together; {family} = named."
-  },
   "web:components/Trash.tsx:6ec2488b": {
     "id": "trash.restored.toast",
     "decision": "change",
@@ -6543,26 +6550,12 @@
     "es": "{staying, select, italic {Su cursiva se queda y se exporta sola hasta que restaures esta.} other {Su redonda se queda y se exporta sola hasta que restaures esta.}}",
     "note": "Part of one message. L405 for the sentence, L546 for the structure. Placeholders: {staying} = the half that stays: italic, upright."
   },
-  "web:components/Trash.tsx:92276f6a": {
-    "id": "trash.move.body",
-    "decision": "change",
-    "en": "{both, select, yes {<b>“{family}”</b>, upright and italic, will move to the Trash with their history, proposals and pieces. You can restore them until you delete them forever, but the undo steps of this session are lost.} other {<b>“{family}”</b> will move to the Trash with its history, proposals and pieces. You can restore it until you delete it forever, but the undo steps of this session are lost.}}",
-    "es": "{both, select, yes {<b>«{family}»</b>, redonda y cursiva, pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarlas mientras no las elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.} other {<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarla mientras no la elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.}}",
-    "note": "Part of one message. L545 for the structure; the loss is said as B026 asks meanwhile. The name of the two halves («{family}, redonda y cursiva») is no longer a piece: title and button carry their own select. Placeholders: {both} = yes when upright and italic go together; {family} = named."
-  },
   "web:components/Trash.tsx:9e35aed0": {
     "id": "trash.restoreGone.toast",
     "decision": "keep",
     "en": "“{family}” is no longer in the Trash.",
     "es": "«{family}» ya no está en la papelera.",
     "note": "Someone restored it or deleted it from another window."
-  },
-  "web:components/Trash.tsx:a19a6599": {
-    "id": "trash.move.body",
-    "decision": "change",
-    "en": "{both, select, yes {<b>“{family}”</b>, upright and italic, will move to the Trash with their history, proposals and pieces. You can restore them until you delete them forever, but the undo steps of this session are lost.} other {<b>“{family}”</b> will move to the Trash with its history, proposals and pieces. You can restore it until you delete it forever, but the undo steps of this session are lost.}}",
-    "es": "{both, select, yes {<b>«{family}»</b>, redonda y cursiva, pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarlas mientras no las elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.} other {<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarla mientras no la elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.}}",
-    "note": "Part of one message. L545 for the structure; the loss is said as B026 asks meanwhile. The name of the two halves («{family}, redonda y cursiva») is no longer a piece: title and button carry their own select. Placeholders: {both} = yes when upright and italic go together; {family} = named."
   },
   "web:components/Trash.tsx:a286671c": {
     "id": "trash.failure",
@@ -6740,6 +6733,69 @@
     "en": "{cause, select, noAnswer {No answer from the lab, so we can’t tell whether “{family}” was moved. Look in the Trash before you try again.} other {Couldn’t move “{family}” to the Trash. {reason}}}",
     "es": "{cause, select, noAnswer {El laboratorio no respondió y no sabemos si «{family}» llegó a la papelera. Mira la papelera antes de volver a intentarlo.} other {No se pudo mover «{family}» a la papelera. {reason}}}",
     "note": "L406, B015: a lost answer is not a failure. Placeholders: {cause} = noAnswer for a timeout or no network; {family} = the one that failed; {reason} = whole sentence chosen by the error code."
+  },
+  "web:components/Trash.tsx:2c54d1aa": {
+    "id": "trash.restore.broken.toast",
+    "decision": "keep",
+    "en": "“{family}” is out of the Trash, but it cannot be opened.",
+    "es": "«{family}» salió de la papelera, pero no se puede abrir.",
+    "note": "Placeholders: {family} = titleOf(gone). New wording, waiting for the owner."
+  },
+  "web:components/Trash.tsx:8c3febfd": {
+    "id": "trash.restore.stays.toast",
+    "decision": "keep",
+    "en": "“{family}” is still in the Trash. {why}",
+    "es": "«{family}» sigue en la papelera. {why}",
+    "note": "Placeholders: {family} = titleOf(gone); {why} = trouble.why, a whole sentence of the server. New wording, waiting for the owner."
+  },
+  "web:components/Trash.tsx:90f00b66": {
+    "id": "projects.empty.broken.title",
+    "decision": "keep",
+    "en": "No typeface can be opened",
+    "es": "Ninguna tipografía se puede abrir",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Trash.tsx:6a7c5565": {
+    "id": "trash.move.body",
+    "decision": "change",
+    "en": "{both, select, yes {<b>“{family}”</b>, upright and italic, will move to the Trash with their history, proposals and pieces. You can restore them until you delete them forever, but the undo steps of this session are lost.} other {<b>“{family}”</b> will move to the Trash with its history, proposals and pieces. You can restore it until you delete it forever, but the undo steps of this session are lost.}}",
+    "es": "{both, select, yes {<b>«{family}»</b>, redonda y cursiva, pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarlas mientras no las elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.} other {<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarla mientras no la elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.}}",
+    "note": "Part of one message. L545 for the structure; the loss is said as B026 asks meanwhile. The name of the two halves («{family}, redonda y cursiva») is no longer a piece: title and button carry their own select. Placeholders: {both} = yes when upright and italic go together; {family} = named."
+  },
+  "web:components/Trash.tsx:abe38d67": {
+    "id": "trash.move.body",
+    "decision": "change",
+    "en": "{both, select, yes {<b>“{family}”</b>, upright and italic, will move to the Trash with their history, proposals and pieces. You can restore them until you delete them forever, but the undo steps of this session are lost.} other {<b>“{family}”</b> will move to the Trash with its history, proposals and pieces. You can restore it until you delete it forever, but the undo steps of this session are lost.}}",
+    "es": "{both, select, yes {<b>«{family}»</b>, redonda y cursiva, pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarlas mientras no las elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.} other {<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes restaurarla mientras no la elimines para siempre, pero se pierden los pasos de Deshacer de esta sesión.}}",
+    "note": "Part of one message. L545 for the structure; the loss is said as B026 asks meanwhile. The name of the two halves («{family}, redonda y cursiva») is no longer a piece: title and button carry their own select. Placeholders: {both} = yes when upright and italic go together; {family} = named."
+  },
+  "web:components/Trash.tsx:88579d3e": {
+    "id": "trash.move.foreign.body",
+    "decision": "change",
+    "en": "<b>“{family}”</b> will move to the Trash with its history, proposals and pieces. You won’t be able to restore it until the lab can open it.",
+    "es": "<b>«{family}»</b> pasa a la papelera con su historial, sus propuestas y sus piezas. No podrás restaurarla hasta que el laboratorio pueda abrirla.",
+    "note": "For a typeface of a newer lab, or that this one does not understand. Placeholders: {family} = named. New wording, waiting for the owner."
+  },
+  "web:components/Trash.tsx:23bebb94": {
+    "id": "projects.empty.unknown.title",
+    "decision": "keep",
+    "en": "Could not check which typefaces there are",
+    "es": "No se pudo comprobar qué tipografías hay",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Trash.tsx:adec7b4f": {
+    "id": "projects.empty.retry.action",
+    "decision": "keep",
+    "en": "Try again",
+    "es": "Reintentar",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Trash.tsx:10a29621": {
+    "id": "app.trash.reason.accessibleName",
+    "decision": "change",
+    "en": "{action} “{family}”",
+    "es": "{action} «{family}»",
+    "note": "Accessible name; it starts with the words in view. Placeholders: {action} = app.broken.reason.action; {family} = the name. New wording, waiting for the owner."
   },
   "web:lib/actions.ts:01f561ac": {
     "id": "app.job.export",
@@ -8536,6 +8592,20 @@
     "en": "Open upright",
     "es": "Abrir redonda",
     "note": "Menu item and button."
+  },
+  "web:lib/pair.ts:4be76b41": {
+    "id": "projects.pair.italicBroken.action",
+    "decision": "keep",
+    "en": "Its italic cannot be opened…",
+    "es": "Su cursiva no se puede abrir…",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:lib/pair.ts:251111ec": {
+    "id": "projects.pair.uprightBroken.action",
+    "decision": "keep",
+    "en": "Its upright cannot be opened…",
+    "es": "Su redonda no se puede abrir…",
+    "note": "New wording, waiting for the owner."
   },
   "web:lib/persistence.ts:0137e654": {
     "id": "agent.activity.failed",
@@ -13546,6 +13616,13 @@
     "es": "Errores sin leer: {count, number}",
     "note": "Accessible name. The red number on a message: how many errors wait behind the one on show; {count} is that number. Shown only when there is at least one. The owner approved the text."
   },
+  "web:components/Chrome.tsx:00dcb57e": {
+    "id": "app.broken.unsaved.error",
+    "decision": "keep",
+    "en": "{why} Your changes are still here.",
+    "es": "{why} Tus cambios siguen aquí.",
+    "note": "Placeholders: {why} = trouble.why, a whole sentence of the server. New wording, waiting for the owner."
+  },
   "web:lib/history.ts:aee2d6e7": {
     "id": "app.undo.done.toast",
     "decision": "keep",
@@ -13589,6 +13666,20 @@
     "en": "The lab is not connected. You can work on the piece here: it is saved in this browser.",
     "es": "El laboratorio no está conectado. Puedes trabajar en la pieza aquí: se guarda en este navegador.",
     "note": "When this browser can keep a copy (L1, B007); otherwise lettering.new.offline.notice. New wording, not seen by the reviewers."
+  },
+  "web:modes/Lettering.tsx:c8627398": {
+    "id": "app.broken.list.label",
+    "decision": "keep",
+    "en": "Cannot be opened",
+    "es": "No se pueden abrir",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:modes/Lettering.tsx:1d51d9a4": {
+    "id": "lettering.broken.open.error",
+    "decision": "keep",
+    "en": "{why} What you have on screen is still here.",
+    "es": "{why} Lo que tienes en pantalla sigue aquí.",
+    "note": "Placeholders: {why} = trouble.why, a whole sentence of the server. New wording, waiting for the owner."
   },
   "web:lib/lettering.ts:b7e37fa9": {
     "id": "lettering.unsavedRecovered.undoLabel",
@@ -13792,6 +13883,230 @@
     "es": "Exacto",
     "note": "Option of Stroke / Trazo (masculine in Spanish). The stored value `exact` does not change. New wording, approved by the owner."
   },
+  "web:components/Repair.tsx:bf45671a": {
+    "id": "app.recover.revision.label",
+    "decision": "change",
+    "en": "Revision {rev}{when, select, none {} other {, from {when}}}{message, select, none {} other {: “{message}”}}",
+    "es": "Revisión {rev}{when, select, none {} other {, del {when}}}{message, select, none {} other {: «{message}»}}",
+    "note": "Part of one message. Also part of app.recover.back.description. Placeholders: {when} = day(at), none without a date. New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:cdd32113": {
+    "id": "app.recover.passed.description",
+    "decision": "change",
+    "en": "{count, plural, one {Revision {list} is newer, but it is damaged.} other {Revisions {list} are newer, but they are damaged.}}",
+    "es": "{count, plural, one {La revisión {list} es más nueva, pero está dañada.} other {Las revisiones {list} son más nuevas, pero están dañadas.}}",
+    "note": "Part of one message. Placeholders: {count} = passed.length; {list} = the revisions, joined for the language. New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:1a3a0846": {
+    "id": "app.recover.passed.description",
+    "decision": "change",
+    "en": "{count, plural, one {Revision {list} is newer, but it is damaged.} other {Revisions {list} are newer, but they are damaged.}}",
+    "es": "{count, plural, one {La revisión {list} es más nueva, pero está dañada.} other {Las revisiones {list} son más nuevas, pero están dañadas.}}",
+    "note": "Part of one message. Placeholders: {count} = passed.length; {list} = the revisions, joined for the language. New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:5f703635": {
+    "id": "app.recover.back.description",
+    "decision": "change",
+    "en": "Go back to revision {rev}{when, select, none {} other {, from {when}}}. Anything saved after it will not be in the recovered one.",
+    "es": "Vuelve a la revisión {rev}{when, select, none {} other {, del {when}}}. Si guardaste algo después, no estará en la recuperada.",
+    "note": "Placeholders: {rev}; {when} = day(at), none without a date. New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:59360df0": {
+    "id": "app.recover.choose.description",
+    "decision": "keep",
+    "en": "Choose the revision it goes back to. The others are not deleted.",
+    "es": "Elige la revisión a la que vuelve. Las demás no se borran.",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:5a6e6544": {
+    "id": "app.recover.revision.label",
+    "decision": "change",
+    "en": "Revision {rev}{when, select, none {} other {, from {when}}}{message, select, none {} other {: “{message}”}}",
+    "es": "Revisión {rev}{when, select, none {} other {, del {when}}}{message, select, none {} other {: «{message}»}}",
+    "note": "Part of one message. Placeholders: {rev}; {when} = day(at); {message} = what was saved, none when empty. New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:919ffb90": {
+    "id": "app.recover.revision.label",
+    "decision": "change",
+    "en": "Revision {rev}{when, select, none {} other {, from {when}}}{message, select, none {} other {: “{message}”}}",
+    "es": "Revisión {rev}{when, select, none {} other {, del {when}}}{message, select, none {} other {: «{message}»}}",
+    "note": "Part of one message. Placeholders: {message} = what was saved, none when empty. New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:2173109f": {
+    "id": "app.recover.sure.label",
+    "decision": "keep",
+    "en": "It was saved for certain.",
+    "es": "Seguro que se guardó.",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:7195083c": {
+    "id": "app.recover.unsure.label",
+    "decision": "keep",
+    "en": "It may not have been saved.",
+    "es": "Puede que no llegara a guardarse.",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:f6394057": {
+    "id": "app.recover.piece.title",
+    "decision": "keep",
+    "en": "Recover piece",
+    "es": "Recuperar pieza",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:2fcfa738": {
+    "id": "app.recover.typeface.title",
+    "decision": "keep",
+    "en": "Recover typeface",
+    "es": "Recuperar tipografía",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:ec30b5ee": {
+    "id": "app.broken.piece.title",
+    "decision": "keep",
+    "en": "The piece cannot be opened",
+    "es": "No se puede abrir la pieza",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:c8630c90": {
+    "id": "app.broken.typeface.title",
+    "decision": "keep",
+    "en": "The typeface cannot be opened",
+    "es": "No se puede abrir la tipografía",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:252cb041": {
+    "id": "app.recover.kept.hint",
+    "decision": "keep",
+    "en": "The damaged file is not deleted: it stays in its folder, under another name.",
+    "es": "El archivo dañado no se borra: queda en su carpeta, con otro nombre.",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:b0e21748": {
+    "id": "app.recover.later.action",
+    "decision": "keep",
+    "en": "Not now",
+    "es": "Ahora no",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:ee24e6fe": {
+    "id": "app.broken.close.action",
+    "decision": "keep",
+    "en": "Got it",
+    "es": "Entendido",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:65f1c87d": {
+    "id": "proposals.accept.readOnly.reason",
+    "decision": "change",
+    "en": "Read-only: you can’t accept proposals",
+    "es": "Solo lectura: no puedes aceptar propuestas",
+    "note": "reason of the disabled Accept; the plan shows it as text, since a disabled button gives no tooltip to the keyboard"
+  },
+  "web:components/Repair.tsx:fd8fe561": {
+    "id": "app.recover.action",
+    "decision": "keep",
+    "en": "Recover",
+    "es": "Recuperar",
+    "note": "Before a revision is chosen; it cannot be pressed. New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:8e734f7a": {
+    "id": "app.recover.revision.action",
+    "decision": "change",
+    "en": "Recover revision {rev}",
+    "es": "Recuperar la revisión {rev}",
+    "note": "Placeholders: {rev} = picked. New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:0d3e4af0": {
+    "id": "app.broken.again.action",
+    "decision": "keep",
+    "en": "Check again",
+    "es": "Comprobar otra vez",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:components/Repair.tsx:3a09e4bc": {
+    "id": "app.recover.unsaved.description",
+    "decision": "keep",
+    "en": "What you have on screen is not lost: if it is not the same as what is recovered, you choose which one to keep.",
+    "es": "Lo que tienes en pantalla no se pierde: si no es lo mismo que lo recuperado, eliges con cuál te quedas.",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:lib/damaged.ts:317511e8": {
+    "id": "app.broken.mark.label",
+    "decision": "keep",
+    "en": "(cannot be opened)",
+    "es": "(no se puede abrir)",
+    "note": "After the name, in every list. The server says the same in server.json for older dashboards. New wording, waiting for the owner."
+  },
+  "web:lib/damaged.ts:b29ae5c2": {
+    "id": "app.broken.recover.action",
+    "decision": "keep",
+    "en": "Recover…",
+    "es": "Recuperar…",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:lib/damaged.ts:d62c690a": {
+    "id": "app.broken.reason.action",
+    "decision": "keep",
+    "en": "Why…",
+    "es": "Por qué…",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:lib/repair.ts:a2e8156a": {
+    "id": "app.recover.noAnswer.error",
+    "decision": "keep",
+    "en": "The lab did not answer. Check that it is still running and try again.",
+    "es": "El laboratorio no respondió. Comprueba que sigue en marcha y vuelve a intentarlo.",
+    "note": "New wording, waiting for the owner."
+  },
+  "web:lib/repair.ts:085ac549": {
+    "id": "app.broken.still.error",
+    "decision": "keep",
+    "en": "“{label}” still cannot be opened.",
+    "es": "«{label}» sigue sin poderse abrir.",
+    "note": "Placeholders: {label} = the name. New wording, waiting for the owner."
+  },
+  "web:lib/repair.ts:93365198": {
+    "id": "app.broken.opens.toast",
+    "decision": "keep",
+    "en": "“{label}” can be opened now.",
+    "es": "«{label}» ya se puede abrir.",
+    "note": "Placeholders: {label} = the name. New wording, waiting for the owner."
+  },
+  "web:lib/repair.ts:227ba592": {
+    "id": "app.broken.gone.toast",
+    "decision": "keep",
+    "en": "“{label}” is not in the lab any more.",
+    "es": "«{label}» ya no está en el laboratorio.",
+    "note": "Placeholders: {label} = the name. New wording, waiting for the owner."
+  },
+  "web:lib/repair.ts:f4471c10": {
+    "id": "app.recover.done.toast",
+    "decision": "change",
+    "en": "“{label}” is back, as it was in revision {from}.{kept, select, none {} other { The damaged file is still in its folder: “{kept}”.}}",
+    "es": "«{label}» está de vuelta, como en su revisión {from}.{kept, select, none {} other { El archivo dañado sigue en su carpeta: «{kept}».}}",
+    "note": "Part of one message. Placeholders: {label} = the name; {from} = the revision; {kept} = the file, none when there was no file. New wording, waiting for the owner."
+  },
+  "web:lib/repair.ts:5fabf10e": {
+    "id": "app.recover.done.toast",
+    "decision": "change",
+    "en": "“{label}” is back, as it was in revision {from}.{kept, select, none {} other { The damaged file is still in its folder: “{kept}”.}}",
+    "es": "«{label}» está de vuelta, como en su revisión {from}.{kept, select, none {} other { El archivo dañado sigue en su carpeta: «{kept}».}}",
+    "note": "Part of one message. Placeholders: {label} = the name; {from} = the revision; {kept} = the file, none when there was no file. New wording, waiting for the owner."
+  },
+  "web:lib/repair.ts:76656505": {
+    "id": "projects.open.broken.toast",
+    "decision": "keep",
+    "en": "“{label}” cannot be opened, so another typeface was opened.",
+    "es": "«{label}» no se puede abrir, así que se abrió otra tipografía.",
+    "note": "Placeholders: {label} = the name. New wording, waiting for the owner."
+  },
+  "web:lib/repair.ts:bf763df7": {
+    "id": "app.recover.open.action",
+    "decision": "keep",
+    "en": "Open",
+    "es": "Abrir",
+    "note": "New wording, waiting for the owner."
+  },
   "web:lib/view.ts:5d807d6c": {
     "id": "tester.lineHeight.label",
     "decision": "keep",
@@ -13840,5 +14155,19 @@
     "en": "",
     "es": "",
     "note": "Developer console only; it stays in English in the code, outside the catalogs."
+  },
+  "web:lib/lettering.ts:87828869": {
+    "id": "lettering.captionTypefaceBroken.status",
+    "decision": "keep",
+    "en": "This piece’s caption uses “{id}”, which cannot be opened. The typeface menu says why.",
+    "es": "El pie de esta pieza usa “{id}”, que no se puede abrir. En el menú de tipografías pone por qué.",
+    "note": "Shown in the stage in place of the picture, announced as a status, and as the title of every control it disables. Read by the designer. {id} = the typeface's id as the piece stores it. The typeface is there, damaged or not understood, and its menu row says why. New wording, waiting for the owner."
+  },
+  "web:lib/lettering.ts:099d09e1": {
+    "id": "lettering.typefaceBroken.status",
+    "decision": "keep",
+    "en": "This piece takes its letters from “{id}”, which cannot be opened. The typeface menu says why.",
+    "es": "Esta pieza toma sus letras de “{id}”, que no se puede abrir. En el menú de tipografías pone por qué.",
+    "note": "Shown in the stage in place of the picture, announced as a status, and as the title of every control it disables. Read by the designer. {id} = the typeface's id as the piece stores it. The typeface is there, damaged or not understood, and its menu row says why. New wording, waiting for the owner."
   }
 }

@@ -32,6 +32,8 @@ const EXACT: Record<string, string> = {
   'apps/web/src/components/Starts.tsx': 'New typeface dialog',
   'apps/web/src/components/TopBar.tsx': 'Top bar and project menu',
   'apps/web/src/components/Trash.tsx': 'Trash dialog',
+  'apps/web/src/components/Broken.tsx': 'What cannot be opened',
+  'apps/web/src/components/Repair.tsx': 'Recovery dialog',
   'apps/web/src/modes/Criadero.tsx': 'Breeding room',
   'apps/web/src/modes/GlyphEditor.tsx': 'Glyph mode',
   'apps/web/src/modes/GlyphsGrid.tsx': 'Glyphs mode',

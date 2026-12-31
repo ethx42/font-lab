@@ -6,7 +6,7 @@ import { acceptProposal } from './actions'
 import { api, ApiError, isReplaced } from './api'
 import { disk, windowId } from './copies'
 import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, backUpPiece, onLetteringEvent, openComposition, recoverLeft, rejectLetteringProposal, resolveLetteringConflict, saveLettering, switchProject, useLettering, loadLettering } from './lettering'
-import { backToSaved, backUp, boot, catchUp, goOffline, openProject, reconnect, recover, recoverSnapshot, resolveConflict, saveNow, settle, startEvents } from './persistence'
+import { AGAIN, backToSaved, backUp, boot, catchUp, goOffline, openProject, reconnect, recover, recoverSnapshot, resolveConflict, saveNow, settle, startEvents } from './persistence'
 import { listenWith } from './events.fixture'
 import { begin, flat, noRefusal, reset, seed } from './state.fixture'
 import { marked } from './mark'
@@ -64,6 +64,8 @@ const serve = async (url: string, init?: RequestInit) => {
     return no ?? (agent('aceptada'), answer({ status: 'accepted', project: there }, there))
   }
   if (path === '/api/projects/a/lettering') return answer(piece ? [{ name: 'rotulo', text: piece.text, rev: piece.rev ?? 0 }] : [])
+  const save = path.match(/^\/api\/projects\/a\/lettering\/rotulo\/history(?:\/(\d+))?$/)
+  if (save) return !save[1] ? answer([...pieces.keys()].map((rev) => ({ rev }))) : pieces.has(+save[1]) ? answer({ rev: +save[1], composition: pieces.get(+save[1]) }, pieces.get(+save[1])) : answer({ error: 'no' }, undefined, 404)
   if (path === '/api/projects/a/lettering/rotulo') {
     if (method === 'GET') return piece ? answer(piece, piece) : answer({ error: 'no' }, undefined, 404)
     const no = checked(piece, body.composition.rev ?? 0, body.basedOn, pieces.get(piece?.rev ?? 0))
@@ -418,7 +420,7 @@ test('a save missing from the history does not end the search: what was here is 
 // ---- pieces ----
 const text = (value: string) => lt().edit('Texto', (c) => ({ ...c, text: value }))
 const openPiece = async (rev = 5) => {
-  piece = { ...newComposition('rotulo', 'mina', {}), rev }
+  keepPieceThere({ ...newComposition('rotulo', 'mina', {}), rev })
   seed(useLettering, { projectId: 'a' })
   await openComposition('rotulo')
   asked = []
@@ -452,14 +454,22 @@ test('a piece believed new does not go over one with no number', async () => {
   await saveLettering()
   expect(saves()[0]!.body.basedOn).toBeNull()
 })
-test('a proposal for a piece is not accepted over another with the number in view', async () => {
+test('a proposal for a piece is not accepted over another with the number in view: the designer chooses first', async () => {
   await openPiece()
   const offered = () => seed(useLettering, { proposals: [{ id: 'a~L', name: 'rotulo', title: 'T', baseRev: 5, status: 'open', composition: { ...piece!, text: 'propuesta' } }] as never })
   offered()
   piece = { ...piece!, text: 'otra' }
   await acceptLetteringProposal('a~L')
   await settled()
-  expect([piece.text, lt().comp?.text]).toEqual(['otra', 'otra'])
+  expect([piece.text, lt().comp?.text, lt().conflict?.text]).toEqual(['otra', 'mina', 'otra'])
+  // with the choice up, nothing is accepted
+  offered()
+  ACCEPT_HOLD.at = 0
+  await acceptLetteringProposal('a~L')
+  expect([piece.text, lt().comp?.text]).toEqual(['otra', 'mina'])
+  resolveLetteringConflict('theirs')
+  await settled()
+  expect([lt().comp?.text, lt().conflict, lt().past.at(-1)?.comp.text]).toEqual(['otra', null, 'mina'])
   offered()
   ACCEPT_HOLD.at = 0
   await acceptLetteringProposal('a~L')
@@ -556,15 +566,22 @@ const atAccept = (act: () => void) => void (before = (path) => {
 const acceptPiece = async () => { ACCEPT_HOLD.at = 0; await acceptLetteringProposal('a~L'); await settled() }
 
 for (const [how, rev] of [['its number', 6], ['its mark', 5]] as const) {
-  test(`a piece refused by ${how}: the lab's one is in view, one message, and the next click accepts`, async () => {
+  // saved on the one here, it is in view; put in its place under the same number, the two are a choice
+  test(`a piece refused by ${how}: the lab's one is in view${rev === 5 ? ' once it is chosen, and until then nothing is said of the screen' : ', one message'}, and the next click accepts`, async () => {
     await openPiece()
     offer()
     atAccept(() => {
       piece = { ...piece!, text: 'otra', rev }
+      if (rev === 6) keepPieceThere(piece)
       onLetteringEvent('lettering:updated', { projectId: 'a', name: 'rotulo', rev, author: 'designer', mark: markOf(piece) })
     })
     await acceptPiece()
-    expect([toasts(), lt().comp?.text, piece!.text]).toEqual([[PIECE_CHANGED], 'otra', 'otra'])
+    if (rev === 5) {
+      expect([toasts(), lt().comp?.text, lt().conflict?.text]).toEqual([[], 'mina', 'otra'])
+      resolveLetteringConflict('theirs')
+      await settled()
+    } else expect(toasts()).toEqual([PIECE_CHANGED])
+    expect([lt().comp?.text, piece!.text]).toEqual(['otra', 'otra'])
     offer(rev)
     await acceptPiece()
     expect([piece!.text, lt().comp?.text]).toEqual(['propuesta', 'propuesta'])
@@ -970,7 +987,7 @@ const late = (ask: string, of: () => Response) => {
   return { arrive: async () => { arrive(); await settled() }, asked: () => asks }
 }
 const pieceSavedByAgent = (text: string, rev: number) => {
-  piece = { ...piece!, text, rev }
+  keepPieceThere({ ...piece!, text, rev })
   onLetteringEvent('lettering:updated', { projectId: 'a', name: 'rotulo', rev, author: 'agente', mark: markOf(piece) })
 }
 const PIECE = '/api/projects/a/lettering/rotulo'
@@ -1103,8 +1120,8 @@ test('nothing else puts a document of the lab, or its number and mark, in the pl
   ])
   // a conflict carries a document, and says what may take the place of the one here
   expect([...conflicts].sort()).toEqual([
-    'lib/lettering.ts: meetRefused', 'lib/lettering.ts: putBack', 'lib/lettering.ts: saveLettering', 'lib/persistence.ts: compare',
-    'lib/persistence.ts: recoverSnapshot', 'lib/persistence.ts: saveNow',
+    'lib/lettering.ts: keepOnTable', 'lib/lettering.ts: meetRefused', 'lib/lettering.ts: putBack', 'lib/lettering.ts: saveLettering', 'lib/persistence.ts: compare',
+    'lib/persistence.ts: recoverSnapshot', 'lib/persistence.ts: saveNow', 'lib/repair.ts: bring',
   ])
   // one that ends a save also sends what waited behind it
   expect([...savings].sort()).toEqual(['lib/lettering.ts: saveLettering', 'lib/lettering.ts: saveRenamed', 'lib/persistence.ts: saveNow'])
@@ -1763,15 +1780,46 @@ test('a lab with no history: an agent’s save is another version, with a notice
   expect([kept().map((p) => p.meta.designer), st().snapshots[0]?.label.startsWith('Lo que tenías aquí, ')]).toEqual([[newProject('a', 'Alfa').meta.designer], true])
 })
 
-test('a piece and a lab with no history: the message keeps its «Deshacer», which brings back what was here', async () => {
+for (const [what, path, code] of [['empty', PIECE + '/history', 200], ['missing', PIECE + '/history', 404], ['without that save', PIECE + '/history/5', 404]] as const) test(`a piece whose history in the lab is ${what}: an agent’s save does not take its place, and the designer chooses`, async () => {
   await openPiece()
-  pieces.clear()
+  before = (asked) => (asked === path ? answer(code === 200 ? [] : { error: 'no' }, undefined, code) : undefined)
+  pieceSavedByAgent('suya', 6)
+  await settled()
+  expect([lt().comp?.text, lt().conflict?.text, lt().dirty, offers()]).toEqual(['mina', 'suya', true, false])
+  // what was here is kept by this browser too, as any work not saved
+  await backUpPiece()
+  expect([...held.keys()].filter((k) => k.startsWith('pieza/')).length).toBe(1)
+  resolveLetteringConflict('mine')
+  await settled()
+  expect([lt().comp?.text, piece!.text, lt().dirty]).toEqual(['mina', 'mina', false])
+})
+
+test('a piece in a lab with its history: the message of an agent’s save keeps its «Deshacer», which brings back what was here', async () => {
+  await openPiece()
   pieceSavedByAgent('suya', 6)
   await settled()
   expect([lt().comp?.text, offers()]).toEqual(['suya', true])
   message()!.action!.run()
   await saveLettering()
   expect([lt().comp?.text, piece!.text]).toEqual(['mina', 'mina'])
+})
+
+for (const [what, status, asks] of [['a failure of the lab', 500, 2], ['a refusal', 400, 1]] as const) test(`the history of a piece is asked ${asks === 2 ? 'once more' : 'once'} after ${what}, and ${asks === 2 ? 'an ordinary save is taken, with no choice' : 'then it is a choice'}`, async () => {
+  await openPiece()
+  let times = 0
+  before = (asked) => (asked === PIECE + '/history' && ++times === 1 ? answer({ error: 'EIO' }, undefined, status) : undefined)
+  pieceSavedByAgent('suya', 6)
+  await Bun.sleep(AGAIN.ms + 100)
+  expect([times, lt().comp?.text, lt().conflict?.text]).toEqual(asks === 2 ? [2, 'suya', undefined] : [1, 'mina', 'suya'])
+})
+
+test('a history that fails twice is not asked a third time: it is a choice', async () => {
+  await openPiece()
+  let times = 0
+  before = (asked) => (asked === PIECE + '/history' ? (times++, answer({ error: 'EIO' }, undefined, 500)) : undefined)
+  pieceSavedByAgent('suya', 6)
+  await Bun.sleep(AGAIN.ms * 2 + 100)
+  expect([times, lt().comp?.text, lt().conflict?.text]).toEqual([2, 'mina', 'suya'])
 })
 
 for (const choice of ['mine', 'theirs'] as const) {

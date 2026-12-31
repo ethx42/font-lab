@@ -1,6 +1,7 @@
 import { openAddGlyph } from './AddGlyph'
 import { openComplete } from './Complete'
 import { goToPair, usePair } from './Italic'
+import { loadBroken, openType, SHUT, useTypes, wayOf } from '../lib/damaged'
 import { titleOf } from '../lib/pair'
 import { askDelete, openTrash } from './Trash'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -10,7 +11,7 @@ import { endVisit, step, useNextStep } from '../lib/history'
 import { glyphDef } from '../lib/engine'
 import { saveNow, shareUrl } from '../lib/persistence'
 import { compileNow } from '../lib/preview'
-import { saveByHand, switchProject } from '../lib/lettering'
+import { saveByHand } from '../lib/lettering'
 import { runQa, runRelease, runAgent, copyText } from '../lib/actions'
 import { pinReference } from '../lib/judge'
 import { canReroll, openSkins, reroll, takeOff } from '../lib/skin'
@@ -43,7 +44,7 @@ export const CommandPalette = () => {
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const font = useFont('pal')
-  const s = useStore(), pair = usePair(), undoes = useNextStep('undo'), redoes = useNextStep('redo')
+  const s = useStore(), types = useTypes(), pair = usePair(), undoes = useNextStep('undo'), redoes = useNextStep('redo')
   useEffect(() => {
     if (open) {
       setQ('')
@@ -51,6 +52,7 @@ export const CommandPalette = () => {
       setTimeout(() => inputRef.current?.focus(), 0)
     }
   }, [open])
+  useEffect(() => void (open && s.server === 'online' && loadBroken()), [open, s.server, s.projects])
 
   const cmds = useMemo<Cmd[]>(() => {
     if (!open) return []
@@ -85,7 +87,7 @@ export const CommandPalette = () => {
       ...(pair ? [{ id: pair.kind === 'mate' ? 'pair-open' : 'pair', group: 'Proyectos', label: pair.label, sub: pair.kind === 'mate' ? pair.mate.id : pair.kind === 'create' ? 'una tipografía nueva, unida a esta' : 'para publicarlas juntas', run: () => goToPair(pair) }] : []),
       { id: 'delete-project', group: 'Proyectos', label: 'Eliminar tipografía…', sub: s.project.meta.family, run: () => askDelete({ id: s.project.id, family: s.project.meta.family }) },
       { id: 'trash', group: 'Proyectos', label: 'Papelera…', sub: 'recuperar una tipografía eliminada', run: openTrash },
-      ...s.projects.filter((p) => p.id !== s.project.id).map((p) => ({ id: `proj:${p.id}`, group: 'Proyectos', label: `Abrir ${titleOf(p)}`, sub: p.id, run: () => void switchProject(p.id) })),
+      ...types.filter((p) => p.trouble || p.id !== s.project.id).map((p) => ({ id: `proj:${p.id}`, group: 'Proyectos', label: p.trouble ? `${titleOf(p)} ${SHUT}` : `Abrir ${titleOf(p)}`, sub: p.trouble ? wayOf(p.trouble) : p.id, run: () => openType(p) })),
       ...font.names.filter((n) => n !== '.notdef').map((n) => {
         const d = glyphDef(n, s.project)
         const ch = d?.unicode != null ? String.fromCodePoint(d.unicode) : ''
@@ -93,7 +95,7 @@ export const CommandPalette = () => {
       }),
     ]
     return s.readOnly ? out.filter((c) => !READ_ONLY_HIDDEN.has(c.id)) : out
-  }, [open, s.mode, s.readOnly, undoes, redoes, s.theme, s.leftOpen, s.agentOpen, s.project.masters, s.project.instances, s.project.skin, s.projects, s.project.id, font.names, pair]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, s.mode, s.readOnly, undoes, redoes, s.theme, s.leftOpen, s.agentOpen, s.project.masters, s.project.instances, s.project.skin, types, s.project.id, font.names, pair]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const results = useMemo(() => {
     const scored = cmds.map((c) => ({ c, sc: Math.max(score(q, c.label), score(q, c.sub ?? '') * 0.6, c.glyph && q.length === 1 && glyphDef(c.glyph, s.project)?.unicode === q.codePointAt(0) ? 200 : 0) })).filter((x) => x.sc > 0)

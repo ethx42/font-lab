@@ -104,7 +104,11 @@ const pick = <T>(body: unknown, ...keys: string[]): T => {
 
 /** An upright family and its italic share the token. */
 export type Pair = { id: string; half: 'upright' | 'italic' }
-export type ProjectSummary = { id: string; family: string; updatedAt?: string; rev?: number; pair?: Pair; /** every master leans */ italic?: boolean; /** its skin leaves it without a variable font */ fixed?: boolean }
+export type ProjectSummary = { id: string; family: string; updatedAt?: string; rev?: number; pair?: Pair; /** every master leans */ italic?: boolean; /** its skin leaves it without a variable font */ fixed?: boolean; trouble?: Trouble }
+/** Where a damaged document can go back to. With `choices` its files do not tell which revision it was at (`sure`: it was, for certain). `passed`: newer ones that cannot be read. */
+export type Recover = { rev: number; at: string; choices?: { rev: number; at: string; message: string; sure: boolean }[]; passed?: number[] }
+/** Why a document that is there cannot be opened, in words for the designer. Only `damaged` and `lost` may have a way back, asked for with the `digest` of what was looked at. */
+export type Trouble = { kind: 'damaged' | 'lost' | 'newer' | 'unclear' | 'unreadable'; why: string; digest?: string; recover?: Recover }
 
 export type QaIssue = { id: string; status: string; title: string; file?: string; messages: string[] }
 export type QaGroup = { group: string; profile?: string; counts: Record<string, number>; issues: QaIssue[]; error?: string }
@@ -118,7 +122,7 @@ export type ReleaseResult = { rev?: number; mark?: string; at?: string; files: R
 export type Told<T> = { running: { key: string; at: string }[]; last?: { key?: string; how: 'done' | 'failed' | 'stopped'; message?: string; at: string; ms?: number }; result?: T }
 export type LabWork = { qa: Told<QaResult>; release: Told<ReleaseResult> }
 export type AgentStatus = { available: boolean; /** this lab lets an agent apply its changes; if not, they are proposals */ auto?: boolean; provider?: string; model?: string; reason?: string; roles: { id: string; label: string; tools: string[] }[] }
-export type HistoryEntry = { rev: number; author?: string; message?: string; at?: string; updatedAt?: string }
+export type HistoryEntry = { rev: number; author?: string; message?: string; at?: string; updatedAt?: string; /** the revision it brought back */ recovers?: number }
 
 export type RawProposal = Record<string, unknown> & { id: string }
 
@@ -130,19 +134,30 @@ const normSummary = (x: Record<string, unknown>): ProjectSummary => ({
   ...(x.pair ? { pair: x.pair as Pair } : {}),
   ...(x.italic === true && { italic: true }),
   ...(x.fixed === true && { fixed: true }),
+  ...(x.trouble ? { trouble: x.trouble as Trouble } : {}),
 })
 
 /** A piece of another project that uses a typeface's letters. */
 export type Use = { project: string; family: string; name: string }
-export type TrashEntry = { entry: string; id: string; family: string; deletedAt: string; pair?: Pair }
+export type TrashEntry = { entry: string; id: string; family: string; deletedAt: string; pair?: Pair; trouble?: Trouble }
+
+/** `kept`: the damaged file, beside the new one; null when there was none. */
+export type Repaired = { from: number; kept: string | null }
 
 /** A character pieces asked for and their letters did not draw. */
 export type Encargo = { char: string; pieces: string[]; at: string; status: 'pedido' | 'dibujado' | 'descartado' }
 
+const summaries = async (path: string) => (pick<Record<string, unknown>[]>(await req(path), 'projects', 'items') ?? []).map(normSummary)
+
 export const api = {
   base: BASE,
   health: () => req<{ ok?: boolean; readOnly?: boolean }>('/api/health', { timeout: 2500 }),
-  listProjects: async () => (pick<Record<string, unknown>[]>(await req('/api/projects'), 'projects', 'items') ?? []).map(normSummary),
+  /** Those that can be opened. */
+  listProjects: async () => (await summaries('/api/projects')).filter((p) => !p.trouble),
+  /** Those that cannot, each with its `trouble`. */
+  brokenProjects: async () => (await summaries('/api/projects?all=1')).filter((p) => p.trouble),
+  /** On from a revision that can be read, as a new one. `digest`: what the designer was told of; 409 → ApiError when it is something else by now. */
+  repair: (id: string, digest: string, rev: number) => req<Repaired>(`/api/projects/${encodeURIComponent(id)}/repair`, { method: 'POST', json: { digest, rev } }),
   /** The letters of a piece as a new typeface project. */
   fromPiece: async (family: string, composition: Composition) => pick<Project>(await req('/api/projects/from-piece', { method: 'POST', json: { family, composition } }), 'project'),
   createProject: async (family: string, start?: string, brief?: Partial<Project['brief']>) => pick<Project>(await req('/api/projects', { method: 'POST', json: { family, start, brief } }), 'project'),
@@ -157,7 +172,8 @@ export const api = {
   trashUses: async (entry: string) => (await req<{ usedBy: Use[] }>(`/api/trash/${encodeURIComponent(entry)}/uses`)).usedBy,
   /** Out of the trash and off the disk: nothing brings it back. */
   erase: (entry: string) => req<TrashEntry>(`/api/trash/${encodeURIComponent(entry)}`, { method: 'DELETE', json: {} }),
-  untrash: (entry: string) => req<Project>(`/api/trash/${encodeURIComponent(entry)}/restore`, { method: 'POST', json: {} }),
+  /** One that cannot be opened comes back as it was, with its `trouble`. */
+  untrash: (entry: string) => req<{ id: string; trouble?: Trouble }>(`/api/trash/${encodeURIComponent(entry)}/restore`, { method: 'POST', json: {} }),
   /** Returns the new rev and mark. `basedOn`: the mark of the document this work was made on. 409 → ApiError: the lab has another, in body when provided. */
   putProject: async (project: Project, message: string, basedOn?: string | null) => {
     const body = await req<unknown>(`/api/projects/${encodeURIComponent(project.id)}`, { method: 'PUT', json: { project, author: 'designer', message, ...(basedOn && { basedOn }) } })
@@ -202,6 +218,9 @@ export const api = {
     get: (id: string, name: string, signal?: AbortSignal) => req<Composition>(`/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`, { signal }),
     /** checked by rev and by `basedOn`, the mark of the piece these edits were made on (null: there was none): 409 → ApiError whose body carries the current rev */
     put: (id: string, comp: Composition, message: string, attempt?: number, basedOn?: string | null) => req<Composition>(letteringPath(id, comp.name), { method: 'PUT', json: { composition: comp, author: 'designer', message, basedOn }, attempt }),
+    history: (id: string, name: string) => req<HistoryEntry[]>(`${letteringPath(id, name)}/history`),
+    revision: async (id: string, name: string, rev: number) => (await req<{ composition: Composition }>(`${letteringPath(id, name)}/history/${rev}`)).composition,
+    repair: (id: string, name: string, digest: string, rev: number) => req<Repaired>(`${letteringPath(id, name)}/repair`, { method: 'POST', json: { digest, rev } }),
     render: (id: string, body: { composition: Composition; format: 'svg' | 'png' | 'pdf'; width?: number }, signal?: AbortSignal) => {
       const path = `/api/projects/${encodeURIComponent(id)}/lettering/render`
       return logged('POST', path, undefined, async () => {
@@ -226,11 +245,13 @@ export const api = {
 }
 
 /** Refused because the lab has another document in the place of the one it was made on. */
+/** The lab has it, and cannot open it: its message says why. */
+export const isTroubled = (e: unknown) => e instanceof ApiError && !!(e.body as { trouble?: unknown } | null)?.trouble
 export const isReplaced = (e: unknown) => e instanceof ApiError && e.status === 409 && !!(e.body as { mark?: unknown } | null)?.mark
 
 export const letteringPath = (id: string, name: string) => `/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`
 
-export type LetteringSummary = { name: string; text: string; source: Composition['source']; finish: string; rev: number; updatedAt?: string }
+export type LetteringSummary = { name: string; text: string; source: Composition['source']; finish: string; rev: number; updatedAt?: string; trouble?: Trouble }
 export type LetteringProposal = { id: string; name: string; author: string; title: string; rationale: string; composition: Composition; baseRev: number; status: string; createdAt: string }
 
 export type ServerEvent = { type: string; data: Record<string, unknown> }

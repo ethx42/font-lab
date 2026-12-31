@@ -33,3 +33,10 @@ test('the half in the trash is offered first; one of another pair is not', () =>
   const entry = { entry: 'e', id: 'romana-italica', family: 'Romana', deletedAt: '', pair: tied[1].pair }
   expect(pairState(roman, [tied[0]], [{ ...entry, entry: 'x', pair: { id: 'u', half: 'italic' } }, entry])).toMatchObject({ kind: 'create', trashed: { entry: 'e' } })
 })
+
+test('a half that cannot be opened keeps its own line, is never offered to join, and its mate says so', () => {
+  const trouble = { kind: 'damaged' as const, why: 'x' }, half = [tied[0], { ...tied[1], trouble }]
+  expect(familiesOf(half).map((f) => f.map((p) => p.id).join('+'))).toEqual(['romana', 'romana-italica'])
+  expect([pairState(roman, half)?.label, pairState(italic, [{ ...tied[0], trouble }, tied[1]])?.label]).toEqual(['Su cursiva no se puede abrir…', 'Su redonda no se puede abrir…'])
+  expect(pairState(roman, [up, { ...it, trouble }])).toMatchObject({ kind: 'create', options: [] })
+})

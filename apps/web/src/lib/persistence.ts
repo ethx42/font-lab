@@ -1,5 +1,5 @@
 import { newProject, defaultMaster, wholePlaces, type Project } from '@lab/engine'
-import { api, ApiError, connectEvents } from './api'
+import { api, ApiError, connectEvents, isTroubled } from './api'
 import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, pendingOf, signIn, snapshotsOf } from './copies'
 import { type Basis, asking, fromLab, markOf, marked, ofThisBrowser } from './mark'
 import { letterReason, refusal, wrongLetters } from './limits'
@@ -108,6 +108,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const GRACE_MS = 8000
 /** Only a restart is worth waiting for: no response, or the dev proxy's 5xx. A 403 or 409 is an answer. */
 const transient = (err: unknown) => !(err instanceof ApiError) || err.status >= 500
+/** Asked once more, by the same rule, by whoever has an answer for a failure. */
+export const AGAIN = { ms: 300 }
+export const twice = <T>(run: () => Promise<T>): Promise<T> => run().catch(async (err) => { if (!transient(err)) throw err; await sleep(AGAIN.ms); return run() })
 const retrying = async <T>(run: () => Promise<T>): Promise<T> => {
   const until = Date.now() + GRACE_MS
   for (let wait = 300; ; wait = Math.min(wait * 1.6, 2000)) {
@@ -280,21 +283,24 @@ const resume = async (id: string) => {
   const still = here()
   try {
     let take!: ReturnType<typeof listTurn>
-    const [answered, health, remote] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e })])))
+    const [answered, health, remote] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; if (isTroubled(e)) return undefined; throw e })])))
     const readOnly = !!health?.readOnly, mine = S.getState(), projects = take(answered) ? answered : mine.projects
     S.setState({ projects, server: 'online', readOnly, saveError: null })
     if (remote && (await meet(remote, still, { reason: '409' })) === 'stale') await look(id, { reason: '409' })
     if (!readOnly) listen()
-    await (remote ? saveNow() : syncProjects())
+    // damaged there, its save is refused, and the page says why: what is here stays as work not saved
+    await (remote === null ? syncProjects() : saveNow())
   } catch (err) {
     await goOffline(err instanceof Error ? err.message : String(err))
   }
 }
 
-/** Nothing to open: the gallery asks where to begin. */
-const emptyLab = () => {
+/** Nothing to open: the gallery asks where to begin, but never over the list of what cannot be opened. */
+const emptyLab = async () => {
   adopt(newProject('local', 'Lab Sans'))
-  S.setState({ proposals: [], startsOpen: true })
+  S.setState({ proposals: [] })
+  const broken = await api.brokenProjects().catch(() => [])
+  if (S.getState().project.id === 'local') S.setState({ startsOpen: !broken.length })
 }
 
 let booting: Promise<void> | null = null
@@ -314,7 +320,7 @@ const start = async (): Promise<void> => {
     // false: another was asked for meanwhile, and that one opens, or what is here stays, with its offer. Nothing else is opened in its place
     if (id) await retrying(() => openProject(id))
     else if (readOnly) throw new Error('no projects on a read-only server')
-    else emptyLab()
+    else await emptyLab()
     S.setState({ booted: true })
     // Cloudflare quick tunnels do not carry SSE, and a read-only demo has no remote edits to follow
     if (!readOnly) listen()

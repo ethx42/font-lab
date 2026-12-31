@@ -11,6 +11,7 @@ import { api, ApiError } from '../lib/api'
 import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, choosePiece, createComposition, leavePiece, loadLettering, onLetteringEvent, resolveLetteringConflict, saveByHand, saveLettering, startLetteringAutosave, useLettering } from '../lib/lettering'
 import { advanceLitter, litterOf, openCriadero, pick, saveCriadero, useCriadero } from '../lib/criadero'
 import { letteringKind } from '../lib/criadero-lettering'
+import { keepsItsSaves } from '../lib/saves.fixture'
 import { disk } from '../lib/copies'
 import { useStore } from '../lib/store'
 import { useGlobalKeys } from '../App'
@@ -22,17 +23,19 @@ const piece = newComposition('rotulo', 'nasqa', { seed: 7, finish: { kind: 'mono
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 const L = () => useLettering.getState()
 /** Every text the piece had: none may be one that cannot be saved. */
-let texts: string[] = [], stop = () => {}
+let texts: string[] = [], stop = () => {}, forgetSaves = () => {}
 const open = (comp: Composition) => useLettering.setState({ projectId: 'espina', comp, serverRev: 3, past: [], future: [], dirty: false, gestureStart: null, conflict: null })
 beforeEach(() => {
   useStore.setState({ server: 'online', booted: false, readOnly: false, project: newProject('espina', 'Espina'), mode: 'lettering' })
   Object.assign(api.lettering, { list: async () => [], proposals: async () => [], get: async () => piece })
   open(piece)
+  forgetSaves = keepsItsSaves()
   texts = []
   stop = useLettering.subscribe((s) => { if (s.comp && s.comp.text !== texts.at(-1)) texts.push(s.comp.text) })
 })
 afterEach(() => {
   stop()
+  forgetSaves()
   Object.assign(api.lettering, real)
   useStore.setState(was.font, true)
   useLettering.setState(was.piece, true)

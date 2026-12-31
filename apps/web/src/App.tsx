@@ -14,6 +14,7 @@ import { Starts } from './components/Starts'
 import { AddGlyph } from './components/AddGlyph'
 import { Complete } from './components/Complete'
 import { Italic } from './components/Italic'
+import { Repair } from './components/Repair'
 import { EmptyLab, Trash } from './components/Trash'
 import { Banner, Foot, ModeBar, HelpSheet } from './components/Chrome'
 import { Tester } from './modes/Tester'
@@ -102,7 +103,7 @@ export const App = () => {
   const leftOpen = useStore((s) => s.leftOpen)
   const agentOpen = useStore((s) => s.agentOpen)
   const mode = useStore((s) => s.mode)
-  const booted = useStore((s) => s.booted), empty = useStore((s) => s.server === 'online' && !s.projects.length)
+  const booted = useStore((s) => s.booted), empty = useStore((s) => s.server === 'online' && !s.projects.length && s.project.id === 'local')
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
@@ -134,7 +135,7 @@ export const App = () => {
         <Foot status={booted && !empty} />
       </div>
       {/* outside the page's rows: they outlive the step from an empty lab to a full one, and back */}
-      {booted && <><Starts /><Trash /><Italic /></>}
+      {booted && <><Starts /><Trash /><Italic /><Repair /></>}
     </>
   )
 }

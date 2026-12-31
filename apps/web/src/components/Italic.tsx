@@ -3,6 +3,7 @@ import { italicOf, italicPlan } from '@lab/engine'
 import { create } from 'zustand'
 import { api } from '../lib/api'
 import { useFontAt } from '../lib/hooks'
+import { openType, useTypes } from '../lib/damaged'
 import { switchProject } from '../lib/lettering'
 import { pairState, titleOf, type PairState } from '../lib/pair'
 import { skinLabel } from '../lib/skin'
@@ -13,12 +14,12 @@ import { loadTrash, restore, Sheet, useTrash } from './Trash'
 
 const useItalic = create<{ open: boolean }>()(() => ({ open: false }))
 export const usePair = () => {
-  const project = useStore((s) => s.project), projects = useStore((s) => s.projects), trash = useTrash((s) => s.entries)
+  const project = useStore((s) => s.project), projects = useTypes(), trash = useTrash((s) => s.entries)
   return useMemo(() => pairState(project, projects, trash), [project, projects, trash])
 }
 /** Opens the other half, or the sheet where it is created, tied or brought back. */
 export const goToPair = (pair: PairState) => {
-  if (pair.kind === 'mate') return void switchProject(pair.mate.id)
+  if (pair.kind === 'mate') return void openType(pair.mate)
   useItalic.setState({ open: true })
   void loadTrash()
 }

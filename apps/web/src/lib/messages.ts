@@ -4,7 +4,7 @@ import type { Toast } from './store'
  * The things a message tells the state of: a key that is only compared, never shown. Two messages share one only when the later makes
  * the earlier untrue or of no use; when both can be true at once, they do not. Nothing here or in the row asks which one it is.
  */
-export type About = 'undo' | 'lab' | `${'saves' | 'trash' | 'proposal' | 'copy' | 'reference' | 'breed' | 'sketch' | 'open' | 'leave' | 'export' | 'order'}:${string}`
+export type About = 'undo' | 'lab' | `${'saves' | 'trash' | 'proposal' | 'copy' | 'reference' | 'breed' | 'sketch' | 'open' | 'leave' | 'export' | 'order' | 'damaged'}:${string}`
 /** For an action that nothing can end. */
 export const always = () => true
 
