@@ -53,7 +53,7 @@ const PASS = /class="sev pass">Pasa</, passed = { rev: 3, mark: A, at: NOON, ots
 test('only what runs in this project has a button to stop it', () => {
   expect(page({})).not.toContain('Detener')
   const running = page({ qa: { running: RUNS } })
-  expect(running).toMatch(/En marcha desde: 1 dic, \d\d:\d\d\./)
+  expect(running).toMatch(/En marcha desde el 1 dic, \d\d:\d\d\./)
   expect([running.includes('Detener el QA'), running.includes('Detener el release')]).toEqual([true, false])
   // the one that asks for it stays where the keyboard is
   expect(running).toMatch(/<button class="btn primary" aria-disabled="true">.{0,400}Ejecutar QA/)
@@ -68,8 +68,27 @@ test('after a QA that failed or was stopped, the earlier result is told as earli
     expect(said).toMatch(/<details><summary>Resultado del QA anterior: rev 3, 1 dic, \d\d:\d\d</)
     // one saved before they said when
     expect(page({ qa: { ...ended(how), result: { ...passed, at: undefined } } })).toContain('Resultado del QA anterior: rev 3<')
-    expect(page({ qa: ended(how) })).toContain('No hay ningún resultado anterior de estos archivos.')
+    expect(page({ qa: ended(how) })).toContain('No hay ningún resultado de QA de estos archivos.')
+    // these files did have one, and it is that
+    expect(said).not.toContain('No hay ningún resultado de QA')
   }
+})
+
+test('a QA of files that a release has replaced is told as that and folded, however the last one ended, and never as their verdict', () => {
+  const broken = { ...passed, ots: [{ file: 'a.ttf', pass: false, message: 'roto' }], earlier: true }
+  for (const last of [ended('done'), ended('failed'), ended('stopped'), {}]) {
+    // of the same document, and with a stop that came late for it
+    const said = page({ qa: { ...last, result: broken } }, { qa: { stop: { key: 'z' } } }), open = said.replace(/<details.*?<\/details>/g, '')
+    expect(said).toMatch(/No hay ningún resultado de QA de estos archivos\..*<summary>Resultado del QA anterior: rev 3, 1 dic, \d\d:\d\d<.*a\.ttf: roto/)
+    expect(['1 Falla', 'No está listo', 'Desactualizado', 'Repetir QA', 'Este es su resultado'].filter((x) => open.includes(x))).toEqual([])
+    expect(open).toContain('Ejecutar QA')
+  }
+})
+
+test('the time since when one runs is read as it is said: with its day, and one in the singular', () => {
+  const at = (h: number, days = 0) => { const d = new Date(); d.setDate(d.getDate() - days); d.setHours(h, 5, 0, 0); return d.toISOString() }
+  for (const [time, said] of [[at(0), 'las 00:05'], [at(1), 'la 01:05'], [at(2), 'las 02:05'], [at(13), 'las 13:05']]) expect(page({ qa: { running: [{ key: 'k', at: time }] } })).toContain(`En marcha desde ${said}.`)
+  expect(page({ qa: { running: [{ key: 'k', at: at(1, 1) }] } })).toMatch(/En marcha desde el \d+ \S+, 01:05\./)
 })
 
 test('a check that could not be made is listed, and is neither a pass nor a fault of the font', () => {

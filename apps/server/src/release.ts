@@ -217,7 +217,8 @@ const STOPPED: Record<Work, string> = {
   release: 'Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras.',
   qa: 'Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras.',
 }
-const BROKE = { qa: 'El QA no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.', release: 'El release no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.' }
+const NAMED: Record<Work, string> = { qa: 'El QA', release: 'El release' }
+const brokeOf = (kind: Work) => `${NAMED[kind]} no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.`
 const LATE: Record<Work, string> = {
   release: 'La orden de detenerlo llegó tarde: el release se terminó.',
   qa: 'La orden de detenerlo llegó tarde: el QA se terminó.',
@@ -277,7 +278,7 @@ export const createReleaser = (store: Store, worker: Worker, bus?: Bus) => {
       return out
     } catch (e) {
       // any other error is its own, even if the stop came meanwhile
-      if (!ends.signal.aborted || e !== ends.signal.reason) throw end({ how: 'failed', message: e instanceof HttpError && e.extra.unended ? e.message : undefined }, e instanceof HttpError ? e.message : BROKE[kind]), e
+      if (!ends.signal.aborted || e !== ends.signal.reason) throw end({ how: 'failed', message: e instanceof HttpError && e.extra.unended ? e.message : undefined }, e instanceof HttpError ? e.message : brokeOf(kind)), e
       const release = await current(id), left = job.made ? ` El release que hizo antes de comprobarlo (rev ${job.made.rev}) sí quedó.` : kind === 'release' ? intact(earlierOf(release)) : ''
       const message = `${STOPPED[kind]}${left}`
       end({ how: 'stopped', message, release }, message)
@@ -319,10 +320,11 @@ export const createReleaser = (store: Store, worker: Worker, bus?: Bus) => {
       return { release: { ...of('release'), result: release }, qa: { ...of('qa'), result: qa } }
     }
   }
+  /** What the last whole QA found. `earlier`: the files it checked have been replaced since, by others that nobody has checked even if they are of the same document. */
   const resultOf = (id: string) => readBuilt(store.dir(id), 'qa.json').then((x) => x && JSON.parse(new TextDecoder().decode(x))).catch(() => undefined)
 
-  /** The result there is after a QA that gave none, which is of an earlier one: whoever still shows one can tell whether it is this, and of which document. */
-  const keptOf = (id: string): Promise<{ kept?: { rev: number; mark: string } }> => resultOf(id).then((x) => (x ? { kept: { rev: x.rev, mark: x.mark } } : {}))
+  /** The result there is after a QA that gave none, which is of an earlier one: whoever still shows one can tell whether it is this, and of which document. `earlier`: not of the files there are, either. */
+  const keptOf = (id: string): Promise<{ kept?: { rev: number; mark: string; earlier?: true } }> => resultOf(id).then((x) => (x ? { kept: { rev: x.rev, mark: x.mark, ...(x.earlier && { earlier: true as const }) } } : {}))
 
   /** What a stop leaves under way still writes in the folder, so whoever deletes the typeface waits for it. */
   const leaveOf = (id: string, signal: AbortSignal): Leave => ({ signal, later: (run) => void store.using(id, () => run).catch(() => {}) })
@@ -387,6 +389,9 @@ export const createReleaser = (store: Store, worker: Worker, bus?: Bus) => {
     }
     // where the files will be, not where they are being made
     await write(() => writeJson(join(outDir, 'release.json'), { ...release, paths: raw.map((f) => join(store.dir(p.id), 'build', f.name)) }, true, true))
+    // the list of failures stays with whoever is mending them
+    const checked = await orStop(signal, resultOf(p.id))
+    if (checked) await write(() => writeJson(join(outDir, 'qa.json'), { ...checked, earlier: true }, true, true))
     return { release, files }
   }
 

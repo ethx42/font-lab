@@ -2,7 +2,7 @@ import { ApiError, api, isReplaced } from './api'
 import { acceptRefused, useStore, threeTries } from './store'
 import { expect, look, sanitize, saveNow } from './persistence'
 import { normalizeProposal } from './proposals'
-import { askWork, begun, jobOf, NAMED, pageOf, setPage, unasked, useWork, type Work } from './work'
+import { askWork, jobOf, mark, NAMED, pageOf, seenOf, setPage, unasked, type Work } from './work'
 
 /** True (and tells the visitor) when the server is a read-only public demo. */
 export const readOnlyBlocked = (what: string) => {
@@ -18,8 +18,8 @@ const run = async (k: Work) => {
   const project = useStore.getState().project.id
   if (jobOf(k, project).status === 'running') return
   // `randomUUID` is only there over https or on this computer
-  const key = crypto.getRandomValues(new Uint32Array(4)).join('-'), mine = { key, seen: useWork.getState().lab[project]?.[k].last?.at }
-  const never = (how: 'error' | 'stopped', says: string) => setPage(k, project, { mine: { ...mine, how, says } })
+  const key = crypto.getRandomValues(new Uint32Array(4)).join('-'), mine = { key, seen: seenOf(k, project) }
+  const never = (how: 'error' | 'stopped', says: string) => mark(k, project, key, { how, says })
   setPage(k, project, { mine, stop: undefined })
   let sent = false
   try {
@@ -32,7 +32,8 @@ const run = async (k: Work) => {
     if (!sent || (e instanceof ApiError && typeof (e.body as { error?: unknown } | null)?.error === 'string')) return never('error', (e as Error).message)
   }
   await askWork(project)
-  begun(k, project, mine)
+  // it has been asked for that one, and has told how things are since
+  mark(k, project, key, { begun: true })
   if (pageOf(k, project).stop?.key === key && pageOf(k, project).mine) await order(k, project, key)
 }
 export const runQa = () => run('qa')
@@ -40,7 +41,10 @@ export const runRelease = () => run('release')
 
 /** The lab has the order to stop that one, or this page says that it may not. */
 const order = async (k: Work, project: string, key: string) => {
-  await api.stopWork(k, project, key).catch(() => unasked(k, project, key))
+  if (await api.stopWork(k, project, key).then((r) => r?.asked === true, () => false)) return
+  // the lab may have ended it, or not have it yet
+  await askWork(project)
+  unasked(k, project, key)
 }
 /** Asks the lab to stop the one that runs, whoever asked for it. How it ended is told as of any other. One that has not begun yet is stopped as soon as it does. */
 export const stopWork = async (k: Work) => {

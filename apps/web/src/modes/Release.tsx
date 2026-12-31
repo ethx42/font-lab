@@ -31,7 +31,8 @@ const fixFor = (i: QaIssue) => FIXES.find(([re]) => re.test(i.id))?.[1]
 
 const kb = (n: number) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`)
 /** The time, and the day when it is not today. */
-const when = (at: string) => new Date(at).toLocaleString('es', { ...(new Date(at).toDateString() !== new Date().toDateString() && { day: 'numeric', month: 'short' }), hour: '2-digit', minute: '2-digit' })
+const isToday = (at: string) => new Date(at).toDateString() === new Date().toDateString()
+const when = (at: string) => new Date(at).toLocaleString('es', { ...(!isToday(at) && { day: 'numeric', month: 'short' }), hour: '2-digit', minute: '2-digit' })
 
 const Skeleton = ({ rows = 4 }: { rows?: number }) => (
   <div style={{ display: 'grid', gap: 8 }} aria-busy="true">
@@ -136,12 +137,14 @@ const Verdict = ({ result, qaRole }: { result: QaResult; qaRole?: string }) => {
     </>
   )
 }
-/** After a QA that did not finish: the one before it, told as what it is, or that there is none. */
+/** With no QA of the files there are, or after one that did not finish: the one before it, told as what it is, and whether these files have none. */
 const EarlierQa = ({ result, qaRole }: { result?: QaResult; qaRole?: string }) =>
-  result ? <details><summary>Resultado del QA anterior: rev {result.rev}{result.at && `, ${when(result.at)}`}</summary><Verdict result={result} qaRole={qaRole} /></details>
-  : <p className="muted" style={{ margin: 0 }}>No hay ningún resultado anterior de estos archivos.</p>
+  <>
+    {(!result || result.earlier) && <p className="muted" style={{ margin: result ? '0 0 8px' : 0 }}>No hay ningún resultado de QA de estos archivos.</p>}
+    {result && <details><summary>Resultado del QA anterior: rev {result.rev}{result.at && `, ${when(result.at)}`}</summary><Verdict result={result} qaRole={qaRole} /></details>}
+  </>
 /** One that runs, from when the lab has it: this page may have been opened later. */
-const Since = ({ at }: { at?: string }) => !!at && <p className="muted" style={{ margin: '0 0 8px' }}>En marcha desde: {when(at)}.</p>
+const Since = ({ at }: { at?: string }) => !!at && <p className="muted" style={{ margin: '0 0 8px' }}>{!isToday(at) ? `En marcha desde el ${when(at)}.` : new Date(at).getHours() === 1 ? `En marcha desde la ${when(at)}.` : `En marcha desde las ${when(at)}.`}</p>
 
 /** What goes out with this family: its other half, or the way to get one. */
 const Pair = () => {
@@ -196,10 +199,10 @@ export default function Release() {
           </div>
           <div className="card-b">
             <Says job={qa} />
-            {qa.status === 'idle' && <p className="muted" style={{ margin: 0 }}>OTS (el sanitizador que usan Chrome y Firefox) y Font Bakery (perfil universal) sobre los TTF del release. Si no hay release, se genera antes.</p>}
+            {qa.status === 'idle' && !qa.result && <p className="muted" style={{ margin: 0 }}>OTS (el sanitizador que usan Chrome y Firefox) y Font Bakery (perfil universal) sobre los TTF del release. Si no hay release, se genera antes.</p>}
             {qa.status === 'running' && <><p className="muted" style={{ marginTop: 0 }}>Preparando y comprobando los archivos. Puede tardar unos minutos…</p><Since at={qa.since} /><Skeleton rows={6} /></>}
             {qa.status === 'done' && qa.result && <Verdict result={qa.result} qaRole={qaRole} />}
-            {(qa.status === 'error' || qa.status === 'stopped') && <EarlierQa result={qa.result} qaRole={qaRole} />}
+            {(qa.status === 'error' || qa.status === 'stopped' || (qa.status === 'idle' && qa.result)) && <EarlierQa result={qa.result} qaRole={qaRole} />}
           </div>
         </section>
         </div>

@@ -5,6 +5,7 @@ import { listenWith } from './events.fixture'
 import { catchUp, startEvents } from './persistence'
 import { begin, noRefusal, reset, seed } from './state.fixture'
 import { useStore } from './store'
+import { useWork } from './work'
 
 /** The line with the lab as a browser has it: a named event is heard only by whoever listens to that name. */
 let line: Line | undefined
@@ -37,4 +38,17 @@ test('the page asks how the work of its typeface is when the lab says that somet
 test('and each time that it catches up with the lab, for what it may have missed', async () => {
   await catchUp()
   expect(asked).toEqual(['x'])
+})
+
+test('and with the event of the delete it forgets what it knew of the work of that typeface, which another may be born with the name of', async () => {
+  const close = startEvents(), left = { qa: { running: [] }, release: { running: [], last: { key: 'k', how: 'failed', at: 't' } } }
+  await Bun.sleep(0)
+  // the lab lists none from here on
+  useStore.setState({ projects: [{ id: 'y', family: 'Y' }] })
+  useWork.setState({ lab: { y: left } as never, page: { y: { release: { mine: { key: 'k', how: 'error', says: 'roto' } } } } })
+  line!.on.get('project:deleted')?.({ data: JSON.stringify({ id: 'y' }) })
+  await Bun.sleep(5)
+  close()
+  const { lab, page } = useWork.getState()
+  expect(['y' in lab, 'y' in page]).toEqual([false, false])
 })

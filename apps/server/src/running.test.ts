@@ -18,9 +18,9 @@ afterAll(async () => { await lab.stop(); await rm(root, { recursive: true, force
 const METRICS = { fonts: [{ path: '', upm: 1000, ascent: 950, descent: -250, lineGap: 0, widths: {} }] }
 const gate = () => { const here = Promise.withResolvers<void>(), go = Promise.withResolvers<void>(); return { here: here.promise, go: () => go.resolve(), wait: async () => { here.resolve(); await go.promise } } }
 /** The lab over a compiler that does `before` each of its jobs. `heard`: what it says each time that it gives news. */
-const over = (before: (cmd: string) => unknown = () => {}) => {
-  const worker = { request: async (cmd: string, p: any) => {
-    await before(cmd)
+const over = (before: (cmd: string, signal: AbortSignal) => unknown = () => {}) => {
+  const worker = { request: async (cmd: string, p: any, _ms: unknown, signal: AbortSignal) => {
+    await before(cmd, signal)
     if (cmd === 'qa') return { ots: [], fontbakery: [] }
     if (cmd === 'metrics') return METRICS
     await Bun.write(join(p.outDir, 'static/x-Regular.ttf'), 'fuente')
@@ -35,7 +35,7 @@ const over = (before: (cmd: string) => unknown = () => {}) => {
 }
 
 test('a QA that an agent asked for is seen and stopped by whoever looks, and the release it made is there before it ends', async () => {
-  const { here, go, wait } = gate(), { its, demo, post, told, heard } = over((cmd) => (cmd === 'qa' ? wait() : undefined))
+  const { here, go, wait } = gate(), { its, demo, post, told, heard } = over((cmd, signal) => { if (cmd !== 'qa') return; signal.addEventListener('abort', () => stopped.resolve()); return wait() }), stopped = Promise.withResolvers<void>()
   await lab.store.create('Ajena', 'ajena', oneWeight)
   expect((await told('ajena')).body).toEqual({ release: { running: [] }, qa: { running: [] } })
   const run = runTool({ lab: its, projectId: 'ajena', mode: 'propose', author: 'agent' }, 'run_qa', {}).then(() => 'done', (e) => e.message)
@@ -47,7 +47,7 @@ test('a QA that an agent asked for is seen and stopped by whoever looks, and the
   // the demo looks, and stops nothing
   expect([(await told('ajena', demo)).body.qa, (await post('ajena/qa/stop', { key: qa.running[0].key }, demo)).status]).toEqual([qa, 403])
   const stopping = post('ajena/qa/stop', { key: qa.running[0].key })
-  await Bun.sleep(30)
+  await stopped.promise
   go()
   expect(((await (await stopping).json()) as any).stopped).toBe(true)
   expect(await run).toContain('Se detuvo el QA')
@@ -68,6 +68,43 @@ test('each one that ends says how, in the words its own asker had, and leaves th
   expect((await told('propia')).body.qa).toMatchObject({ running: [], last: { how: 'failed', message: error }, result: good.qa.result })
   // each time that something changes: it begins, its release is there, it ends; and again, without a release
   expect((await heard()).length).toBe(5)
+}, 30_000)
+
+test('a new release keeps the failures of the QA before it, told as of files that are no longer there, until another QA', async () => {
+  const FAIL = { ots: [{ file: 'a.ttf', pass: false }], fontbakery: [] }
+  let give = async (): Promise<unknown> => FAIL
+  const worker = { request: async (cmd: string, p: any) => {
+    if (cmd === 'qa') return give()
+    if (cmd === 'metrics') return METRICS
+    await Bun.write(join(p.outDir, 'static/x-Regular.ttf'), 'fuente')
+    return { files: [{ name: 'static/x-Regular.ttf', path: join(p.outDir, 'static/x-Regular.ttf'), bytes: 6, kind: 'ttf' }] }
+  } }
+  const its = { ...lab, releaser: createReleaser(lab.store, worker as never, lab.bus) }, app = createApp(its), p = await lab.store.create('Remiendo', 'remiendo', oneWeight)
+  const ask = async (work: string) => { const r = await app.request(`/api/projects/remiendo/${work}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); return (await r.json()) as any }, told = async () => (await its.releaser.tell('remiendo')).qa.result
+  // with none there is nothing to keep
+  await ask('release')
+  expect(await told()).toBeUndefined()
+  const found = await ask('qa')
+  expect(await told()).toEqual(found)
+  expect(found).not.toHaveProperty('earlier')
+  // the same document again, and again: nobody has checked these files
+  for (const _ of [1, 2]) {
+    const { files } = await ask('release')
+    expect(await told()).toEqual({ ...found, earlier: true })
+    expect(files.map((f: { name: string }) => f.name)).not.toContain('qa.json')
+  }
+  // one that gives no result leaves it as what it is, and says so to whoever waited
+  const logged = spyOn(console, 'error').mockImplementation(() => {})
+  give = async () => { throw new Error('roto') }
+  const earlier = { rev: p.rev, mark: found.mark, earlier: true }
+  expect((await ask('qa')).kept).toEqual(earlier)
+  logged.mockRestore()
+  expect(await told()).toEqual({ ...found, earlier: true })
+  // a QA checks the files there are, whatever is kept, and an agent hears of these
+  give = async () => ({ ots: [{ file: 'a.ttf', pass: true }], fontbakery: [] })
+  expect((await runTool({ lab: its, projectId: 'remiendo', mode: 'propose', author: 'agent' }, 'run_qa', {})).text).toContain('OTS: 1/1 pass')
+  expect(await told()).toMatchObject({ ots: [{ pass: true }] })
+  expect(await told()).not.toHaveProperty('earlier')
 }, 30_000)
 
 test('what is told is of one moment: a QA that ends while the files are being read is told with its result', async () => {

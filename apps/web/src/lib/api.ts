@@ -111,7 +111,7 @@ export type QaGroup = { group: string; profile?: string; counts: Record<string, 
 /** The other half of the family, in the same package. */
 export type Companion = { id: string; family: string; rev: number; half: Pair['half'] }
 /** `unable`: the checks that could not be made. Of a font whose sanitizer is `unable` nothing is known either, though it says no `pass`. */
-export type QaResult = { rev?: number; mark?: string; at?: string; companion?: Companion; /** what an italic on its own misses */ note?: string; ots: { file?: string; pass?: boolean; unable?: boolean; message?: string }[]; fontbakery: QaGroup[]; unable?: string[] }
+export type QaResult = { rev?: number; mark?: string; at?: string; /** of a release that another has replaced */ earlier?: boolean; companion?: Companion; /** what an italic on its own misses */ note?: string; ots: { file?: string; pass?: boolean; unable?: boolean; message?: string }[]; fontbakery: QaGroup[]; unable?: string[] }
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
 export type ReleaseResult = { rev?: number; mark?: string; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string; /** characters left out of the files, on an empty canvas */ missing?: string[]; companion?: Companion }
 /** As the lab has it: what is `running`, whoever asked for it, with the `key` that stops it, how the `last` one ended (without `key`, a release that a QA made) and the `result` there is. */
@@ -183,7 +183,8 @@ export const api = {
   /** Asks for it by a name, and hears only that it has begun: `work` tells the rest. */
   begin: (work: 'release' | 'qa', id: string, key: string) => req<unknown>(`/api/projects/${encodeURIComponent(id)}/${work}`, { method: 'POST', json: { wait: false }, headers: { 'idempotency-key': key } }),
   work: (id: string) => req<LabWork>(`/api/projects/${encodeURIComponent(id)}/work`),
-  stopWork: (work: 'release' | 'qa', id: string, key: string) => req<unknown>(`/api/projects/${encodeURIComponent(id)}/${work}/stop`, { method: 'POST', json: { key, wait: false } }),
+  /** `asked`: false when the lab does not have that one, or not yet. */
+  stopWork: (work: 'release' | 'qa', id: string, key: string) => req<{ asked?: boolean } | null>(`/api/projects/${encodeURIComponent(id)}/${work}/stop`, { method: 'POST', json: { key, wait: false } }),
   proposals: async (id: string) => pick<RawProposal[]>(await req(`/api/projects/${encodeURIComponent(id)}/proposals`), 'proposals', 'items') ?? [],
   reject: (pid: string) => req<unknown>(`/api/proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
   /** An ordinary proposal from the dashboard (the Criadero): the designer accepts or rejects it like any other. */

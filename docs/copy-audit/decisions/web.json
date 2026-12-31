@@ -6888,12 +6888,12 @@
     "es": "{work, select, checks {No se pudo confirmar que el laboratorio recibiera la orden de detener las comprobaciones. Vuelve a intentarlo.} other {No se pudo confirmar que el laboratorio recibiera la orden de detener la exportación. Vuelve a intentarlo.}}",
     "note": "{work} = checks, export; it replaces today’s {NAMED}. The work goes on and its button is back. New wording, not seen by the reviewers."
   },
-  "web:lib/work.ts:6e5524ee": {
+  "web:lib/work.ts:3f3e72d0": {
     "id": "app.job.lost.error",
     "decision": "change",
-    "en": "{work, select, checks {The connection to the lab was lost, and we don’t know how the file checks ended. Make sure <code>bun run dev</code> is still running and try again.} other {The connection to the lab was lost, and we don’t know how the export ended. Make sure <code>bun run dev</code> is still running and try again.}}",
-    "es": "{work, select, checks {Se perdió la conexión con el laboratorio y no se sabe cómo terminaron las comprobaciones. Comprueba que <code>bun run dev</code> sigue en marcha y vuelve a intentarlo.} other {Se perdió la conexión con el laboratorio y no se sabe cómo terminó la exportación. Comprueba que <code>bun run dev</code> sigue en marcha y vuelve a intentarlo.}}",
-    "note": "{work} = checks, export; it replaces today’s {NAMED}. Nobody answered, or a proxy did. New wording, not seen by the reviewers."
+    "en": "{work, select, checks {We don’t know how the file checks ended: the lab didn’t answer or was restarted. Make sure <code>bun run dev</code> is still running and try again.} other {We don’t know how the export ended: the lab didn’t answer or was restarted. Make sure <code>bun run dev</code> is still running and try again.}}",
+    "es": "{work, select, checks {No se sabe cómo terminaron las comprobaciones: el laboratorio no respondió o se reinició. Comprueba que <code>bun run dev</code> sigue en marcha y vuelve a intentarlo.} other {No se sabe cómo terminó la exportación: el laboratorio no respondió o se reinició. Comprueba que <code>bun run dev</code> sigue en marcha y vuelve a intentarlo.}}",
+    "note": "{work} = checks, export; it replaces today’s {NAMED}. Nobody answered, a proxy did, or the lab was started anew and knows nothing of it. New wording, not seen by the reviewers."
   },
   "web:lib/api.ts:0d0ec447": {
     "id": "app.log.request",
@@ -11248,12 +11248,12 @@
     "es": "Detener la exportación",
     "note": "Verb. Beside the button that exports, only while it runs. New wording, not seen by the reviewers."
   },
-  "web:modes/Release.tsx:ad888683": {
+  "web:modes/Release.tsx:feb4f883": {
     "id": "export.fileChecks.earlier.none",
-    "decision": "keep",
-    "en": "There is no earlier result for these files.",
-    "es": "No hay ningún resultado anterior de estos archivos.",
-    "note": "After file checks that failed or were stopped, when the lab has no result of others. New wording, not seen by the reviewers."
+    "decision": "change",
+    "en": "There are no file check results for these files.",
+    "es": "No hay ningún resultado de las comprobaciones de estos archivos.",
+    "note": "After file checks that failed or were stopped with no result of others, and when a new export has replaced the files that were checked: their result is then folded under this line. New wording, not seen by the reviewers."
   },
   "web:modes/Release.tsx:5b0bb493": {
     "id": "export.fileChecks.earlier.title",
@@ -11269,12 +11269,26 @@
     "es": "{timed, select, yes {Resultado de las comprobaciones anteriores: revisión {revision}, {when, dateTime}} other {Resultado de las comprobaciones anteriores: revisión {revision}}}",
     "note": "Summary of a folded block, after file checks that failed or were stopped. {revision} is today’s {rev}. {timed}: no for a result saved before results said when. New wording, not seen by the reviewers."
   },
-  "web:modes/Release.tsx:aca609af": {
+  "web:modes/Release.tsx:af88252e": {
     "id": "export.work.since.status",
     "decision": "change",
-    "en": "Running since {when, time}.",
-    "es": "En marcha desde: {when, time}.",
-    "note": "Under a release or file checks at work, whoever asked for them. {when}: when the lab began, with the day if it is not today. New wording, not seen by the reviewers."
+    "en": "{whenKind, select, day {Running since {when, date}, {when, time}.} other {Running since {when, time}.}}",
+    "es": "{whenKind, select, day {En marcha desde el {when, date}, {when, time}.} one {En marcha desde la {when, time}.} other {En marcha desde las {when, time}.}}",
+    "note": "Under a release or file checks at work, whoever asked for them. {when}: when the lab began. {whenKind} = day, with the day when it is not today; one, at one in the morning, since Spanish says that hour in the singular; other. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:a454caba": {
+    "id": "export.work.since.status",
+    "decision": "change",
+    "en": "{whenKind, select, day {Running since {when, date}, {when, time}.} other {Running since {when, time}.}}",
+    "es": "{whenKind, select, day {En marcha desde el {when, date}, {when, time}.} one {En marcha desde la {when, time}.} other {En marcha desde las {when, time}.}}",
+    "note": "Under a release or file checks at work, whoever asked for them. {when}: when the lab began. {whenKind} = day, with the day when it is not today; one, at one in the morning, since Spanish says that hour in the singular; other. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:fb595e29": {
+    "id": "export.work.since.status",
+    "decision": "change",
+    "en": "{whenKind, select, day {Running since {when, date}, {when, time}.} other {Running since {when, time}.}}",
+    "es": "{whenKind, select, day {En marcha desde el {when, date}, {when, time}.} one {En marcha desde la {when, time}.} other {En marcha desde las {when, time}.}}",
+    "note": "Under a release or file checks at work, whoever asked for them. {when}: when the lab began. {whenKind} = day, with the day when it is not today; one, at one in the morning, since Spanish says that hour in the singular; other. New wording, not seen by the reviewers."
   },
   "web:modes/Release.tsx:96dbfa72": {
     "id": "export.fileChecks.incomplete.notice",

@@ -5,7 +5,7 @@ import { runQa, runRelease, stopWork } from './actions'
 import type { LabWork } from './api'
 import { begin, noRefusal, reset, seed } from './state.fixture'
 import { useStore } from './store'
-import { askWork, jobOf, useWork, type Work } from './work'
+import { AGAIN, askWork, forgetWork, jobOf, useWork, type Work } from './work'
 
 /** A release and a QA that run for minutes, and are answered as soon as they begin. The lab here answers when the test says, one request at a time, so what is told is the order. What it has is `lab`, and it says so at once unless `slow`. */
 type Asked = { path: string; key: unknown; body: any; answer: (body: object, status?: number) => void; lose: () => void }
@@ -37,10 +37,10 @@ beforeEach(() => {
     got ? got(a) : asked.push(a)
     return promise
   }) as never
-  useWork.setState({ lab: {}, page: {} })
   open('x')
 })
-afterEach(() => { globalThis.fetch = realFetch; quiet.forEach((q) => q.mockRestore()); reset(useStore, before); noRefusal() })
+const { ms } = AGAIN
+afterEach(() => { AGAIN.ms = ms; for (const id of ['x', 'y']) forgetWork(id); globalThis.fetch = realFetch; quiet.forEach((q) => q.mockRestore()); reset(useStore, before); noRefusal() })
 
 const release = (rev: number) => ({ rev, mark: `m${rev}`, at: `2026-12-31T10:00:0${rev}.000Z`, files: [], css: '' }), checked = (rev: number) => ({ rev, mark: `m${rev}`, ots: [], fontbakery: [] })
 const works = [['qa', runQa, checked], ['release', runRelease, release]] as const
@@ -159,7 +159,7 @@ test('one that failed keeps the earlier result as an earlier one, and one the la
   expect(job('qa')).toMatchObject({ status: 'done', result: { rev: 4 } })
 })
 
-const LOST = { status: 'error', says: expect.stringMatching(/^Se perdió la conexión.*no se sabe cómo terminó el release.*vuelve a intentarlo\.$/), result: { rev: 1 } }
+const LOST = { status: 'error', says: expect.stringMatching(/^No se sabe cómo terminó el release: el laboratorio no respondió o se reinició\. .*vuelve a intentarlo\.$/), result: { rev: 1 } }
 test('when nobody answers, the page says that it does not know how it ended, and an earlier result is not taken for its own', async () => {
   over('release', 'before', { how: 'done' }, release(1))
   await askWork('x')
@@ -252,6 +252,7 @@ test('an order to stop that did not reach the lab gives the button back, even if
 })
 
 test('it ended, and another after it, before the page could ask: the last is what there is, and no line was lost', async () => {
+  await askWork('x')
   const going = runQa(), work = await next()
   over('qa', work.key, { how: 'done' }, checked(1))
   over('qa', 'other', { how: 'done' }, checked(2))
@@ -338,4 +339,107 @@ test('an answer that comes late does not undo a newer one, and with the lab gone
   lab.x = undefined
   await askWork('x')
   expect(job('qa')).toMatchObject({ status: 'done', result: { rev: 2 } })
+})
+
+test('with no answer on how things are it asks again by itself until there is one, and tells the end it missed', async () => {
+  await askWork('x')
+  const key = await begun('qa', runQa), all: number[] = []
+  over('qa', key, { how: 'done' }, checked(1))
+  slow = true; AGAIN.ms = 0
+  void askWork('x')
+  for (const fail of [(a: Asked) => a.answer({ error: 'x' }, 500), (a: Asked) => a.lose()]) { fail(await next()); all.push(asked.length) }
+  const third = await next()
+  // nobody knows meanwhile
+  expect([all, job('qa').status]).toEqual([[0, 0], 'error'])
+  third.answer(lab.x!)
+  await Bun.sleep(5)
+  expect([job('qa').status, job('qa').result?.rev, asked]).toEqual(['done', 1, []])
+})
+
+test('it does not ask again when the lab refused, is not there, or another typeface is open', async () => {
+  slow = true; AGAIN.ms = 0
+  for (const [status, also] of [[404, () => {}], [500, () => useStore.setState({ server: 'offline' })], [500, () => open('y')]] as const) {
+    open('x')
+    const asking = askWork('x'), a = await next()
+    a.answer({ error: 'x' }, status)
+    await asking
+    also()
+    await Bun.sleep(5)
+    expect(asked).toEqual([])
+  }
+})
+
+test('a failure hides no good answer: one asked for before it counts, and one asked for after it wins', async () => {
+  slow = true
+  starts('qa', 'theirs')
+  const old = askWork('x'), a = await next(), later = askWork('x'), b = await next()
+  b.lose()
+  await later
+  a.answer(lab.x!)
+  await old
+  expect(job('qa').status).toBe('running')
+  const first = askWork('x'), c = await next(), second = askWork('x'), d = await next()
+  c.lose()
+  await first
+  expect(job('qa').status).toBe('running')
+  d.answer(lab.x!)
+  await second
+  expect(job('qa').status).toBe('running')
+})
+
+test('the lab answers that it does not have the one to stop: the button is given back, and the order can be sent again', async () => {
+  // its request is late, and the lab has it only after the order
+  const going = runQa(), work = await next()
+  work.lose()
+  await going
+  starts('qa', work.key)
+  await askWork('x')
+  for (const said of [{ asked: false }, {}]) {
+    const stopping = stopWork('qa')
+    ;(await next()).answer(said)
+    await stopping
+    expect(job('qa')).toMatchObject({ status: 'running', stopping: false, says: expect.stringContaining('No se pudo confirmar') })
+  }
+  // it is not there because it has ended, and that had not been heard
+  const stopping = stopWork('qa'), stop = await next()
+  over('qa', work.key, { how: 'done' }, checked(1))
+  stop.answer({ asked: false })
+  await stopping
+  expect(job('qa')).toMatchObject({ status: 'done', says: expect.stringContaining('antes de poder detenerlo') })
+})
+
+test('a typeface born with the name of one that was deleted has nothing of it, not even an answer that was on its way', async () => {
+  const list = [{ id: 'x', family: 'X' }, { id: 'y', family: 'Y' }]
+  useStore.setState({ projects: list })
+  over('qa', 'q', { how: 'done' }, checked(1)); over('qa', 'r', { how: 'failed', message: 'roto' }, checked(1), 'y')
+  await askWork('y')
+  const going = runRelease()
+  ;(await next()).answer({ error: 'Falta la letra' }, 409)
+  await going
+  await askWork('x')
+  expect([job('release').says, job('qa').status]).toEqual(['Falta la letra', 'done'])
+  slow = true
+  const asking = askWork('x'), late = await next(), again = runRelease(), work = await next()
+  useStore.setState({ projects: [list[1]!] })
+  late.answer(lab.x!)
+  work.answer({ error: 'No existe' }, 404)
+  await Promise.all([asking, again])
+  expect([job('release'), job('qa')]).toEqual([{ status: 'idle' }, { status: 'idle' }])
+  // the others keep theirs
+  expect(job('qa', 'y')).toMatchObject({ status: 'error', says: 'roto' })
+})
+
+test.each(works)('%s: asked for before the lab was ever heard, or while it did not answer, and its request lost: an older one is not taken for it', async (k, run, result) => {
+  over(k, 'old', { how: 'done' }, result(1))
+  for (const unheard of [() => {}, async () => { const was = lab.x; lab.x = undefined; await askWork('x'); lab.x = was; over(k, 'older', { how: 'done' }, result(1)) }]) {
+    await unheard()
+    const going = run(), work = await next()
+    work.lose()
+    await going
+    expect(job(k)).toMatchObject({ status: 'error', says: expect.stringContaining('No se sabe cómo terminó'), result: { rev: 1 } })
+    // it had begun, after all
+    over(k, work.key, { how: 'done' }, result(2))
+    await askWork('x')
+    expect(job(k)).toMatchObject({ status: 'done', result: { rev: 2 } })
+  }
 })
