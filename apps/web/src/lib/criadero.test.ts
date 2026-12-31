@@ -2,12 +2,14 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { FONT_ROOT, breedLitter, candidate, fontBreed, fontLock, fontProject, newProject, type Breed, type FontGenome } from '@lab/engine'
 import { liquidStyle, mergeComposition, organicPatch, organicRoot, parseComposition, type Composition, type OrganicGenome } from '@lab/lettering'
-import { api } from './api'
+import { api, ApiError } from './api'
+import { acceptProposal, rejectProposal } from './actions'
 import { advanceLitter, applyCriadero, breed, go, lineage, litterOf, openCriadero, pick, saveCriadero, syncCriadero, undoApplied, useCriadero, type Kind } from './criadero'
 import { fontKind } from './criadero-fuente'
 import { letteringKind } from './criadero-lettering'
 import { saveLettering, useLettering } from './lettering'
 import { saveNow } from './persistence'
+import { offers } from './messages'
 import { begin, noRefusal, seed } from './state.fixture'
 import { useStore } from './store'
 
@@ -217,6 +219,18 @@ describe('Criadero session', () => {
     expect(useLettering.getState().comp?.style.weight).toBe(0.2)
   })
 
+  test('a drag that ends as it began does not end the way back of an applied child', () => {
+    const p = newProject('demo', 'Lab Sans')
+    seed(useStore, { ...begin(p), past: [], future: [], gestureStart: null })
+    const k = fontKind(p, 'Hamburgesa', [])
+    if (typeof k === 'string') throw new Error(k)
+    const way = k.apply!(breedLitter(fontBreed(p), { parents: [FONT_ROOT], generation: 0, seed: 2, level: 'mas', locks: new Set() }).children[3].genome, 'Criadero G0 #4')
+    useStore.setState({ gestureStart: useStore.getState().project })
+    expect(way.can()).toBe(true)
+    useStore.getState().endGesture('nada')
+    expect(way.can()).toBe(true)
+  })
+
   test('the font: an applied child is taken back after its save too', async () => {
     const p = newProject('demo', 'Lab Sans')
     seed(useStore, { ...begin(p), past: [], future: [], gestureStart: null, server: 'online', readOnly: false, dirty: false, conflict: null })
@@ -230,6 +244,150 @@ describe('Criadero session', () => {
     expect(undo()).toBe(true)
     expect(useStore.getState().project).toBe(p)
   })
+  /** The session's first litter, whole, with a child picked: the first tile is the piece itself. */
+  const bred = <G,>(kind: Kind<G>) => {
+    openCriadero(kind as Kind<unknown>)
+    while (advanceLitter()) continue
+    pick(1)
+  }
+  const said = () => useStore.getState().toasts
+  const fontPiece = () => {
+    const p = newProject('demo', 'Lab Sans')
+    seed(useStore, { ...begin(p), past: [], future: [], gestureStart: null, server: 'online', readOnly: false, dirty: false, conflict: null, proposals: [], toasts: [] })
+    const k = fontKind(p, 'Hamburgesa', [])
+    if (typeof k === 'string') throw new Error(k)
+    return k
+  }
+
+  test('the typeface: «Deshacer» of an applied child does not come back once the step was undone', () => {
+    bred(fontPiece())
+    applyCriadero()
+    const offer = said().at(-1)!
+    expect([offer.action?.label, offers(offer)]).toEqual(['Deshacer', true])
+    useStore.getState().undo()
+    expect(offers(offer)).toBe(false)
+  })
+
+  test('a piece: «Deshacer» of an applied child does not come back once the step was undone', () => {
+    const c = liquid({ rev: 1 })
+    seed(useStore, { server: 'online', readOnly: false, toasts: [] })
+    seed(useLettering, { projectId: 'demo', comp: c, saved: c, list: [{ name: c.name }] as never, past: [], future: [], dirty: false, saving: false, conflict: null, serverRev: 1, gestureStart: null })
+    bred(kindOf(c))
+    applyCriadero()
+    const offer = said().at(-1)!
+    expect([offer.action?.label, offers(offer)]).toEqual(['Deshacer', true])
+    useLettering.getState().undo()
+    expect(offers(offer)).toBe(false)
+  })
+
+  /** A child of the typeface sent as a proposal, and the «Ver» that is offered for it. */
+  const proposed = async () => {
+    const real = api.propose
+    api.propose = (async () => ({ id: 'p9' })) as never
+    try {
+      bred(fontPiece())
+      await saveCriadero()
+    } finally { api.propose = real }
+    return said().at(-1)!
+  }
+  const listed = (status: string) => seed(useStore, { proposals: [{ id: 'p9', title: 'T', status }] as never })
+
+  test('the typeface: «Ver» is there before the list is read again, and goes when the proposal is accepted or rejected', async () => {
+    const offer = await proposed()
+    expect([offer.action?.label, offers(offer)]).toEqual(['Ver', true])
+    listed('pending')
+    expect(offers(offer)).toBe(true)
+    listed('accepted')
+    expect(offers(offer)).toBe(false)
+    listed('rejected')
+    expect(offers(offer)).toBe(false)
+  })
+
+  test('a piece: «Ver» goes when the proposal is no longer listed', async () => {
+    const c = liquid({ name: 'a' })
+    api.lettering.propose = (async () => ({ text: '', data: { proposalId: 'x' } })) as never
+    api.lettering.proposals = (async () => [{ id: 'x' }]) as never
+    seed(useStore, { server: 'online', readOnly: false, toasts: [] })
+    seed(useLettering, { projectId: 'demo', comp: c, saved: c, saving: false, dirty: false, conflict: null, proposals: [] })
+    bred(kindOf(c))
+    await saveCriadero()
+    const offer = said().at(-1)!
+    expect([offer.action?.label, offers(offer)]).toEqual(['Ver', true])
+    seed(useLettering, { proposals: [] })
+    expect(offers(offer)).toBe(false)
+  })
+
+  test('«Ver» is still offered after an accept of its proposal failed', async () => {
+    const real = api.accept
+    await proposed()
+    listed('pending')
+    api.accept = async () => { throw new ApiError(500, {}, 'cortado') }
+    try { await acceptProposal('p9') } finally { api.accept = real }
+    expect(said().map((t) => [t.about, t.tone, t.action?.label])).toEqual([['proposal:p9', undefined, 'Ver'], ['proposal:p9', 'error', undefined]])
+  })
+
+  test('an apply that failed is no longer said once one works', () => {
+    let fails = true
+    seed(useStore, { toasts: [] })
+    bred(numbers('aplica', { apply: () => { if (fails) throw new Error('no'); return { undo: () => true, can: () => true } } }))
+    applyCriadero()
+    expect(said().map((t) => t.tone)).toEqual(['error'])
+    fails = false
+    applyCriadero()
+    expect(said().map((t) => t.tone)).toEqual([undefined])
+  })
+
+  test('a proposal that failed is no longer said once one is created', async () => {
+    let fails = true
+    seed(useStore, { toasts: [] })
+    bred(numbers('propone', { propose: async () => { if (fails) throw new Error('no'); return { id: 'p2' } } }))
+    await saveCriadero()
+    expect(said().map((t) => t.tone)).toEqual(['error'])
+    fails = false
+    await saveCriadero()
+    expect(said().map((t) => t.tone)).toEqual([undefined])
+  })
+
+  /** Two documents of each kind: two typefaces, or a piece of the same name in each of two typefaces. */
+  const DOCUMENTS = [
+    ['the typeface', 'fuente', (id: string) => seed(useStore, begin(newProject(id, id)))],
+    ['a piece', 'lettering', (id: string) => { const c = liquid({ name: 'gota' }); seed(useLettering, { projectId: id, comp: c, saved: c }) }],
+  ] as const
+  const tones = () => said().map((t) => t.tone)
+
+  for (const [what, host, open] of DOCUMENTS) {
+    test(`${what}: an apply in another does not take away what was said of one that failed here`, () => {
+      let fails = true
+      seed(useStore, { toasts: [] })
+      bred(numbers('aplica', { host, apply: () => { if (fails) throw new Error('no'); return { undo: () => true, can: () => true } } }))
+      open('uno')
+      applyCriadero()
+      expect(tones()).toEqual(['error'])
+      fails = false
+      open('dos')
+      applyCriadero()
+      expect(tones()).toEqual(['error', undefined])
+      open('uno')
+      applyCriadero()
+      expect(tones()).not.toContain('error')
+    })
+
+    test(`${what}: a proposal of another does not take away what was said of one that failed here, though another was open by then`, async () => {
+      let fails = true
+      seed(useStore, { toasts: [] })
+      // the other one is opened while the proposal is on its way: what failed is still the one it was asked of
+      bred(numbers('propone', { host, propose: async () => { if (fails) { open('dos'); throw new Error('no') } return { id: `p${tones().length}` } } }))
+      open('uno')
+      await saveCriadero()
+      expect(tones()).toEqual(['error'])
+      fails = false
+      await saveCriadero()
+      expect(tones()).toEqual(['error', undefined])
+      open('uno')
+      await saveCriadero()
+      expect(tones()).not.toContain('error')
+    })
+  }
 })
 
 afterEach(noRefusal)

@@ -494,7 +494,8 @@ describe('in its last steps the answer is what really happened', () => {
     for (const id of ids) {
       const p = await lab.store.get(id), now = (await lab.store.save(p, { author: 'designer', message: 'x' })).rev
       await rm(at(id, 'build'), { recursive: true, force: true })
-      await Bun.write(at(id, 'build', 'release.json'), JSON.stringify({ rev: p.rev, paths: [] }))
+      await Bun.write(at(id, 'build', 'static', 'vieja.ttf'), 'fuente')
+      await Bun.write(at(id, 'build', 'release.json'), JSON.stringify({ rev: p.rev, paths: [], files: [{ name: 'static/vieja.ttf', bytes: 6 }] }))
       expect(await stopAt(id, work, step)).toEqual(then(p.rev, now) as never)
       expect(await builds(id)).toEqual(['build'])
     }
