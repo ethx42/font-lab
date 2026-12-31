@@ -194,6 +194,18 @@ const readAndOpen = async (id: string): Promise<boolean> => {
 export const expect = { accepting: false, quiet: false }
 let healthTimer: ReturnType<typeof setInterval> | undefined
 let stopEvents: (() => void) | null = null
+/** Whether the page is to listen to a lab: since it started, or a boot or a reconnection was asked for, and until `stopListening()`. Work under way when that is
+ * called cannot be taken back, so whatever opens the line or begins the search looks here as it does so, not as it sets out. */
+let listening = false
+const listen = () => { if (listening) stopEvents ??= startEvents() }
+/** The line to the lab, and the search for one that went away, end here, also for the work under way: only a page that starts, or a boot or a reconnection asked for, begins them again. */
+export const stopListening = () => {
+  listening = false
+  clearInterval(healthTimer)
+  healthTimer = undefined
+  stopEvents?.()
+  stopEvents = null
+}
 
 export const goOffline = async (reason?: string) => {
   if (!S.getState().booted) {
@@ -211,10 +223,15 @@ export const goOffline = async (reason?: string) => {
   S.setState({ server: 'offline', booted: true, preview: { status: 'offline' } })
   if (reason) console.info('[font-lab] offline:', reason)
   clearInterval(healthTimer)
+  healthTimer = undefined
+  if (!listening) return
   healthTimer = setInterval(async () => {
     try {
       await api.health()
+      // nobody looks for it any more
+      if (healthTimer === undefined) return
       clearInterval(healthTimer)
+      healthTimer = undefined
       await reconnect()
       // an answer to /health is not a lab: said once it is back, and a reconnection that failed has gone offline again by itself
       if (S.getState().server === 'online') S.getState().toast({ text: 'Servidor disponible: reconectado.' })
@@ -239,17 +256,18 @@ const listTurn = () => {
 }
 
 /** Stays booted: a failed retry must not swap the open project for a local fallback. */
-export const reconnect = async () => {
+export const reconnect = () => (listening = true, comeBack())
+const comeBack = async (): Promise<void> => {
   letGo()
   // whatever the typeface has, its open piece must not be lost on the way
   if (!(await keepPlaceholderPiece())) return
   const { dirty, project: { id } } = S.getState()
-  if (!dirty) return boot()
+  if (!dirty) return bootOnce()
   if (id !== 'local') return resume(id)
   if ((await stash({ label: 'Trabajo sin conexión' })) === 'lost') return offerCopy('No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana.')
   offerCopy('Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Descárgalo si quieres conservarlo.')
   S.setState({ dirty: false })
-  await boot()
+  await bootOnce()
 }
 
 /** The server is back and the open project has work it never saw: that is saved, or compared if someone else saved first. */
@@ -262,7 +280,7 @@ const resume = async (id: string) => {
     const readOnly = !!health?.readOnly, mine = S.getState(), projects = take(answered) ? answered : mine.projects
     S.setState({ projects, server: 'online', readOnly, saveError: null })
     if (remote && (await meet(remote, still, { reason: '409' })) === 'stale') await look(id, { reason: '409' })
-    if (!readOnly) stopEvents ??= startEvents()
+    if (!readOnly) listen()
     await (remote ? saveNow() : syncProjects())
   } catch (err) {
     await goOffline(err instanceof Error ? err.message : String(err))
@@ -277,7 +295,8 @@ const emptyLab = () => {
 
 let booting: Promise<void> | null = null
 /** One at a time: of two, the later one's request would win, and the first would say it is over with nothing open. A call while one is under way is that one. */
-export const boot = (): Promise<void> => (booting ??= start().finally(() => (booting = null)))
+export const boot = () => (listening = true, bootOnce())
+const bootOnce = (): Promise<void> => (booting ??= start().finally(() => (booting = null)))
 const start = async (): Promise<void> => {
   if (S.getState().dirty && S.getState().project.id !== 'local') return resume(S.getState().project.id)
   S.setState({ server: 'connecting' })
@@ -294,7 +313,7 @@ const start = async (): Promise<void> => {
     else emptyLab()
     S.setState({ booted: true })
     // Cloudflare quick tunnels do not carry SSE, and a read-only demo has no remote edits to follow
-    if (!readOnly) stopEvents ??= startEvents()
+    if (!readOnly) listen()
   } catch (err) {
     await goOffline(err instanceof Error ? err.message : String(err))
   }
@@ -303,11 +322,13 @@ const start = async (): Promise<void> => {
 // ---------- saving ----------
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined
+/** The page went, and none has started since: what would wait for a moment is done at once, because no timer is set after it. */
+let ended = false
 let inflight: Promise<void> | null = null
 /** What can be sent goes in a moment. `saveNow` is the one that says what can. */
 const saveSoon = () => {
   clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => void saveNow(), 900)
+  saveTimer = setTimeout(() => (saveTimer = undefined, void saveNow()), 900)
 }
 
 /** `again`: the lab had moved in a way that asks nothing of the designer, and it is sent once more. */
@@ -370,7 +391,7 @@ export const saveNow = async (again = false): Promise<void> => {
     }
     if (resend) await saveNow(true)
     // a call that came while this one was out joined it and sent nothing: what it did not carry is asked for again. After a save that did not go in, nothing is
-    else if (went && S.getState().dirty) saveSoon()
+    else if (went && S.getState().dirty) ended ? await saveNow() : saveSoon()
   })()
   return inflight
 }
@@ -427,7 +448,7 @@ export const openAnother = async (id: string) => {
   const next = rest[Math.min(Math.max(i, 0), rest.length - 1)]
   S.setState({ dirty: false })
   // a boot under way may be what brought us here: waiting for another from inside it would be waiting for itself
-  await (next ? openProject(next.id).catch(() => (booting ? void booting.then(boot) : boot())) : emptyLab())
+  await (next ? openProject(next.id).catch(() => (booting ? void booting.then(bootOnce) : bootOnce())) : emptyLab())
 }
 
 /** The list again, after typefaces came or went elsewhere. The open one may be among them. */
@@ -642,6 +663,8 @@ export const backUp = async () => {
 }
 
 export const startPersistence = () => {
+  listening = true
+  ended = false
   let backup: ReturnType<typeof setTimeout> | undefined
   signIn()
   const hidden = () => { if (document.visibilityState === 'hidden') void (letGo(), backUp(), saveNow(), guardPiece()) }
@@ -655,7 +678,7 @@ export const startPersistence = () => {
   const stop = S.subscribe((s, prev) => {
     if (s.project !== prev.project) {
       clearTimeout(backup)
-      backup = setTimeout(() => void backUp(), 400)
+      backup = setTimeout(() => (backup = undefined, void backUp()), 400)
     }
     if (s.dirty && !s.gestureStart && s.server === 'online' && !s.readOnly && !s.conflict && (s.project !== prev.project || s.dirty !== prev.dirty || s.gestureStart !== prev.gestureStart)) {
       saveSoon()
@@ -664,7 +687,19 @@ export const startPersistence = () => {
     if (s.agentOpen !== prev.agentOpen) ls.set('fontlab:agentOpen', s.agentOpen)
     if (s.tester !== prev.tester || s.mode !== prev.mode || s.location !== prev.location || s.glyph !== prev.glyph || s.project.id !== prev.project.id) writeUrl()
   })
-  return () => (stop(), document.removeEventListener('visibilitychange', hidden), window.removeEventListener('beforeunload', leaving), window.removeEventListener('hashchange', followUrl), ends.forEach((e) => window.removeEventListener(e, closeGesture)))
+  return () => {
+    stop()
+    stopListening()
+    ended = true
+    // what was waiting for its moment is done now, not dropped: a page also goes when it breaks as it draws an edit, and that edit is work
+    if (backup !== undefined) (clearTimeout(backup), void backUp())
+    if (saveTimer !== undefined) (clearTimeout(saveTimer), saveTimer = undefined, void saveNow())
+    if (urlTimer !== undefined) (clearTimeout(urlTimer), putUrl())
+    document.removeEventListener('visibilitychange', hidden)
+    window.removeEventListener('beforeunload', leaving)
+    window.removeEventListener('hashchange', followUrl)
+    ends.forEach((e) => window.removeEventListener(e, closeGesture))
+  }
 }
 
 // ---------- shareable URL ----------
@@ -700,26 +735,29 @@ export const readUrl = (hash = location.hash): UrlState => {
 let urlTimer: ReturnType<typeof setTimeout> | undefined
 const writeUrl = () => {
   clearTimeout(urlTimer)
-  urlTimer = setTimeout(() => {
-    const s = S.getState()
-    const q = new URLSearchParams()
-    // offline placeholder: keep naming the project this tab wants back
-    const p = s.project.id === 'local' ? readUrl().project : s.project.id
-    if (p) q.set('p', p)
-    q.set('m', s.mode)
-    if (s.mode === 'glyph' || s.mode === 'rhythm') q.set('g', s.glyph)
-    for (const [k, v] of Object.entries(s.location)) q.set(k, String(Math.round(v)))
-    if (s.mode === 'tester') {
-      q.set('s', s.tester.section)
-      q.set('t', s.tester.text)
-      q.set('px', String(s.tester.size))
-      q.set('lh', String(s.tester.lineHeight))
-      q.set('tr', String(s.tester.tracking))
-      q.set('r', s.tester.renderer)
-      q.set('lang', s.tester.lang)
-    }
-    history.replaceState(null, '', `#/${q.toString()}`)
-  }, 250)
+  if (ended) return putUrl()
+  urlTimer = setTimeout(putUrl, 250)
+}
+const putUrl = () => {
+  urlTimer = undefined
+  const s = S.getState()
+  const q = new URLSearchParams()
+  // offline placeholder: keep naming the project this tab wants back
+  const p = s.project.id === 'local' ? readUrl().project : s.project.id
+  if (p) q.set('p', p)
+  q.set('m', s.mode)
+  if (s.mode === 'glyph' || s.mode === 'rhythm') q.set('g', s.glyph)
+  for (const [k, v] of Object.entries(s.location)) q.set(k, String(Math.round(v)))
+  if (s.mode === 'tester') {
+    q.set('s', s.tester.section)
+    q.set('t', s.tester.text)
+    q.set('px', String(s.tester.size))
+    q.set('lh', String(s.tester.lineHeight))
+    q.set('tr', String(s.tester.tracking))
+    q.set('r', s.tester.renderer)
+    q.set('lang', s.tester.lang)
+  }
+  history.replaceState(null, '', `#/${q.toString()}`)
 }
 
 export const applyUrlToStore = (u = readUrl()) => {
