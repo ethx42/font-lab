@@ -41,7 +41,7 @@ export const createLab = (opts: { root?: string; baseUrl?: string; readOnly?: bo
     fast,
     batch,
     preview: createPreview(fast),
-    releaser: createReleaser(store, batch),
+    releaser: createReleaser(store, batch, bus),
     calls: createCalls(),
     allowAuto: opts.allowAuto ?? ALLOW_AUTO,
     baseUrl: opts.baseUrl ?? `http://localhost:${PORT}`,

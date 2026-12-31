@@ -323,7 +323,7 @@ const SPARED: ((x: { how: string; path: string; kind: string; cut: boolean }) =>
   ({ how, path }) => path.startsWith('.locks') && !how.includes(':'), ({ how }) => how === 'append', ({ how }) => how === 'open:r',
   // who could read the document before, and whether there is a pair
   ({ how, path }) => how === 'stat' && !path.includes('build.next') && DOCUMENTS.some((x) => path.endsWith(x)),
-  ({ how, path }) => how === 'stat' && path.endsWith('/release.json'), ({ how, path }) => reads(how) && path === 'tabla/pair.json',
+  ({ how, path }) => how === 'stat' && ['/release.json', '/qa.json'].some((x) => path.endsWith(x)), ({ how, path }) => reads(how) && path === 'tabla/pair.json',
   // a piece of its own letters asks nothing of its typeface
   ({ how, path, kind }) => kind === 'export' && reads(how) && path === 'tabla/project.json',
   // what is done by then: the document is in its place
