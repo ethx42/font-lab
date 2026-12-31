@@ -39,7 +39,7 @@ const press = (screen: Fake, name: string) =>
 const closeShown = (screen: Fake) => act(async () => S().dismissToast(S().toasts.find((t) => t.text === shown(screen)[0])!.id))
 const closeOne = () => act(async () => S().dismissToast(S().toasts.at(-1)!.id))
 const way = {
-  pointer: { enter: (s: Fake) => send(s, 'onPointerMove'), leave: (s: Fake) => send(s, 'onPointerLeave') },
+  pointer: { enter: (s: Fake) => send(s, 'onPointerMove'), leave: (s: Fake) => send(s, 'onPointerLeave', { currentTarget: { querySelector: () => ({}) } }) },
   keyboard: {
     enter: (s: Fake) => send(s, 'onFocus', { target: { matches: () => true }, currentTarget: {} }),
     leave: (s: Fake) => send(s, 'onBlur', { currentTarget: { contains: () => false }, relatedTarget: null }),
@@ -447,6 +447,68 @@ test('a click on a button is not use by the keyboard, and going from one button 
     expect(shown(screen)).toEqual(['Una.'])
     await way.keyboard.leave(screen)
     await send(screen, 'onFocus', { target: { matches: () => false }, currentTarget: {} })
+    await say('Nueva.', offer)
+    expect(shown(screen)).toEqual(['Nueva.'])
+  }))
+
+/** Presses «Cerrar» as each hand does: the browser counts the clicks of a pointer, and those of a key or a screen reader not. React draws between the way down and the way up. */
+const closeBy = async (screen: Fake, detail: number) => {
+  const button = buttons(screen).at(-1)!, e = { detail, stopPropagation() {}, preventDefault() {} }
+  await act(async () => on(row(screen)).onClickCapture?.(e))
+  await act(async () => { if (button.parentNode) for (let n: Fake | null = button; n; n = n.parentNode) on(n)?.onClick?.(e) })
+}
+
+test('a click ends the use of the keyboard: what comes up next is held by nobody, and the focus is not handed to it', () =>
+  messages(async (screen) => {
+    const { focus } = Fake.prototype
+    let handed = 0
+    Fake.prototype.focus = () => void handed++
+    try {
+      await say('Falló.', error)
+      await say('Una.', offer)
+      await way.keyboard.enter(screen)
+      await way.pointer.enter(screen)
+      await pass(600)
+      await closeBy(screen, 1)
+      expect([shown(screen), handed]).toEqual([['Falló.'], 0])
+      // the pointer is still there
+      await say('Nueva.', offer)
+      expect(shown(screen)).toEqual(['Falló.'])
+      await way.pointer.leave(screen)
+      expect(shown(screen)).toEqual(['Nueva.'])
+    } finally { Fake.prototype.focus = focus }
+  }))
+
+test('a touch, which leaves before it clicks, closes what it touched and holds nothing after', () =>
+  messages(async (screen) => {
+    await say('Una.', offer)
+    await way.keyboard.enter(screen)
+    await say('Falló.', error)
+    await pass(600)
+    await way.pointer.leave(screen)
+    expect(shown(screen)).toEqual(['Una.'])
+    await closeBy(screen, 1)
+    expect(S().toasts.map((t) => t.text)).toEqual(['Falló.'])
+    await say('Nueva.', offer)
+    expect(shown(screen)).toEqual(['Nueva.'])
+  }))
+
+test('a click with no pointer, from a key or a screen reader, does not end the use of the keyboard', () =>
+  messages(async (screen) => {
+    await say('Falló.', error)
+    await say('Una.', offer)
+    await way.keyboard.enter(screen)
+    await pass(600)
+    await closeBy(screen, 0)
+    await say('Nueva.', offer)
+    expect(shown(screen)).toEqual(['Falló.'])
+  }))
+
+test('a press let go outside ends the use of the keyboard: the pointer left, and the focus is where the pointer put it', () =>
+  messages(async (screen) => {
+    await say('Una.', offer)
+    await way.keyboard.enter(screen)
+    await send(screen, 'onPointerLeave', { currentTarget: { querySelector: () => null } })
     await say('Nueva.', offer)
     expect(shown(screen)).toEqual(['Nueva.'])
   }))
