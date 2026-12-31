@@ -265,7 +265,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
       const release = await current(id), left = job.made ? ` El release que hizo antes de comprobarlo (rev ${job.made.rev}) sí quedó.` : kind === 'release' ? intact(earlierOf(release)) : ''
       const message = `${STOPPED[kind]}${left}`
       end({ how: 'stopped', message, release })
-      throw new HttpError(409, message, { stopped: true, release })
+      throw new HttpError(409, message, { stopped: true, release, ...(kind === 'qa' && (await keptOf(id))) })
     } finally {
       working.delete(mine.end)
     }
@@ -289,6 +289,9 @@ export const createReleaser = (store: Store, worker: Worker) => {
     const { paths: _, ...release } = found
     return release
   }
+
+  /** The result there is after a QA that gave none, which is of an earlier one: whoever still shows one can tell whether it is this, and of which document. */
+  const keptOf = (id: string): Promise<{ kept?: { rev: number; mark: string } }> => readBuilt(store.dir(id), 'qa.json').then((x) => x && JSON.parse(new TextDecoder().decode(x))).then((x) => (x ? { kept: { rev: x.rev, mark: x.mark } } : {}), () => ({}))
 
   /** What a stop leaves under way still writes in the folder, so whoever deletes the typeface waits for it. */
   const leaveOf = (id: string, signal: AbortSignal): Leave => ({ signal, later: (run) => void store.using(id, () => run).catch(() => {}) })
@@ -376,8 +379,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
   const qa = (what: Project | string, key?: string) => stoppable('qa', typeof what === 'string' ? what : what.id, key, async (job) => check(typeof what === 'string' ? await orStop(job.signal, store.get(what)) : what, job))
   const check = (p: Project, job: Job) => checking(p, job).catch(async (e) => {
     if (job.signal.aborted && e === job.signal.reason) throw e
-    // the result there is, which is of an earlier QA: whoever still shows one can tell whether it is this, and of which document
-    const kept: { kept?: { rev: number; mark: string } } = await readBuilt(store.dir(p.id), 'qa.json').then((x) => x && JSON.parse(new TextDecoder().decode(x))).then((x) => (x ? { kept: { rev: x.rev, mark: x.mark } } : {}), () => ({}))
+    const kept = await keptOf(p.id)
     if (e instanceof HttpError) throw e.saying(e.message, { ...e.extra, ...kept })
     console.error(e)
     // a release that went wrong before has said so: here the worker was checking, and the font may have nothing to do with it

@@ -11283,12 +11283,12 @@
     "es": "{files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró nada que arreglar} one {Font Bakery encontró # problema que arreglar} other {Font Bakery encontró # problemas que arreglar}}{broken, plural, =0 {} one { · # comprobación no se pudo hacer} other { · # comprobaciones no se pudieron hacer}}",
     "note": "Part of one message. {files} is today’s {length}: files looked at by OTS. {fails}: results FAIL and FATAL. {broken}: results ERROR, where the check itself broke; new, because today the code counts them as errors of the font."
   },
-  "web:modes/Release.tsx:7e3b1440": {
+  "web:modes/Release.tsx:779da3eb": {
     "id": "export.fonts.earlier.notice",
     "decision": "change",
-    "en": "These files are from the earlier export (revision {revision}).",
-    "es": "Estos archivos son de la exportación anterior (revisión {revision}).",
-    "note": "Over the list of files, after an export that failed or was stopped. {revision} is today’s {rev}. New wording, not seen by the reviewers."
+    "en": "These are the files of the last export this page knows (revision {revision}).",
+    "es": "Estos son los archivos de la última exportación que esta página conoce (revisión {revision}).",
+    "note": "Over the list of files, after an export that failed or was stopped. {revision} is today’s {rev}. New wording, not seen by the reviewers. It speaks of the page: another tab, or the file checks, may have exported since."
   },
   "web:modes/Release.tsx:a34f9dc0": {
     "id": "export.fileChecks.running.status",

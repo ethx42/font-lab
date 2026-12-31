@@ -114,8 +114,8 @@ export type Companion = { id: string; family: string; rev: number; half: Pair['h
 export type QaResult = { rev?: number; mark?: string; companion?: Companion; /** what an italic on its own misses */ note?: string; ots: { file?: string; pass?: boolean; unable?: boolean; message?: string }[]; fontbakery: QaGroup[]; unable?: string[] }
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
 export type ReleaseResult = { rev?: number; mark?: string; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string; /** characters left out of the files, on an empty canvas */ missing?: string[]; companion?: Companion }
-/** A release or a QA that was stopped, and the release there is now. */
-export type Stopped = { stopped: true; message: string; release?: ReleaseResult }
+/** A release or a QA that was stopped, the release there is now and, of a QA, the last one that finished. */
+export type Stopped = { stopped: true; message: string; release?: ReleaseResult; kept?: { rev: number; mark: string } }
 export type AgentStatus = { available: boolean; /** this lab lets an agent apply its changes; if not, they are proposals */ auto?: boolean; provider?: string; model?: string; reason?: string; roles: { id: string; label: string; tools: string[] }[] }
 export type HistoryEntry = { rev: number; author?: string; message?: string; at?: string; updatedAt?: string }
 

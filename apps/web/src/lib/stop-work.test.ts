@@ -163,3 +163,14 @@ test('the release that a stopped QA made first takes the place of the one on scr
   await going
   expect([job('release').status, job('release').result?.rev, job('qa').status]).toEqual(['done', 2, 'stopped'])
 })
+
+test('a stopped QA says which is the last that finished, and leaves why a release failed where it was', async () => {
+  let going = runRelease()
+  ;(await next()).answer({ error: 'El release no se terminó.' }, 500)
+  await going
+  going = runQa()
+  ;(await next()).answer({ stopped: true, message: 'Se detuvo.', release: release(2), kept: { rev: 4, mark: 'm4' } })
+  await going
+  expect(job('qa')).toMatchObject({ status: 'stopped', kept: { rev: 4, mark: 'm4' } })
+  expect(job('release')).toMatchObject({ status: 'error', says: 'El release no se terminó.', result: release(2) })
+})

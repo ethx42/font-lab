@@ -3208,7 +3208,7 @@
   {
    "key": "web:lib/actions.ts:d3c58341",
    "text": "qa",
-   "at": "apps/web/src/lib/actions.ts:83",
+   "at": "apps/web/src/lib/actions.ts:84",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "other",
@@ -3217,7 +3217,7 @@
   {
    "key": "web:lib/actions.ts:8f4aceea",
    "text": "No se pudo confirmar que el laboratorio recibiera la orden de detener {NAMED}. Vuelve a intentarlo.",
-   "at": "apps/web/src/lib/actions.ts:99",
+   "at": "apps/web/src/lib/actions.ts:100",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "label",
@@ -4126,7 +4126,7 @@
   {
    "key": "web:modes/Release.tsx:4962b435",
    "text": "Esta comprobación no se pudo hacer, así que no dice nada de la fuente. Repite el QA.",
-   "at": "apps/web/src/modes/Release.tsx:72",
+   "at": "apps/web/src/modes/Release.tsx:73",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -4135,7 +4135,7 @@
   {
    "key": "web:modes/Release.tsx:08c2f6a6",
    "text": "Deteniendo…",
-   "at": "apps/web/src/modes/Release.tsx:110",
+   "at": "apps/web/src/modes/Release.tsx:111",
    "package": "web",
    "surface": "Release mode",
    "kind": "button",
@@ -4144,7 +4144,7 @@
   {
    "key": "web:modes/Release.tsx:40278ec9",
    "text": "Detener el QA",
-   "at": "apps/web/src/modes/Release.tsx:110",
+   "at": "apps/web/src/modes/Release.tsx:111",
    "package": "web",
    "surface": "Release mode",
    "kind": "button",
@@ -4153,7 +4153,7 @@
   {
    "key": "web:modes/Release.tsx:16dc04a4",
    "text": "Detener el release",
-   "at": "apps/web/src/modes/Release.tsx:110",
+   "at": "apps/web/src/modes/Release.tsx:111",
    "package": "web",
    "surface": "Release mode",
    "kind": "button",
@@ -4162,7 +4162,7 @@
   {
    "key": "web:modes/Release.tsx:7631a34b",
    "text": "{length} sin comprobar",
-   "at": "apps/web/src/modes/Release.tsx:120",
+   "at": "apps/web/src/modes/Release.tsx:121",
    "package": "web",
    "surface": "Release mode",
    "kind": "check",
@@ -4171,7 +4171,7 @@
   {
    "key": "web:modes/Release.tsx:b769866a~1",
    "text": "Sin comprobar",
-   "at": "apps/web/src/modes/Release.tsx:124",
+   "at": "apps/web/src/modes/Release.tsx:125",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -4180,7 +4180,7 @@
   {
    "key": "web:modes/Release.tsx:c6a8fdc6",
    "text": "Repite el QA.",
-   "at": "apps/web/src/modes/Release.tsx:128",
+   "at": "apps/web/src/modes/Release.tsx:129",
    "package": "web",
    "surface": "Release mode",
    "kind": "description",
@@ -4189,7 +4189,7 @@
   {
    "key": "web:modes/Release.tsx:96dbfa72",
    "text": "No se pudieron hacer todas las comprobaciones.",
-   "at": "apps/web/src/modes/Release.tsx:129",
+   "at": "apps/web/src/modes/Release.tsx:130",
    "package": "web",
    "surface": "Release mode",
    "kind": "description",
@@ -4198,7 +4198,7 @@
   {
    "key": "web:modes/Release.tsx:3bac6872",
    "text": "De estas no se sabe si la fuente pasa: {unable}",
-   "at": "apps/web/src/modes/Release.tsx:129",
+   "at": "apps/web/src/modes/Release.tsx:130",
    "package": "web",
    "surface": "Release mode",
    "kind": "description",
@@ -4207,7 +4207,7 @@
   {
    "key": "web:modes/Release.tsx:312be8fe",
    "text": "Resultado del QA anterior: rev {rev}, {ago}",
-   "at": "apps/web/src/modes/Release.tsx:139",
+   "at": "apps/web/src/modes/Release.tsx:140",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -4216,7 +4216,7 @@
   {
    "key": "web:modes/Release.tsx:703e8daa",
    "text": "El último QA que terminó es el de la rev {rev}, y esta página no tiene su resultado.",
-   "at": "apps/web/src/modes/Release.tsx:140",
+   "at": "apps/web/src/modes/Release.tsx:141",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -4225,7 +4225,7 @@
   {
    "key": "web:modes/Release.tsx:2d4b08a2",
    "text": "Esta página no tiene ningún resultado anterior.",
-   "at": "apps/web/src/modes/Release.tsx:140",
+   "at": "apps/web/src/modes/Release.tsx:141",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -4234,16 +4234,16 @@
   {
    "key": "web:modes/Release.tsx:a34f9dc0",
    "text": "Preparando y comprobando los archivos. Puede tardar unos minutos…",
-   "at": "apps/web/src/modes/Release.tsx:193",
+   "at": "apps/web/src/modes/Release.tsx:194",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
    "reason": "not-reached: written after the last walk; needs a QA that runs"
   },
   {
-   "key": "web:modes/Release.tsx:7e3b1440",
-   "text": "Estos archivos son del release anterior (rev {rev}).",
-   "at": "apps/web/src/modes/Release.tsx:213",
+   "key": "web:modes/Release.tsx:779da3eb",
+   "text": "Estos son los archivos del último release que esta página conoce (rev {rev}).",
+   "at": "apps/web/src/modes/Release.tsx:214",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -5404,7 +5404,7 @@
   {
    "key": "server:release.ts:eeb55ba1",
    "text": "El release no se terminó: {causeOf}{intact}",
-   "at": "apps/server/src/release.ts:320",
+   "at": "apps/server/src/release.ts:323",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5413,7 +5413,7 @@
   {
    "key": "server:release.ts:398f6118",
    "text": "release produced no static TTF",
-   "at": "apps/server/src/release.ts:337",
+   "at": "apps/server/src/release.ts:340",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5422,7 +5422,7 @@
   {
    "key": "server:release.ts:eb6d9d66",
    "text": "no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
-   "at": "apps/server/src/release.ts:384",
+   "at": "apps/server/src/release.ts:386",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -5431,7 +5431,7 @@
   {
    "key": "server:release.ts:dc45f934",
    "text": "El QA no se terminó: {cause}",
-   "at": "apps/server/src/release.ts:386",
+   "at": "apps/server/src/release.ts:388",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5440,7 +5440,7 @@
   {
    "key": "server:release.ts:316aa5d5",
    "text": "El QA se terminó, pero su resultado no se guardó: {cause}",
-   "at": "apps/server/src/release.ts:411",
+   "at": "apps/server/src/release.ts:413",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -5449,7 +5449,7 @@
   {
    "key": "server:release.ts:d2d9acc1",
    "text": "[font-lab] release of {id}: {e}",
-   "at": "apps/server/src/release.ts:419",
+   "at": "apps/server/src/release.ts:421",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "log",
@@ -21812,7 +21812,7 @@
   {
    "key": "web:lib/actions.ts:01f561ac",
    "text": "release",
-   "at": "apps/web/src/lib/actions.ts:84",
+   "at": "apps/web/src/lib/actions.ts:85",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "other",
@@ -21827,7 +21827,7 @@
   {
    "key": "web:lib/actions.ts:9e7fd798",
    "text": "{what} copiado al portapapeles.",
-   "at": "apps/web/src/lib/actions.ts:106",
+   "at": "apps/web/src/lib/actions.ts:107",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21840,7 +21840,7 @@
   {
    "key": "web:lib/actions.ts:1a789818",
    "text": "No se pudo copiar {what}.",
-   "at": "apps/web/src/lib/actions.ts:108",
+   "at": "apps/web/src/lib/actions.ts:109",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21851,7 +21851,7 @@
   {
    "key": "web:lib/actions.ts:c53c624c",
    "text": "el agente",
-   "at": "apps/web/src/lib/actions.ts:129",
+   "at": "apps/web/src/lib/actions.ts:130",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21866,7 +21866,7 @@
   {
    "key": "web:lib/actions.ts:14dab2d5",
    "text": "El servidor no está en marcha: arranca `bun run dev` para usar agentes.",
-   "at": "apps/web/src/lib/actions.ts:131",
+   "at": "apps/web/src/lib/actions.ts:132",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "error",
@@ -21877,7 +21877,7 @@
   {
    "key": "web:lib/actions.ts:d28a4068",
    "text": "aceptar propuestas",
-   "at": "apps/web/src/lib/actions.ts:183",
+   "at": "apps/web/src/lib/actions.ts:184",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21888,7 +21888,7 @@
   {
    "key": "web:lib/actions.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/actions.ts:188",
+   "at": "apps/web/src/lib/actions.ts:189",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -21899,7 +21899,7 @@
   {
    "key": "web:lib/actions.ts:02e770e5",
    "text": "propuesta",
-   "at": "apps/web/src/lib/actions.ts:188",
+   "at": "apps/web/src/lib/actions.ts:189",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -21914,7 +21914,7 @@
   {
    "key": "web:lib/actions.ts:c5ef2861",
    "text": "No se pudo aceptar: {message}",
-   "at": "apps/web/src/lib/actions.ts:190",
+   "at": "apps/web/src/lib/actions.ts:191",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21926,7 +21926,7 @@
   {
    "key": "web:lib/actions.ts:a2c2a654",
    "text": "rechazar propuestas",
-   "at": "apps/web/src/lib/actions.ts:197",
+   "at": "apps/web/src/lib/actions.ts:198",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21937,7 +21937,7 @@
   {
    "key": "web:lib/actions.ts:62fbb321",
    "text": "No se pudo rechazar: {message}",
-   "at": "apps/web/src/lib/actions.ts:202",
+   "at": "apps/web/src/lib/actions.ts:203",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -28608,7 +28608,7 @@
   {
    "key": "web:modes/Release.tsx:a92d4665",
    "text": "Font Bakery · {group}",
-   "at": "apps/web/src/modes/Release.tsx:53",
+   "at": "apps/web/src/modes/Release.tsx:54",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -28622,7 +28622,7 @@
   {
    "key": "web:modes/Release.tsx:57991b0d",
    "text": "Sin arreglo conocido en el lab.",
-   "at": "apps/web/src/modes/Release.tsx:72",
+   "at": "apps/web/src/modes/Release.tsx:73",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -28636,7 +28636,7 @@
   {
    "key": "web:modes/Release.tsx:1abc12f5",
    "text": "Pedir arreglo al agente",
-   "at": "apps/web/src/modes/Release.tsx:73",
+   "at": "apps/web/src/modes/Release.tsx:74",
    "package": "web",
    "surface": "Release mode",
    "kind": "button",
@@ -28647,7 +28647,7 @@
   {
    "key": "web:modes/Release.tsx:29830287",
    "text": "Sin fallos ni avisos.",
-   "at": "apps/web/src/modes/Release.tsx:80",
+   "at": "apps/web/src/modes/Release.tsx:81",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -28658,7 +28658,7 @@
   {
    "key": "web:modes/Release.tsx:165764e2",
    "text": "Una sola caja.",
-   "at": "apps/web/src/modes/Release.tsx:90",
+   "at": "apps/web/src/modes/Release.tsx:91",
    "package": "web",
    "surface": "Release mode",
    "kind": "description",
@@ -28670,7 +28670,7 @@
   {
    "key": "web:modes/Release.tsx:cbfd8e18",
    "text": "Esta letra no está dibujada, pero su pareja sí",
-   "at": "apps/web/src/modes/Release.tsx:90",
+   "at": "apps/web/src/modes/Release.tsx:91",
    "package": "web",
    "surface": "Release mode",
    "kind": "description",
@@ -28681,7 +28681,7 @@
   {
    "key": "web:modes/Release.tsx:60b1d264",
    "text": "Estas letras no están dibujadas, pero su pareja sí",
-   "at": "apps/web/src/modes/Release.tsx:90",
+   "at": "apps/web/src/modes/Release.tsx:91",
    "package": "web",
    "surface": "Release mode",
    "kind": "description",
@@ -28693,7 +28693,7 @@
   {
    "key": "web:modes/Release.tsx:286662a4",
    "text": "{0}: al escribir {twins}{1}",
-   "at": "apps/web/src/modes/Release.tsx:90",
+   "at": "apps/web/src/modes/Release.tsx:91",
    "package": "web",
    "surface": "Release mode",
    "kind": "description",
@@ -28705,7 +28705,7 @@
   {
    "key": "web:modes/Release.tsx:68f8adb4",
    "text": "«{ch}» sale «{twin}»",
-   "at": "apps/web/src/modes/Release.tsx:90",
+   "at": "apps/web/src/modes/Release.tsx:91",
    "package": "web",
    "surface": "Release mode",
    "kind": "description",
@@ -28717,7 +28717,7 @@
   {
    "key": "web:modes/Release.tsx:df316e17",
    "text": "…",
-   "at": "apps/web/src/modes/Release.tsx:90",
+   "at": "apps/web/src/modes/Release.tsx:91",
    "package": "web",
    "surface": "Release mode",
    "kind": "description",
@@ -28732,7 +28732,7 @@
   {
    "key": "web:modes/Release.tsx:8f5cdf54",
    "text": "Falta 1 carácter",
-   "at": "apps/web/src/modes/Release.tsx:91",
+   "at": "apps/web/src/modes/Release.tsx:92",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -28743,7 +28743,7 @@
   {
    "key": "web:modes/Release.tsx:18dab57f",
    "text": "Faltan {length} caracteres",
-   "at": "apps/web/src/modes/Release.tsx:91",
+   "at": "apps/web/src/modes/Release.tsx:92",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -28756,7 +28756,7 @@
   {
    "key": "web:modes/Release.tsx:2c5af0d7",
    "text": "{0} por dibujar. No están en los archivos.",
-   "at": "apps/web/src/modes/Release.tsx:91",
+   "at": "apps/web/src/modes/Release.tsx:92",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -28768,7 +28768,7 @@
   {
    "key": "web:modes/Release.tsx:18323390",
    "text": "{fails} fallos de Font Bakery",
-   "at": "apps/web/src/modes/Release.tsx:120",
+   "at": "apps/web/src/modes/Release.tsx:121",
    "package": "web",
    "surface": "Release mode",
    "kind": "check",
@@ -28782,7 +28782,7 @@
   {
    "key": "web:modes/Release.tsx:51ff47ba",
    "text": "sin fallos de Font Bakery",
-   "at": "apps/web/src/modes/Release.tsx:120",
+   "at": "apps/web/src/modes/Release.tsx:121",
    "package": "web",
    "surface": "Release mode",
    "kind": "check",
@@ -28795,7 +28795,7 @@
   {
    "key": "web:modes/Release.tsx:de3ecbe9",
    "text": "{length} Falla",
-   "at": "apps/web/src/modes/Release.tsx:124",
+   "at": "apps/web/src/modes/Release.tsx:125",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -28807,7 +28807,7 @@
   {
    "key": "web:modes/Release.tsx:081196b8~1",
    "text": "Pasa",
-   "at": "apps/web/src/modes/Release.tsx:124",
+   "at": "apps/web/src/modes/Release.tsx:125",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -28822,7 +28822,7 @@
   {
    "key": "web:modes/Release.tsx:4016d9cd",
    "text": "OTS",
-   "at": "apps/web/src/modes/Release.tsx:125",
+   "at": "apps/web/src/modes/Release.tsx:126",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -28836,7 +28836,7 @@
   {
    "key": "web:modes/Release.tsx:f299733e",
    "text": "{length} archivos",
-   "at": "apps/web/src/modes/Release.tsx:126",
+   "at": "apps/web/src/modes/Release.tsx:127",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -28850,7 +28850,7 @@
   {
    "key": "web:modes/Release.tsx:f23a55ec",
    "text": "No está listo para publicar.",
-   "at": "apps/web/src/modes/Release.tsx:128",
+   "at": "apps/web/src/modes/Release.tsx:129",
    "package": "web",
    "surface": "Release mode",
    "kind": "description",
@@ -28862,7 +28862,7 @@
   {
    "key": "web:modes/Release.tsx:3628aac9",
    "text": "Resuelve los fallos y repite el QA.",
-   "at": "apps/web/src/modes/Release.tsx:128",
+   "at": "apps/web/src/modes/Release.tsx:129",
    "package": "web",
    "surface": "Release mode",
    "kind": "description",
@@ -28873,7 +28873,7 @@
   {
    "key": "web:modes/Release.tsx:72bcf398",
    "text": "{file}: {message}",
-   "at": "apps/web/src/modes/Release.tsx:131",
+   "at": "apps/web/src/modes/Release.tsx:132",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -28884,7 +28884,7 @@
   {
    "key": "web:modes/Release.tsx:b961b154",
    "text": "Redonda y cursiva",
-   "at": "apps/web/src/modes/Release.tsx:149",
+   "at": "apps/web/src/modes/Release.tsx:150",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -28899,7 +28899,7 @@
   {
    "key": "web:modes/Release.tsx:f81b6677",
    "text": "Sale junto a «{titleOf}» en un solo paquete: un fonts.css y las mismas métricas verticales. El nombre, la versión y la licencia son los de la redonda.",
-   "at": "apps/web/src/modes/Release.tsx:151",
+   "at": "apps/web/src/modes/Release.tsx:152",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -28914,7 +28914,7 @@
   {
    "key": "web:modes/Release.tsx:fc17581f",
    "text": "Sale sola la redonda. Si creas su cursiva, irán juntas en el mismo paquete.",
-   "at": "apps/web/src/modes/Release.tsx:152",
+   "at": "apps/web/src/modes/Release.tsx:153",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -28929,7 +28929,7 @@
   {
    "key": "web:modes/Release.tsx:c60db326",
    "text": "Sale sola la cursiva. Font Bakery le pondrá un fallo, «ital_axis»: los programas esperan encontrar también la redonda para enlazar el botón de cursiva. No está lista para publicar hasta que salga con ella.",
-   "at": "apps/web/src/modes/Release.tsx:153",
+   "at": "apps/web/src/modes/Release.tsx:154",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -28941,7 +28941,7 @@
   {
    "key": "web:modes/Release.tsx:2c6cf10a",
    "text": "Solo lectura — demo pública: QA y release están desactivados en este servidor.",
-   "at": "apps/web/src/modes/Release.tsx:177",
+   "at": "apps/web/src/modes/Release.tsx:178",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -28952,7 +28952,7 @@
   {
    "key": "web:modes/Release.tsx:82fba57d",
    "text": "QA y release compilan en el servidor. Arráncalo con",
-   "at": "apps/web/src/modes/Release.tsx:179",
+   "at": "apps/web/src/modes/Release.tsx:180",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -28963,7 +28963,7 @@
   {
    "key": "web:modes/Release.tsx:5829bc74",
    "text": "bun run dev",
-   "at": "apps/web/src/modes/Release.tsx:179",
+   "at": "apps/web/src/modes/Release.tsx:180",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -28977,7 +28977,7 @@
   {
    "key": "web:modes/Release.tsx:4eb119d6",
    "text": "; mientras tanto la revisión sí funciona.",
-   "at": "apps/web/src/modes/Release.tsx:179",
+   "at": "apps/web/src/modes/Release.tsx:180",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -28988,7 +28988,7 @@
   {
    "key": "web:modes/Release.tsx:7d6cea2a",
    "text": "Control de calidad",
-   "at": "apps/web/src/modes/Release.tsx:186",
+   "at": "apps/web/src/modes/Release.tsx:187",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -29003,7 +29003,7 @@
   {
    "key": "web:modes/Release.tsx:d33ae011",
    "text": "Desactualizado · ",
-   "at": "apps/web/src/modes/Release.tsx:187",
+   "at": "apps/web/src/modes/Release.tsx:188",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -29015,7 +29015,7 @@
   {
    "key": "web:modes/Release.tsx:33f70ef6",
    "text": "{0}{ago} · {Math} s",
-   "at": "apps/web/src/modes/Release.tsx:187",
+   "at": "apps/web/src/modes/Release.tsx:188",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -29029,7 +29029,7 @@
   {
    "key": "web:modes/Release.tsx:540dcbba",
    "text": "Repetir QA",
-   "at": "apps/web/src/modes/Release.tsx:188",
+   "at": "apps/web/src/modes/Release.tsx:189",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -29043,7 +29043,7 @@
   {
    "key": "web:modes/Release.tsx:5f00b903",
    "text": "Ejecutar QA",
-   "at": "apps/web/src/modes/Release.tsx:188",
+   "at": "apps/web/src/modes/Release.tsx:189",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -29058,7 +29058,7 @@
   {
    "key": "web:modes/Release.tsx:43d9e92d",
    "text": "OTS (el sanitizador que usan Chrome y Firefox) y Font Bakery (perfil universal) sobre los TTF del release. Si no hay release, se genera antes.",
-   "at": "apps/web/src/modes/Release.tsx:192",
+   "at": "apps/web/src/modes/Release.tsx:193",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -29073,7 +29073,7 @@
   {
    "key": "web:modes/Release.tsx:b46f644e",
    "text": "Release web",
-   "at": "apps/web/src/modes/Release.tsx:202",
+   "at": "apps/web/src/modes/Release.tsx:203",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -29088,7 +29088,7 @@
   {
    "key": "web:modes/Release.tsx:d33ae011~1",
    "text": "Desactualizado · ",
-   "at": "apps/web/src/modes/Release.tsx:203",
+   "at": "apps/web/src/modes/Release.tsx:204",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -29100,7 +29100,7 @@
   {
    "key": "web:modes/Release.tsx:0c3a5e08",
    "text": "{0}rev {rev}",
-   "at": "apps/web/src/modes/Release.tsx:203",
+   "at": "apps/web/src/modes/Release.tsx:204",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -29115,7 +29115,7 @@
   {
    "key": "web:modes/Release.tsx:541d8701",
    "text": "Regenerar",
-   "at": "apps/web/src/modes/Release.tsx:204",
+   "at": "apps/web/src/modes/Release.tsx:205",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -29130,7 +29130,7 @@
   {
    "key": "web:modes/Release.tsx:d95e4819",
    "text": "Generar release",
-   "at": "apps/web/src/modes/Release.tsx:204",
+   "at": "apps/web/src/modes/Release.tsx:205",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -29145,7 +29145,7 @@
   {
    "key": "web:modes/Release.tsx:a9176b60",
    "text": "Variable WOFF2, estáticos TTF/WOFF2 por instancia, subconjuntos, fonts.css con fallback métrico y un specimen.",
-   "at": "apps/web/src/modes/Release.tsx:209",
+   "at": "apps/web/src/modes/Release.tsx:210",
    "package": "web",
    "surface": "Release mode",
    "kind": "hint",
@@ -29160,7 +29160,7 @@
   {
    "key": "web:modes/Release.tsx:194e13da",
    "text": "CSS",
-   "at": "apps/web/src/modes/Release.tsx:227",
+   "at": "apps/web/src/modes/Release.tsx:228",
    "package": "web",
    "surface": "Release mode",
    "kind": "toast",
@@ -29175,7 +29175,7 @@
   {
    "key": "web:modes/Release.tsx:3b6b17a0",
    "text": "Copiar CSS @font-face",
-   "at": "apps/web/src/modes/Release.tsx:227",
+   "at": "apps/web/src/modes/Release.tsx:228",
    "package": "web",
    "surface": "Release mode",
    "kind": "button",
@@ -29190,7 +29190,7 @@
   {
    "key": "web:modes/Release.tsx:72b3b8af",
    "text": "Abrir specimen",
-   "at": "apps/web/src/modes/Release.tsx:228",
+   "at": "apps/web/src/modes/Release.tsx:229",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
@@ -33892,7 +33892,7 @@
   {
    "key": "server:release.ts:8fb28f88",
    "text": " ({format})",
-   "at": "apps/server/src/release.ts:384",
+   "at": "apps/server/src/release.ts:386",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -33904,7 +33904,7 @@
   {
    "key": "server:release.ts:c5a87f32",
    "text": "{0} más",
-   "at": "apps/server/src/release.ts:384",
+   "at": "apps/server/src/release.ts:386",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",

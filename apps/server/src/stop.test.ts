@@ -501,6 +501,17 @@ describe('in its last steps the answer is what really happened', () => {
   }, 60_000)
 })
 
+test('whoever waited for a QA that was stopped hears which is the last that finished', async () => {
+  const { here, go, wait } = gate(), { ask, stop } = over(compiler((cmd) => (cmd === 'build_release' ? wait() : undefined)))
+  await lab.store.create('Antigua', 'antigua', oneWeight)
+  await Bun.write(at('antigua', 'build', 'qa.json'), JSON.stringify({ rev: 7, mark: 'm7', ots: [], fontbakery: [] }))
+  const run = ask('antigua/qa', 'a1')
+  await here
+  expect((await stop('antigua/qa', 'a1')).body.stopped).toBe(true)
+  expect((await run).body).toMatchObject({ stopped: true, kept: { rev: 7, mark: 'm7' } })
+  go()
+}, 30_000)
+
 test('it stops only what it names, and says so when there is nothing with that name', async () => {
   const { here, go, wait } = gate(), { call, ask, stop } = over(compiler((cmd) => (cmd === 'build_release' ? wait() : undefined)))
   for (const id of ['nombre', 'ajena']) await lab.store.create(id, id, oneWeight)

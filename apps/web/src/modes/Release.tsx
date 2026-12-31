@@ -46,14 +46,15 @@ const Counts = ({ counts }: { counts: Record<string, number> }) => (
 )
 
 const FbGroup = ({ g, qaRole }: { g: QaGroup; qaRole?: string }) => {
-  const bySev = SEV_ORDER.map((sev) => [sev, g.issues.filter((i) => i.status === sev)] as const).filter(([, l]) => l.length)
+  // of a group that broke, none of it counts
+  const bySev = g.error ? [] : SEV_ORDER.map((sev) => [sev, g.issues.filter((i) => i.status === sev)] as const).filter(([, l]) => l.length)
   return (
     <div style={{ marginTop: 12 }}>
       <div className="row" style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 4 }}>
         <strong>Font Bakery · {g.group}</strong>
         <span className="muted">{g.profile}</span>
         <div style={{ flex: 1 }} />
-        <Counts counts={g.counts ?? {}} />
+        <Counts counts={(!g.error && g.counts) || {}} />
       </div>
       {g.error && <p style={{ color: 'var(--red)' }}>{g.error}</p>}
       {bySev.map(([sev, list]) => (
@@ -116,7 +117,7 @@ const Says = ({ job: { status, says } }: { job: Job<unknown> }) => !!says && <p 
 const Verdict = ({ result, qaRole }: { result: QaResult; qaRole?: string }) => {
   const pair = usePair(), { ots, fontbakery, unable = [], note } = result
   const failed = ots.filter((o) => !o.pass && !o.unable), unread = ots.some((o) => o.unable)
-  const fails = fontbakery.reduce((n, g) => n + (g.counts?.FAIL ?? 0) + (g.counts?.FATAL ?? 0), 0)
+  const fails = fontbakery.reduce((n, g) => (g.error ? n : n + (g.counts?.FAIL ?? 0) + (g.counts?.FATAL ?? 0)), 0)
   const font = fails ? `${fails} fallos de Font Bakery` : unable.length ? '' : 'sin fallos de Font Bakery', undone = unable.length ? `${unable.length} sin comprobar` : ''
   return (
     <>
@@ -210,7 +211,7 @@ export default function Release() {
               {rel.status === 'running' && <Skeleton rows={5} />}
               {rel.result && rel.status !== 'running' && (
                 <>
-                  {rel.status !== 'done' && <p className="muted" style={{ margin: '0 0 8px' }}>Estos archivos son del release anterior (rev {rel.result.rev ?? rel.rev}).</p>}
+                  {rel.status !== 'done' && <p className="muted" style={{ margin: '0 0 8px' }}>Estos son los archivos del último release que esta página conoce (rev {rel.result.rev ?? rel.rev}).</p>}
                   <table className="files">
                     <tbody>
                       {rel.result.files.map((f) => (

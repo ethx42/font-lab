@@ -58,7 +58,7 @@ const run = async <K extends Work>(k: K, ask: (project: string, key: string) => 
     put(k, project, { sent: true })
     const answer = await ask(project, key)
     if ('stopped' in answer) {
-      put(k, project, { status: 'stopped', says: answer.message })
+      put(k, project, { status: 'stopped', says: answer.message, kept: answer.kept })
       return showRelease(k, project, answer.release)
     }
     const late = jobOf(k, project).stopping ? (k === 'qa' ? 'El QA terminó antes de poder detenerlo. Este es su resultado.' : 'El release terminó antes de poder detenerlo. Estos son sus archivos.') : undefined
@@ -71,7 +71,8 @@ const run = async <K extends Work>(k: K, ask: (project: string, key: string) => 
 const showRelease = (k: Work, project: string, result?: ReleaseResult) => {
   if (k === 'release') return put(k, project, { result, rev: result?.rev })
   const { status, result: shown } = jobOf('release', project)
-  if (result && status !== 'running' && shown?.at !== result.at) put('release', project, { status: 'done', says: undefined, result, rev: result.rev })
+  // why the last one asked for did not finish stays
+  if (result && status !== 'running' && shown?.at !== result.at) put('release', project, { ...(status !== 'error' && status !== 'stopped' && { status: 'done', says: undefined }), result, rev: result.rev })
 }
 
 /** The job as this project sees it. */

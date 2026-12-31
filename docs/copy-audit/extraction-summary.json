@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 44237,
+    "literals": 44272,
     "text": 3837,
     "rows": 3793,
     "skipped": {
-      "comparison-operand": 1884,
+      "comparison-operand": 1887,
       "css-class": 975,
       "css-value": 162,
       "dom-attribute": 225,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 22580,
+      "test-file": 22612,
       "type-position": 1086,
       "url/path": 215
     }
@@ -98,11 +98,11 @@
   },
   "packages": {
     "web": {
-      "literals": 16985,
+      "literals": 17006,
       "text": 2001,
       "rows": 1950,
       "skipped": {
-        "comparison-operand": 809,
+        "comparison-operand": 811,
         "css-class": 975,
         "css-value": 134,
         "dom-attribute": 225,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 8786,
+        "test-file": 8805,
         "type-position": 330,
         "url/path": 49
       },
@@ -648,11 +648,11 @@
           }
         },
         "apps/web/src/lib/actions.ts": {
-          "literals": 77,
+          "literals": 79,
           "text": 21,
           "rows": 21,
           "skipped": {
-            "comparison-operand": 14,
+            "comparison-operand": 16,
             "identifier": 2,
             "import-specifier": 5,
             "literal-union": 19,
@@ -1343,11 +1343,11 @@
           }
         },
         "apps/web/src/lib/stop-work.test.ts": {
-          "literals": 92,
+          "literals": 102,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 92
+            "test-file": 102
           }
         },
         "apps/web/src/lib/store.ts": {
@@ -1540,11 +1540,11 @@
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
-          "literals": 81,
+          "literals": 90,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 81
+            "test-file": 90
           }
         },
         "apps/web/src/modes/Release.tsx": {
@@ -1761,11 +1761,11 @@
       }
     },
     "server": {
-      "literals": 11513,
+      "literals": 11527,
       "text": 609,
       "rows": 616,
       "skipped": {
-        "comparison-operand": 241,
+        "comparison-operand": 242,
         "css-value": 24,
         "dom-event-name": 40,
         "env-variable": 9,
@@ -1786,7 +1786,7 @@
         "storage-key": 10,
         "string-operation": 29,
         "svg-path-data": 4,
-        "test-file": 9268,
+        "test-file": 9281,
         "type-position": 112,
         "url/path": 154
       },
@@ -2441,11 +2441,11 @@
           }
         },
         "apps/server/src/release.ts": {
-          "literals": 173,
+          "literals": 174,
           "text": 31,
           "rows": 38,
           "skipped": {
-            "comparison-operand": 25,
+            "comparison-operand": 26,
             "css-value": 18,
             "dom-event-name": 1,
             "identifier": 7,
@@ -2525,11 +2525,11 @@
           }
         },
         "apps/server/src/stop.test.ts": {
-          "literals": 541,
+          "literals": 554,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 541
+            "test-file": 554
           }
         },
         "apps/server/src/store.ts": {
@@ -5190,7 +5190,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1884,
+      "count": 1887,
       "samples": [
         "http:",
         "https:",
@@ -5490,7 +5490,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 22580,
+      "count": 22612,
       "samples": [
         "node:fs",
         "{line}",
@@ -5507,7 +5507,7 @@
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 384,
+      "line": 386,
       "col": 112,
       "code": "Intl.ListFormat('es')"
     },
@@ -5611,7 +5611,7 @@
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 336,
+      "line": 339,
       "how": "finds the main font of the family by the style in its file name",
       "rows": 20
     },

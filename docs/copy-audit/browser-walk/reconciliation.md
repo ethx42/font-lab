@@ -252,7 +252,7 @@ Data rules:
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:111 |
 | [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
-| [font-lab] release of {id}: {e} | apps/server/src/release.ts:419 |
+| [font-lab] release of {id}: {e} | apps/server/src/release.ts:421 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:254 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:343 |
 | [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:67 |
@@ -552,8 +552,8 @@ Data rules:
 | No se guardó: {cause} | apps/server/src/errors.ts:103 |
 | La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces. | apps/server/src/errors.ts:108 |
 | No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo. | apps/server/src/errors.ts:114 |
-| El QA no se terminó: {cause} | apps/server/src/release.ts:386 |
-| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:411 |
+| El QA no se terminó: {cause} | apps/server/src/release.ts:388 |
+| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:413 |
 | {message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:165 |
 | No se guardó. | apps/server/src/store.ts:165 |
 | Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:159 |
@@ -587,7 +587,7 @@ Data rules:
 | local({JSON}) | apps/server/src/release.ts:108 |
 | {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:208 |
 | el compilador falló | apps/server/src/release.ts:208 |
-| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:384 |
+| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:386 |
 |  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
 |  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
 |  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
@@ -642,7 +642,7 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | ink | apps/web/src/components/LetteringInspector.tsx:180 |
-| qa | apps/web/src/lib/actions.ts:83 |
+| qa | apps/web/src/lib/actions.ts:84 |
 | fontlab-events {BASE} | apps/web/src/lib/api.ts:306 |
 | multi | apps/web/src/modes/Tester.tsx:85 |
 | left | apps/web/src/modes/glyph/Canvas.tsx:303 |
@@ -742,12 +742,12 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | Sin comprobar | apps/web/src/modes/Release.tsx:14 |
-| Esta comprobación no se pudo hacer, así que no dice nada de la fuente. Repite el QA. | apps/web/src/modes/Release.tsx:72 |
-| {length} sin comprobar | apps/web/src/modes/Release.tsx:120 |
-| Sin comprobar | apps/web/src/modes/Release.tsx:124 |
-| Repite el QA. | apps/web/src/modes/Release.tsx:128 |
-| No se pudieron hacer todas las comprobaciones. | apps/web/src/modes/Release.tsx:129 |
-| De estas no se sabe si la fuente pasa: {unable} | apps/web/src/modes/Release.tsx:129 |
+| Esta comprobación no se pudo hacer, así que no dice nada de la fuente. Repite el QA. | apps/web/src/modes/Release.tsx:73 |
+| {length} sin comprobar | apps/web/src/modes/Release.tsx:121 |
+| Sin comprobar | apps/web/src/modes/Release.tsx:125 |
+| Repite el QA. | apps/web/src/modes/Release.tsx:129 |
+| No se pudieron hacer todas las comprobaciones. | apps/web/src/modes/Release.tsx:130 |
+| De estas no se sabe si la fuente pasa: {unable} | apps/web/src/modes/Release.tsx:130 |
 
 #### needs-data: a font already spoiled in this way when the comparison starts, then mended (or the other way round); the ones tried were told by another sentence (7)
 
@@ -854,8 +854,8 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Detener el QA | apps/web/src/modes/Release.tsx:110 |
-| Preparando y comprobando los archivos. Puede tardar unos minutos… | apps/web/src/modes/Release.tsx:193 |
+| Detener el QA | apps/web/src/modes/Release.tsx:111 |
+| Preparando y comprobando los archivos. Puede tardar unos minutos… | apps/web/src/modes/Release.tsx:194 |
 
 #### not-reached: author name when a request brings none, never printed as such (2)
 
@@ -1107,7 +1107,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| No se pudo confirmar que el laboratorio recibiera la orden de detener {NAMED}. Vuelve a intentarlo. | apps/web/src/lib/actions.ts:99 |
+| No se pudo confirmar que el laboratorio recibiera la orden de detener {NAMED}. Vuelve a intentarlo. | apps/web/src/lib/actions.ts:100 |
 
 #### needs-data: a new piece refused by mark until its tries run out: its name, and each one it takes next, held by a piece file with no `rev` (1)
 
@@ -1437,37 +1437,37 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Deteniendo… | apps/web/src/modes/Release.tsx:110 |
+| Deteniendo… | apps/web/src/modes/Release.tsx:111 |
 
 #### not-reached: written after the last walk; needs a release that runs (1)
 
 | Text | Source |
 | --- | --- |
-| Detener el release | apps/web/src/modes/Release.tsx:110 |
+| Detener el release | apps/web/src/modes/Release.tsx:111 |
 
 #### not-reached: written after the last walk; needs a QA stopped after one that finished (1)
 
 | Text | Source |
 | --- | --- |
-| Resultado del QA anterior: rev {rev}, {ago} | apps/web/src/modes/Release.tsx:139 |
+| Resultado del QA anterior: rev {rev}, {ago} | apps/web/src/modes/Release.tsx:140 |
 
 #### needs-external-failure: a QA that fails after one that another tab asked for (1)
 
 | Text | Source |
 | --- | --- |
-| El último QA que terminó es el de la rev {rev}, y esta página no tiene su resultado. | apps/web/src/modes/Release.tsx:140 |
+| El último QA que terminó es el de la rev {rev}, y esta página no tiene su resultado. | apps/web/src/modes/Release.tsx:141 |
 
 #### not-reached: written after the last walk; needs a QA stopped with none before (1)
 
 | Text | Source |
 | --- | --- |
-| Esta página no tiene ningún resultado anterior. | apps/web/src/modes/Release.tsx:140 |
+| Esta página no tiene ningún resultado anterior. | apps/web/src/modes/Release.tsx:141 |
 
 #### not-reached: written after the last walk; needs a release stopped after one that finished (1)
 
 | Text | Source |
 | --- | --- |
-| Estos archivos son del release anterior (rev {rev}). | apps/web/src/modes/Release.tsx:213 |
+| Estos son los archivos del último release que esta página conoce (rev {rev}). | apps/web/src/modes/Release.tsx:214 |
 
 #### not-reached: shows only with an empty sample text (1)
 
@@ -1527,13 +1527,13 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| El release no se terminó: {causeOf}{intact} | apps/server/src/release.ts:320 |
+| El release no se terminó: {causeOf}{intact} | apps/server/src/release.ts:323 |
 
 #### needs-external-failure: a compile that ends well without a file (1)
 
 | Text | Source |
 | --- | --- |
-| release produced no static TTF | apps/server/src/release.ts:337 |
+| release produced no static TTF | apps/server/src/release.ts:340 |
 
 #### needs-external-failure: a projects folder that the server cannot read (1)
 

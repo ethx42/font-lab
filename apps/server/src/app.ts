@@ -250,7 +250,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     })
   })
 
-  // the `Idempotency-Key` of the request is its name for a stop. One that was stopped is an answer, `{stopped: true, message, release?}`, and not a failure: whoever waits asked for it
+  // the `Idempotency-Key` of the request is its name for a stop. One that was stopped is an answer, `{stopped: true, message, release?, kept?}`, and not a failure: whoever waits asked for it
   for (const work of ['release', 'qa'] as const) {
     app.post(`/api/projects/:id/${work}`, async (c) => c.json(await lab.releaser[work](c.req.param('id'), c.req.header('idempotency-key')).catch((e) => { if (e instanceof HttpError && e.extra.stopped) return { message: e.message, ...e.extra }; throw e })))
     // the button waits until the release or the QA has been sent: a stop that arrives before it finds nothing, and the work is done
