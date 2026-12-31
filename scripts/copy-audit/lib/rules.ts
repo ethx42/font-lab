@@ -111,6 +111,8 @@ const OWN: Rule[] = [
   [/^var:KEYS/, text('label'), /AgentPanel\.tsx$/],
   [/^call:createWorker#0/, text('error'), /^apps\/server/],
   [/^call:contoursIn#1/, text('error')],
+  // what a message is about: a key that the row compares and never shows
+  [/^prop:about\b|^call:settle#0|^call:toast#2|^var:about$/, skip('identifier'), /^apps\/web/, /^(undo|lab|(saves|trash|proposal|copy|reference|breed|sketch|open|leave|export|order|damaged):\S*)$/],
   // the code of a failure, for programs
   [/^new:HttpError#2/, skip('identifier'), /^apps\/server/, /^[a-z-]+$/],
   // why a document cannot be opened, sentence by sentence

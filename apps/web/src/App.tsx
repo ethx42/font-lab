@@ -1,7 +1,6 @@
 import { useEffect, lazy, memo, Suspense, useDeferredValue } from 'react'
 import { useStore, MODES, type Mode } from './lib/store'
-import { boot, startPersistence, applyUrlToStore, saveNow } from './lib/persistence'
-import { startPreview } from './lib/preview'
+import { saveNow } from './lib/persistence'
 import { standing } from './lib/room'
 import { TopBar } from './components/TopBar'
 import { GlyphRail } from './components/GlyphRail'
@@ -25,9 +24,7 @@ import { Rhythm } from './modes/Rhythm'
 import { Variations } from './modes/Variations'
 import { Lettering } from './modes/Lettering'
 import { LetteringInspector } from './components/LetteringInspector'
-import { startJudge } from './lib/judge'
-import { startBroken } from './lib/repair'
-import { saveByHand, startLetteringAutosave, useLettering } from './lib/lettering'
+import { saveByHand, useLettering } from './lib/lettering'
 
 import { acceptProposal } from './lib/actions'
 
@@ -110,12 +107,6 @@ export const App = () => {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
-  useEffect(() => {
-    applyUrlToStore()
-    const stops = [startPersistence(), startPreview(), startLetteringAutosave(), startJudge(), startBroken()]
-    void boot()
-    return () => stops.forEach((f) => f())
-  }, [])
   useGlobalKeys()
   return (
     <>

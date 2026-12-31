@@ -582,6 +582,20 @@ for (const [how, rev] of [['its number', 6], ['its mark', 5]] as const) {
   })
 }
 
+test('a piece refused and then accepted leaves nothing said of the refusal', async () => {
+  await openPiece()
+  offer()
+  atAccept(() => {
+    piece = { ...piece!, text: 'otra', rev: 6 }
+    onLetteringEvent('lettering:updated', { projectId: 'a', name: 'rotulo', rev: 6, author: 'designer', mark: markOf(piece) })
+  })
+  await acceptPiece()
+  expect(toasts()).toEqual([PIECE_CHANGED])
+  offer(6)
+  await acceptPiece()
+  expect(st().toasts.filter((t) => t.tone === 'error').map((t) => t.text)).toEqual([])
+})
+
 test('a piece refused when another one is on the table: nothing is said', async () => {
   await openPiece()
   offer()
@@ -1085,12 +1099,12 @@ test('nothing else puts a document of the lab, or its number and mark, in the pl
     'lib/lettering.ts: openComposition', 'lib/lettering.ts: openLeft', 'lib/lettering.ts: putBack', 'lib/lettering.ts: recoverLeft',
     'lib/lettering.ts: replacePiece', 'lib/lettering.ts: resolveLetteringConflict', 'lib/lettering.ts: saveLettering', 'lib/lettering.ts: useLettering',
     'lib/persistence.ts: adopt', 'lib/persistence.ts: compare', 'lib/persistence.ts: goOffline', 'lib/persistence.ts: held',
-    'lib/persistence.ts: recoverSnapshot', 'lib/persistence.ts: resolveConflict', 'lib/persistence.ts: saveNow', 'lib/persistence.ts: takeTheirs', 'lib/repair.ts: stay', 'lib/store.ts: useStore',
+    'lib/persistence.ts: recoverSnapshot', 'lib/persistence.ts: resolveConflict', 'lib/persistence.ts: saveNow', 'lib/persistence.ts: takeTheirs', 'lib/store.ts: useStore',
   ])
   // a conflict carries a document, and says what may take the place of the one here
   expect([...conflicts].sort()).toEqual([
-    'lib/lettering.ts: meetRefused', 'lib/lettering.ts: putBack', 'lib/lettering.ts: saveLettering', 'lib/persistence.ts: compare',
-    'lib/persistence.ts: recoverSnapshot', 'lib/persistence.ts: saveNow', 'lib/repair.ts: bring', 'lib/repair.ts: stay',
+    'lib/lettering.ts: keepOnTable', 'lib/lettering.ts: meetRefused', 'lib/lettering.ts: putBack', 'lib/lettering.ts: saveLettering', 'lib/persistence.ts: compare',
+    'lib/persistence.ts: recoverSnapshot', 'lib/persistence.ts: saveNow', 'lib/repair.ts: bring',
   ])
   // one that ends a save also sends what waited behind it
   expect([...savings].sort()).toEqual(['lib/lettering.ts: saveLettering', 'lib/lettering.ts: saveRenamed', 'lib/persistence.ts: saveNow'])

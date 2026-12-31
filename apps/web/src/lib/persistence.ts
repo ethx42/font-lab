@@ -1,12 +1,14 @@
 import { newProject, defaultMaster, wholePlaces, type Project } from '@lab/engine'
-import { api, ApiError, connectEvents } from './api'
+import { api, ApiError, connectEvents, isTroubled } from './api'
 import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, pendingOf, signIn, snapshotsOf } from './copies'
 import { type Basis, asking, fromLab, markOf, marked, ofThisBrowser } from './mark'
 import { letterReason, refusal, wrongLetters } from './limits'
 import { backUpPiece, catchUpLettering, forgetFailure, forgetFont, forgetFontsBut, guardPiece, keepPlaceholderPiece, onLetteringEvent, switchProject } from './lettering'
+import { attempt } from './attempt'
 import { useStore, closeGesture, letGo, threeTries, ls, hour, newSnapshot, snapshotName, type Conflict, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 import { wayBack } from './way-back'
+import { always } from './messages'
 
 const S = useStore
 
@@ -96,7 +98,7 @@ export const recover = async (id: string) => {
     if (offered.has(snap.id)) continue
     offered.add(snap.id)
     S.setState((x) => ({ snapshots: [snap, ...x.snapshots.filter((y) => y.id !== snap.id)] }))
-    S.getState().toast({ text: `Hay cambios de las ${hour(at)} que no llegaron a guardarse. Están en las instantáneas del Tester.`, action: { label: 'Recuperar', run: () => { if (S.getState().project.id === id) recoverSnapshot(snap) } } })
+    S.getState().toast({ text: `Hay cambios de las ${hour(at)} que no llegaron a guardarse. Están en las instantáneas del Tester.`, keep: true, action: { label: 'Recuperar', can: () => S.getState().project.id === id, run: () => { if (S.getState().project.id === id) recoverSnapshot(snap) } } })
   }
 }
 
@@ -184,7 +186,7 @@ const readAndOpen = async (id: string): Promise<boolean> => {
   // not in the browser yet: this window has it in its list
   if (due) S.setState((s) => ({ snapshots: [due, ...s.snapshots] }))
   if (snap && kept) sayReplaced(left!.was)
-  else if (snap) S.getState().toast({ text: 'La instantánea dura lo que esta ventana: este navegador no pudo guardarla.', tone: 'error', action: { label: 'Descargar copia', run: () => download(snap.project) } })
+  else if (snap) S.getState().toast({ text: 'La instantánea dura lo que esta ventana: este navegador no pudo guardarla.', tone: 'error', action: { label: 'Descargar copia', can: always, run: () => download(snap.project) } })
   void recover(id)
   await loadProposals(id)
   return true
@@ -221,6 +223,7 @@ export const goOffline = async (reason?: string) => {
     }
   }
   S.setState({ server: 'offline', booted: true, preview: { status: 'offline' } })
+  S.getState().settle('lab')
   if (reason) console.info('[font-lab] offline:', reason)
   clearInterval(healthTimer)
   healthTimer = undefined
@@ -234,7 +237,7 @@ export const goOffline = async (reason?: string) => {
       healthTimer = undefined
       await reconnect()
       // an answer to /health is not a lab: said once it is back, and a reconnection that failed has gone offline again by itself
-      if (S.getState().server === 'online') S.getState().toast({ text: 'Servidor disponible: reconectado.' })
+      if (S.getState().server === 'online') S.getState().toast({ about: 'lab', text: 'Servidor disponible: reconectado.' })
     } catch {
       /* still offline */
     }
@@ -276,21 +279,24 @@ const resume = async (id: string) => {
   const still = here()
   try {
     let take!: ReturnType<typeof listTurn>
-    const [answered, health, remote] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e })])))
+    const [answered, health, remote] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; if (isTroubled(e)) return undefined; throw e })])))
     const readOnly = !!health?.readOnly, mine = S.getState(), projects = take(answered) ? answered : mine.projects
     S.setState({ projects, server: 'online', readOnly, saveError: null })
     if (remote && (await meet(remote, still, { reason: '409' })) === 'stale') await look(id, { reason: '409' })
     if (!readOnly) listen()
-    await (remote ? saveNow() : syncProjects())
+    // damaged there, its save is refused, and the page says why: what is here stays as work not saved
+    await (remote === null ? syncProjects() : saveNow())
   } catch (err) {
     await goOffline(err instanceof Error ? err.message : String(err))
   }
 }
 
-/** Nothing to open: the gallery asks where to begin. */
-const emptyLab = () => {
+/** Nothing to open: the gallery asks where to begin, but never over the list of what cannot be opened. */
+const emptyLab = async () => {
   adopt(newProject('local', 'Lab Sans'))
-  S.setState({ proposals: [], startsOpen: true })
+  S.setState({ proposals: [] })
+  const broken = await api.brokenProjects().catch(() => [])
+  if (S.getState().project.id === 'local') S.setState({ startsOpen: !broken.length })
 }
 
 let booting: Promise<void> | null = null
@@ -310,7 +316,7 @@ const start = async (): Promise<void> => {
     // false: another was asked for meanwhile, and that one opens, or what is here stays, with its offer. Nothing else is opened in its place
     if (id) await retrying(() => openProject(id))
     else if (readOnly) throw new Error('no projects on a read-only server')
-    else emptyLab()
+    else await emptyLab()
     S.setState({ booted: true })
     // Cloudflare quick tunnels do not carry SSE, and a read-only demo has no remote edits to follow
     if (!readOnly) listen()
@@ -415,7 +421,7 @@ export const backToSaved = (letters?: string[]) => {
   if (!letters) void dropPending(project.id)
 }
 
-export const offerCopy = (text: string) => { const { project, toast } = S.getState(); toast({ text, tone: 'error', action: { label: 'Descargar copia', run: () => download(project) } }) }
+export const offerCopy = (text: string) => { const { project, toast } = S.getState(); toast({ text, tone: 'error', action: { label: 'Descargar copia', can: always, run: () => download(project) } }) }
 const onlyHere = (p: Project) => `No se puede dejar «${p.meta.family}»: lo último no está guardado ni en el laboratorio ni en este navegador.`
 let stashed: Project | null = null
 /** The open project into a snapshot of this browser. */
@@ -553,7 +559,7 @@ const compare = async (remote: Project, how: How): Promise<Met> => {
   if (then.project !== s.project || then.dirty || then.gestureStart || then.serverRev !== s.serverRev || then.serverMark !== s.serverMark) return 'stale'
   then.replaceProject(now, `Cambio remoto (${how.author || 'agente'})`, { serverRev: now.rev })
   if (snap) return S.setState({ snapshots: [snap, ...then.snapshots] }), sayReplaced(s.project), 'replaced'
-  if (!expect.quiet) then.toast({ text: `${how.author || 'Un agente'} actualizó el proyecto (rev ${now.rev}).`, tone: 'agent', action: wayBack(S, (s) => s.project.id) })
+  if (!expect.quiet) then.toast({ about: `saves:${now.id}`, text: `${how.author || 'Un agente'} actualizó el proyecto (rev ${now.rev}).`, tone: 'agent', action: wayBack(S, (s) => s.project.id) })
   return 'forward'
 }
 /** Which document of the lab is here. */
@@ -688,17 +694,19 @@ export const startPersistence = () => {
     if (s.tester !== prev.tester || s.mode !== prev.mode || s.location !== prev.location || s.glyph !== prev.glyph || s.project.id !== prev.project.id) writeUrl()
   })
   return () => {
+    // still heard: what was in hand is an edit now, and is saved with the rest
+    attempt(letGo)
     stop()
     stopListening()
     ended = true
-    // what was waiting for its moment is done now, not dropped: a page also goes when it breaks as it draws an edit, and that edit is work
-    if (backup !== undefined) (clearTimeout(backup), void backUp())
-    if (saveTimer !== undefined) (clearTimeout(saveTimer), saveTimer = undefined, void saveNow())
-    if (urlTimer !== undefined) (clearTimeout(urlTimer), putUrl())
     document.removeEventListener('visibilitychange', hidden)
     window.removeEventListener('beforeunload', leaving)
     window.removeEventListener('hashchange', followUrl)
     ends.forEach((e) => window.removeEventListener(e, closeGesture))
+    // what was waiting for its moment is done now, not dropped: a page also goes when it breaks as it draws an edit, and that edit is work
+    if (backup !== undefined) (clearTimeout(backup), void backUp())
+    if (saveTimer !== undefined) (clearTimeout(saveTimer), saveTimer = undefined, void saveNow())
+    if (urlTimer !== undefined) (clearTimeout(urlTimer), attempt(putUrl))
   }
 }
 

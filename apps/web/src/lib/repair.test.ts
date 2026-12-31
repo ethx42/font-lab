@@ -18,13 +18,13 @@ import { EmptyLab, Trash, askDelete, openTrash, restore, useTrash } from '../com
 import { Lettering } from '../modes/Lettering'
 import { api } from './api'
 import { disk, windowId } from './copies'
-import { askRepair, brokenPieces, brokenType, loadBroken, useBroken, type Broken } from './damaged'
+import { aboutOf, askRepair, brokenPieces, brokenType, loadBroken, useBroken, type Broken } from './damaged'
 import { fieldOf, onScreen, type Fake } from './dom.fixture'
 import { listenWith } from './events.fixture'
-import { catchUpLettering, loadLettering, resolveLetteringConflict, saveByHand, startLetteringAutosave, useLettering } from './lettering'
-import { markOf } from './mark'
-import { boot, catchUp, resolveConflict, saveNow, startEvents } from './persistence'
-import { lookAgain, repair, shown, since, startBroken } from './repair'
+import { catchUpLettering, lackSays, loadLettering, resolveLetteringConflict, saveByHand, startLetteringAutosave, useLettering } from './lettering'
+import { startPage } from './page'
+import { boot, catchUp, forget, keep, resolveConflict, saveNow, startEvents } from './persistence'
+import { lookAgain, repair, startBroken } from './repair'
 import { begin, reset } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
 
@@ -484,17 +484,18 @@ for (const kind of KINDS) {
     const it = await lost[kind]()
     await elsewhere(it)
     await (kind === 'type' ? boot() : catchUpLettering())
+    if (kind === 'piece') await act(async () => resolveLetteringConflict('theirs'))
     await (kind === 'type' ? named('sx', 'tres') : piece('pz', 'tres'))
     expect(await lookAgain(it)).toBeNull()
     expect(choice(kind)).toEqual(['tres', undefined, false])
   })
 }
 
-test('the lab tells of the recovery of a piece before it answers it: what was on screen is back, with its steps, and is a choice', async () => {
+test('the lab tells of the recovery of a piece before it answers it: what was on screen stays, with its steps, and is a choice', async () => {
   const it = await lost.piece(), before = L.getState()
   through(async (path, _, go) => {
     const answer = await go()
-    if (REPAIR.test(path)) { await catchUpLettering(); expect(L.getState().comp?.text).toBe('uno') }
+    if (REPAIR.test(path)) { await catchUpLettering(); expect([L.getState().comp, L.getState().past]).toEqual([before.comp, before.past]) }
     return answer
   })
   await repair(it, 1)
@@ -510,7 +511,7 @@ for (const press of ['Recuperar la revisión 1', 'Comprobar otra vez']) test(`an
   askRepair(press.startsWith('Rec') ? it : { ...it, trouble: { ...it.trouble, recover: undefined } })
   await onScreen(createElement(Repair), async (screen) => {
     await act(async () => { await elsewhere(it); await catchUpLettering() })
-    expect(L.getState().comp?.text).toBe('uno')
+    expect(choice('piece')).toEqual(['dos', 'uno', true])
     await button(screen, press).click()
     await until(() => !!L.getState().conflict)
   })
@@ -548,25 +549,197 @@ test('the lab tells of the recovery of a typeface while the page reads it: it is
   expect([told, choice('type'), st().snapshots.length]).toEqual([true, ['dos', 'uno', true], 0])
 })
 
-// both need `adoptSaved` to wait for the answer of a recovery that is out, as a typeface does; until then, the orders below count the undo steps of a piece edited over the one that came
-test.todo('the recovery of the open piece is not said to be of «designer» when the lab tells of it before it answers', () => {})
-test.todo('the open piece is not replaced while its recovery is out: what the designer does meanwhile goes on from what was on screen', () => {})
+/** What the lab says goes to the page when `tell` is called. */
+const events = () => {
+  const news: { event: string; data: unknown }[] = [], heard: Record<string, (e: { data: string }) => void> = {}
+  hangUp()
+  hangUp = listenWith(class { close() {} addEventListener(type: string, on: never) { heard[type] = on } })
+  const stop = startEvents(), off = lab.bus.subscribe((e) => news.push(e))
+  return { tell: () => news.splice(0).forEach(({ event, data }) => heard[event]?.({ data: JSON.stringify(data) })), stop: () => { stop(); off() } }
+}
 
-for (const saved of [false, true]) test(`what the designer does over the piece that came stays${saved ? ', saved' : ' in hand'}`, async () => {
+for (const when of ['before it answers', 'after'] as const) test(`the designer's own recovery of the open piece, told by the lab ${when}, is not said to be somebody's`, async () => {
+  await piece('pz', 'uno')
+  await loadLettering('sx')
+  // saved while this window heard nothing: the lab went on from what is here, and there is nothing to choose
+  await piece('pz', 'dos')
+  await half(pieceAt('pz'))
+  const it = await askPiece('pz'), line = events()
+  through(async (path, _, go) => { const answer = await go(); if (REPAIR.test(path) && when === 'before it answers') { line.tell(); await new Promise((r) => setTimeout(r, 30)) } return answer })
+  try {
+    await repair(it, 2)
+    line.tell()
+    await idle()
+    expect([choice('piece'), says().filter((t) => t.includes('actualizó')), says().length]).toEqual([['dos', undefined, false], [], 1])
+    // over: what an agent saves next is said
+    await call('PUT', '/api/projects/sx/lettering/pz', { composition: { ...(await call('GET', '/api/projects/sx/lettering/pz')), text: 'tres' }, author: 'agent:x', message: 'tres' })
+    line.tell()
+    await until(() => L.getState().comp?.text === 'tres')
+    expect(says().at(-1)).toContain('agent:x actualizó la pieza')
+  } finally { line.stop() }
+})
+
+test('another piece put by hand under the same number is a choice, though the history has what was on screen', async () => {
+  await piece('pz', 'uno')
+  await loadLettering('sx')
+  await writeFile(pieceAt('pz'), JSON.stringify({ ...JSON.parse(await readFile(pieceAt('pz'), 'utf8')), text: 'a mano' }))
+  await catchUpLettering()
+  expect(choice('piece')).toEqual(['uno', 'a mano', true])
+})
+
+test('the open piece is not replaced while its recovery is out: what the designer does meanwhile goes on from what was on screen, and is a choice', async () => {
   const it = await lost.piece()
   through(async (path, _, go) => {
     const answer = await go()
-    if (REPAIR.test(path)) { await catchUpLettering(); L.getState().edit('Texto', (c) => ({ ...c, text: 'sigo' })); if (saved) await saveByHand() }
+    if (REPAIR.test(path)) { await catchUpLettering(); L.getState().edit('Semilla', (c) => ({ ...c, seed: 77 })) }
     return answer
   })
   await repair(it, 1)
-  expect([L.getState().comp?.text, L.getState().conflict, L.getState().past.map((e) => e.comp?.text)]).toEqual(['sigo', null, ['dos', 'uno']])
+  await until(() => !!L.getState().conflict)
+  expect([choice('piece'), L.getState().comp?.seed, L.getState().past.map((e) => e.comp?.text)]).toEqual([['dos', 'uno', true], 77, ['dos']])
+  expect((await call('GET', '/api/projects/sx/lettering/pz')).text).toBe('uno')
+})
+
+for (const heard of ['told', 'not told'] as const) for (const later of ['damaged', 'whole'] as const) test(`another window takes the open piece back to an earlier one, ${heard}, with the later save ${later}: it is a choice, and nothing is said to be of somebody`, async () => {
+  const it = await lost.piece(), line = events(), mine = L.getState().comp
+  try {
+    await elsewhere(it)
+    if (later === 'whole') await writeFile(at('sx', 'lettering', 'history', 'pz', '2.json'), JSON.stringify({ rev: 2, author: 'designer', message: 'dos', composition: mine }))
+    if (heard === 'told') line.tell(); else await catchUpLettering()
+    await until(() => !!L.getState().conflict)
+    expect([choice('piece'), L.getState().past, says()]).toEqual([['dos', 'uno', true], [], []])
+    await act(async () => { resolveLetteringConflict('mine') })
+    await until(() => !L.getState().dirty)
+    expect((await call('GET', '/api/projects/sx/lettering/pz')).text).toBe('dos')
+  } finally { line.stop() }
+})
+
+test('a piece saved by others from the one on screen takes its place, told or not, and an edit made while that is looked at stays', async () => {
+  await piece('pz', 'uno')
+  await loadLettering('sx')
+  const line = events()
+  let asked = 0
+  through((path, _, go) => { if (/pz\/history/.test(path)) asked++; return go() })
+  try {
+    await piece('pz', 'dos')
+    line.tell()
+    await until(() => L.getState().comp?.text === 'dos')
+    // the event says what it was made on: nothing more is read
+    expect([asked, L.getState().conflict]).toEqual([0, null])
+    await piece('pz', 'tres')
+    await piece('pz', 'cuatro')
+    await catchUpLettering()
+    expect([asked > 0, choice('piece')]).toEqual([true, ['cuatro', undefined, false]])
+    await piece('pz', 'cinco')
+    through((path, _, go) => { if (/pz\/history/.test(path)) L.getState().edit('Texto', (c) => ({ ...c, text: 'sigo' })); return go() })
+    await catchUpLettering()
+    expect([L.getState().comp?.text, L.getState().dirty]).toEqual(['sigo', true])
+  } finally { line.stop() }
+})
+
+test('the open typeface breaks with work not saved and the page reconnects: that work stays as it was, and goes once when the lab can open it', async () => {
+  const file = at('sx', 'project.json'), whole = await readFile(file), copies: string[] = [], { put, drop } = disk
+  let puts = 0, dropped = 0
+  through((path, init, go) => { if (init?.method === 'PUT') puts++; return go() })
+  disk.put = (async (key: string) => void copies.push(key)) as never
+  disk.drop = (async () => void dropped++) as never
+  try {
+    await half(file)
+    edit(7)
+    const { project, serverRev, serverMark } = st()
+    await boot()
+    expect([st().project === project, st().dirty, st().serverRev, st().serverMark, st().conflict]).toEqual([true, true, serverRev, serverMark, null])
+    expect([st().server, puts, dropped, !!st().unsaved, copies.length > 0]).toEqual(['online', 1, 0, true, true])
+    await writeFile(file, whole)
+    await boot()
+    await idle()
+    expect([puts, st().dirty, st().unsaved, st().conflict, (await held()).glyphEdits.o.lsb]).toEqual([2, false, null, null, 7])
+    await boot()
+    expect(puts).toBe(2)
+  } finally { Object.assign(disk, { put, drop }) }
+})
+
+test('a typeface that is gone, with work not saved, is still told apart from one that is damaged', async () => {
+  await call('POST', '/api/projects', { family: 'Otra', id: 'otra' })
+  edit(7)
+  await call('DELETE', '/api/projects/sx')
+  await boot()
+  expect([st().project.id, st().server]).toEqual(['otra', 'online'])
+})
+
+test('with every typeface broken the gallery does not cover the list; with none at all, or when that cannot be asked, it opens', async () => {
+  await half(at('sx', 'project.json'))
+  await boot()
+  expect([st().project.id, st().startsOpen, st().booted]).toEqual(['local', false, true])
+  await rm(at('sx'), { recursive: true })
+  await boot()
+  expect([st().project.id, st().startsOpen]).toEqual(['local', true])
+  S.setState({ startsOpen: false })
+  through((path, _, go) => (path.includes('all=1') ? never() : go()))
+  await boot()
+  expect(st().startsOpen).toBe(true)
+})
+
+test('a broken piece does not open by itself: the first that can does, and none when none can', async () => {
+  await piece('pz', 'sana')
+  await piece('aa', 'rota')
+  await half(pieceAt('aa'))
+  await loadLettering('sx')
+  expect([L.getState().list.map((x) => x.name), L.getState().comp?.name, L.getState().error]).toEqual([['pz', 'aa'], 'pz', null])
+  L.setState({ comp: null, projectId: null })
+  await half(pieceAt('pz'))
+  await loadLettering('sx')
+  expect([L.getState().comp, L.getState().error]).toEqual([null, null])
+})
+
+test('a save refused by a broken piece says its reason, and nothing about a rejection', async () => {
+  await piece('pz', 'uno')
+  await loadLettering('sx')
+  await half(pieceAt('pz'))
+  L.getState().edit('Texto', (c) => ({ ...c, text: 'dos' }))
+  await saveByHand()
+  const { error } = L.getState(), { why } = (await askPiece('pz')).trouble
+  expect(error).toContain(`No se pudo guardar: ${why[0].toLowerCase()}${why.slice(1).replace(/\.$/, '')}.`)
+  expect(error).not.toContain('422')
+})
+
+test('a piece with letters of a broken typeface says it cannot be opened, not that it is in the trash', async () => {
+  await broken('rota', 'Rota')
+  await loadBroken()
+  const says = (id: string) => [false, true].map((caption) => lackSays({ id, caption }))
+  expect(says('rota').every((t) => t.includes('no se puede abrir') && !t.includes('Papelera'))).toBe(true)
+  expect(says('fuera').every((t) => t.includes('no está en el laboratorio') && t.includes('Papelera'))).toBe(true)
+})
+
+test('one that another window recovered leaves the list of the broken', async () => {
+  await broken('rota', 'Rota')
+  const line = events(), stop = startBroken()
+  try {
+    await loadBroken()
+    const { trouble } = useBroken.getState().types[0]
+    await call('POST', '/api/projects/rota/repair', { digest: trouble.digest, rev: 2 })
+    line.tell()
+    await until(() => !useBroken.getState().types.length)
+    expect(st().projects.some((p) => p.id === 'rota')).toBe(true)
+  } finally { stop(); line.stop() }
+})
+
+test('every message about a document names it, with its typeface when it is a piece, and what it offers says until when', async () => {
+  expect([aboutOf({ project: 'sx' }), aboutOf({ project: 'sx', piece: 'pz' }), aboutOf({ project: 'sy', piece: 'pz' })]).toEqual(['damaged:sx', 'damaged:["sx","pz"]', 'damaged:["sy","pz"]'])
+  await broken('rota', 'Rota')
+  await repair(await asked('rota'), 2, () => false)
+  const back = st().toasts.at(-1)!
+  expect([back.about, back.action?.label, back.action?.can()]).toEqual(['damaged:rota', 'Abrir', true])
+  await boot()
+  forget('rota')
+  expect(back.action?.can()).toBe(false)
+  keep('rota')
 })
 
 /** The same numbers for the same seed. */
 const dice = (seed: number) => <T>(...of: T[]): T => { seed = (seed * 48271) % 2147483647; return of[seed % of.length] }
-for (const kind of KINDS) for (let seed = 1; seed <= 40; seed++) test(`${kind}, order ${seed}: what was on screen stays there, or is a choice, or is a snapshot with its notice`, async () => {
-  const it = await lost[kind](), asked = shown(it), roll = dice(seed * 7919), how = roll('answered', 'lost', 'elsewhere', 'by hand'), done: string[] = [how], news: { event: string; data: unknown }[] = [], heard: Record<string, (e: { data: string }) => void> = {}
+for (const kind of KINDS) for (let seed = 1; seed <= 40; seed++) test(`${kind}, order ${seed}: what was on screen stays there, or is a choice${kind === 'type' ? ', or is a snapshot with its notice' : ''}`, async () => {
+  const it = await lost[kind](), roll = dice(seed * 7919), how = roll('answered', 'lost', 'elsewhere', 'by hand'), done: string[] = [how], news: { event: string; data: unknown }[] = [], heard: Record<string, (e: { data: string }) => void> = {}
   hangUp()
   hangUp = listenWith(class { close() {} addEventListener(type: string, on: never) { heard[type] = on } })
   const stop = startEvents(), off = lab.bus.subscribe((e) => news.push(e)), agent = async () => {
@@ -574,14 +747,14 @@ for (const kind of KINDS) for (let seed = 1; seed <= 40; seed++) test(`${kind}, 
     if (doc.error) return
     await call('PUT', `/api/projects/sx${kind === 'type' ? '' : '/lettering/pz'}`, { ...(kind === 'type' ? { project: { ...doc, meta: { ...doc.meta, designer: 'agente' } } } : { composition: { ...doc, text: 'agente' } }), author: 'agent:x', message: 'agente' })
   }
-  let calm = false, over = false
+  let calm = false
   const screenSays = () => choice(kind)[0], tell = () => news.splice(0).forEach(({ event, data }) => heard[event]?.({ data: JSON.stringify(data) }))
   const between = async () => {
     const what = calm ? '' : roll('', '', '', '', 'tell', 'tell', 'agent', 'edit')
     if (what) done.push(what)
     if (what === 'tell') tell()
     if (what === 'agent') await agent()
-    if (what === 'edit') { over ||= screenSays() !== 'dos'; if (kind === 'type') edit(done.length); else L.getState().edit('Semilla', (c) => ({ ...c, seed: done.length })) }
+    if (what === 'edit') { if (kind === 'type') edit(done.length); else L.getState().edit('Semilla', (c) => ({ ...c, seed: done.length })) }
   }
   through(async (path, init, go) => {
     out++
@@ -602,11 +775,11 @@ for (const kind of KINDS) for (let seed = 1; seed <= 40; seed++) test(`${kind}, 
       await writeFile(kind === 'type' ? at('sx', 'project.json') : pieceAt('pz'), JSON.stringify(save.project ?? save.composition))
     }
     await between()
-    await (how === 'by hand' ? lookAgain(it, undefined, { had: since(it, asked) }) : repair(it, 1, undefined, since(it, asked)))
+    await (how === 'by hand' ? lookAgain(it) : repair(it, 1))
     calm = true
     for (let i = 0; i < 3; i++) { tell(); await idle(); await (kind === 'type' ? saveNow() : saveByHand()); await idle() }
   } finally { stop(); off() }
-  const there = await call('GET', `/api/projects/sx${kind === 'type' ? '' : '/lettering/pz'}`), kept = kind === 'type' ? st().snapshots.some((s) => s.project.meta.designer === 'dos') && says().some((t) => t.includes('instantáneas')) : over && L.getState().past.some((e) => e.comp?.text === 'dos')
+  const there = await call('GET', `/api/projects/sx${kind === 'type' ? '' : '/lettering/pz'}`), kept = kind === 'type' && st().snapshots.some((s) => s.project.meta.designer === 'dos') && says().some((t) => t.includes('instantáneas'))
   expect([done, screenSays() === 'dos' || kept]).toEqual([done, true])
   // on screen without the lab having it, it is a choice; and nobody chose yet
   expect([done, screenSays() !== 'dos' || !!choice(kind)[1] || !!there.error, (there.meta?.designer ?? there.text) !== 'dos']).toEqual([done, true, true])
@@ -617,17 +790,15 @@ test('a piece somebody else saves while it is recovered: theirs is in the lab, a
   await piece('pz', 'dos')
   await loadLettering('sx')
   await lateRev((r) => at('sx', 'lettering', 'history', 'pz', `${r}.json`), pieceAt('pz'), 2)
-  const it = await askPiece('pz'), { get } = api.lettering
-  // read, and then another save is heard and taken before the answer is used
-  api.lettering.get = (async (...a: Parameters<typeof get>) => {
-    const read = await get(...a)
-    api.lettering.get = get
-    await piece('pz', 'de otro')
-    const now = await get('sx', 'pz')
-    L.setState({ comp: now, saved: now, serverRev: now.rev, serverMark: markOf(now) })
-    return read
-  }) as never
-  try { await repair(it, 1) } finally { api.lettering.get = get }
+  const it = await askPiece('pz'), line = events()
+  let told = false
+  // read, and then another save is heard before the answer is used
+  through(async (path, init, go) => {
+    const answer = await go()
+    if (!told && answer.ok && DOC.test(path) && path.includes('pz') && (!init?.method || init.method === 'GET')) { told = true; await piece('pz', 'de otro'); line.tell() }
+    return answer
+  })
+  try { await repair(it, 1); await idle() } finally { line.stop() }
   expect(choice('piece')).toEqual(['dos', 'de otro', true])
   expect((await call('GET', '/api/projects/sx/lettering/pz')).text).toBe('de otro')
 })
@@ -739,7 +910,8 @@ const page = async (run: (screen: Fake) => Promise<void>) => {
   globalThis.fetch = (async (url: string, init?: RequestInit) => { if (init?.method === 'POST') throw new TypeError('Failed to fetch'); return ours(url, init) }) as never
   Object.assign(globalThis, { document: { documentElement: { dataset: {} }, addEventListener() {}, removeEventListener() {}, visibilityState: 'visible' } })
   try {
-    await onScreen(createElement(App), run)
+    // what works on the stores begins before anything is drawn, as in the page
+    await onScreen(createElement(App), async (screen) => { const stop = startPage(); try { await run(screen) } finally { stop() } })
   } finally {
     Reflect.deleteProperty(globalThis, 'document')
   }

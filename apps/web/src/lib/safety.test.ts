@@ -50,13 +50,15 @@ beforeEach(async () => {
   })
   if (!hadLocation) Object.assign(globalThis, { location: { hash: '' } })
   lab()
+  // a lab that keeps no history of its pieces: nothing says that one went back
+  api.lettering.history = async () => []
   api.proposals = async () => []
   seed(S, (s) => ({ project: s.saved, server: 'online', readOnly: false, conflict: null, dirty: false, saving: false, booted: true, toasts: [], snapshots: [], unsaved: null, gestureStart: null }))
   seed(useLettering, { comp: null, saved: null, serverRev: 0, serverMark: null, gestureStart: null, dirty: false, saving: false, error: null, conflict: null })
   await openProject('a')
 })
 // no retry may fire during the next file: a save clears the pending one (the autosave's own timers go with its stop)
-afterAll(() => saveLettering())
+afterAll(() => (Object.assign(api.lettering, realLettering), saveLettering()))
 afterEach(() => {
   Object.assign(api, real)
   Object.assign(disk, realDisk)
@@ -1801,3 +1803,31 @@ test('a band that offers the document on the table, read again, can be seeded', 
 }, { get: async () => marked(structuredClone(piece), A) }))
 
 afterEach(noRefusal)
+
+test('a gesture in hand as the page goes is let go, copied and sent; the address that cannot be written comes last', () => onHold(async ({ due }) => {
+  const put = spyOn(api, 'putProject'), told = spyOn(console, 'error').mockImplementation(() => {}), go = startPersistence(), off = spyOn(window, 'removeEventListener')
+  try {
+    globalThis.history.replaceState = () => { throw new Error('too many') }
+    seed(S, { gestureStart: st().project, project: withGlyphEdit(st().project, 'o', { lsb: 20 }), lastLabel: 'o', tester: { ...st().tester, size: st().tester.size + 1 } })
+    // the address has something to write, and by nothing that ends a gesture, as another glyph would
+    expect(st().gestureStart !== null).toBe(true)
+    // part of what is asserted: a stop that ends here does none of what comes after
+    let threw = false
+    try { go() } catch { threw = true }
+    await Bun.sleep(5)
+    expect([!!st().gestureStart, put.mock.calls.map(([p]) => p.glyphEdits.o?.lsb), due(), off.mock.calls.map(([type]) => type).sort(), told.mock.calls.length, threw]).toEqual([false, [20], [], ['beforeunload', 'blur', 'hashchange', 'pagehide', 'pointercancel', 'pointerup'], 1, false])
+  } finally { told.mockRestore() }
+}))
+
+for (const owed of [true, false]) test(`a piece ${owed ? 'just edited is copied and sent' : 'with nothing owed is neither copied nor sent'} as its autosave stops`, async () => {
+  const puts: string[] = []
+  await withPiece(async () => {
+    held.clear()
+    const stop = startLetteringAutosave()
+    if (owed) lt().edit('Texto', (c) => ({ ...c, text: 'adiós' }), { transient: true })
+    stop()
+    const copied = copies().length
+    await Bun.sleep(5)
+    expect([!!lt().gestureStart, copied, puts]).toEqual([false, owed ? 1 : 0, owed ? ['adiós'] : []])
+  }, { put: async (_, c) => (puts.push(c.text), { ...c, rev: (c.rev ?? 0) + 1 }) })
+})

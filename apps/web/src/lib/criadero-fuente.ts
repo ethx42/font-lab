@@ -8,6 +8,7 @@ import type { Drawn, Kind } from './criadero'
 import { glyphSet } from './engine'
 import { saveNow } from './persistence'
 import { useStore } from './store'
+import { wayBack } from './way-back'
 
 export const SAMPLE = 'Hamburgesa'
 const CONTROLS = 'nHoOae cgsR 180'
@@ -137,22 +138,16 @@ export const fontKind = (p: Project, text: string, locked: readonly string[], th
       // the genome is relative to the font the litter was bred from
       if (pieceOf(s.project) !== piece) throw new Error('La fuente cambió mientras criabas: la camada se rehace con la versión actual.')
       const { id } = await api.propose(p.id, { author: 'designer:criadero', ...fontProposal(p, g, steps) })
-      return { id, show: () => (useStore.getState().setMode('tester'), useStore.setState({ previewProposal: id })) }
+      return { id, show: { can: () => ((now) => now.project.id === p.id && (now.proposals.find((x) => x.id === id)?.status ?? 'pending') === 'pending')(useStore.getState()), run: () => (useStore.getState().setMode('tester'), useStore.setState({ previewProposal: id })) } }
     },
     // the proposal's patch (every master, and the edits that hold the locked letters) as one edit of the open font
     apply: (g, label) => {
       const s = useStore.getState()
       if (pieceOf(s.project) !== piece) throw new Error('La fuente cambió mientras criabas: la camada se rehace con la versión actual.')
       s.edit(label, (cur) => fontProject(cur, g))
-      const entry = useStore.getState().past.at(-1)
-      return {
-        undo: () => {
-          const now = useStore.getState()
-          if (now.past.at(-1) === entry && !now.gestureStart) return now.undo(), true
-          now.toast({ text: `La fuente cambió después de aplicar «${label}»: deshazlo con ⌘Z.` })
-          return false
-        },
-      }
+      const way = wayBack(useStore, (x) => x.project.id)
+      const undo = () => way.run() || (useStore.getState().toast({ text: `La fuente cambió después de aplicar «${label}»: deshazlo con ⌘Z.` }), false)
+      return { undo, can: way.can }
     },
   }
 }

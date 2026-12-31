@@ -13952,5 +13952,26 @@
     "en": "Tracking",
     "es": "Tracking",
     "note": "Name of a step of the view, in the tooltip of undo and redo and in the palette. The same text as the field it comes from."
+  },
+  "web:lib/attempt.ts:46bf4c89": {
+    "id": "app.log.failedPart",
+    "decision": "remove",
+    "en": "",
+    "es": "",
+    "note": "Developer console only; it stays in English in the code, outside the catalogs."
+  },
+  "web:lib/lettering.ts:87828869": {
+    "id": "lettering.captionTypefaceBroken.status",
+    "decision": "keep",
+    "en": "This piece’s caption uses “{id}”, which cannot be opened. The typeface menu says why.",
+    "es": "El pie de esta pieza usa “{id}”, que no se puede abrir. En el menú de tipografías pone por qué.",
+    "note": "Shown in the stage in place of the picture, announced as a status, and as the title of every control it disables. Read by the designer. {id} = the typeface's id as the piece stores it. The typeface is there, damaged or not understood, and its menu row says why. New wording, waiting for the owner."
+  },
+  "web:lib/lettering.ts:099d09e1": {
+    "id": "lettering.typefaceBroken.status",
+    "decision": "keep",
+    "en": "This piece takes its letters from “{id}”, which cannot be opened. The typeface menu says why.",
+    "es": "Esta pieza toma sus letras de “{id}”, que no se puede abrir. En el menú de tipografías pone por qué.",
+    "note": "Shown in the stage in place of the picture, announced as a status, and as the title of every control it disables. Read by the designer. {id} = the typeface's id as the piece stores it. The typeface is there, damaged or not understood, and its menu row says why. New wording, waiting for the owner."
   }
 }

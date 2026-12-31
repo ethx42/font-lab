@@ -36,6 +36,8 @@ beforeEach(() => {
   log = { error: spyOn(console, 'error').mockImplementation(() => {}), warn: spyOn(console, 'warn').mockImplementation(() => {}), debug: spyOn(console, 'debug').mockImplementation(() => {}) }
   seed(useStore, { server: 'online', readOnly: false })
   seed(useLettering, { projectId: 'espina', list: [], proposals: [], comp: piece, saved: piece, serverRev: 3, dirty: false, saving: false, error: null, conflict: null, gestureStart: null, lastLabel: '' })
+  // a lab that keeps no history: nothing says that it went back
+  api.lettering.history = async () => []
   SAVE_RETRY.ms = 5
   rested()
 })

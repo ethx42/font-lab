@@ -26,7 +26,7 @@ let texts: string[] = [], stop = () => {}
 const open = (comp: Composition) => useLettering.setState({ projectId: 'espina', comp, serverRev: 3, past: [], future: [], dirty: false, gestureStart: null, conflict: null })
 beforeEach(() => {
   useStore.setState({ server: 'online', booted: false, readOnly: false, project: newProject('espina', 'Espina'), mode: 'lettering' })
-  Object.assign(api.lettering, { list: async () => [], proposals: async () => [], get: async () => piece })
+  Object.assign(api.lettering, { list: async () => [], proposals: async () => [], history: async () => [], get: async () => piece })
   open(piece)
   texts = []
   stop = useLettering.subscribe((s) => { if (s.comp && s.comp.text !== texts.at(-1)) texts.push(s.comp.text) })

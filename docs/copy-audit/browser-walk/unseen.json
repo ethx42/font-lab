@@ -373,5 +373,7 @@
  "web:components/Trash.tsx:88579d3e": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again",
  "web:components/Trash.tsx:23bebb94": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again",
  "web:components/Repair.tsx:5f703635": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again",
- "web:components/Repair.tsx:0d3e4af0": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+ "web:components/Repair.tsx:0d3e4af0": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again",
+ "web:lib/lettering.ts:87828869": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again",
+ "web:lib/lettering.ts:099d09e1": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
 }

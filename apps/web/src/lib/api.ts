@@ -240,6 +240,8 @@ export const api = {
 }
 
 /** Refused because the lab has another document in the place of the one it was made on. */
+/** The lab has it, and cannot open it: its message says why. */
+export const isTroubled = (e: unknown) => e instanceof ApiError && !!(e.body as { trouble?: unknown } | null)?.trouble
 export const isReplaced = (e: unknown) => e instanceof ApiError && e.status === 409 && !!(e.body as { mark?: unknown } | null)?.mark
 
 export const letteringPath = (id: string, name: string) => `/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Recover, Trouble } from '../lib/api'
-import { useBroken, type Broken } from '../lib/damaged'
+import { aboutOf, useBroken, type Broken } from '../lib/damaged'
 import { useLettering } from '../lib/lettering'
-import { lookAgain, repair, shown, since, type Next } from '../lib/repair'
+import { lookAgain, repair, type Next } from '../lib/repair'
 import { useStore } from '../lib/store'
 import { day, Sheet } from './Trash'
 
@@ -27,7 +27,7 @@ const first = ({ recover }: Trouble) => (recover?.choices ? undefined : recover?
 
 const Ask = ({ broken }: { broken: Broken }) => {
   const { piece, project } = broken, readOnly = useStore((s) => s.readOnly)
-  const [trouble, setTrouble] = useState(broken.trouble), [picked, pick] = useState(first(trouble)), [busy, setBusy] = useState(false), [error, setError] = useState(''), [was] = useState(() => shown(broken))
+  const [trouble, setTrouble] = useState(broken.trouble), [picked, pick] = useState(first(trouble)), [busy, setBusy] = useState(false), [error, setError] = useState('')
   const later = (s: { dirty: boolean; serverRev: number }) => s.dirty || s.serverRev > (picked ?? Infinity), onType = useStore((s) => s.project.id === project && later(s)), onPiece = useLettering((s) => s.projectId === project && s.comp?.name === piece && later(s))
   const { recover, why, kind } = trouble, open = useRef(true)
   useEffect(() => { open.current = true; return () => { open.current = false } }, [])
@@ -37,7 +37,7 @@ const Ask = ({ broken }: { broken: Broken }) => {
     const next = await act()
     if (!next) return close()
     // closed meanwhile: nobody would read it there
-    if (!open.current) return useStore.getState().toast({ text: next.error, tone: 'error' })
+    if (!open.current) return useStore.getState().toast({ about: aboutOf(broken), text: next.error, tone: 'error' })
     setBusy(false)
     if (next.trouble.digest !== trouble.digest || !next.trouble.recover) pick(first(next.trouble))
     setTrouble(next.trouble)
@@ -58,9 +58,9 @@ const Ask = ({ broken }: { broken: Broken }) => {
           <span className="grow" />
           <button type="button" className="btn" autoFocus disabled={busy} onClick={close}>{recover ? 'Ahora no' : 'Entendido'}</button>
           {recover
-            ? <button type="button" className="btn primary" disabled={busy || readOnly || picked === undefined} title={readOnly ? 'Solo lectura — demo pública' : undefined} onClick={() => void run(close, () => repair({ ...broken, trouble }, picked!, () => open.current, since(broken, was)))}>{picked === undefined ? 'Recuperar' : `Recuperar la revisión ${picked}`}</button>
+            ? <button type="button" className="btn primary" disabled={busy || readOnly || picked === undefined} title={readOnly ? 'Solo lectura — demo pública' : undefined} onClick={() => void run(close, () => repair({ ...broken, trouble }, picked!, () => open.current))}>{picked === undefined ? 'Recuperar' : `Recuperar la revisión ${picked}`}</button>
             // only a newer lab opens that one, and what is in the trash is looked at there
-            : kind !== 'newer' && !broken.trashed && <button type="button" className="btn primary" disabled={busy} onClick={() => void run(close, () => lookAgain({ ...broken, trouble }, () => open.current, { had: since(broken, was) }))}>Comprobar otra vez</button>}
+            : kind !== 'newer' && !broken.trashed && <button type="button" className="btn primary" disabled={busy} onClick={() => void run(close, () => lookAgain({ ...broken, trouble }, () => open.current))}>Comprobar otra vez</button>}
         </div>
       </>}
     </Sheet>

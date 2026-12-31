@@ -10,7 +10,9 @@ import * as Ic from './Icons'
 import { useShallow } from 'zustand/react/shallow'
 import { composeWithFont, saveByHand, unsent, useLettering } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
+import { useJudge } from '../lib/judge'
 import { askRepair, brokenType, useBroken, wayOf } from '../lib/damaged'
+import { useTrash } from './Trash'
 
 /** Said by the status bar, and by «Reintentar» when it cannot be pressed. */
 const CONNECTING = { label: 'Conectando' }
@@ -116,9 +118,9 @@ export const StatusBar = () => {
   )
 }
 
-/** What a message's action may depend on: the typeface and the piece. */
+/** What the `can` of an action may read: the typeface, the piece, the bin and the point of comparison. */
 const onDocuments = (changed: () => void) => {
-  const off = [useStore.subscribe(changed), useLettering.subscribe(changed)]
+  const off = [useStore, useLettering, useTrash, useJudge].map((s) => s.subscribe(changed))
   return () => off.forEach((end) => end())
 }
 
@@ -187,9 +189,13 @@ export const Toasts = () => {
   const toasts = useStore((s) => s.toasts), dismiss = useStore((s) => s.dismissToast)
   const [pointed, setPointed] = useState(false), [focused, setFocused] = useState(false), inUse = pointed || focused
   const [{ on, seen }, setRow] = useState<Omit<Row, 'inUse'>>({ on: null, seen: new Set() }), row = useRef<HTMLDivElement>(null)
+  const sight = useSyncExternalStore(onSight, inSight, inSight)
+  // which buttons can do their work is part of what is arranged
+  const holding = () => useStore.getState().toasts.filter(offers).map((t) => t.id).join()
+  useSyncExternalStore(onDocuments, holding, holding)
   const { shown, gone, errors } = arrange(toasts, { on, seen, inUse })
   useLayoutEffect(() => {
-    setRow((was) => (was.on === (shown?.id ?? null) ? was : { on: shown?.id ?? null, seen: new Set(toasts.filter((t) => t === shown || was.seen.has(t.id)).map((t) => t.id)) }))
+    setRow((was) => (was.on === (shown?.id ?? null) && (!sight || !shown || was.seen.has(shown.id)) ? was : { on: shown?.id ?? null, seen: new Set(toasts.filter((t) => (t === shown && sight) || was.seen.has(t.id)).map((t) => t.id)) }))
     for (const t of gone) dismiss(t.id)
   })
   // the last one went: nobody uses an empty row, and the focus stays where the messages were
@@ -211,10 +217,11 @@ export const Toasts = () => {
         // it may have taken the focus off the keyboard's button with a press that it let go outside
         if (!e.currentTarget.querySelector(':focus-visible')) setFocused(false)
       }}
-      // a click of the pointer ends the use of the keyboard, though the focus is still here; that of a key or a screen reader counts no clicks.
+      // a click of the pointer ends the use of the keyboard, though the focus is still here; that of a key counts no clicks, nor does a screen
+      // reader's in most browsers. In Firefox it may count one, and then the focus drops out of the row.
       // at the click and on its way up: before that, another message could come up and the click be lost
       onClick={(e) => e.detail > 0 && setFocused(false)}
-      onFocus={ringed} onKeyDown={ringed}
+      onFocus={(e) => (e.target === e.currentTarget ? setFocused(false) : ringed(e))} onKeyDown={ringed}
       onBlur={(e) => e.currentTarget.contains(e.relatedTarget) || setFocused(false)}
     >
       {/* said again it is the same one: it begins its time again, and its buttons stay as they are */}

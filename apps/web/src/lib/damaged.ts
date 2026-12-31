@@ -24,6 +24,9 @@ export const askRepair = (asking: Broken) => useBroken.setState({ asking })
 export const brokenType = (p: Shut): Broken => ({ project: p.id, label: titleOf(p), trouble: p.trouble })
 export const brokenPieces = (project: string, list: LetteringSummary[]): Broken[] => list.flatMap(({ name, trouble }) => (trouble ? [{ project, piece: name, label: name, trouble }] : []))
 
+/** What a message says of one: whether it can be opened, and whatever is found of that later. */
+export const aboutOf = ({ project, piece }: Pick<Broken, 'project' | 'piece'>) => `damaged:${piece ? JSON.stringify([project, piece]) : project}` as const
+
 let asked = 0
 /** Read again. The last request wins, and one that fails leaves what was known. */
 export const readBroken = async () => {
