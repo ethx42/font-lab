@@ -210,6 +210,19 @@ test('a lab started anew says nothing of one that this page had already heard th
   }
 })
 
+test('an answer that says nothing of the work, as one from something else on that address, is none', async () => {
+  over('qa', 'q', { how: 'done' }, checked(2))
+  await askWork('x')
+  for (const odd of [[], {}, null]) {
+    lab.x = odd as never
+    slow = true
+    const asking = askWork('x')
+    ;(await next()).answer(odd as never)
+    await asking
+    expect(job('qa')).toMatchObject({ status: 'done', result: { rev: 2 } })
+  }
+})
+
 test('with one of an agent at work too, the one shown and stopped is the one asked for here, and then the other', async () => {
   const key = await begun('release', runRelease)
   starts('release', 'theirs')

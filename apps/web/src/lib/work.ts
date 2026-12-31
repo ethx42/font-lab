@@ -50,7 +50,7 @@ let turns = 0
 const applied: Record<string, number> = {}
 /** Asks the lab how the releases and the QA of a project are: on opening it, each time the line with the lab opens, and when `work:changed` says that something did. */
 export const askWork = async (id: string) => {
-  const turn = ++turns, said = await api.work(id).catch(() => undefined)
+  const turn = ++turns, said = await api.work(id).then((all) => (all?.qa && all.release ? all : undefined), () => undefined)
   if (turn < (applied[id] ?? 0)) return
   applied[id] = turn
   if (said) for (const k of ['qa', 'release'] as const) if (heard(said[k], pageOf(k, id).mine)) setPage(k, id, { mine: undefined })

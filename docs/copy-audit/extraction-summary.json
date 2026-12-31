@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 44551,
+    "literals": 44570,
     "text": 3843,
     "rows": 3800,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 22864,
+      "test-file": 22883,
       "type-position": 1094,
       "url/path": 215
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 17125,
+      "literals": 17145,
       "text": 2005,
       "rows": 1955,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 8912,
+        "test-file": 8932,
         "type-position": 337,
         "url/path": 48
       },
@@ -1341,11 +1341,11 @@
           }
         },
         "apps/web/src/lib/stop-work.test.ts": {
-          "literals": 215,
+          "literals": 235,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 215
+            "test-file": 235
           }
         },
         "apps/web/src/lib/store.ts": {
@@ -1771,7 +1771,7 @@
       }
     },
     "server": {
-      "literals": 11687,
+      "literals": 11686,
       "text": 611,
       "rows": 618,
       "skipped": {
@@ -1796,7 +1796,7 @@
         "storage-key": 10,
         "string-operation": 29,
         "svg-path-data": 4,
-        "test-file": 9426,
+        "test-file": 9425,
         "type-position": 113,
         "url/path": 155
       },
@@ -2515,11 +2515,11 @@
           }
         },
         "apps/server/src/running.test.ts": {
-          "literals": 126,
+          "literals": 125,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 126
+            "test-file": 125
           }
         },
         "apps/server/src/server.test.ts": {
@@ -5509,7 +5509,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 22864,
+      "count": 22883,
       "samples": [
         "node:fs",
         "{line}",
