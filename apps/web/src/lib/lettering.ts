@@ -154,8 +154,8 @@ const toast = (text: string, tone?: 'error' | 'agent', about?: About) => useStor
 /** Which piece is here, and which document of the lab it is. */
 const place = () => { const { projectId, comp, serverRev, serverMark } = L.getState(); return `${projectId} ${comp?.name} ${serverRev} ${serverMark}` }
 const here = asking(place)
-/** The piece on screen: its name, under which typeface. */
-const whose = (s: { projectId: string | null; comp: Composition | null }) => JSON.stringify([s.projectId, s.comp?.name])
+/** A piece by name, under which typeface: two typefaces may have one of the same name. */
+export const whose = (s: { projectId: string | null; comp: Composition | null }) => JSON.stringify([s.projectId, s.comp?.name])
 const online = () => useStore.getState().server === 'online'
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 // a failure in plain words for the banner; only a timeout, no connection or a 5xx is worth retrying
@@ -226,7 +226,7 @@ export const leavePiece = async () => {
   // with something to choose nothing is sent, so there is nothing to try
   await threeTries(() => ((s) => !!s.comp && (s.saving || ((s.dirty || midway(s)) && !s.conflict)))(L.getState()), () => L.getState().saving ? saveLanded() : saveHeld())
   const s = L.getState(), { comp, dirty, saving, conflict } = s
-  const about = `leave:${comp?.name}` as const
+  const about = `leave:${whose(s)}` as const
   if (!comp || !(dirty || saving || conflict || midway(s))) return useStore.getState().settle(about), true
   useStore.getState().toast({ about, text: `«${comp.name}» tiene cambios sin guardar: sigue abierta para no perderlos.`, tone: 'error' })
   return false

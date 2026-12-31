@@ -6,7 +6,7 @@ import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, acceptNoteId, choosePiece, createComposition, discardLeft, recoverLeft, download, loadLettering, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, typing, useSeat, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
+  acceptLetteringProposal, acceptNoteId, choosePiece, createComposition, discardLeft, recoverLeft, download, loadLettering, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, typing, useSeat, whose, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
 } from '../lib/lettering'
 import { DraftField, taking, type Reading } from '../components/DraftField'
 import { KeepKeyboard, Seat } from '../components/Seat'
@@ -103,7 +103,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
 
   const [checking, setChecking] = useState(false), { typeface } = speciesOf(comp)
   const exportAs = async (format: 'svg' | 'png' | 'pdf') => {
-    const about = `export:${comp.name}.${format}` as const, save = (blob: Blob) => (download(blob, `${comp.name}.${format}`), useStore.getState().settle(about))
+    const about = `export:${whose({ projectId, comp })}.${format}` as const, save = (blob: Blob) => (download(blob, `${comp.name}.${format}`), useStore.getState().settle(about))
     setExporting(format)
     try {
       if (server !== 'online') {

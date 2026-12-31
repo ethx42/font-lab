@@ -332,7 +332,7 @@ test('an export that failed is no longer said once the file is there', () =>
       useStore.setState({ toasts: [] })
       api.lettering.render = async () => { throw new Error('no') }
       await png()
-      expect(useStore.getState().toasts.map((t) => [t.about, t.tone])).toEqual([[`export:${mono.name}.png`, 'error']])
+      expect(useStore.getState().toasts.map((t) => [t.about, t.tone])).toEqual([[`export:["espina","${mono.name}"].png`, 'error']])
       api.lettering.render = (async () => ({ blob: new Blob(['x']) })) as never
       Object.defineProperty(globalThis, 'document', { configurable: true, value: { createElement: () => ({ click() {} }) } })
       await png()

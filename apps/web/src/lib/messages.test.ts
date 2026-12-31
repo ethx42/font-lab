@@ -60,7 +60,7 @@ test('a piece that could not be left is no longer said once it can', async () =>
   useLettering.setState({ projectId: 'a', comp, saved: null, dirty: true, saving: false, conflict: null, serverRev: 1, past: [], future: [], gestureStart: null })
   try {
     expect(await leavePiece()).toBe(false)
-    expect(failures()).toEqual([['leave:rotulo', 'error']])
+    expect(failures()).toEqual([['leave:["a","rotulo"]', 'error']])
     fails = false
     expect(await leavePiece()).toBe(true)
     expect(S().toasts).toEqual([])

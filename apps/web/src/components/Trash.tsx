@@ -12,7 +12,8 @@ type Family = { id: string; family: string; both?: boolean }
 export const useTrash = create<{ entries: TrashEntry[]; asking: Family | null; open: boolean }>()(() => ({ entries: [], asking: null, open: false }))
 export const askDelete = (asking: Family) => useTrash.setState({ asking })
 export const openTrash = () => (useTrash.setState({ open: true }), void loadTrash())
-export const loadTrash = () => api.trash().then((entries) => useTrash.setState({ entries }), () => {})
+/** False when the list could not be read: it stays as it was. */
+export const loadTrash = () => api.trash().then((entries) => (useTrash.setState({ entries }), true), () => false)
 
 const { toast } = useStore.getState(), why = (e: unknown) => (e instanceof Error ? e.message : String(e))
 /** A 409 already says in plain Spanish what is in the way. */
@@ -45,9 +46,9 @@ const remove = async ({ id, family }: Family) => {
     const gone = await api.deleteProject(id)
     dropReferences(id)
     if (here) await openAnother(id)
-    await Promise.all([syncProjects(), loadTrash()])
-    // in the bin for the message, also when the list could not be read again
-    useTrash.setState((s) => (s.entries.some((e) => e.entry === gone.entry) ? s : { entries: [gone, ...s.entries] }))
+    const [, read] = await Promise.all([syncProjects(), loadTrash()])
+    // the list could not be read: what is known is that it went in
+    if (!read) useTrash.setState((s) => (s.entries.some((e) => e.entry === gone.entry) ? s : { entries: [gone, ...s.entries] }))
     toast({ about: `trash:${gone.entry}`, text: `«${family}» está en la papelera.`, action: { label: 'Deshacer', can: () => useTrash.getState().entries.some((e) => e.entry === gone.entry), run: () => void restore(gone, here) } })
   } catch (e) {
     keep(id)
