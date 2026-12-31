@@ -11,6 +11,7 @@ import { letteringKind } from './criadero-lettering'
 import { useForms } from './forms'
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
+import { listenWith } from './events.fixture'
 import { begin, noRefusal, reset, seed, unsayable } from './state.fixture'
 import { useStore } from './store'
 
@@ -775,11 +776,10 @@ const strokes = async (answer: 'object' | 'string' = 'object') => {
 const later = '2026-02-02T00:00:00.000Z'
 /** The events of the lab, told by hand. */
 const hearing = () => {
-  const real = globalThis.EventSource
   let source!: { onmessage: (m: { data: string }) => void }
-  globalThis.EventSource = class { constructor() { source = this as never } addEventListener() {} close() {} } as never
+  const hangUp = listenWith(class { constructor() { source = this as never } addEventListener() {} close() {} })
   const stop = startEvents()
-  return { tell: async (type: string, data: object) => (source.onmessage({ data: JSON.stringify({ type, ...data }) }), await sleep(1)), stop: () => (stop(), (globalThis.EventSource = real)) }
+  return { tell: async (type: string, data: object) => (source.onmessage({ data: JSON.stringify({ type, ...data }) }), await sleep(1)), stop: () => (stop(), hangUp()) }
 }
 /** Runs a hook as a component does, over just enough of a document for React: it renders nothing. */
 const mount = <T,>(hook: () => T) => {
@@ -1061,12 +1061,12 @@ const unlisted = (status: number, ms = 60_000) => async (): Promise<never> => {
 
 /** A boot reads the address of the page and listens to the server: an empty one, where there is none, and a server that says nothing. */
 const atAnAddress = () => {
-  const had = 'location' in globalThis, real = globalThis.EventSource
+  const had = 'location' in globalThis
   if (!had) Object.assign(globalThis, { location: { hash: '' } })
-  globalThis.EventSource = class { addEventListener() {} close() {} } as never
+  const hangUp = listenWith(class { addEventListener() {} close() {} })
   return () => {
-    globalThis.EventSource = real
     if (!had) Reflect.deleteProperty(globalThis, 'location')
+    hangUp()
   }
 }
 

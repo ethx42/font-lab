@@ -1,12 +1,13 @@
 /// <reference types="bun" />
 import { afterAll, afterEach, beforeEach, expect, setSystemTime, spyOn, test } from 'bun:test'
 import { newProject, type Project } from '@lab/engine'
-import { api, ApiError } from './api'
+import { api, ApiError, SILENCE } from './api'
 import { disk, windowId } from './copies'
 import { markOf, marked } from './mark'
 import { newComposition, type Composition } from '@lab/lettering'
 import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
-import { backToSaved, backUp, boot, catchUp, followUrl, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
+import { backToSaved, backUp, boot, catchUp, followUrl, goOffline, openAnother, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
+import { listenWith } from './events.fixture'
 import { begin, flat, noRefusal, reset, seed } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
 import { act, createElement } from 'react'
@@ -15,7 +16,8 @@ import { Lettering } from '../modes/Lettering'
 
 const S = useStore, st = () => flat(S.getState())
 const real = { ...api }, realDisk = { ...disk }, hadLocation = 'location' in globalThis
-Object.assign(globalThis, { EventSource: globalThis.EventSource ?? class { close() {} addEventListener() {} }, history: globalThis.history ?? { replaceState: () => {} } })
+Object.assign(globalThis, { history: globalThis.history ?? { replaceState: () => {} } })
+let hangUp = () => {}
 let held = new Map<string, unknown>()
 const lab = (over: Partial<Record<string, Project>> = {}) => {
   const all: Record<string, Project | undefined> = { a: { ...newProject('a', 'Alfa'), rev: 1 }, b: { ...newProject('b', 'Beta'), rev: 1 }, ...over }
@@ -35,6 +37,7 @@ const slip = (name: string, lsb: number) => seed(S, { project: withGlyphEdit(st(
 const rested = () => void (ACCEPT_HOLD.at = 0)
 
 beforeEach(async () => {
+  hangUp = listenWith(class { close() {} addEventListener() {} })
   rested()
   held = new Map()
   Object.assign(disk, {
@@ -58,6 +61,8 @@ afterEach(() => {
   Object.assign(api, real)
   Object.assign(disk, realDisk)
   if (!hadLocation) delete (globalThis as { location?: unknown }).location
+  // last: it may refuse
+  hangUp()
 })
 
 test('a refused save names the letter and why, and going back frees the rest', async () => {
@@ -169,6 +174,8 @@ test('back online after someone else saved: the designer chooses', async () => {
 })
 /** The health timer, fired by hand: `beat` lets one period pass, `ticking` says whether anything is still waiting for the next. */
 const byHand = async (run: (beat: () => Promise<void>, ticking: () => boolean) => Promise<void>) => {
+  // a page that listens: no other looks for its lab
+  await boot()
   const { setInterval, clearInterval } = globalThis
   let due: (() => Promise<void>) | null = null
   globalThis.setInterval = ((f: () => Promise<void>) => ((due = f), f)) as never
@@ -294,17 +301,13 @@ const withPiece = async (run: (leave: () => boolean) => Promise<void>, over: Par
     proposals: async () => [], ...over,
   })
   seed(L, { projectId: null, comp: null, saved: null, list: [], past: [], future: [], gestureStart: null, serverRev: 0, left: [] })
-  const stops = [startPersistence(), startLetteringAutosave()], { setTimeout: set } = globalThis, timers: ReturnType<typeof set>[] = []
-  // stopping persistence leaves its timers running: those set while the page is followed go with it, or they would copy and save the typeface during a later test, or file
-  globalThis.setTimeout = ((...args: Parameters<typeof set>) => (timers.push(set(...args)), timers.at(-1)!)) as typeof set
+  const stops = [startPersistence(), startLetteringAutosave()]
   try {
     await loadLettering('a')
     await run(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented })
   } finally {
     try {
       stops.forEach((stop) => stop())
-      timers.forEach(clearTimeout)
-      globalThis.setTimeout = set
       Object.assign(api.lettering, realLettering)
       reset(L, { projectId: null, comp: null, saved: null, serverRev: 0, serverMark: null, list: [], past: [], future: [], gestureStart: null, dirty: false, saving: false, conflict: null, error: null })
       await Bun.sleep(5)
@@ -313,6 +316,237 @@ const withPiece = async (run: (leave: () => boolean) => Promise<void>, over: Par
     }
   }
 }
+
+test('the line to the lab that a reconnection opens is closed as the page goes, with its silence, and the next reconnection opens another', async () => {
+  const had = { window: globalThis.window, document: globalThis.document, EventSource: globalThis.EventSource, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout }, seen = { opened: 0, closed: 0 }, silences = new Set<unknown>()
+  const at = () => [seen.opened, seen.closed, silences.size]
+  Object.assign(globalThis, {
+    window: new EventTarget(), document: Object.assign(new EventTarget(), { visibilityState: 'visible' }), EventSource: class { constructor() { seen.opened++ } close() { seen.closed++ } addEventListener() {} },
+    // the silence is told by its length, and none is waited for
+    setTimeout: (...args: Parameters<typeof setTimeout>) => { const t = had.setTimeout(...args); if (args[1] === SILENCE.ms) silences.add(t); return t },
+    clearTimeout: (t: Parameters<typeof clearTimeout>[0]) => (silences.delete(t), had.clearTimeout(t)),
+  })
+  try {
+    for (const n of [1, 2]) {
+      const go = startPersistence()
+      await reconnect()
+      expect(at()).toEqual([n, n - 1, 1])
+      go()
+      expect(at()).toEqual([n, n, 0])
+    }
+  } finally {
+    for (const k of ['window', 'document', 'EventSource', 'setTimeout', 'clearTimeout'] as const) had[k] === undefined ? Reflect.deleteProperty(globalThis, k) : Object.assign(globalThis, { [k]: had[k] })
+  }
+})
+
+test('a page that goes while it looks for its lab looks no more', async () => {
+  const had = { window: globalThis.window, document: globalThis.document, setInterval: globalThis.setInterval, clearInterval: globalThis.clearInterval }, looks = new Set<number>()
+  let n = 0
+  Object.assign(globalThis, { window: new EventTarget(), document: Object.assign(new EventTarget(), { visibilityState: 'visible' }), setInterval: () => (looks.add(++n), n), clearInterval: (id: number) => void looks.delete(id) })
+  try {
+    const go = startPersistence()
+    await goOffline()
+    expect(looks.size).toBe(1)
+    go()
+    expect(looks.size).toBe(0)
+  } finally {
+    for (const k of ['window', 'document', 'setInterval', 'clearInterval'] as const) had[k] === undefined ? Reflect.deleteProperty(globalThis, k) : Object.assign(globalThis, { [k]: had[k] })
+  }
+})
+
+/** A page with its lab, a stand-in for the line that counts, and the searches held by hand: `look` is one turn of a search. */
+const inPage = async (run: (page: { lines: () => number; opened: () => number; searches: () => number; look: () => void }) => Promise<void>) => {
+  const had = { window: globalThis.window, document: globalThis.document, EventSource: globalThis.EventSource, setInterval: globalThis.setInterval, clearInterval: globalThis.clearInterval }
+  const lines = new Set<object>(), searches = new Map<number, () => void>()
+  let opened = 0, n = 0
+  Object.assign(globalThis, {
+    window: new EventTarget(), document: Object.assign(new EventTarget(), { visibilityState: 'visible' }),
+    EventSource: class { constructor() { opened++; lines.add(this) } close() { lines.delete(this) } addEventListener() {} },
+    setInterval: (f: () => void) => (searches.set(++n, f), n), clearInterval: (id: number) => void searches.delete(id),
+  })
+  try { await run({ lines: () => lines.size, opened: () => opened, searches: () => searches.size, look: () => searches.forEach((f) => f()) }) } finally {
+    for (const k of ['window', 'document', 'EventSource', 'setInterval', 'clearInterval'] as const) had[k] === undefined ? Reflect.deleteProperty(globalThis, k) : Object.assign(globalThis, { [k]: had[k] })
+  }
+}
+/** Holds the next answer of the lab until it is let go. */
+const hold = (name: 'health' | 'listProjects') => {
+  const answer = api[name] as () => Promise<unknown>, gate = Promise.withResolvers<void>()
+  Object.assign(api, { [name]: async () => (await gate.promise, answer()) })
+  return async () => { gate.resolve(); await Bun.sleep(20) }
+}
+
+test('a lab that answers a search after the page went is asked for nothing, and no line opens', () => inPage(async ({ lines, searches, look }) => {
+  const go = startPersistence()
+  await goOffline()
+  const answer = hold('health'), list = spyOn(api, 'listProjects')
+  look()
+  go()
+  await answer()
+  expect([list.mock.calls.length, lines(), searches()]).toEqual([0, 0, 0])
+}))
+
+test('a page that goes as a reconnection sets out, before it asks the lab, opens no line', () => inPage(async ({ lines }) => {
+  const go = startPersistence(), done = reconnect()
+  go()
+  await done
+  expect([st().server, lines()]).toEqual(['online', 0])
+}))
+
+test('a lab that answers after its search was begun again is back at once', () => inPage(async ({ lines, searches, look }) => {
+  const go = startPersistence()
+  await goOffline()
+  const answer = hold('health')
+  look()
+  await goOffline()
+  await answer()
+  expect([st().server, lines(), searches()]).toEqual(['online', 1, 0])
+  go()
+}))
+
+test('two answers to one search reconnect once', () => inPage(async ({ look }) => {
+  const go = startPersistence()
+  await goOffline()
+  const answer = hold('health')
+  look(), look()
+  await answer()
+  expect(said()).toBe('Servidor disponible: reconectado. []')
+  go()
+}))
+
+for (const [work, set, begin] of [['boot', {}, () => boot()], ['reconnection', {}, () => reconnect()], ['reconnection with unsaved work', { dirty: true }, () => reconnect()]] as const) {
+  test(`a ${work} under way as the page goes opens no line`, () => inPage(async ({ lines, searches }) => {
+    const go = startPersistence()
+    seed(S, set)
+    const answer = hold('listProjects'), done = begin()
+    await Bun.sleep(5)
+    go()
+    await answer()
+    await done
+    expect([st().server, lines(), searches()]).toEqual(['online', 0, 0])
+  }))
+
+  test(`a ${work} under way as the page goes, and refused, looks for no lab`, () => inPage(async ({ lines, searches }) => {
+    const go = startPersistence()
+    seed(S, set)
+    api.listProjects = async () => { throw new ApiError(403, null, 'no') }
+    const answer = hold('listProjects'), done = begin()
+    await Bun.sleep(5)
+    go()
+    await answer()
+    await done
+    expect([st().server, lines(), searches()]).toEqual(['offline', 0, 0])
+  }))
+}
+
+for (const comes of [true, false]) test(`a page that goes and starts again during its first boot, as in development, ${comes ? 'has one line' : 'looks for its lab once'}`, () => inPage(async ({ lines, opened, searches }) => {
+  if (!comes) api.listProjects = async () => { throw new ApiError(403, null, 'no') }
+  const answer = hold('listProjects'), first = startPersistence()
+  void boot()
+  first()
+  const second = startPersistence(), done = boot()
+  await answer()
+  await done
+  expect([lines(), opened(), searches()]).toEqual(comes ? [1, 1, 0] : [0, 0, 1])
+  second()
+  expect([lines(), searches()]).toEqual([0, 0])
+}))
+
+test('a reconnection asked for after the page went opens its line, and the next stop closes it', () => inPage(async ({ lines }) => {
+  const go = startPersistence()
+  go()
+  await reconnect()
+  expect(lines()).toBe(1)
+  go()
+  expect(lines()).toBe(0)
+}))
+
+test('a stopped page that loses its typeface, and fails to open the next, boots again and opens no line', () => inPage(async ({ lines, searches }) => {
+  const get = api.getProject, list = spyOn(api, 'listProjects')
+  startPersistence()()
+  api.getProject = (async () => { api.getProject = get; throw new ApiError(404, null, 'gone') }) as typeof get
+  await openAnother('a')
+  await Bun.sleep(5)
+  expect([list.mock.calls.length, st().server, lines(), searches()]).toEqual([1, 'online', 0, 0])
+}))
+
+/** A page whose timers are held by hand: `due` are the waits of the page's own still to come, its address, its copy and its save; `written`, the times the address was. */
+const onHold = async (run: (page: { due: () => number[]; written: () => number }) => Promise<void>) => {
+  const had = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, history: globalThis.history }
+  const timers = new Map<unknown, number | undefined>()
+  let n = 0, written = 0
+  await inPage(async () => {
+    Object.assign(globalThis, { setTimeout: (_: unknown, ms?: number) => (timers.set(++n, ms), n), clearTimeout: (id: number) => void timers.delete(id), history: { replaceState: () => void written++ } })
+    try { await run({ due: () => [...timers.values()].filter((ms) => ms === 250 || ms === 400 || ms === 900).sort((a, b) => a! - b!) as number[], written: () => written }) } finally { Object.assign(globalThis, had) }
+  })
+}
+
+for (const server of ['online', 'offline'] as const) test(`a page that goes, ${server}, does at once what it left for a moment, and leaves no timer to fire`, () => onHold(async ({ due, written }) => {
+  const put = spyOn(api, 'putProject'), go = startPersistence()
+  held.clear()
+  slip('o', 12)
+  seed(S, { glyph: st().glyph === 'o' ? 'n' : 'o' })
+  expect([due(), held.size]).toEqual([[250, 400, 900], 0])
+  seed(S, { server })
+  go()
+  await Bun.sleep(5)
+  const lsb = (key: string) => (held.get(key) as Project | undefined)?.glyphEdits.o?.lsb, kept = held.get(`open/a/${windowId}`) as { project: Project } | undefined
+  // what the lab has is no longer pending in this browser
+  expect([due(), lsb('local/a'), kept?.project.glyphEdits.o?.lsb, put.mock.calls.map(([p]) => p.glyphEdits.o?.lsb), st().dirty, written()]).toEqual(server === 'online' ? [[], 12, undefined, [12], false, 1] : [[], 12, 12, [], true, 1])
+}))
+
+test('a page that goes with no copy owed writes none', () => onHold(async ({ due }) => {
+  const go = startPersistence()
+  held.clear()
+  go()
+  await Bun.sleep(5)
+  expect([due(), held.size]).toEqual([[], 0])
+}))
+
+test('a page that goes after its copy was written does not write it again', () => inPage(async () => {
+  const had = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout }, timers: [() => void, number | undefined][] = []
+  Object.assign(globalThis, { setTimeout: (f: () => void, ms?: number) => timers.push([f, ms]), clearTimeout: () => {} })
+  try {
+    const go = startPersistence()
+    // with no lab, no save writes a copy of its own
+    seed(S, { server: 'offline' })
+    slip('o', 12)
+    timers.find(([, ms]) => ms === 400)![0]()
+    await Bun.sleep(5)
+    expect(held.has('local/a')).toBe(true)
+    held.clear()
+    go()
+    await Bun.sleep(5)
+    expect(held.size).toBe(0)
+  } finally { Object.assign(globalThis, had) }
+}))
+
+for (const again of [false, true]) test(`a save under way as the page goes${again ? ' and starts again' : ''} is followed by what it did not carry, ${again ? 'in a moment' : 'at once'}`, () => onHold(async ({ due }) => {
+  const gate = Promise.withResolvers<void>(), put = api.putProject, sent: unknown[] = []
+  api.putProject = (async (...args: Parameters<typeof put>) => (sent.push(args[0].glyphEdits.n?.lsb), await gate.promise, put(...args))) as typeof put
+  const go = startPersistence()
+  slip('o', 12)
+  const first = saveNow()
+  slip('n', 14)
+  go()
+  const second = again && startPersistence()
+  gate.resolve()
+  await first
+  expect([sent, st().dirty, due().includes(900)]).toEqual(again ? [[undefined], true, true] : [[undefined, 14], false, false])
+  if (second) second()
+  await Bun.sleep(5)
+}))
+
+test('an address followed as the page goes is written with no timer', () => onHold(async ({ due, written }) => {
+  const gate = Promise.withResolvers<void>(), get = api.getProject
+  api.getProject = (async (...args: Parameters<typeof get>) => (await gate.promise, get(...args))) as typeof get
+  Object.assign(globalThis, { location: { hash: '#/?p=b' } })
+  const go = startPersistence(), followed = followUrl()
+  go()
+  gate.resolve()
+  await followed
+  expect([st().project.id, due(), written() > 0]).toEqual(['b', [], true])
+}))
+
 const type = (text: string) => lt().edit('Texto', (c) => ({ ...c, text }))
 const copies = () => [...held.keys()].filter((k) => k.startsWith('pieza/'))
 
