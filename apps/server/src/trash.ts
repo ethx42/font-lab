@@ -30,21 +30,30 @@ const readEntry = (entry: string) => {
 /** The entry that a folder on its way out was: one put back by hand and erased again goes beside what was left of it, with a number. */
 const goingOf = (name: string) => { const entry = name.endsWith(GOING) ? name.slice(0, -GOING.length).replace(/\.\d+$/, '') : ''; return readEntry(entry) ? entry : null }
 
-/** Windows refuses to move a folder while an antivirus or an indexer looks into it: wait a little before giving up, or until `signal`, with nothing moved. */
-export const move = async (from: string, to: string, signal?: AbortSignal) => {
+/** Another program holds the folder, and nothing has moved. */
+class Held extends Error { constructor(readonly why: NodeJS.ErrnoException) { super(why.message) } }
+/** One try at moving a folder. */
+export type Move = (from: string, to: string) => Promise<void>
+/**
+ * Windows refuses to move a folder while an antivirus or an indexer looks into it: `step` is done again a little later, up to six times in 3 s, or until `signal`.
+ * The wait is out here so that a step gives back its locks before it. Others may work meanwhile, so each step looks at everything again, and whoever must keep its place in a queue takes that one around all of this.
+ */
+export const insist = async <T>(step: (move: Move) => Promise<T>, signal?: AbortSignal): Promise<T> => {
   for (let i = 0; ; i++) {
     try {
-      return await moveInTurn(from, to, i > 0)
+      return await step((from, to) => moveInTurn(from, to, i > 0).catch((e) => { throw held(e) ? new Held(e) : e }))
     } catch (e) {
-      if (!held(e)) throw e
+      if (!(e instanceof Held)) throw e
       // Windows says the same of a folder that is open and of one that may not be moved; the others do not
-      if (i === 5 && process.platform !== 'win32' && (e as NodeJS.ErrnoException).code !== 'EBUSY') throw e
+      if (i === 5 && process.platform !== 'win32' && e.why.code !== 'EBUSY') throw e.why
       if (i === 5) throw new HttpError(409, 'Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo.')
       await pause(100 * 2 ** i, signal)
       signal?.throwIfAborted()
     }
   }
 }
+/** For whoever has no lock that others wait for. */
+export const move = (from: string, to: string, signal?: AbortSignal) => insist((once) => once(from, to), signal)
 
 const jsonAt = (path: string) => readJson(path).catch(() => null)
 /** For whoever writes back what it read. One that is damaged stays as it is; one that could not be read stops everything, and the entry stays in the trash. */
@@ -85,7 +94,7 @@ const relabel = async (dir: string, was: string[], id: string) => {
   for (const f of folders) await flush(f)
 }
 
-/** The folder work of the bin; the store holds the locks. */
+/** The folder work of the bin; the store holds the locks, and gives the `move` of its try. */
 export const trashOf = (root: string, under: <T>(what: string, run: Promise<T>) => Promise<T>) => {
   const bin = join(root, TRASH)
   const describe = async (entry: string): Promise<TrashEntry | null> => {
@@ -101,28 +110,32 @@ export const trashOf = (root: string, under: <T>(what: string, run: Promise<T>) 
     const names = await namesIn(bin, 'The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that folder, then try again.')
     return new Set(names.flatMap((entry) => readEntry(entry)?.id ?? []))
   }
-  const put = async (id: string): Promise<TrashEntry> => {
+  const put = async (id: string, move: Move): Promise<TrashEntry> => {
     const entry = entryName(id, new Date())
     await makeFolder(bin)
     await move(join(root, id), join(bin, entry))
     return (await describe(entry))!
   }
-  /** `free` finds the id it comes back with. */
-  const take = async (entry: string, free: (id: string) => Promise<string>) => {
-    const e = await describe(entry)
-    if (!e) throw notFound(`trash entry "${entry}"`)
-    const id = await free(e.id), from = join(bin, entry)
-    // one that is whole and not understood stays where it is, with the reason of the door below
-    if (e.trouble && !['newer', 'unclear'].includes(e.trouble.kind)) {
-      // what cannot be read cannot be told of a new id
-      if (id !== e.id) throw new HttpError(409, `«${e.family}» no se puede abrir, y otra tipografía ocupa su sitio, «${e.id}». Manda la otra a la papelera y vuelve a intentarlo.`)
+  /** `free` finds the id it comes back with. What it answers is one try, to be done again while the folder is held: the files are told of a new id once, since writing them is what brings an antivirus. */
+  const take = (entry: string, free: (id: string) => Promise<string>) => {
+    let told: string | undefined
+    return async (move: Move) => {
+      const e = await describe(entry)
+      if (!e) throw notFound(`trash entry "${entry}"`)
+      const id = await free(e.id), from = join(bin, entry)
+      // one that is whole and not understood stays where it is, with the reason of the door below
+      if (e.trouble && !['newer', 'unclear'].includes(e.trouble.kind)) {
+        // what cannot be read cannot be told of a new id
+        if (id !== e.id) throw new HttpError(409, `«${e.family}» no se puede abrir, y otra tipografía ocupa su sitio, «${e.id}». Manda la otra a la papelera y vuelve a intentarlo.`)
+        await move(from, join(root, id))
+        return e
+      }
+      const inside: string = checkProject(await jsonAt(join(from, 'project.json')), 'not restored').id
+      if ((id !== e.id || id !== inside) && !(told === id && inside === id)) await aside(() => relabel(from, [e.id, inside], id))
+      told = id
       await move(from, join(root, id))
-      return e
+      return { ...e, id }
     }
-    const inside: string = checkProject(await jsonAt(join(from, 'project.json')), 'not restored').id
-    if (id !== e.id || id !== inside) await aside(() => relabel(from, [e.id, inside], id))
-    await move(from, join(root, id))
-    return { ...e, id }
   }
   /** What earlier tries left behind is tried once, and nobody waits for it: what is still held stays for the next time. */
   let sweeping = false
@@ -135,7 +148,7 @@ export const trashOf = (root: string, under: <T>(what: string, run: Promise<T>) 
   /** On their way out now, each by whoever asked for it. */
   const mine = new Set<string>()
   /** For good. Out of the list in one step, so what cannot leave it is still there to restore; what an earlier try left behind goes too. Asked again for one that did not go whole, it goes on. The step needs the lock of the store, and what `rest` does, which may wait for what another program holds, does not. */
-  const erase = async (entry: string) => {
+  const erase = async (entry: string, move: Move) => {
     const first = `${entry}${GOING}`, begun = !!readEntry(entry) && (await there(join(bin, first))), e = await describe(entry)
     // a trash that cannot be listed still says whether the first is there
     const names = [...new Set([...(begun ? [first] : []), ...(await readdir(bin).catch(() => [] as string[])).filter((f) => goingOf(f) === entry)])]

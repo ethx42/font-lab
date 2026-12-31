@@ -10,7 +10,7 @@ import { Replaced, appliedIn, readHistory, readSave, replace, type Basis, type H
 import { applyPatch, redraws, type Proposal, type ProposalPatch } from './patch'
 import { namesIn } from './names'
 import { glance, isThere, mend, open, typefaceIn, type Told } from './repair'
-import { pairAt, trashOf, type Half, type Pair, type TrashEntry } from './trash'
+import { insist, pairAt, trashOf, type Half, type Move, type Pair, type TrashEntry } from './trash'
 
 export type { HistoryEntry }
 export type Snapshot = HistoryEntry & { project: Project }
@@ -54,6 +54,8 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     locks.set(key, run.catch(() => {}))
     return under(key.trim(), run)
   }
+  /** Deletes of a typeface, and restores and erases of an entry, each in the order it was asked for: one that waits for a held folder has no other lock, and nobody who came later goes before it. */
+  const inOrder = <T>(what: string, fn: () => Promise<T>) => withLock(`${what} `, fn)
   const trash = trashOf(root, under)
   const dir = (id: string) => join(root, id)
   const projectFile = (id: string) => join(dir(id), 'project.json')
@@ -231,15 +233,15 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   })))
 
   /** Move a project to the bin, whole. Never erases. Whoever writes in it is waited for with no lock: one that never ends keeps nobody else from creating or bringing back another. */
-  const remove = (id: string) => under(id, (async () => {
+  const remove = (id: string) => inOrder(id, () => insist(async (move) => {
     for (;;) {
-      const left = await putIn(id)
+      const left = await putIn(id, move)
       if ('gone' in left) return left.gone
       await Promise.all(left.jobs)
     }
-  })())
+  }))
   /** In the bin, or who is writing in it still. */
-  const putIn = (id: string) => withLock(' create', async (): Promise<{ gone: TrashEntry } | { jobs: Promise<unknown>[] }> => {
+  const putIn = (id: string, move: Move) => withLock(' create', async (): Promise<{ gone: TrashEntry } | { jobs: Promise<unknown>[] }> => {
     await exists(id)
     const jobs = [...(busy.get(id) ?? [])]
     if (jobs.some((j) => j.long)) throw releasing()
@@ -248,7 +250,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     leaving.add(id)
     try {
       // another lab on this folder has no turn here
-      const gone = await putAway(dir(id), () => trash.put(id))
+      const gone = await putAway(dir(id), () => trash.put(id, move))
       if (gone === 'busy') throw releasing()
       bus?.emit('project:deleted', gone)
       return { gone }
@@ -257,12 +259,15 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     }
   })
   /** One at a time with the restores: an entry either comes back or goes. Once it is out of the list nobody waits for its files but whoever asked. */
-  const erase = (entry: string) => under(entry, withLock(' create', () => trash.erase(entry)).then(({ rest }) => rest()))
+  const erase = (entry: string) => under(entry, inOrder(entry, () => insist((move) => withLock(' create', () => trash.erase(entry, move)))).then(({ rest }) => rest()))
   /** Bring a project back under its own id; under a free one when a project has it, which happened before the bin held them. */
-  const bringBack = (entry: string) => withLock(' create', async () => {
-    const back = await trash.take(entry, (id) => freeId(id, true))
-    bus?.emit('project:restored', { entry, id: back.id, family: back.family, rev: back.rev })
-    return back.id
+  const bringBack = (entry: string) => inOrder(entry, () => {
+    const take = trash.take(entry, (id) => freeId(id, true))
+    return insist((move) => withLock(' create', async () => {
+      const back = await take(move)
+      bus?.emit('project:restored', { entry, id: back.id, family: back.family, rev: back.rev })
+      return back.id
+    }))
   })
   const recover = async (entry: string) => get(await bringBack(entry))
 

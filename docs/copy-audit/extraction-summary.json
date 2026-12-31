@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 44570,
+    "literals": 44649,
     "text": 3843,
     "rows": 3800,
     "skipped": {
@@ -23,7 +23,7 @@
       "locale-format": 25,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1496,
+      "no-letters": 1497,
       "object-key": 526,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 22883,
+      "test-file": 22961,
       "type-position": 1094,
       "url/path": 215
     }
@@ -1771,7 +1771,7 @@
       }
     },
     "server": {
-      "literals": 11686,
+      "literals": 11765,
       "text": 611,
       "rows": 618,
       "skipped": {
@@ -1788,7 +1788,7 @@
         "locale-format": 2,
         "markup": 25,
         "model-id": 5,
-        "no-letters": 301,
+        "no-letters": 302,
         "object-key": 40,
         "process-argument": 16,
         "protocol-field": 27,
@@ -1796,7 +1796,7 @@
         "storage-key": 10,
         "string-operation": 29,
         "svg-path-data": 4,
-        "test-file": 9425,
+        "test-file": 9503,
         "type-position": 113,
         "url/path": 155
       },
@@ -2544,15 +2544,15 @@
           }
         },
         "apps/server/src/stop.test.ts": {
-          "literals": 554,
+          "literals": 559,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 554
+            "test-file": 559
           }
         },
         "apps/server/src/store.ts": {
-          "literals": 103,
+          "literals": 104,
           "text": 30,
           "rows": 30,
           "skipped": {
@@ -2562,7 +2562,7 @@
             "import-specifier": 13,
             "known-key": 3,
             "literal-union": 4,
-            "no-letters": 7,
+            "no-letters": 8,
             "object-key": 1,
             "storage-key": 8,
             "string-operation": 4,
@@ -2589,11 +2589,11 @@
           }
         },
         "apps/server/src/trash.test.ts": {
-          "literals": 568,
+          "literals": 638,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 568
+            "test-file": 638
           }
         },
         "apps/server/src/trash.ts": {
@@ -2650,11 +2650,11 @@
           }
         },
         "apps/server/src/worker-ends.test.ts": {
-          "literals": 306,
+          "literals": 309,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 306
+            "test-file": 309
           }
         },
         "apps/server/src/worker.ts": {
@@ -5233,7 +5233,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1496,
+      "count": 1497,
       "samples": [
         "../../..",
         "",
@@ -5509,7 +5509,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 22883,
+      "count": 22961,
       "samples": [
         "node:fs",
         "{line}",
