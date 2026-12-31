@@ -13,14 +13,19 @@ export type Lab = {
   web: string
   projectsDir: string
   stop: () => Promise<void>
-  /** Ends what `bun run dev` runs, as closing its terminal does; `resume` starts it again over the same folder. */
+  /** Ends what `bun run dev` runs, as closing its terminal does. */
   pause: () => Promise<void>
-  resume: () => Promise<void>
+  /** Starts it again over the same folder. The dashboard may come first, and find no lab. */
+  resume: (what?: 'web') => Promise<void>
 }
 
+/** The folders of what this process starts, for whoever writes them down: told before the program that uses them starts. */
+export const folders = { all: new Set<string>(), added: () => {} }
 /** A child in its own process group: `kill` takes its children too, and nothing outlives this process. */
 export const spawnTree = (cmd: string[], opts: { cwd?: string; env?: Record<string, string | undefined>; tempDirs?: string[] } = {}) => {
-  const windows = process.platform === 'win32'
+  const windows = process.platform === 'win32', fresh = (opts.tempDirs ?? []).filter((d) => !folders.all.has(d))
+  fresh.forEach((d) => folders.all.add(d))
+  if (fresh.length) folders.added()
   const proc = Bun.spawn(cmd, { cwd: opts.cwd, env: opts.env, stdin: 'ignore', stdout: 'pipe', stderr: 'pipe', detached: !windows })
   let output = ''
   for (const stream of [proc.stdout, proc.stderr])
@@ -103,7 +108,11 @@ export const startLab = async (
   const projectsDir = join(root, 'projects')
   const dist = join(root, 'dist')
   const children: ReturnType<typeof spawnTree>[] = []
-  const pause = async () => void (await Promise.all(children.splice(0).map((child) => child.kill())))
+  let served = true
+  const pause = async () => {
+    served = false
+    await Promise.all(children.splice(0).map((child) => child.kill()))
+  }
   // paused, no child is left to take the folder along
   const sweep = () => rmSync(root, { recursive: true, force: true })
   process.on('exit', sweep)
@@ -145,7 +154,8 @@ export const startLab = async (
 
   const listen = ['--host', '127.0.0.1', '--port', String(webPort), '--strictPort']
   const openApi = async () => {
-    run(['apps/server/src/index.ts'], REPO)
+    // it reads no arguments: the folder is there to tell whose it is
+    run(['apps/server/src/index.ts', root], REPO)
     await until(async () => (await answers(`${api}/api/projects`)) === 200, 'the API')
   }
   const openWeb = async () => {
@@ -154,10 +164,11 @@ export const startLab = async (
     else vite(...listen)
     await until(async () => (await answers(web)) === 200, 'the dashboard')
   }
-  const resume = async () => {
+  const resume = async (what?: 'web') => {
     deadline = Date.now() + 60_000
-    await openApi()
-    await openWeb()
+    if (!what) await openApi()
+    if (!served) await openWeb()
+    served = true
   }
 
   try {

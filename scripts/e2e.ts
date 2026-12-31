@@ -1,24 +1,29 @@
 /**
  * The dashboard as a person uses it, in a real browser over a throwaway lab: a typeface from the gallery, its knobs, saves that fail, two
- * typefaces with a piece each while the lab goes away, and a release that is stopped. What it checks is on the screen and in the saved files.
+ * typefaces with a piece each while the lab goes away, and a release that is stopped. What it checks is what a person sees, not only what the page
+ * says of it, and what is in the saved files and in this browser's copies.
  *   bun run e2e [--headed] [--shots=dir]
  * No step has a time of its own, so a slow machine only takes longer. A step fails when the console says something wrong, or when what it
  * waits for is still missing and the page has nothing left to do (`PATIENCE`); E2E_LIMIT, in minutes, ends a run that hangs.
- * Leaves a picture and the console of the moment it failed in `out/e2e` (or `--shots`). E2E_API_PORT and E2E_WEB_PORT move its ports,
- * CHROME_PATH says which browser. It never touches `projects/`.
+ * Leaves a picture and the console of the moment it failed in a folder of its own under `out/e2e` (or `--shots`), where the last five stay.
+ * E2E_API_PORT and E2E_WEB_PORT move its ports, CHROME_PATH says which browser. It never touches `projects/`.
+ * A wait marked WAITS-FOR-MEND is there for a known fault of the product, and goes when that is mended.
  */
-import { existsSync, mkdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { STARTS } from '../packages/lettering/src/starts'
 import { launchChrome } from './copy-audit/lib/cdp'
 import { startLab } from './copy-audit/lib/lab'
+import { clearLeftovers, keepRecord } from './copy-audit/lib/leftovers'
 
 const args = Bun.argv.slice(2), shots = args.find((a) => a.startsWith('--shots='))?.slice(8) ?? join(import.meta.dir, '../out/e2e')
-const picture = join(shots, 'failed.png'), said = join(shots, 'console.txt')
-for (const old of [picture, said]) rmSync(old, { force: true })
 const q = JSON.stringify, MAC = process.platform === 'darwin', t0 = performance.now(), seconds = (since: number) => `${((performance.now() - since) / 1000).toFixed(1)} s`
 const LIMIT = Number(process.env.E2E_LIMIT ?? 10) * 60_000
 // the lab and the browser already end with this process, also on Ctrl+C: a terminal that closes is one more way
 process.once('SIGHUP', () => process.exit(129))
+// killed outright, nothing is cleaned: the next run does it
+for (const line of clearLeftovers()) console.log(`  note  ${line}`)
+keepRecord()
 const lab = await startLab({ apiPort: Number(process.env.E2E_API_PORT ?? 4917), webPort: Number(process.env.E2E_WEB_PORT ?? 5917), seed: 'empty', web: 'preview' })
 const chrome = await launchChrome({ headless: !args.includes('--headed') }).catch(async (e) => { await lab.stop(); throw e })
 const { page } = chrome
@@ -41,27 +46,37 @@ page.on('Page.javascriptDialogOpening', ({ type, message }) => {
   void page.send('Page.handleJavaScriptDialog', { accept: true }).catch(() => {})
 })
 
-/** The console must stay clean. A failure made on purpose allows its own lines, and only in its step. A slow machine is no failure. */
+/** The console must stay clean. A failure made on purpose allows its own lines, and only in its step. A slow machine is no failure, but it is told. */
 const SLOW = /slow response|status=timeout/
+type Line = { type: string; text: string }
+const about = (m: Line, own?: RegExp) => (!/^(error|warning|exception|assert)$/.test(m.type) ? 'info' : own?.test(m.text) ? 'expected' : SLOW.test(m.text) ? 'slow' : 'WRONG')
+const begun: { name: string; own?: RegExp; from: number }[] = []
 let read = 0, allowed: RegExp | undefined
 const clean = () => {
-  const all = page.consoleMessages(), lines = all.slice(read).filter((m) => /^(error|warning|exception|assert)$/.test(m.type) && !SLOW.test(m.text) && !allowed?.test(m.text))
+  const all = page.consoleMessages(), fresh = all.slice(read), lines = fresh.filter((m) => about(m, allowed) === 'WRONG')
   read = all.length
+  for (const m of fresh) if (about(m, allowed) === 'slow') console.log(`  slow  the page says: ${m.text.slice(0, 200)}`)
   if (lines.length) throw new Error(`the console says:\n${lines.map((m) => `      ${m.type}: ${m.text.slice(0, 300)}`).join('\n')}`)
   if (questions.length) throw new Error(`the browser asks: ${questions.join(' | ')}`)
 }
 
 /** Turns of 50 ms of the page itself with no request on its way and, for what the lab does by itself, with the lab not `busy`. Well over its longest wait, the 5 s before a save is tried again. */
 const PATIENCE = 400
+/** The longest wait of a machine at ease is under 10 s: the page itself waits 8 s for a lab that went away. */
+const LONG = 15_000
 const until = async (done: () => unknown, missing: () => string | Promise<string>, busy: () => Promise<boolean> | boolean = () => false) => {
+  const from = performance.now()
+  let last = ''
   for (let idle = 0; !(await done()); ) {
     clean()
     if (performance.now() - t0 > LIMIT) throw new Error(`${await missing()} (the ${LIMIT / 60_000} minutes of the whole run are up)`)
     if (idle > PATIENCE) throw new Error(await missing())
+    if (performance.now() - from > LONG) last = await missing()
     const waiting = asked.size
     await page.evaluate('new Promise((r) => setTimeout(r, 50))').catch(() => Bun.sleep(50)) // a page on its way out takes its timers along
     if (!waiting && !asked.size && !(await busy())) idle++
   }
+  if (last) console.log(`  slow  waited ${seconds(from)}, and until then: ${last.slice(0, 200)}`)
 }
 const holds = (expression: string) => () => page.evaluate<boolean>(`!!(${expression})`).catch(() => false)
 
@@ -84,12 +99,12 @@ const click = async (element: string, what: string) => {
   await until(async () => (at = await page.evaluate<typeof at>(spot(element)).catch(() => null)), () => `never could click ${what}`)
   await page.click(...at!)
 }
-const open = async () => {
+/** As a person does it: by way of an empty page, the window that was left counts as open for a while, and its work is not taken up. */
+const reload = async () => {
+  await page.evaluate('void (window.before = true)')
   asked.clear()
-  await page.send('Page.navigate', { url: 'about:blank' })
-  await until(holds(`location.href === 'about:blank'`), () => 'the page never closed')
-  asked.clear()
-  await page.send('Page.navigate', { url: lab.web })
+  await page.send('Page.reload')
+  await until(holds('!window.before'), () => 'the page never reloaded')
 }
 const text = (sel: string) => page.evaluate<string>(`document.querySelector(${q(sel)})?.textContent ?? ''`)
 const mod = (key: string, shift = false) => page.press(key, { ...(MAC ? { meta: true } : { ctrl: true }), shift })
@@ -99,6 +114,31 @@ const equal = (a: unknown, b: unknown, what: string) => { if (q(a) !== q(b)) thr
 
 const knob = '#p-weight'
 const shown = () => page.evaluate<number>(`Number(document.querySelector('${knob}')?.value)`)
+/** What the typeface draws for the letter n, in the list of letters. */
+const drawing = () => page.evaluate<string>(`${seen('.gcell[title]', 'n')} && [...document.querySelectorAll('.gcell')].find((e) => e.textContent.trim() === 'n')?.querySelector('path')?.getAttribute('d') || ''`)
+const draws = (d: string, when: string) => until(async () => (await drawing()) === d, () => `${when}: the letter n is not drawn as it was`)
+const redraws = async (was: string, when: string) => (await until(async () => ![was, ''].includes(await drawing()), () => `${when}: the letter n is drawn as before`), drawing())
+/** The share of an area that stands out strongly from its ground, as letters do and captions, lines and buttons do not; and the pixels, to compare. */
+const look = async (area: string) => {
+  const clip = await page.evaluate<object | null>(`(() => { const r = (${area})?.getBoundingClientRect(); return r && r.width && r.height ? { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 } : null })()`)
+  if (!clip) return { ink: 0, data: '' }
+  const { data } = await page.send('Page.captureScreenshot', { clip })
+  const ink = await page.evaluate<number>(`(async () => {
+    const image = await createImageBitmap(new Blob([Uint8Array.from(atob(${q(data)}), (c) => c.charCodeAt(0))])), c = new OffscreenCanvas(image.width, image.height).getContext('2d')
+    c.drawImage(image, 0, 0)
+    const d = c.getImageData(0, 0, image.width, image.height).data, luma = (i) => 0.3 * d[i] + 0.6 * d[i + 1] + 0.1 * d[i + 2], ground = luma(4 * (3 * image.width + 3))
+    let n = 0
+    for (let i = 0; i < d.length; i += 4) if (Math.abs(luma(i) - ground) > 150) n++
+    return (400 * n) / d.length
+  })()`)
+  return { ink, data: data as string }
+}
+const inked = async (area: string, what: string, least = 0.5) => {
+  let ink = 0
+  await until(async () => (ink = (await look(area)).ink) > least, () => `${what} is blank: ${ink.toFixed(2)} % of it stands out`)
+  if (process.env.E2E_INK) console.log(`        ${what}: ${ink.toFixed(2)} %`)
+}
+const STAGE = `document.querySelector('main.canvas > .scroll, main.canvas > .masters-strip, main.canvas .rhythm')`, CANVAS = `document.querySelector('.lt-canvas')`
 const shows = (v: number, when: string) => until(async () => (await shown()) === v, async () => `${when}: the knob shows ${await shown()}, not ${v}`)
 /** Off the knob, where the shortcuts of the lab listen. */
 const leave = () => page.evaluate(`document.activeElement?.blur()`)
@@ -113,7 +153,7 @@ const turn = async (key: string) => {
 
 const create = async (family: string) => {
   await mod('k')
-  // for an instant it still holds what was typed in it before
+  // WAITS-FOR-MEND (palette): for an instant it still holds what was typed in it before
   await appears(`document.activeElement?.matches('.palette input') && !document.activeElement.value && document.activeElement`, 'the command palette, empty')
   await page.type('Nueva tipografía')
   await page.press('Enter')
@@ -123,7 +163,12 @@ const create = async (family: string) => {
   await click(seen('dialog.starts button.primary', `Crear «${family}»`), `the button "Crear «${family}»"`)
   await goes('dialog.starts', 'the gallery')
   await opened(family)
-  return ((await (await fetch(`${lab.api}/api/projects`)).json()) as { id: string; family: string }[]).find((p) => p.family === family)?.id ?? ''
+  const id = ((await (await fetch(`${lab.api}/api/projects`)).json()) as { id: string; family: string }[]).find((p) => p.family === family)?.id ?? ''
+  // the one of the card that was chosen, as the gallery makes it
+  const made = STARTS.find((x) => x.label === 'Humanista')!.make(id, family), kept = await json(id, 'project.json')
+  equal([kept?.meta.family, kept?.masters], [family, made.masters], `the file of "${id}"`)
+  starts.set(id, kept)
+  return id
 }
 const opened = (family: string) => until(async () => (await text('.proj-btn')) === family, async () => `"${family}" is not the open typeface, but "${await text('.proj-btn')}"`)
 const choose = async (family: string) => {
@@ -133,11 +178,21 @@ const choose = async (family: string) => {
 
 const field = seen('.subbar input[aria-label="Texto"]')
 const piece = () => page.evaluate<string | null>(`${field}?.value ?? null`)
-const reads = (word: string | null, when: string) => until(async () => (await piece()) === word, async () => `${when}: the piece on screen says ${q(await piece())}, not ${q(word)}`)
 const write = async (into: string, word: string) => {
   await click(into, 'the text of the piece')
   await mod('a')
   await page.type(word)
+}
+/** The drawing of the piece, and the letters it was made of. */
+const image = () => page.evaluate<string>(`((e) => (e?.complete && e.naturalWidth ? e.src : ''))(document.querySelector('.lt-canvas > img'))`)
+const letters = () => page.evaluate<string>(`[...document.querySelectorAll('.lt-hit polygon > title')].map((e) => e.textContent[0]).join('')`)
+const composed = async (word: string, when: string) => {
+  await until(async () => (await letters()) === word.replaceAll(' ', ''), async () => `${when}: the piece is drawn with "${await letters()}", not "${word}"`)
+  await inked(CANVAS, `the piece "${word}"`)
+}
+const reads = async (word: string | null, when: string) => {
+  await until(async () => (await piece()) === word, async () => `${when}: the piece on screen says ${q(await piece())}, not ${q(word)}`)
+  if (word !== null) await composed(word, when)
 }
 const compose = async (word: string) => {
   await click(seen('.topbar button', 'Composición'), 'the button "Composición"')
@@ -146,27 +201,59 @@ const compose = async (word: string) => {
   await reads(word, 'after creating it')
 }
 const rewrite = async (word: string) => {
+  const was = await image()
   await write(field, word)
   await page.press('Enter')
   await leave()
   await reads(word, 'after typing')
+  // and the drawing is another
+  await until(async () => ![was, ''].includes(await image()), () => `the piece is drawn as before "${word}"`)
 }
 
 // ---- what is on the disk ----
 const file = (...path: string[]) => join(lab.projectsDir, ...path)
 const json = (...path: string[]) => Bun.file(file(...path)).json().catch(() => null)
-const weight = async (id: string) => (await json(id, 'project.json'))?.masters.find((m: { id: string }) => m.id === 'regular').params.weight as number
-/** The document and its history, which must tell of the same save. */
+type Doc = { rev: number; updatedAt?: string; masters: { id: string; params: { weight: number } }[] }
+const at = (doc: Doc | null | undefined) => doc?.masters.find((m) => m.id === 'regular')?.params.weight
+const weight = async (id: string) => at(await json(id, 'project.json'))
+/** A document without what changes with each save. */
+const work = <T extends object>(doc: T) => ({ ...doc, rev: 0, updatedAt: '' })
+/** The document says what is on screen and nothing else changed, and so does the save of its history, whole: that is what coming back to it gives. */
 const stored = async (id: string, v: number, when: string) => {
   await until(async () => (await weight(id)) === v, async () => `${when}: the file of "${id}" holds ${await weight(id)}, not ${v}`)
-  const { rev } = await json(id, 'project.json')
+  const doc = (await json(id, 'project.json')) as Doc, { rev } = doc
+  const expected = work({ ...starts.get(id)!, masters: starts.get(id)!.masters.map((m) => (m.id === 'regular' ? { ...m, params: { ...m.params, weight: v } } : m)) })
+  if (!Bun.deepEquals(work(doc), expected)) throw new Error(`${when}: more than the weight changed in the file of "${id}"`)
   await until(async () => (await Bun.file(file(id, 'history/index.jsonl')).text()).trim().split('\n').some((l) => JSON.parse(l).rev === rev), () => `${when}: the history of "${id}" has no revision ${rev}`)
+  const save = (await json(id, `history/${rev}.json`))?.project as Doc | undefined
+  if (!save || !Bun.deepEquals(work(save), work(doc))) throw new Error(`${when}: revision ${rev} of "${id}" is not what was saved: its weight is ${at(save)}, not ${v}`)
 }
+const starts = new Map<string, Doc>()
+/** What this browser keeps by itself, under the start of its keys. */
+const copies = <T>(from: string) => page.evaluate<T[]>(`new Promise((ok, no) => {
+  const q = indexedDB.open('fontlab-copias')
+  q.onerror = () => no(q.error)
+  q.onsuccess = () => {
+    const all = q.result.transaction('copias').objectStore('copias').getAll(IDBKeyRange.bound(${q(from)}, ${q(`${from}\uffff`)}))
+    all.onsuccess = () => (q.result.close(), ok(all.result))
+    all.onerror = () => no(all.error)
+  }
+})`)
+const unsaved = async (id: string) => (await copies<{ project: Doc }>(`open/${id}/`)).map((c) => at(c.project))
+const copied = (id: string, v: number | null, when: string) => until(async () => q(await unsaved(id)) === q(v === null ? [] : [v]), async () => `${when}: this browser's copy of "${id}" holds ${q(await unsaved(id))}, not ${q(v)}`)
+const unsavedWord = async (id: string) => (await copies<{ comp: { text: string } }>(`pieza/${id}/nasqa/`)).map((c) => c.comp.text)
+const copiedWord = (id: string, says: string | null, when: string) => until(async () => q(await unsavedWord(id)) === q(says === null ? [] : [says]), async () => `${when}: this browser's copy of the piece of "${id}" says ${q(await unsavedWord(id))}, not ${q(says)}`)
 // both typefaces call their piece by the name the page proposes, so that one of them can take the place of the other
 const word = async (id: string) => (await json(id, 'lettering/nasqa.json'))?.text as string | undefined
-/** And the page knows: a lab that ends before it answers leaves a new piece twice. */
 const settled = () => status('nasqa · rev')
-const written = (id: string, says: string, when: string) => until(async () => (await word(id)) === says, async () => `${when}: the file of the piece of "${id}" says ${q(await word(id))}, not ${q(says)}`)
+/** The piece, the save of its history, and no other piece beside it. */
+const written = async (id: string, says: string, when: string) => {
+  await until(async () => (await word(id)) === says, async () => `${when}: the file of the piece of "${id}" says ${q(await word(id))}, not ${q(says)}`)
+  const doc = await json(id, 'lettering/nasqa.json'), save = async () => { const { rev: _, author: __, message: ___, at: ____, ...held } = (await json(id, `lettering/history/nasqa/${doc.rev}.json`)) ?? {}; return Object.values(held)[0] as object | undefined }
+  await until(save, () => `${when}: the history of the piece of "${id}" has no revision ${doc.rev}`)
+  if (!Bun.deepEquals(work((await save())!), work(doc))) throw new Error(`${when}: revision ${doc.rev} of the piece of "${id}" is not what was saved`)
+  equal(readdirSync(file(id, 'lettering')).filter((f) => f.endsWith('.json') && !/proposals|encargos/.test(f)), ['nasqa.json'], `${when}: the pieces of "${id}"`)
+}
 
 type Told = { running: unknown[]; last?: { how: string } }
 const release = async (id: string) => ((await (await fetch(`${lab.api}/api/projects/${id}/work`)).json()) as { release: Told }).release
@@ -186,44 +273,60 @@ page.on('Fetch.requestPaused', ({ requestId, request }) => {
 /** Lines of a lab that is not there: the dashboard goes with it, or outlives it for a moment. */
 const AWAY = /net::ERR_(CONNECTION|INCOMPLETE|EMPTY|SOCKET)|status of 50\d|status=(network|50\d)/
 
-let one = '', two = '', first = 0, now = 0
+let one = '', two = '', first = 0, now = 0, lost = 0, plain = '', bold = ''
 const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
   ['a new lab opens', async () => {
-    await open()
+    await page.goto(lab.web)
     await appears(seen('.shell'), 'the dashboard')
     await status('En vivo')
+    await inked(STAGE, 'the text to try the typeface')
   }],
   ['creates a typeface from the gallery, typing its name', async () => {
     one = await create('Paseo')
     await appears(seen(knob), 'the weight knob')
     first = await shown()
     equal(await weight(one), first, 'the file and the knob start apart')
+    plain = await redraws('', 'after creating it')
+    await inked(STAGE, 'the text to try the typeface')
   }],
   ['turns a knob with the keyboard, and it saves itself', async () => {
     for (let i = 0; i < 6; i++) now = await turn('ArrowRight')
     if (now <= first) throw new Error(`six arrows left the knob at ${now}`)
     await stored(one, now, 'after the knob')
+    // read once it is saved: the letters of the steps on the way are drawn too
+    bold = await redraws(plain, 'after the knob')
+    await copied(one, null, 'after saving')
   }],
   ['undoes and redoes from the keyboard, and the file follows', async () => {
     await leave()
     for (let i = 0; i < 12 && (await shown()) !== first; i++) await mod('z')
     await shows(first, 'after undoing')
+    await draws(plain, 'after undoing')
     await stored(one, first, 'after undoing')
     for (let i = 0; i < 12 && (await shown()) !== now; i++) await mod('z', true)
     await shows(now, 'after redoing')
+    await draws(bold, 'after redoing')
     await stored(one, now, 'after redoing')
   }],
-  ['moves between screens with the number keys', async () => {
-    const was = await page.evaluate<string>('location.hash')
-    await page.press('2')
-    await until(holds(`location.hash !== ${q(was)}`), () => 'the key 2 changed no screen')
-    await page.press('1')
-    await until(holds(`location.hash === ${q(was)}`), () => 'the key 1 did not come back')
+  ['moves between screens with the number keys, and each shows its letters', async () => {
+    for (const [key, name] of [['2', 'Glifos'], ['3', 'Glifo'], ['4', 'Ritmo'], ['5', 'Variaciones'], ['1', 'Tester']] as const) {
+      await page.press(key)
+      await until(holds(`document.querySelector('.topbar ~ * [aria-current=page], [aria-current=page]')?.textContent === ${q(name + key)}`), () => `the key ${key} did not open "${name}"`)
+      await inked(STAGE, `the screen "${name}"`, key === '3' ? 0.2 : 0.5)
+      // drawn as an outline, which stands out little: only its points and lines are looked at
+      if (key === '3') await until(holds(`((r) => r?.width > 100 && r.height > 100)(document.querySelector('.ed path.outline')?.getBoundingClientRect())`), () => 'the letter to edit has no outline')
+      if (key !== '2') continue
+      const cells = await page.evaluate<number[]>(`[document.querySelectorAll('.ggrid > *').length, [...document.querySelectorAll('.ggrid button')].filter((e) => e.querySelector('path')?.getAttribute('d')).length]`)
+      if (cells[0]! < 300 || cells[1]! < 30) throw new Error(`"Glifos" has ${cells[0]} letters, ${cells[1]} of them drawn`)
+      equal(await page.evaluate(`[...document.querySelectorAll('.ggrid button')].find((e) => e.querySelector('.meta span')?.textContent === 'H')?.querySelector('path')?.getAttribute('d').length > 20`), true, 'the letter H, drawn in "Glifos"')
+    }
   }],
   ['reloads, and finds the work as it was', async () => {
-    await open()
+    await reload()
     await opened('Paseo')
     await shows(now, 'after reloading')
+    await draws(bold, 'after reloading')
+    await inked(STAGE, 'the text to try the typeface')
   }],
   ['a save the lab refuses says so in Spanish, keeps the work and goes through on retry', async () => {
     trouble = 'refuse'
@@ -232,6 +335,7 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     const says = await text('.banner.refused')
     if (!/No se guarda\..*Hay una copia en este navegador\./.test(says) || /invalid|params/.test(says)) throw new Error(`the notice says: ${says}`)
     equal([await shown(), await weight(one)], [mine, now], 'the work here and the file')
+    await copied(one, mine, 'while it is refused')
     trouble = null
     await click(seen('.banner.refused button', 'Reintentar'), 'the button "Reintentar"')
     await goes('.banner.refused', 'the notice that it is not saved')
@@ -244,32 +348,43 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     await appears(seen('.banner.refused'), 'the notice that it is not saved')
     const says = await text('.banner.refused')
     if (!says.includes('El laboratorio falló al guardar. Tus cambios siguen aquí.') || says.includes('ENOSPC')) throw new Error(`the notice says: ${says}`)
-    equal(await weight(one), now, 'the file, while saves fail')
+    equal([await shown(), await weight(one)], [mine, now], 'the work here and the file, while saves fail')
+    await copied(one, mine, 'while saves fail')
     trouble = null
     await leave()
     await mod('s')
     await stored(one, (now = mine), 'after saving by hand')
     await goes('.banner.refused', 'the notice that it is not saved')
+    await copied(one, null, 'after saving by hand')
   }, /status of 500|request failed: PUT \S+ status=500|save refused/],
-  ['with the lab stopped the work goes on, and it is saved when the lab is back', async () => {
+  ['work done with the lab stopped comes back from this browser after a reload, and is saved when the lab is back', async () => {
     await lab.pause()
     const mine = await turn('ArrowRight')
+    await copied(one, mine, 'with the lab stopped')
+    await lab.resume('web')
+    await reload()
     await appears(seen('.banner.offline'), 'the notice that there is no lab')
+    await opened('Paseo')
+    await shows(mine, 'after reloading with no lab')
+    await inked(STAGE, 'the text to try the typeface, with no lab')
     equal(await weight(one), now, 'the file, while the lab is away')
     await lab.resume()
     await goes('.banner.offline', 'the notice that there is no lab')
     await stored(one, (now = mine), 'after coming back')
+    await copied(one, null, 'after coming back')
     await status('En vivo')
   }, AWAY],
   ['a second typeface, and a piece in each', async () => {
     two = await create('Vuelta')
     await compose('vuelta')
     await written(two, 'vuelta', 'after creating it')
+    // WAITS-FOR-MEND (first save): a lab that ends before it answers the first save of a piece leaves the piece twice
     await settled()
     await choose('Paseo')
     await opened('Paseo')
     await compose('paseo')
     await written(one, 'paseo', 'after creating it')
+    // WAITS-FOR-MEND (first save)
     await settled()
   }],
   ['a piece edited with the lab stopped is not left for another typeface, and is saved to its own', async () => {
@@ -278,9 +393,12 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     await choose('Vuelta')
     await appears(seen('.toast', 'tiene cambios sin guardar: sigue abierta para no perderlos.'), 'the message that the piece stays open')
     equal([await text('.proj-btn'), await piece()], ['Paseo', 'paseo dos'], 'the typeface and the piece on screen')
+    await copiedWord(one, 'paseo dos', 'with the lab stopped')
     await lab.resume()
     await written(one, 'paseo dos', 'after coming back')
-    equal(await word(two), 'vuelta', 'the piece of the other typeface')
+    await copiedWord(one, null, 'after coming back')
+    await written(two, 'vuelta', 'in the other typeface')
+    // the lab is stopped again next, and a save on its way would be another case
     await settled()
     await status('En vivo')
   }, new RegExp(`${AWAY.source}|save (retry scheduled|gave up)`)],
@@ -289,7 +407,7 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     await click(seen('.topbar button', 'Tipografía'), 'the button "Tipografía"')
     await appears(seen(knob), 'the weight knob')
     await lab.pause()
-    await turn('ArrowRight')
+    lost = await turn('ArrowRight')
     await appears(seen('.banner.offline'), 'the notice that there is no lab')
     trouble = 'unheard'
     await lab.resume()
@@ -298,6 +416,7 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     await choose('Vuelta')
     await opened('Vuelta')
     await appears(seen('.toast', 'Está en sus instantáneas, en este navegador.'), 'where the knob that could not be saved is')
+    equal((await copies<{ project: Doc }>(`snap/${one}/`)).map((c) => at(c.project)), [lost], 'the snapshots of "Paseo" in this browser')
     await reads(null, 'in the other typeface')
     await mod('z')
     await choose('Paseo')
@@ -310,14 +429,15 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     trouble = null
     await goes('.banner.offline', 'the notice that there is no lab')
     await written(one, 'paseo', 'after coming back')
-    equal(await word(two), 'vuelta', 'the piece of the other typeface')
+    await written(two, 'vuelta', 'in the other typeface')
     await status('En vivo')
     await choose('Vuelta')
     await opened('Vuelta')
     await reads('vuelta', 'in the other typeface, with the lab')
     await rewrite('vuelta dos')
     await written(two, 'vuelta dos', 'after typing')
-    equal([await word(one), await weight(one)], ['paseo', now], 'the files of the first typeface')
+    await written(one, 'paseo', 'in the first typeface')
+    await stored(one, now, 'in the first typeface')
   }, AWAY],
   ['a release is stopped with the keyboard, and the next one leaves its files', async () => {
     await click(seen('.topbar button', 'Tipografía'), 'the button "Tipografía"')
@@ -340,15 +460,35 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     if (await says(LATE)) throw new Error('three releases ended before they could be stopped')
     equal([(await release(two)).last?.how, await running()], ['stopped', false], 'how the lab says that it ended')
     await focused('Generar release')
-    const before = existsSync(file(two, 'build/release.json'))
+    const before = existsSync(file(two, 'build')) ? readdirSync(file(two, 'build')) : []
     await page.press('Enter')
     await until(() => says('Regenerar'), async () => `the release never ended well: ${await page.evaluate(card)}`, running)
     const { files } = await json(two, 'build/release.json') as { files: { name: string; bytes: number }[] }
-    if (before || !files.length) throw new Error(before ? 'a stopped release left its files' : 'the release has no files')
+    if (before.length || !files.length) throw new Error(before.length ? `a stopped release left ${before.join(', ')}` : 'the release has no files')
     for (const f of files) equal([Bun.file(file(two, 'build', f.name)).size, await says(f.name)], [f.bytes, true], `${f.name}, on the disk and on the page`)
+    // each as a person gets it from its link: a font that the browser takes, and that draws, heavier with the weight
+    const inks = await page.evaluate<Record<string, number | string>>(`(async () => {
+      const links = [...${seen('section.card', 'Release web')}.querySelectorAll('a[href]')].filter((a) => /\\.(ttf|woff2)$/.test(a.textContent.trim())), out = {}
+      for (const [i, a] of links.entries()) {
+        const name = a.textContent.trim()
+        try {
+          const face = await new FontFace('e2e' + i, await (await fetch(a.href)).arrayBuffer()).load(), c = new OffscreenCanvas(400, 200).getContext('2d', { willReadFrequently: true })
+          document.fonts.add(face)
+          c.font = '150px e2e' + i
+          c.fillText('nHo', 5, 150)
+          document.fonts.delete(face)
+          out[name] = c.getImageData(0, 0, 400, 200).data.reduce((n, v, j) => n + (j % 4 === 3 && v > 128 ? 1 : 0), 0)
+        } catch (e) { out[name] = String(e) }
+      }
+      return out
+    })()`)
+    const fonts = files.filter((f) => /\.(ttf|woff2)$/.test(f.name)).map((f) => f.name), of = (weight: string) => Number(inks[`static/Vuelta-${weight}.ttf`])
+    const bad = fonts.filter((name) => !(Number(inks[name]) > 500))
+    if (bad.length || !fonts.length) throw new Error(`fonts of the release that do not draw: ${bad.map((n) => `${n} (${inks[n]})`).join(', ')}`)
+    if (!(of('Light') < of('Regular') && of('Regular') < of('ExtraBold'))) throw new Error(`the weights of the release do not grow: ${q(inks)}`)
   }],
-  ['a last reload finds the last work of both', async () => {
-    await open()
+  ['a last reload finds the last work of both, and the snapshot of the knob that could not be saved comes back', async () => {
+    await reload()
     await opened('Vuelta')
     await click(seen('.topbar button', 'Composición'), 'the button "Composición"')
     await reads('vuelta dos', 'after the last reload')
@@ -357,6 +497,15 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     await reads('paseo', 'after the last reload')
     await click(seen('.topbar button', 'Tipografía'), 'the button "Tipografía"')
     await shows(now, 'after the last reload')
+    await leave()
+    await page.press('1')
+    const list = seen('select[aria-label="Comparar con instantánea"]')
+    await until(holds(`${list}?.options.length === 2`), () => 'the snapshot is not in the list of the tester')
+    // the list of a select belongs to the system, where no click arrives
+    await page.evaluate(`(() => { const e = ${list}; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(e, e.options[1].value); e.dispatchEvent(new Event('change', { bubbles: true })) })()`)
+    await click(seen('.subbar button', 'Recuperar'), 'the button "Recuperar"')
+    await shows(lost, 'after recovering the snapshot')
+    await stored(one, lost, 'after recovering the snapshot')
     await status('En vivo')
   }],
 ]
@@ -365,6 +514,7 @@ let failed = false
 for (const [name, run, own] of steps) {
   const t = performance.now()
   allowed = own
+  begun.push({ name, own, from: page.consoleMessages().length })
   try {
     await run()
     clean()
@@ -372,10 +522,14 @@ for (const [name, run, own] of steps) {
   } catch (e) {
     failed = true
     console.error(`  FAIL  ${name} (${seconds(t)})\n    ${e instanceof Error ? e.message : e}`)
-    mkdirSync(shots, { recursive: true })
-    await page.screenshot(picture).catch(() => {})
-    await Bun.write(said, page.consoleMessages().map((m) => `${m.type}: ${m.text}\n`).join(''))
-    console.error(`    see ${shots}`)
+    // a folder of its own: two runs may fail at once
+    const mine = join(shots, `${new Date().toISOString().replace(/[:.]/g, '-')}-${process.pid}`), all = page.consoleMessages()
+    mkdirSync(mine, { recursive: true })
+    await page.screenshot(join(mine, 'failed.png')).catch(() => {})
+    await Bun.write(join(mine, 'console.txt'), begun.map((b, i) => [`== ${b.name}${b.name === name ? ' (FAILED)' : ''}`, ...all.slice(b.from, begun[i + 1]?.from).map((m) => `  ${about(m, b.own).padEnd(8)} ${m.type}: ${m.text}`), ''].join('\n')).join('\n'))
+    const past = readdirSync(shots).filter((f) => /^\d{4}-\d\d-\d\dT[\d-]+Z-\d+$/.test(f)).sort()
+    for (const f of past.slice(0, -5)) rmSync(join(shots, f), { recursive: true, force: true })
+    console.error(`    see ${mine}`)
     break
   }
 }
