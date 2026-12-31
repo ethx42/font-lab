@@ -196,6 +196,8 @@ export const Toasts = () => {
     setPointed(false)
     setFocused(false)
   }, [!shown])
+  // the sign of the keyboard is the ring on a button of the row. A click leaves the focus there with no ring, and the next key brings it
+  const ringed = (e: React.SyntheticEvent<HTMLElement>) => { if (e.target !== e.currentTarget && (e.target as Element).matches(':focus-visible')) setFocused(true) }
   return (
     <div
       ref={row} className="toasts" aria-live="polite" tabIndex={-1}
@@ -209,8 +211,7 @@ export const Toasts = () => {
       // a click of the pointer ends the use of the keyboard, though the focus is still here; that of a key or a screen reader counts no clicks.
       // at the click and on its way up: before that, another message could come up and the click be lost
       onClick={(e) => e.detail > 0 && setFocused(false)}
-      // a click leaves the focus on what it pressed: that is not the keyboard
-      onFocus={(e) => e.target !== e.currentTarget && e.target.matches(':focus-visible') && setFocused(true)}
+      onFocus={ringed} onKeyDown={ringed}
       onBlur={(e) => e.currentTarget.contains(e.relatedTarget) || setFocused(false)}
     >
       {/* said again it is the same one: it begins its time again, and its buttons stay as they are */}
