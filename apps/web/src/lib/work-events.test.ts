@@ -1,0 +1,40 @@
+/// <reference types="bun" />
+import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { newProject } from '@lab/engine'
+import { listenWith } from './events.fixture'
+import { catchUp, startEvents } from './persistence'
+import { begin, noRefusal, reset, seed } from './state.fixture'
+import { useStore } from './store'
+
+/** The line with the lab as a browser has it: a named event is heard only by whoever listens to that name. */
+let line: Line | undefined
+class Line {
+  on = new Map<string, (e: { data: string }) => void>()
+  onopen?: () => void
+  constructor() { line = this }
+  addEventListener(type: string, on: (e: { data: string }) => void) { this.on.set(type, on) }
+  close() {}
+}
+const real = globalThis.fetch, was = useStore.getState()
+let asked: string[], hangUp: () => void
+beforeEach(() => {
+  asked = []
+  globalThis.fetch = (async (path: string) => { const id = String(path).match(/projects\/(\w+)\/work$/)?.[1]; if (id) asked.push(id); return Response.json([]) }) as never
+  hangUp = listenWith(Line)
+  seed(useStore, { ...begin(newProject('x', 'x')), server: 'online', readOnly: false, dirty: false })
+})
+afterEach(() => { hangUp(); globalThis.fetch = real; reset(useStore, was); noRefusal() })
+
+test('the page asks how the work of its typeface is when the lab says that something changed, and not for that of another', async () => {
+  const close = startEvents()
+  await Bun.sleep(0)
+  asked = []
+  for (const id of ['y', 'x']) line!.on.get('work:changed')?.({ data: JSON.stringify({ id }) })
+  close()
+  expect(asked).toEqual(['x'])
+})
+
+test('and each time that it catches up with the lab, for what it may have missed', async () => {
+  await catchUp()
+  expect(asked).toEqual(['x'])
+})
