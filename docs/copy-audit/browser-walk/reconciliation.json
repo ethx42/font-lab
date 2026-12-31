@@ -3098,7 +3098,7 @@
   {
    "key": "web:components/Trash.tsx:bb2d7405",
    "text": "«{family}» está de vuelta como {id}, porque otra tipografía usa {id2}.",
-   "at": "apps/web/src/components/Trash.tsx:30",
+   "at": "apps/web/src/components/Trash.tsx:31",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -20878,7 +20878,7 @@
   {
    "key": "web:components/Trash.tsx:a286671c",
    "text": "{what}: {why}",
-   "at": "apps/web/src/components/Trash.tsx:19",
+   "at": "apps/web/src/components/Trash.tsx:20",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "error",
@@ -20889,7 +20889,7 @@
   {
    "key": "web:components/Trash.tsx:6ec2488b",
    "text": "«{family}» está de vuelta.",
-   "at": "apps/web/src/components/Trash.tsx:30",
+   "at": "apps/web/src/components/Trash.tsx:31",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -20902,7 +20902,7 @@
   {
    "key": "web:components/Trash.tsx:bf763df7",
    "text": "Abrir",
-   "at": "apps/web/src/components/Trash.tsx:30",
+   "at": "apps/web/src/components/Trash.tsx:31",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -20917,7 +20917,7 @@
   {
    "key": "web:components/Trash.tsx:9e35aed0",
    "text": "«{family}» ya no está en la papelera.",
-   "at": "apps/web/src/components/Trash.tsx:33",
+   "at": "apps/web/src/components/Trash.tsx:34",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -20928,7 +20928,7 @@
   {
    "key": "web:components/Trash.tsx:663fc76c",
    "text": "No se pudo recuperar «{family}»",
-   "at": "apps/web/src/components/Trash.tsx:34",
+   "at": "apps/web/src/components/Trash.tsx:35",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -20939,7 +20939,7 @@
   {
    "key": "web:components/Trash.tsx:e2e18e5a",
    "text": "«{family}» está en la papelera.",
-   "at": "apps/web/src/components/Trash.tsx:51",
+   "at": "apps/web/src/components/Trash.tsx:52",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -20952,7 +20952,7 @@
   {
    "key": "web:components/Trash.tsx:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/components/Trash.tsx:51",
+   "at": "apps/web/src/components/Trash.tsx:52",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -20967,7 +20967,7 @@
   {
    "key": "web:components/Trash.tsx:4b0816bb",
    "text": "Cerrar",
-   "at": "apps/web/src/components/Trash.tsx:66",
+   "at": "apps/web/src/components/Trash.tsx:67",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -20982,7 +20982,7 @@
   {
    "key": "web:components/Trash.tsx:55ecc471",
    "text": "Una pieza de otro proyecto usa sus letras y se quedará sin ellas",
-   "at": "apps/web/src/components/Trash.tsx:75",
+   "at": "apps/web/src/components/Trash.tsx:76",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -20994,7 +20994,7 @@
   {
    "key": "web:components/Trash.tsx:100659a7",
    "text": "{length} piezas de otros proyectos usan sus letras y se quedarán sin ellas",
-   "at": "apps/web/src/components/Trash.tsx:75",
+   "at": "apps/web/src/components/Trash.tsx:76",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21005,7 +21005,7 @@
   {
    "key": "web:components/Trash.tsx:d1712c4e",
    "text": " para siempre",
-   "at": "apps/web/src/components/Trash.tsx:75",
+   "at": "apps/web/src/components/Trash.tsx:76",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21016,7 +21016,7 @@
   {
    "key": "web:components/Trash.tsx:030ec455",
    "text": " mientras esté en la papelera",
-   "at": "apps/web/src/components/Trash.tsx:75",
+   "at": "apps/web/src/components/Trash.tsx:76",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21027,7 +21027,7 @@
   {
    "key": "web:components/Trash.tsx:071bd1a7",
    "text": "{0}{1}:",
-   "at": "apps/web/src/components/Trash.tsx:75",
+   "at": "apps/web/src/components/Trash.tsx:76",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21042,7 +21042,7 @@
   {
    "key": "web:components/Trash.tsx:556698d0",
    "text": "«{name}»",
-   "at": "apps/web/src/components/Trash.tsx:76",
+   "at": "apps/web/src/components/Trash.tsx:77",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21053,7 +21053,7 @@
   {
    "key": "web:components/Trash.tsx:d36e500c",
    "text": "en {family}",
-   "at": "apps/web/src/components/Trash.tsx:76",
+   "at": "apps/web/src/components/Trash.tsx:77",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21064,7 +21064,7 @@
   {
    "key": "web:components/Trash.tsx:7bbf271d",
    "text": "y {0} más",
-   "at": "apps/web/src/components/Trash.tsx:76",
+   "at": "apps/web/src/components/Trash.tsx:77",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21079,7 +21079,7 @@
   {
    "key": "web:components/Trash.tsx:bb090c5d",
    "text": "{family}, redonda y cursiva",
-   "at": "apps/web/src/components/Trash.tsx:90",
+   "at": "apps/web/src/components/Trash.tsx:91",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "label",
@@ -21090,7 +21090,7 @@
   {
    "key": "web:components/Trash.tsx:ffa177d2",
    "text": "No se pudo eliminar",
-   "at": "apps/web/src/components/Trash.tsx:108",
+   "at": "apps/web/src/components/Trash.tsx:109",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "error",
@@ -21102,7 +21102,7 @@
   {
    "key": "web:components/Trash.tsx:469f28aa",
    "text": "Eliminar tipografía",
-   "at": "apps/web/src/components/Trash.tsx:113",
+   "at": "apps/web/src/components/Trash.tsx:114",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21117,7 +21117,7 @@
   {
    "key": "web:components/Trash.tsx:cd8228db",
    "text": "Qué eliminar",
-   "at": "apps/web/src/components/Trash.tsx:117",
+   "at": "apps/web/src/components/Trash.tsx:118",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "aria-label",
@@ -21128,7 +21128,7 @@
   {
    "key": "web:components/Trash.tsx:cdc6f9a2",
    "text": "Las dos",
-   "at": "apps/web/src/components/Trash.tsx:118",
+   "at": "apps/web/src/components/Trash.tsx:119",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "label",
@@ -21141,7 +21141,7 @@
   {
    "key": "web:components/Trash.tsx:3f3f060d",
    "text": "Solo la redonda",
-   "at": "apps/web/src/components/Trash.tsx:118",
+   "at": "apps/web/src/components/Trash.tsx:119",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "label",
@@ -21152,7 +21152,7 @@
   {
    "key": "web:components/Trash.tsx:d0664619",
    "text": "Solo la cursiva",
-   "at": "apps/web/src/components/Trash.tsx:118",
+   "at": "apps/web/src/components/Trash.tsx:119",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "label",
@@ -21163,7 +21163,7 @@
   {
    "key": "web:components/Trash.tsx:ccbd18e5",
    "text": "«{named}»",
-   "at": "apps/web/src/components/Trash.tsx:121",
+   "at": "apps/web/src/components/Trash.tsx:122",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21174,7 +21174,7 @@
   {
    "key": "web:components/Trash.tsx:92276f6a",
    "text": "pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas",
-   "at": "apps/web/src/components/Trash.tsx:121",
+   "at": "apps/web/src/components/Trash.tsx:122",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21185,7 +21185,7 @@
   {
    "key": "web:components/Trash.tsx:a19a6599",
    "text": "pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla",
-   "at": "apps/web/src/components/Trash.tsx:121",
+   "at": "apps/web/src/components/Trash.tsx:122",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21200,7 +21200,7 @@
   {
    "key": "web:components/Trash.tsx:68575de3",
    "text": "{0} cuando quieras.",
-   "at": "apps/web/src/components/Trash.tsx:121",
+   "at": "apps/web/src/components/Trash.tsx:122",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21215,7 +21215,7 @@
   {
    "key": "web:components/Trash.tsx:5a6b0f3f",
    "text": "No se pudo comprobar si otras piezas usan sus letras.",
-   "at": "apps/web/src/components/Trash.tsx:122",
+   "at": "apps/web/src/components/Trash.tsx:123",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21228,7 +21228,7 @@
   {
    "key": "web:components/Trash.tsx:870238e0",
    "text": "Su {0} se queda, y saldrá sola en el release hasta que recuperes esta.",
-   "at": "apps/web/src/components/Trash.tsx:123",
+   "at": "apps/web/src/components/Trash.tsx:124",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21240,7 +21240,7 @@
   {
    "key": "web:components/Trash.tsx:9223b212",
    "text": "cursiva",
-   "at": "apps/web/src/components/Trash.tsx:123",
+   "at": "apps/web/src/components/Trash.tsx:124",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21254,7 +21254,7 @@
   {
    "key": "web:components/Trash.tsx:a8c82843",
    "text": "redonda",
-   "at": "apps/web/src/components/Trash.tsx:123",
+   "at": "apps/web/src/components/Trash.tsx:124",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21269,7 +21269,7 @@
   {
    "key": "web:components/Trash.tsx:c8012254",
    "text": "Es la única que tienes: después podrás empezar otra.",
-   "at": "apps/web/src/components/Trash.tsx:124",
+   "at": "apps/web/src/components/Trash.tsx:125",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21280,7 +21280,7 @@
   {
    "key": "web:components/Trash.tsx:c111e0ab",
    "text": "Cancelar",
-   "at": "apps/web/src/components/Trash.tsx:129",
+   "at": "apps/web/src/components/Trash.tsx:130",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21295,7 +21295,7 @@
   {
    "key": "web:components/Trash.tsx:c1360712",
    "text": "Eliminar «{named}»",
-   "at": "apps/web/src/components/Trash.tsx:130",
+   "at": "apps/web/src/components/Trash.tsx:131",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21310,7 +21310,7 @@
   {
    "key": "web:components/Trash.tsx:50aab517",
    "text": "No se pudo eliminar «{titleOf}»",
-   "at": "apps/web/src/components/Trash.tsx:155",
+   "at": "apps/web/src/components/Trash.tsx:156",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "error",
@@ -21321,7 +21321,7 @@
   {
    "key": "web:components/Trash.tsx:aafdc74b",
    "text": "«{titleOf}»",
-   "at": "apps/web/src/components/Trash.tsx:167",
+   "at": "apps/web/src/components/Trash.tsx:168",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21332,7 +21332,7 @@
   {
    "key": "web:components/Trash.tsx:0daec73b",
    "text": "se borra del disco con su historial, sus propuestas y sus piezas. No se puede deshacer.",
-   "at": "apps/web/src/components/Trash.tsx:167",
+   "at": "apps/web/src/components/Trash.tsx:168",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21344,7 +21344,7 @@
   {
    "key": "web:components/Trash.tsx:496f87c5",
    "text": "Estas {length} tipografías se borran del disco con su historial, sus propuestas y sus piezas. No se puede deshacer.",
-   "at": "apps/web/src/components/Trash.tsx:168",
+   "at": "apps/web/src/components/Trash.tsx:169",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21355,7 +21355,7 @@
   {
    "key": "web:components/Trash.tsx:5a6b0f3f~1",
    "text": "No se pudo comprobar si otras piezas usan sus letras.",
-   "at": "apps/web/src/components/Trash.tsx:171",
+   "at": "apps/web/src/components/Trash.tsx:172",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21368,7 +21368,7 @@
   {
    "key": "web:components/Trash.tsx:c111e0ab~1",
    "text": "Cancelar",
-   "at": "apps/web/src/components/Trash.tsx:176",
+   "at": "apps/web/src/components/Trash.tsx:177",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21383,7 +21383,7 @@
   {
    "key": "web:components/Trash.tsx:82eb17e2",
    "text": "Eliminar «{titleOf}» para siempre",
-   "at": "apps/web/src/components/Trash.tsx:177",
+   "at": "apps/web/src/components/Trash.tsx:178",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21398,7 +21398,7 @@
   {
    "key": "web:components/Trash.tsx:39c6eeea",
    "text": "Eliminar las {length} para siempre",
-   "at": "apps/web/src/components/Trash.tsx:177",
+   "at": "apps/web/src/components/Trash.tsx:178",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21409,7 +21409,7 @@
   {
    "key": "web:components/Trash.tsx:d3ed0175",
    "text": "Papelera",
-   "at": "apps/web/src/components/Trash.tsx:185",
+   "at": "apps/web/src/components/Trash.tsx:186",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21424,7 +21424,7 @@
   {
    "key": "web:components/Trash.tsx:8fb25386",
    "text": "Eliminar para siempre",
-   "at": "apps/web/src/components/Trash.tsx:185",
+   "at": "apps/web/src/components/Trash.tsx:186",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21436,7 +21436,7 @@
   {
    "key": "web:components/Trash.tsx:da0939c2",
    "text": "Vaciar papelera",
-   "at": "apps/web/src/components/Trash.tsx:185",
+   "at": "apps/web/src/components/Trash.tsx:186",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21447,7 +21447,7 @@
   {
    "key": "web:components/Trash.tsx:78d7c1e2",
    "text": "Recuperar «{titleOf}»",
-   "at": "apps/web/src/components/Trash.tsx:195",
+   "at": "apps/web/src/components/Trash.tsx:196",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "aria-label",
@@ -21462,7 +21462,7 @@
   {
    "key": "web:components/Trash.tsx:fd8fe561",
    "text": "Recuperar",
-   "at": "apps/web/src/components/Trash.tsx:195",
+   "at": "apps/web/src/components/Trash.tsx:196",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21477,7 +21477,7 @@
   {
    "key": "web:components/Trash.tsx:24de869e",
    "text": "Eliminar «{titleOf}» para siempre…",
-   "at": "apps/web/src/components/Trash.tsx:196",
+   "at": "apps/web/src/components/Trash.tsx:197",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "aria-label",
@@ -21492,7 +21492,7 @@
   {
    "key": "web:components/Trash.tsx:c2623866",
    "text": "Eliminar para siempre…",
-   "at": "apps/web/src/components/Trash.tsx:196",
+   "at": "apps/web/src/components/Trash.tsx:197",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21505,7 +21505,7 @@
   {
    "key": "web:components/Trash.tsx:19c6c292",
    "text": "No hay nada en la papelera.",
-   "at": "apps/web/src/components/Trash.tsx:198",
+   "at": "apps/web/src/components/Trash.tsx:199",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21517,7 +21517,7 @@
   {
    "key": "web:components/Trash.tsx:a4c57758",
    "text": "Vaciar papelera…",
-   "at": "apps/web/src/components/Trash.tsx:200",
+   "at": "apps/web/src/components/Trash.tsx:201",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21530,7 +21530,7 @@
   {
    "key": "web:components/Trash.tsx:aaa1db70",
    "text": "No hay ninguna tipografía",
-   "at": "apps/web/src/components/Trash.tsx:213",
+   "at": "apps/web/src/components/Trash.tsx:214",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21541,7 +21541,7 @@
   {
    "key": "web:components/Trash.tsx:8d87a767",
    "text": "Nueva tipografía…",
-   "at": "apps/web/src/components/Trash.tsx:215",
+   "at": "apps/web/src/components/Trash.tsx:216",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21556,7 +21556,7 @@
   {
    "key": "web:components/Trash.tsx:b659d687",
    "text": "Papelera ({trashed})",
-   "at": "apps/web/src/components/Trash.tsx:216",
+   "at": "apps/web/src/components/Trash.tsx:217",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",

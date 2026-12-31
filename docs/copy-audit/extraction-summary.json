@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 44127,
+    "literals": 44159,
     "text": 3815,
     "rows": 3773,
     "skipped": {
@@ -15,11 +15,11 @@
       "glyph-data": 2233,
       "html-attribute": 12,
       "http-header": 70,
-      "identifier": 684,
+      "identifier": 680,
       "import-specifier": 1558,
       "jsx-whitespace": 1565,
-      "known-key": 67,
-      "literal-union": 3592,
+      "known-key": 69,
+      "literal-union": 3594,
       "locale-format": 23,
       "markup": 85,
       "model-id": 5,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 22513,
+      "test-file": 22545,
       "type-position": 1085,
       "url/path": 212
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 17123,
+      "literals": 17155,
       "text": 1978,
       "rows": 1929,
       "skipped": {
@@ -110,11 +110,11 @@
         "dom-selector": 30,
         "html-attribute": 12,
         "http-header": 33,
-        "identifier": 315,
+        "identifier": 311,
         "import-specifier": 566,
         "jsx-whitespace": 1565,
-        "known-key": 28,
-        "literal-union": 407,
+        "known-key": 30,
+        "literal-union": 409,
         "locale-format": 21,
         "markup": 6,
         "no-letters": 414,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 8930,
+        "test-file": 8962,
         "type-position": 344,
         "url/path": 46
       },
@@ -591,11 +591,11 @@
           }
         },
         "apps/web/src/components/Trash.test.tsx": {
-          "literals": 70,
+          "literals": 79,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 70
+            "test-file": 79
           }
         },
         "apps/web/src/components/Trash.tsx": {
@@ -1006,9 +1006,10 @@
           "rows": 12,
           "skipped": {
             "comparison-operand": 6,
-            "identifier": 8,
+            "identifier": 4,
             "import-specifier": 8,
-            "literal-union": 13,
+            "known-key": 2,
+            "literal-union": 15,
             "locale-format": 5,
             "no-letters": 5,
             "object-key": 3,
@@ -1120,11 +1121,11 @@
           "skipped": {}
         },
         "apps/web/src/lib/messages.test.ts": {
-          "literals": 89,
+          "literals": 97,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 89
+            "test-file": 97
           }
         },
         "apps/web/src/lib/messages.ts": {
@@ -1496,11 +1497,11 @@
           }
         },
         "apps/web/src/modes/Lettering.test.tsx": {
-          "literals": 285,
+          "literals": 300,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 285
+            "test-file": 300
           }
         },
         "apps/web/src/modes/Lettering.tsx": {
@@ -5333,7 +5334,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3592,
+      "count": 3594,
       "samples": [
         "base64",
         "reads",
@@ -5343,7 +5344,7 @@
     {
       "rule": "known-key",
       "reason": "a bare word that the code uses elsewhere as a key: type member, object key or comparison",
-      "count": 67,
+      "count": 69,
       "samples": [
         "propose",
         "all",
@@ -5353,7 +5354,7 @@
     {
       "rule": "identifier",
       "reason": "an id, tag, knob or tool name that travels as data and is matched exactly",
-      "count": 684,
+      "count": 680,
       "samples": [
         "demo",
         "list_projects",
@@ -5463,7 +5464,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 22513,
+      "count": 22545,
       "samples": [
         "node:fs",
         "{line}",
@@ -5504,7 +5505,7 @@
     },
     {
       "file": "apps/web/src/components/Trash.tsx",
-      "line": 137,
+      "line": 138,
       "col": 29,
       "code": "toLocaleString('es', …)"
     },
