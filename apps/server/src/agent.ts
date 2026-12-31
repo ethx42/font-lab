@@ -145,7 +145,7 @@ type Run = {
 }
 
 /** `key` pins the Anthropic provider (tests); `provider` injects any resolved provider; default: resolve from the repo .env per call. */
-export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | undefined>; provider?: () => Promise<Provider>; allowAuto?: boolean } = {}) => {
+export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | undefined>; provider?: () => Promise<Provider> } = {}) => {
   const withKey = opts.key
   const resolve =
     opts.provider ??
@@ -155,7 +155,6 @@ export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | unde
           return { name: 'anthropic', api: 'anthropic', model: MODEL, apiKey, vision: true, error: apiKey ? undefined : "In-app agent unavailable: ANTHROPIC_API_KEY is not set in this repo's .env (copy .env.example)." }
         }
       : resolveProvider)
-  const allowAuto = opts.allowAuto ?? lab.allowAuto
   const runs = new Map<string, Run>()
   const view = ({ controller: _, log, ...r }: Run) => ({ ...r, events: log.length })
 
@@ -293,7 +292,6 @@ export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | unde
   }
 
   const start = async (body: { projectId?: string; goal?: string; mode?: string; role?: string }) => {
-    if (body.mode === 'auto' && !allowAuto) throw new HttpError(403, 'Auto mode is off: start the server with FONTLAB_ALLOW_AUTO=1 to let agent runs apply changes directly (propose mode works as usual).')
     const provider = await resolve()
     if (provider.error) throw new HttpError(503, provider.name === 'none' ? provider.error : `${provider.error} Everything else works, and any MCP harness (Claude Code, Codex, Cursor, opencode…) can drive the lab without a key.`, 'not-set-up')
     if (!body.projectId || !body.goal?.trim()) throw badRequest('projectId and goal are required')
@@ -303,7 +301,8 @@ export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | unde
       id: crypto.randomUUID().slice(0, 12),
       projectId: body.projectId,
       role,
-      mode: body.mode === 'auto' ? 'auto' : 'propose',
+      // as with the tools: without the opt-in of the server it proposes, and the model is told so from the start
+      mode: body.mode === 'auto' && lab.allowAuto ? 'auto' : 'propose',
       goal: body.goal.trim(),
       status: 'running',
       startedAt: new Date().toISOString(),
@@ -331,7 +330,7 @@ export const createAgents = (lab: Lab, opts: { key?: () => Promise<string | unde
     start,
     status: async () => {
       const p = await resolve()
-      return { available: !p.error, provider: p.name, model: p.model, reason: p.error, roles: Object.entries(ROLES).map(([id, r]) => ({ id, label: r.label, tools: r.tools })) }
+      return { available: !p.error, auto: lab.allowAuto, provider: p.name, model: p.model, reason: p.error, roles: Object.entries(ROLES).map(([id, r]) => ({ id, label: r.label, tools: r.tools })) }
     },
     list: () => [...runs.values()].map(view).reverse(),
     get: (id: string) => {

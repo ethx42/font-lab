@@ -250,17 +250,29 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     })
   })
 
-  // the `Idempotency-Key` of the request is its name for a stop. One that was stopped is an answer, `{stopped: true, message, release?}`, and not a failure: whoever waits asked for it
+  // the `Idempotency-Key` of the request is its name for a stop. One that was stopped is an answer, `{stopped: true, message, release?, kept?}`, and not a failure: whoever waits asked for it
   for (const work of ['release', 'qa'] as const) {
-    app.post(`/api/projects/:id/${work}`, async (c) => c.json(await lab.releaser[work](c.req.param('id'), c.req.header('idempotency-key')).catch((e) => { if (e instanceof HttpError && e.extra.stopped) return { message: e.message, ...e.extra }; throw e })))
-    // the button waits until the release or the QA has been sent: a stop that arrives before it finds nothing, and the work is done
-    /** Body: {key}. It ends that work alone, and answers `{stopped, message, release?}` once it is over. For the designer: no agent tool reaches it. */
+    /** Body: {wait?}. With `wait: false` it answers once the work has begun, 202, and `/work` tells how it goes: a browser has few lines with the lab, and this takes minutes. */
+    app.post(`/api/projects/:id/${work}`, async (c) => {
+      const wait = (await body<{ wait?: unknown } | null>(c))?.wait, { id } = await store.get(c.req.param('id')), key = c.req.header('idempotency-key')
+      const done = lab.releaser[work](id, key)
+      if (wait !== false) return c.json(await done.catch((e) => { if (e instanceof HttpError && e.extra.stopped) return { message: e.message, ...e.extra }; throw e }))
+      done.catch((e) => { if (!(e instanceof HttpError)) console.error(e) })
+      return c.json({ begun: true }, 202)
+    })
+    /** Body: {key, wait?}. It ends that work alone, and answers `{stopped, message, release?}` once it is over; with `wait: false`, `{asked}` at once: false when the lab does not have it, or not yet. For the designer: no agent tool reaches it. */
     app.post(`/api/projects/:id/${work}/stop`, async (c) => {
-      const { key } = await body<{ key?: unknown }>(c)
+      const { key, wait } = await body<{ key?: unknown; wait?: unknown }>(c), id = c.req.param('id')
       if (typeof key !== 'string' || !key) throw badRequest(`key: the Idempotency-Key that the ${work} was asked with`)
-      return c.json(await lab.releaser.stop(work, c.req.param('id'), key))
+      return c.json(wait === false ? { asked: await lab.releaser.order(work, id, key) } : await lab.releaser.stop(work, id, key))
     })
   }
+
+  /** The releases and QA of a typeface as they are now, whoever asked for them: `{release, qa}`, each with what is `running` (its `key` stops it), how the `last` ended and the `result` there is. `work:changed` says when to ask again. */
+  app.get('/api/projects/:id/work', async (c) => {
+    const { id } = await store.get(c.req.param('id'))
+    return c.json(await lab.releaser.tell(id))
+  })
 
   /** PNG via the engine (no compile). Query: text, size, location | locations (a;b;c or JSON array), params (JSON), master, proposal, width. */
   app.get('/api/projects/:id/render.png', async (c) => {
@@ -289,7 +301,10 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   app.post('/api/projects/:id/proposals', async (c) => {
     const parsed = ProposalBody.safeParse(await body(c))
     if (!parsed.success) throw badRequest(z.prettifyError(parsed.error))
-    return c.json(await store.propose(c.req.param('id'), parsed.data as Parameters<typeof store.propose>[1]), 201)
+    const id = c.req.param('id'), rev = parsed.data.patch?.restore
+    // nobody could accept one of a save that cannot be used
+    if (rev !== undefined) await store.snapshot(id, rev, { use: true })
+    return c.json(await store.propose(id, parsed.data as Parameters<typeof store.propose>[1]), 201)
   })
 
   app.post('/api/proposals/:pid/accept', async (c) => {

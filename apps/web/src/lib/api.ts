@@ -67,12 +67,13 @@ const logged = async <T>(method: string, path: string, attempt: number | undefin
 
 const req = async <T>(path: string, init: RequestInit & { json?: unknown; timeout?: number; attempt?: number } = {}): Promise<T> => {
   const { json, timeout = 15000, attempt, ...rest } = init
-  const timer = AbortSignal.timeout(timeout)
+  // 0: for as long as the lab takes, which has limits of its own
+  const timer = timeout ? AbortSignal.timeout(timeout) : undefined
   return logged(rest.method ?? 'GET', path, attempt, async () => {
     try {
       const res = await fetch(BASE + path, {
         ...rest,
-        signal: rest.signal ? AbortSignal.any([rest.signal, timer]) : timer,
+        signal: rest.signal && timer ? AbortSignal.any([rest.signal, timer]) : rest.signal ?? timer,
         headers: { ...(json !== undefined ? { 'content-type': 'application/json' } : {}), ...rest.headers },
         body: json !== undefined ? JSON.stringify(json) : rest.body,
       })
@@ -90,7 +91,7 @@ const req = async <T>(path: string, init: RequestInit & { json?: unknown; timeou
       if (mark) for (const document of [body, inside?.project, inside?.composition]) if (document && typeof document === 'object') marked(document, mark)
       return { status: res.status, value: body as T }
     } catch (e) {
-      if (timer.aborted && !rest.signal?.aborted) throw new TimeoutError(`El servidor no respondió en ${Math.round(timeout / 1000)} s`)
+      if (timer?.aborted && !rest.signal?.aborted) throw new TimeoutError(`El servidor no respondió en ${Math.round(timeout / 1000)} s`)
       throw e
     }
   })
@@ -113,10 +114,14 @@ export type QaIssue = { id: string; status: string; title: string; file?: string
 export type QaGroup = { group: string; profile?: string; counts: Record<string, number>; issues: QaIssue[]; error?: string }
 /** The other half of the family, in the same package. */
 export type Companion = { id: string; family: string; rev: number; half: Pair['half'] }
-export type QaResult = { rev?: number; companion?: Companion; /** what an italic on its own misses */ note?: string; ots: { file?: string; pass?: boolean; message?: string }[]; fontbakery: QaGroup[] }
+/** `unable`: the checks that could not be made. Of a font whose sanitizer is `unable` nothing is known either, though it says no `pass`. */
+export type QaResult = { rev?: number; mark?: string; at?: string; /** of a release that another has replaced */ earlier?: boolean; companion?: Companion; /** what an italic on its own misses */ note?: string; ots: { file?: string; pass?: boolean; unable?: boolean; message?: string }[]; fontbakery: QaGroup[]; unable?: string[] }
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
-export type ReleaseResult = { rev?: number; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string; /** characters left out of the files, on an empty canvas */ missing?: string[]; companion?: Companion }
-export type AgentStatus = { available: boolean; provider?: string; model?: string; reason?: string; roles: { id: string; label: string; tools: string[] }[] }
+export type ReleaseResult = { rev?: number; mark?: string; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string; /** characters left out of the files, on an empty canvas */ missing?: string[]; companion?: Companion }
+/** As the lab has it: what is `running`, whoever asked for it, with the `key` that stops it, how the `last` one ended (without `key`, a release that a QA made) and the `result` there is. */
+export type Told<T> = { running: { key: string; at: string }[]; last?: { key?: string; how: 'done' | 'failed' | 'stopped'; message?: string; at: string; ms?: number }; result?: T }
+export type LabWork = { qa: Told<QaResult>; release: Told<ReleaseResult> }
+export type AgentStatus = { available: boolean; /** this lab lets an agent apply its changes; if not, they are proposals */ auto?: boolean; provider?: string; model?: string; reason?: string; roles: { id: string; label: string; tools: string[] }[] }
 export type HistoryEntry = { rev: number; author?: string; message?: string; at?: string; updatedAt?: string; /** the revision it brought back */ recovers?: number }
 
 export type RawProposal = Record<string, unknown> & { id: string }
@@ -191,11 +196,11 @@ export const api = {
       return { status: res.status, value: { buf, ms: Number(res.headers.get('x-preview-ms')) || Math.round(performance.now() - t0) } }
     })
   },
-  release: (id: string) => req<ReleaseResult>(`/api/projects/${encodeURIComponent(id)}/release`, { method: 'POST', json: {}, timeout: 180000 }),
-  qa: async (id: string) => {
-    const body = await req<Partial<QaResult>>(`/api/projects/${encodeURIComponent(id)}/qa`, { method: 'POST', json: {}, timeout: 300000 })
-    return { ...body, ots: body.ots ?? [], fontbakery: body.fontbakery ?? [] } as QaResult
-  },
+  /** Asks for it by a name, and hears only that it has begun: `work` tells the rest. */
+  begin: (work: 'release' | 'qa', id: string, key: string) => req<unknown>(`/api/projects/${encodeURIComponent(id)}/${work}`, { method: 'POST', json: { wait: false }, headers: { 'idempotency-key': key } }),
+  work: (id: string) => req<LabWork>(`/api/projects/${encodeURIComponent(id)}/work`),
+  /** `asked`: false when the lab does not have that one, or not yet. */
+  stopWork: (work: 'release' | 'qa', id: string, key: string) => req<{ asked?: boolean } | null>(`/api/projects/${encodeURIComponent(id)}/${work}/stop`, { method: 'POST', json: { key, wait: false } }),
   proposals: async (id: string) => pick<RawProposal[]>(await req(`/api/projects/${encodeURIComponent(id)}/proposals`), 'proposals', 'items') ?? [],
   reject: (pid: string) => req<unknown>(`/api/proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
   /** An ordinary proposal from the dashboard (the Criadero): the designer accepts or rejects it like any other. */
@@ -254,7 +259,7 @@ export type ServerEvent = { type: string; data: Record<string, unknown> }
 const EVENT_NAMES = [
   'project:updated', 'project:created', 'project:deleted', 'project:restored', 'project:paired', 'proposal:created', 'proposal:updated', 'proposal:accepted', 'proposal:rejected',
   'agent:start', 'agent:text', 'agent:tool', 'agent:tool_result', 'agent:done', 'agent:stopped', 'agent:error',
-  'qa:done', 'release:done', 'compile:done',
+  'work:changed',
   'lettering:updated', 'lettering:proposal', 'lettering:proposal-accepted', 'lettering:proposal-rejected',
 ]
 

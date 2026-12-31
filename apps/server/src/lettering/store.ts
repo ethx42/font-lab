@@ -4,8 +4,8 @@ import { ACCEPT_OUTDATED, CompositionError, parseComposition, speciesOf, type Co
 import { HttpError, badRequest, notFound, refusing, unnoted, unlisted } from '../errors'
 import { mending } from '../builds'
 import { readJson, writeJson } from '../disk'
-import { appliedIn, readHistory, readSave, replace, type Basis } from '../history'
-import { glance, mend, open, pieceIn, type Told } from '../repair'
+import { appliedIn, readHistory, replace, type Basis } from '../history'
+import { glance, mend, open, openSave, pieceIn, type Told } from '../repair'
 import type { HistoryEntry, SaveMeta, Store } from '../store'
 import { madeOn, validId } from '../store'
 import { encargosOf } from './encargos'
@@ -140,9 +140,9 @@ export const createLetteringStore = (store: Store, bus?: { emit: (event: string,
 
   const snapshot = async (id: string, name: string, rev: number): Promise<HistoryEntry & { composition: Composition }> => {
     await check(id, name)
-    const snap = await readSave(histDir(id, name), rev)
-    if (snap === undefined) throw notFound(`rev ${rev} of "${name}"`)
-    return snap
+    const found = await openSave(pieceIn(dir(id), name), rev)
+    if (!found) throw notFound(`rev ${rev} of "${name}"`)
+    return found.save
   }
 
   // ---- proposals: projects/<id>/lettering/proposals.json ---------------------------------------

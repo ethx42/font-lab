@@ -130,7 +130,7 @@ button { cursor: pointer; }
   white-space: nowrap; transition: background var(--t-fast);
 }
 .btn:hover { background: var(--active); }
-.btn:disabled { opacity: 0.45; cursor: default; }
+.btn:disabled, .btn[aria-disabled='true'] { opacity: 0.45; cursor: default; }
 .btn.primary { background: var(--text); color: var(--app); border-color: transparent; font-weight: 600; }
 .btn.danger { background: var(--red-soft); color: var(--red); border-color: transparent; font-weight: 600; }
 .btn.danger:hover:not(:disabled) { filter: brightness(1.12); }
@@ -476,8 +476,9 @@ select.field { padding-right: 4px; }
 /* ---------- release ---------- */
 .rel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--s5); align-items: start; }
 .card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
-.card-h { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); font-weight: 600; min-height: 40px; }
-.card-h .grow { flex: 1; }
+.card-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); font-weight: 600; min-height: 40px; }
+/* its own width first: what does not fit beside it goes below */
+.card-h .grow { flex: 1 1 auto; }
 .card-b { padding: var(--s3); }
 .sev { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 6px; border-radius: 9px; font-size: 10px; font-weight: 700; }
 .sev.fail, .sev.error, .sev.fatal { background: var(--red-soft); color: var(--red); }

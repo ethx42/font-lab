@@ -9,6 +9,7 @@ import { useStore, closeGesture, letGo, threeTries, ls, hour, newSnapshot, snaps
 import { normalizeProposal } from './proposals'
 import { wayBack } from './way-back'
 import { always } from './messages'
+import { askWork, forgetWork } from './work'
 
 const S = useStore
 
@@ -604,6 +605,7 @@ export const catchUp = async () => {
   const { id } = S.getState().project
   if (id === 'local' && !S.getState().projects.length) return syncProjects()
   void loadProposals(id)
+  void askWork(id)
   void catchUpLettering()
   void syncProjects()
   await applyRemote(id, Infinity, '')
@@ -621,7 +623,8 @@ export const startEvents = () =>
         S.setState({ projects: s.projects.map((p) => (p.id === data.id ? { ...p, rev: Number(data.rev), fixed: data.fixed === true } : p)) })
         return void applyRemote(String(data.id ?? data.projectId), Number(data.rev), String(data.author ?? ''), typeof data.mark === 'string' ? { mark: data.mark, from: typeof data.from === 'string' ? data.from : null } : undefined)
       }
-      if (type.startsWith('project:')) return void (forgetFont(pid), syncProjects())
+      if (type === 'work:changed') return void (pid === s.project.id && askWork(pid))
+      if (type.startsWith('project:')) return void (type === 'project:deleted' ? forgetWork(pid) : pid === s.project.id && askWork(pid), forgetFont(pid), syncProjects())
       if (type.startsWith('proposal') || type === 'agent:proposal') return void loadProposals(s.project.id)
       if (type.startsWith('agent:')) {
         if (pid && pid !== s.project.id) return

@@ -1,17 +1,17 @@
 import { lstat, readdir, rm } from 'node:fs/promises'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, join, relative, sep } from 'node:path'
 import { isItalic, isLibrary, isSkin, isStatic, wholePlaces, type Project } from '@lab/engine'
-import { CompositionSchema, SCHEMA_VERSION, migrate, type Composition } from '@lab/lettering'
+import { CompositionSchema, SCHEMA_VERSION, migrate, refuseSave, type Composition } from '@lab/lettering'
 import { absent, aside, readBytes, readHead, readJson, readText, writeWhole } from './disk'
-import { HttpError, Unopenable, diskCause, diskCode, inReading, notFound, type Choice, type Good, type Recover, type Trouble } from './errors'
-import { checkProject } from './gate'
-import { appliedIn, changedSince, type Basis, type HistoryEntry } from './history'
+import { HttpError, Unopenable, behind, diskCause, diskCode, inReading, notFound, type Choice, type Good, type Recover, type Trouble } from './errors'
+import { examine } from './gate'
+import { appliedIn, changedSince, readSave, type Basis, type HistoryEntry } from './history'
 import { move } from './trash'
 
 /** What a document that cannot be opened is, and the way back from its own past. Reading here writes nothing. */
 
 /** Whole, and not a document this lab understands. `newer`: `why` is the thing it names that this lab does not have. `unclear`: the fields that do not fit. */
-class Foreign { constructor(readonly kind: 'newer' | 'unclear', readonly why: string) {} }
+class Foreign { constructor(readonly kind: 'newer' | 'unclear', readonly why: string, /** in English, for agents */ readonly reason?: string) {} }
 /** What is stored, as it is, when this lab can open it; null when no lab would have written it. */
 type Reading<T> = (raw: any) => T | Foreign | null
 
@@ -19,7 +19,7 @@ const isObject = (raw: unknown): raw is Record<string, any> => !!raw && typeof r
 /** `{}` too is damage: there is no word in it of a document of any lab, so nothing is lost by going back. With a single field, it is not for the lab to say. */
 const holdsNone = (raw: unknown) => !isObject(raw) || !Object.keys(raw).length
 const shown = (word: unknown) => `«${String(word).slice(0, 40)}»`
-const unfit = (fields: string[]) => new Foreign('unclear', [...new Set(fields)].slice(0, 3).join(', '))
+const unfit = (fields: string[], reason?: string) => new Foreign('unclear', [...new Set(fields)].slice(0, 3).join(', '), reason)
 
 /** The lists ask these two of every typeface, and one that has no answer would leave them without the others. */
 const drawable = (p: any) => { try { isItalic(p); isStatic(p); return true } catch { return false } }
@@ -37,12 +37,8 @@ const project: Reading<Project> = (raw) => {
 const savedProject: Reading<Project> = (raw) => {
   const p = project(raw)
   if (!p || p instanceof Foreign) return p
-  try {
-    return checkProject(p)
-  } catch (e) {
-    if (e instanceof HttpError) return unfit(['project'])
-    throw e
-  }
+  const seen = examine(p)
+  return 'why' in seen ? unfit(seen.fields, seen.why) : seen.whole
 }
 const composition: Reading<Composition> = (raw) => {
   if (holdsNone(raw)) return null
@@ -70,21 +66,25 @@ export type Stored<T> = {
   /** the number of its first save */
   first: number
   read: Reading<T>
-  /** the document inside one of its saves */
+  /** the document inside one of its saves, when it could be saved again */
   saved: Reading<T>
+  /** what is inside one, as it stands */
+  inside: (save: any) => unknown
   /** what it is called, from as much of it as there is */
   title: (raw: any) => string
   subject: (title: string) => string
+  /** the same, for a program */
+  named: (title: string) => { family: string } | { piece: string }
 }
 export const typefaceIn = (dir: string, id = basename(dir)): Stored<Project> => ({
   root: dirname(dir), path: join(dir, 'project.json'), folder: join(dir, 'history'), proposals: join(dir, 'proposals.json'), first: 0, home: id,
-  read: project, saved: (save) => savedProject(save?.project),
-  title: (raw) => (typeof raw?.meta?.family === 'string' ? raw.meta.family : id), subject: (title) => `la tipografía «${title}»`,
+  read: project, saved: (save) => savedProject(save?.project), inside: (save) => save?.project,
+  title: (raw) => (typeof raw?.meta?.family === 'string' ? raw.meta.family : id), subject: (title) => `la tipografía «${title}»`, named: (family) => ({ family }),
 })
 export const pieceIn = (dir: string, name: string): Stored<Composition> => ({
   root: dirname(dirname(dir)), path: join(dir, `${name}.json`), folder: join(dir, 'history', name), proposals: join(dir, 'proposals.json'), first: 1, home: basename(dirname(dir)),
-  read: composition, saved: (save) => composition(save?.composition),
-  title: () => name, subject: (title) => `la pieza «${title}»`,
+  read: composition, saved: (save) => composition(save?.composition), inside: (save) => save?.composition,
+  title: () => name, subject: (title) => `la pieza «${title}»`, named: (piece) => ({ piece }),
 })
 
 /** undefined when there is none, null when what is there does not parse. Any other failure to read says nothing of the file, and is thrown. */
@@ -284,6 +284,38 @@ export const open = async <T>(doc: Stored<T>): Promise<T | null> => {
   // its line comes after its file, and so does a second save
   if (saves.every((rev) => rev === first) && !(await strict(readText(join(folder, 'index.jsonl'))))?.trim()) return null
   return broken('lost', LOST)
+}
+
+/** What a save is read for. `use`: to be the document again, or to be drawn as if it were. `changing`: a change waits for it, which a history that is shut stops as it stops any other. */
+export type Purpose = { use?: true; changing?: true; /** a proposal asks for that very revision */ proposal?: true }
+/**
+ * One save of its history and the document in it, or undefined when there is none. One that cannot be opened is refused by its number, and says nothing against the document or the other saves:
+ * it carries no `trouble`, which is the document's own.
+ */
+export const openSave = async <T>(doc: Stored<T>, rev: number, { use, changing, proposal }: Purpose = {}): Promise<{ save: any; content: T } | undefined> => {
+  const file = relative(doc.root, join(doc.folder, `${rev}.json`)).split(sep).join('/')
+  const which = async () => { const seen = await glance(open(doc)).catch(() => null), title = seen?.title ?? doc.title(seen?.content); return { title, whose: doc.subject(title) } }
+  const refused = async (what: { kind: 'damaged' | 'lost' | 'unreadable' } | { kind: 'newer'; needs: string } | { kind: 'unclear'; field: string; reason?: string }) => {
+    const { title, whose } = await which(), { error, code, data } = refuseSave({ rev, ...what, ...doc.named(title), file, ...(proposal && { proposal }) }, whose)
+    return new HttpError(what.kind === 'lost' ? 404 : 422, error, { code, data })
+  }
+  const save = await readSave(doc.folder, rev).catch(async (e) => {
+    if (e instanceof SyntaxError) return null
+    if (changing) await behind(doc.folder)(e).catch((x) => { if (x.writing) throw x })
+    if (locked(e)) throw await refused({ kind: 'unreadable' })
+    const { whose } = await which(), code = codeOf(e)
+    throw new HttpError(503, `El disco no dejó leer la revisión ${rev} de ${whose}${code && ` (${code})`}. No se ha cambiado nada: comprueba que el disco está conectado y vuelve a intentarlo.`, { code: 'unreadable', again: true })
+  })
+  if (save === undefined) {
+    const lines = await readText(join(doc.folder, 'index.jsonl')).catch(() => undefined)
+    if (lines?.split('\n').some((line) => { try { return JSON.parse(line).rev === rev } catch { return false } })) throw await refused({ kind: 'lost' })
+    return
+  }
+  const content = use ? doc.saved(save) : doc.read(doc.inside(save))
+  if (!content) throw await refused({ kind: 'damaged' })
+  if (!(content instanceof Foreign)) return { save, content }
+  const { kind, why, reason } = content
+  throw await refused(kind === 'newer' ? { kind, needs: why } : { kind, field: why, ...(reason && { reason }) })
 }
 
 /** In the lab, whether it can be opened or not. */

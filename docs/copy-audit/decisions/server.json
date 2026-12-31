@@ -149,13 +149,6 @@
     "es": "Explora las posibilidades alrededor de la dirección actual. Genera variantes, compáralas a ojo con el máster actual y con el brief, y propón con propose_params la dirección o las dos direcciones más fuertes, explicando qué mostró la hoja de contacto.",
     "note": "the results of generate_variations are called variants, as in the interface. agent-facing: English only under the current rule"
   },
-  "server:agent.ts:844363a8": {
-    "id": "agent.run.autoOff.error",
-    "decision": "change",
-    "en": "Applying changes without asking is turned off in this lab. Choose “Propose”, or start the server with FONTLAB_ALLOW_AUTO=1 to allow it.",
-    "es": "En este laboratorio no se pueden aplicar cambios sin preguntar. Elige «Proponer» o, para permitirlo, arranca el servidor con FONTLAB_ALLOW_AUTO=1.",
-    "note": "“Propose” is the label of agent.applyMode.propose.label; for the API the mode is propose"
-  },
   "server:agent.ts:84bf5676": {
     "id": "server.tool.result.error",
     "decision": "keep",
@@ -3572,12 +3565,26 @@
     "es": "No se puede leer la papelera, así que esta tipografía no se puede crear ni restaurar sin poner en riesgo alguna de las que contiene. Comprueba que el servidor pueda leer la carpeta _papelera, dentro de la carpeta de proyectos, y vuelve a intentarlo.",
     "note": "given by creating a typeface, an italic or one from a piece, and by restoring one; the server also writes it at start when it cannot make the first typeface"
   },
-  "server:trash.ts:fa98c1fc": {
-    "id": "server.error.trash.restoreInvalid",
-    "decision": "change",
-    "en": "“{family}” couldn’t be restored: its saved file has a problem. It is still in the Trash, unchanged.",
-    "es": "No se pudo restaurar «{family}»: su archivo guardado tiene un problema. Sigue en la papelera, sin cambios.",
-    "note": "Today a prefix, “not restored: {why}”, that checkProject completes. {family} = name in the Trash entry; {why} goes in the detail, marked lang=\"en\". Nobody is told to repair project.json by hand: that file is the server’s."
+  "server:trash.ts:36441ec6": {
+    "id": "server.error.trash.notUnderstood",
+    "decision": "keep",
+    "en": "{why} It is still in the Trash.",
+    "es": "{why} Sigue en la papelera.",
+    "note": "{why}: the sentence of the list. Wording given by the coordinator of the work, not yet seen by the owner."
+  },
+  "server:trash.ts:ea1c7e32": {
+    "id": "server.error.trash.placeTaken",
+    "decision": "keep",
+    "en": "The place of “{family}”, “{id}”, is taken, and to come back under another name this lab would have to understand its whole file: “{fields}” does not fit. Move the one that takes it to the Trash, or remove its folder if it is empty, and try again. “{family}” is still in the Trash.",
+    "es": "El sitio de «{family}», «{id}», está ocupado, y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «{fields}». Manda a la papelera la que lo ocupa, o quita su carpeta si está vacía, y vuelve a intentarlo. «{family}» sigue en la papelera.",
+    "note": "{fields}: the part of the file that does not fit. New wording, not yet seen by the owner."
+  },
+  "server:trash.ts:69f0bd63": {
+    "id": "server.error.trash.otherId",
+    "decision": "keep",
+    "en": "The file of “{family}” says that it is “{inside}”, and to put it back in its place, “{id}”, this lab would have to understand all of it: “{fields}” does not fit. Try updating the lab. “{family}” is still in the Trash.",
+    "es": "El archivo de «{family}» dice que es «{inside}», y para devolverla a su sitio, «{id}», este laboratorio tendría que entenderlo todo: no le encaja «{fields}». Prueba a actualizar el laboratorio. «{family}» sigue en la papelera.",
+    "note": "New wording, not yet seen by the owner."
   },
   "server:worker.ts:07852ace": {
     "id": "server.log.worker.outputEnded",
@@ -4090,6 +4097,20 @@
     "es": " o la ",
     "note": "part of one message. Between the revisions it may be. New wording, approved by the owner."
   },
+  "server:repair.ts:0ad2a45b": {
+    "id": "server.error.save.disk",
+    "decision": "keep",
+    "en": "The disk did not let revision {rev} of {whose} be read{0}. Nothing was changed: check that the disk is connected and try again.",
+    "es": "El disco no dejó leer la revisión {rev} de {whose}{0}. No se ha cambiado nada: comprueba que el disco está conectado y vuelve a intentarlo.",
+    "note": "{whose}: the typeface or the piece. {0}: the code of the system, in brackets. New wording, not yet seen by the owner."
+  },
+  "server:repair.ts:b04a1d5d~1": {
+    "id": "server.error.save.disk",
+    "decision": "keep",
+    "en": " ({code})",
+    "es": " ({code})",
+    "note": "part of one message. New wording, not yet seen by the owner."
+  },
   "server:release.ts:39f6417f": {
     "id": "release.stopped.status",
     "decision": "keep",
@@ -4124,6 +4145,27 @@
     "en": "key: the Idempotency-Key that the {work} was asked with",
     "es": "key: la Idempotency-Key con la que se pidió el {work}",
     "note": "{work}: release or qa. Said to whoever writes a client. New wording, awaiting the owner's approval."
+  },
+  "server:release.ts:3401e925": {
+    "id": "export.job.lab.error",
+    "decision": "change",
+    "en": "{work, select, checks {The file checks didn’t finish: the lab failed. Try again. If it happens again, the reason is in the server log.} other {The export didn’t finish: the lab failed. Try again. If it happens again, the reason is in the server log.}}",
+    "es": "{work, select, checks {Las comprobaciones no se terminaron: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.}}",
+    "note": "Part of one message. {work} = checks, export; it replaces today’s {NAMED}. For a failure that the lab did not foresee. New wording, not seen by the reviewers."
+  },
+  "server:release.ts:3bbff7dc": {
+    "id": "export.job.lab.error",
+    "decision": "change",
+    "en": "{work, select, checks {The file checks didn’t finish: the lab failed. Try again. If it happens again, the reason is in the server log.} other {The export didn’t finish: the lab failed. Try again. If it happens again, the reason is in the server log.}}",
+    "es": "{work, select, checks {Las comprobaciones no se terminaron: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.}}",
+    "note": "Part of one message. {work} = checks, export; it replaces today’s {NAMED}. For a failure that the lab did not foresee. New wording, not seen by the reviewers."
+  },
+  "server:release.ts:0115d428": {
+    "id": "export.job.lab.error",
+    "decision": "change",
+    "en": "{work, select, checks {The file checks didn’t finish: the lab failed. Try again. If it happens again, the reason is in the server log.} other {The export didn’t finish: the lab failed. Try again. If it happens again, the reason is in the server log.}}",
+    "es": "{work, select, checks {Las comprobaciones no se terminaron: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.}}",
+    "note": "Part of one message. {work} = checks, export; it replaces today’s {NAMED}. For a failure that the lab did not foresee. New wording, not seen by the reviewers."
   },
   "server:release.ts:e04b61bd": {
     "id": "release.stop.late",

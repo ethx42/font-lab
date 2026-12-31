@@ -8,6 +8,7 @@ import type { What } from '@lab/lettering'
 import { HttpError, diskCause, diskCode } from './errors'
 import { markOf } from './history'
 import { drawRelease } from './ir'
+import type { Bus } from './events'
 import type { Store } from './store'
 import type { Half } from './trash'
 import { WorkerError, WorkerLost, type Failed, type Worker } from './worker'
@@ -216,12 +217,16 @@ const STOPPED: Record<Work, string> = {
   release: 'Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras.',
   qa: 'Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras.',
 }
+const NAMED: Record<Work, string> = { qa: 'El QA', release: 'El release' }
+const brokeOf = (kind: Work) => `${NAMED[kind]} no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.`
 const LATE: Record<Work, string> = {
   release: 'La orden de detenerlo llegó tarde: el release se terminó.',
   qa: 'La orden de detenerlo llegó tarde: el QA se terminó.',
 }
 /** `made`: the release a QA made first, which is in its place. */
 type Job = { signal: AbortSignal; made?: Release }
+/** How the last one of a kind ended, whoever asked for it. `ms`: what it took. Without `key`, the release that a QA made. */
+type Last = { key?: string; how: End['how']; message?: string; at: string; ms?: number }
 /** `message` of one that failed: only when it was asked to end and could not be. */
 type End = { how: 'done' } | { how: 'failed'; message?: string } | { how: 'stopped'; message: string; release?: Release }
 /** Works whose end is remembered, for a stop that arrives after it. */
@@ -236,47 +241,63 @@ const orStop = <T>(signal: AbortSignal, wait: Promise<T>) => new Promise<T>((res
 const earlierOf = (old?: { rev?: number } | null): Earlier | undefined => (typeof old?.rev === 'number' ? { rev: old.rev } : undefined)
 
 /** Build every release binary, then CSS + specimen, into projects/<id>/build (serialized per project). */
-export const createReleaser = (store: Store, worker: Worker) => {
+export const createReleaser = (store: Store, worker: Worker, bus?: Bus) => {
   const running = new Map<string, Promise<unknown>>()
   const metrics = async (path: string, signal?: AbortSignal) => (await worker.request<{ fonts: FontMetrics[] }>('metrics', { paths: [path], chars: CHARS }, undefined, signal, !!signal)).fonts[0]
 
   /** What was asked with a name, by kind, project and name: at work, or among the last to end. */
   const asked = new Map<string, { end: () => void; over?: End; ended: Promise<End> }>()
-  /** What stops each one at work, whether it was asked with a name or not. */
-  const working = new Set<() => void>()
+  /** Every one at work, whether it was asked with a name or not: `key` is what stops it. */
+  const working = new Set<{ kind: Work; id: string; key: string; at: string; end: () => void }>()
+  /** The last to end of each kind and project, since this lab started. */
+  const lasts = new Map<string, Last>(), lastOf = (kind: Work, id: string) => `${kind}/${id}`
+  /** One more with each thing that `tell` would say otherwise. */
+  let changes = 0
+  const news = (id: string) => (changes++, bus?.emit('work:changed', { id }))
+  // another may be born with its name
+  bus?.subscribe(({ event, data }) => { if (event === 'project:deleted') for (const kind of ['release', 'qa'] as const) lasts.delete(lastOf(kind, (data as { id: string }).id)) })
   const nameOf = (kind: Work, id: string, key: string) => `${kind}/${id}/${key}`
 
   /** Work that whoever asked for it can stop by its `key` until its result takes its place. It is over when its processes and its locks are free. */
-  const stoppable = async <T>(kind: Work, id: string, key: string | undefined, work: (job: Job) => Promise<T>): Promise<T> => {
-    const ends = new AbortController(), job: Job = { signal: ends.signal }, { promise, resolve } = Promise.withResolvers<End>()
-    const mine: { end: () => void; over?: End; ended: Promise<End> } = { end: () => ends.abort(), ended: promise }, end = (over: End) => resolve((mine.over = over))
-    if (key) {
-      asked.set(nameOf(kind, id, key), mine)
-      for (const [name, { over }] of asked) if (asked.size <= REMEMBERED) break; else if (over) asked.delete(name)
+  const stoppable = async <T>(kind: Work, id: string, name: string | undefined, work: (job: Job) => Promise<T>): Promise<T> => {
+    const key = name || crypto.randomUUID(), ends = new AbortController(), job: Job = { signal: ends.signal }, { promise, resolve } = Promise.withResolvers<End>()
+    const mine: { end: () => void; over?: End; ended: Promise<End> } = { end: () => ends.abort(), ended: promise }, t0 = performance.now(), one = { kind, id, key, at: new Date().toISOString(), end: mine.end }
+    const end = (over: End, message?: string) => {
+      resolve((mine.over = over))
+      working.delete(one)
+      lasts.set(lastOf(kind, id), { key, how: over.how, message, at: new Date().toISOString(), ms: Math.round(performance.now() - t0) })
+      news(id)
     }
-    working.add(mine.end)
+    asked.set(nameOf(kind, id, key), mine)
+    for (const [name, { over }] of asked) if (asked.size <= REMEMBERED) break; else if (over) asked.delete(name)
+    working.add(one)
+    news(id)
     try {
       const out = await work(job)
       end({ how: 'done' })
       return out
     } catch (e) {
       // any other error is its own, even if the stop came meanwhile
-      if (!ends.signal.aborted || e !== ends.signal.reason) throw end({ how: 'failed', message: e instanceof HttpError && e.extra.unended ? e.message : undefined }), e
+      if (!ends.signal.aborted || e !== ends.signal.reason) throw end({ how: 'failed', message: e instanceof HttpError && e.extra.unended ? e.message : undefined }, e instanceof HttpError ? e.message : brokeOf(kind)), e
       const release = await current(id), left = job.made ? ` El release que hizo antes de comprobarlo (rev ${job.made.rev}) sí quedó.` : kind === 'release' ? intact(earlierOf(release)) : ''
       const message = `${STOPPED[kind]}${left}`
-      end({ how: 'stopped', message, release })
-      throw new HttpError(409, message, { stopped: true, release })
-    } finally {
-      working.delete(mine.end)
+      end({ how: 'stopped', message, release }, message)
+      throw new HttpError(409, message, { stopped: true, release, ...(kind === 'qa' && (await keptOf(id))) })
     }
+  }
+
+  /** Asks the work of that `key` to end, and answers at once: false when there is none, or not yet. */
+  const order = async (kind: Work, id: string, key: string) => {
+    const job = asked.get(nameOf(kind, id, key))
+    if (!job) await store.get(id)
+    job?.end()
+    return !!job
   }
 
   /** Stops the work asked with that `key`, and no other, and answers once it is over with what really happened: its result may have been taking its place. */
   const stop = async (kind: Work, id: string, key: string) => {
-    const job = asked.get(nameOf(kind, id, key))
-    if (!job) await store.get(id)
-    job?.end()
-    const over = await job?.ended
+    await order(kind, id, key)
+    const over = await asked.get(nameOf(kind, id, key))?.ended
     if (over?.how === 'stopped') return { stopped: true, message: over.message, release: over.release }
     const message = !over ? 'No hay nada que detener: ese trabajo no está en marcha en este laboratorio.' : over.how === 'done' ? LATE[kind] : over.message ?? 'No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué.'
     return { stopped: false, message, release: await current(id) }
@@ -289,6 +310,29 @@ export const createReleaser = (store: Store, worker: Worker) => {
     const { paths: _, ...release } = found
     return release
   }
+
+  /** What is at work in a typeface, how the last of each kind ended, and what there is of each: all of one moment. */
+  const tell = async (id: string) => {
+    for (;;) {
+      const was = changes, [release, qa] = await Promise.all([current(id), resultOf(id)])
+      if (was !== changes) continue
+      const of = (kind: Work) => ({ running: [...working].filter((w) => w.kind === kind && w.id === id).map(({ key, at }) => ({ key, at })), last: lasts.get(lastOf(kind, id)) })
+      return { release: { ...of('release'), result: release }, qa: { ...of('qa'), result: qa } }
+    }
+  }
+  /** What the last whole QA found. `earlier`: the files it checked have been replaced since, by others that nobody has checked even if they are of the same document. */
+  const savedOf = async (id: string) => {
+    const bytes = await readBuilt(store.dir(id), 'qa.json')
+    try { return bytes && JSON.parse(new TextDecoder().decode(bytes)) } catch { return undefined }
+  }
+  /** Without a release it is of files that are gone, such as those of the name a typeface had before the trash. */
+  const resultOf = async (id: string) => {
+    const [checked, release] = await Promise.all([savedOf(id).catch(() => undefined), manifestOf(id).catch(() => undefined)])
+    return checked && !release ? { ...checked, earlier: true } : checked
+  }
+
+  /** The result there is after a QA that gave none, which is of an earlier one: whoever still shows one can tell whether it is this, and of which document. `earlier`: not of the files there are, either. */
+  const keptOf = (id: string): Promise<{ kept?: { rev: number; mark: string; earlier?: true } }> => resultOf(id).then((x) => (x ? { kept: { rev: x.rev, mark: x.mark, ...(x.earlier && { earlier: true as const }) } } : {}))
 
   /** What a stop leaves under way still writes in the folder, so whoever deletes the typeface waits for it. */
   const leaveOf = (id: string, signal: AbortSignal): Leave => ({ signal, later: (run) => void store.using(id, () => run).catch(() => {}) })
@@ -322,6 +366,8 @@ export const createReleaser = (store: Store, worker: Worker) => {
   }
 
   const fill = async (p: Project, lead: Project, italic: Project | undefined, mate: { project: Project; half: Half } | undefined, outDir: string, write: (call: () => Promise<void>) => Promise<void>, signal: AbortSignal) => {
+    // the list of failures stays with whoever is mending them: one that may not be read is not lost without a word, and that is said before any work
+    const checked = await orStop(signal, savedOf(p.id))
     const irOf = async (q: Project) => foldCase(q, await drawRelease(releasable(q), signal))
     const make = async (ir: FontIR, sibling?: FontIR) => {
       const { files } = await worker.request<{ files: WorkerFile[] }>('build_release', { ir, sibling, outDir, subsets: true }, undefined, signal, true)
@@ -353,6 +399,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
     }
     // where the files will be, not where they are being made
     await write(() => writeJson(join(outDir, 'release.json'), { ...release, paths: raw.map((f) => join(store.dir(p.id), 'build', f.name)) }, true, true))
+    if (checked) await write(() => writeJson(join(outDir, 'qa.json'), { ...checked, earlier: true }, true, true))
     return { release, files }
   }
 
@@ -376,8 +423,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
   const qa = (what: Project | string, key?: string) => stoppable('qa', typeof what === 'string' ? what : what.id, key, async (job) => check(typeof what === 'string' ? await orStop(job.signal, store.get(what)) : what, job))
   const check = (p: Project, job: Job) => checking(p, job).catch(async (e) => {
     if (job.signal.aborted && e === job.signal.reason) throw e
-    // the result there is, which is of an earlier QA: whoever still shows one can tell whether it is this, and of which document
-    const kept: { kept?: { rev: number; mark: string } } = await readBuilt(store.dir(p.id), 'qa.json').then((x) => x && JSON.parse(new TextDecoder().decode(x))).then((x) => (x ? { kept: { rev: x.rev, mark: x.mark } } : {}), () => ({}))
+    const kept = await keptOf(p.id)
     if (e instanceof HttpError) throw e.saying(e.message, { ...e.extra, ...kept })
     console.error(e)
     // a release that went wrong before has said so: here the worker was checking, and the font may have nothing to do with it
@@ -389,7 +435,11 @@ export const createReleaser = (store: Store, worker: Worker) => {
     const last = await orStop(job.signal, manifestOf(p.id).catch(() => undefined))
     const mate = (await orStop(job.signal, store.companion(p.id)))?.project, leave = leaveOf(p.id, job.signal)
     // another document, with the same number or not, or one that left half of the family out, does not answer for this one
-    if (last?.mark !== markOf(p) || last.companion?.mark !== (mate && markOf(mate))) job.made = await releaseOf(p, job)
+    if (last?.mark !== markOf(p) || last.companion?.mark !== (mate && markOf(mate))) {
+      job.made = await releaseOf(p, job)
+      lasts.set(lastOf('release', p.id), { how: 'done', at: job.made.at })
+      news(p.id)
+    }
     return serial(p.id, job.signal, () => alone(store.dir(p.id), async () => {
       await inBuild(store.dir(p.id), async () => {}, leave)
       const manifest = (await orStop(job.signal, manifestOf(p.id)))!
@@ -403,7 +453,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
       const undone = result.unable?.length && new WorkerError(result.unable.join(', '), JSON.stringify(result, null, 1), refused, result.unable)
       if (undone && (!fails || refused)) throw undone
       const single = !manifest.companion && isItalic(p) && result.fontbakery.some((g) => g.issues?.some((i) => i.status === 'FAIL' && i.id.endsWith('ital_axis')))
-      const out = { rev: manifest.rev, mark: manifest.mark, companion: manifest.companion, ...(single && { note: ALONE }), ...result }
+      const out = { rev: manifest.rev, mark: manifest.mark, at: new Date().toISOString(), companion: manifest.companion, ...(single && { note: ALONE }), ...result }
       await inBuild(store.dir(p.id), (build) => writeJson(join(build, 'qa.json'), out), leave).catch((e) => {
         const cause = diskCause(e, store.root, p.id)
         // its minutes of work are done, and are not to be done twice by themselves
@@ -419,7 +469,7 @@ export const createReleaser = (store: Store, worker: Worker) => {
     for (const { id } of await store.list()) await store.using(id, () => settleBuild(store.dir(id), (run) => store.under(id, run))).catch((e) => console.warn(`[font-lab] release of ${id}: ${e}`))
   }
 
-  return { release, qa, stop, /** every one there is, as when each is asked to stop */ stopAll: () => working.forEach((end) => end()), settle }
+  return { release, qa, order, stop, tell, /** every one there is, as when each is asked to stop */ stopAll: () => working.forEach(({ end }) => end()), settle }
 }
 
 export type Releaser = ReturnType<typeof createReleaser>
