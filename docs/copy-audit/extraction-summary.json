@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 47858,
+    "literals": 47934,
     "text": 3911,
     "rows": 3866,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 49,
       "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 25788,
+      "test-file": 25864,
       "type-position": 1132,
       "url/path": 219
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 19963,
+      "literals": 20039,
       "text": 2058,
       "rows": 2006,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 39,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 11421,
+        "test-file": 11497,
         "type-position": 364,
         "url/path": 52
       },
@@ -240,7 +240,7 @@
           }
         },
         "apps/web/src/components/CommandPalette.tsx": {
-          "literals": 243,
+          "literals": 242,
           "text": 88,
           "rows": 88,
           "skipped": {
@@ -253,7 +253,7 @@
             "jsx-whitespace": 21,
             "known-key": 1,
             "literal-union": 12,
-            "no-letters": 17,
+            "no-letters": 16,
             "string-operation": 1
           }
         },
@@ -668,11 +668,11 @@
           }
         },
         "apps/web/src/components/fields.test.tsx": {
-          "literals": 922,
+          "literals": 931,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 922
+            "test-file": 931
           }
         },
         "apps/web/src/components/raw-fields.test.ts": {
@@ -692,7 +692,7 @@
           }
         },
         "apps/web/src/lib/actions.ts": {
-          "literals": 61,
+          "literals": 62,
           "text": 15,
           "rows": 15,
           "skipped": {
@@ -701,7 +701,7 @@
             "import-specifier": 6,
             "known-key": 2,
             "literal-union": 13,
-            "no-letters": 3,
+            "no-letters": 4,
             "type-position": 6
           }
         },
@@ -1023,11 +1023,11 @@
           }
         },
         "apps/web/src/lib/ghost.test.ts": {
-          "literals": 1146,
+          "literals": 1147,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1146
+            "test-file": 1147
           }
         },
         "apps/web/src/lib/history.test.ts": {
@@ -1136,11 +1136,11 @@
           }
         },
         "apps/web/src/lib/lettering.test.ts": {
-          "literals": 745,
+          "literals": 763,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 745
+            "test-file": 763
           }
         },
         "apps/web/src/lib/lettering.ts": {
@@ -1378,11 +1378,11 @@
           }
         },
         "apps/web/src/lib/safety.test.ts": {
-          "literals": 1238,
+          "literals": 1286,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1238
+            "test-file": 1286
           }
         },
         "apps/web/src/lib/saves.fixture.ts": {
@@ -5704,7 +5704,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 25788,
+      "count": 25864,
       "samples": [
         "node:fs",
         "{line}",
@@ -5843,7 +5843,7 @@
     },
     {
       "file": "apps/web/src/components/CommandPalette.tsx",
-      "line": 104,
+      "line": 99,
       "how": "compare \"Glifos\"",
       "rows": 1
     },

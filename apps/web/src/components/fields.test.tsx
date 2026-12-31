@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 import { afterEach, beforeEach, expect, mock, spyOn, test } from 'bun:test'
 import { newProject } from '@lab/engine'
-import { act, createElement, startTransition, Suspense, useState, type ReactElement } from 'react'
+import { act, createElement, Fragment, startTransition, Suspense, useLayoutEffect, useState, type ReactElement } from 'react'
 import { newComposition } from '@lab/lettering'
 import { closeCriadero } from '../lib/criadero'
 import { endVisits } from '../lib/history'
@@ -347,6 +347,29 @@ test('a letter and its accent, typed apart, are one character', () => {
     await field.key('Enter', {}, { currentTarget: box })
     expect(left).not.toHaveBeenCalled()
   })
+})
+
+test('the palette opened again shows nothing of the last time, from the first moment it can take a key, and Enter runs what is shown', async () => {
+  const shown: string[] = []
+  useStore.setState({ paletteOpen: true })
+  let boxes = (): Fake[] => []
+  const Seen = () => (useStore((s) => s.paletteOpen), useLayoutEffect(() => { for (const input of boxes()) shown.push(fieldOf(() => input).shown) }), null)
+  await onScreen(createElement(Fragment, null, createElement(CommandPalette), createElement(Seen)), async (screen) => {
+    boxes = () => screen.all('INPUT')
+    const field = fieldOf(() => screen.all('INPUT')[0])
+    await field.put('tema claro o algo así')
+    await field.key('Escape')
+    expect(S().paletteOpen).toBe(false)
+    shown.length = 0
+    await act(async () => useStore.setState({ paletteOpen: true }))
+    expect(shown).toEqual([''])
+    // the first of what the new text finds, though another was in hand
+    await field.key('ArrowDown')
+    await field.put('tema')
+    await field.key('Enter')
+    expect([S().paletteOpen, S().theme === was.theme, S().agentRunning]).toEqual([false, false, false])
+  })
+  useStore.setState({ theme: was.theme })
 })
 
 test('the Enter that ends a composition runs no command and opens no glyph', async () => {

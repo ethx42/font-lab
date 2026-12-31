@@ -230,15 +230,15 @@ Data rules:
 | [font-lab] auto kerning failed | apps/web/src/lib/engine.ts:226 |
 | [font-lab] judge: | apps/web/src/lib/judge.ts:33 |
 | the worker did not start | apps/web/src/lib/judge.ts:37 |
-| warn | apps/web/src/lib/lettering.ts:604 |
-| save adopted: an earlier attempt had landed | apps/web/src/lib/lettering.ts:604 |
-| warn | apps/web/src/lib/lettering.ts:611 |
-| name taken: saved under another | apps/web/src/lib/lettering.ts:611 |
-| save conflict | apps/web/src/lib/lettering.ts:613 |
-| warn | apps/web/src/lib/lettering.ts:621 |
-| save retry scheduled | apps/web/src/lib/lettering.ts:621 |
-| save gave up | apps/web/src/lib/lettering.ts:622 |
-| [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:733 |
+| warn | apps/web/src/lib/lettering.ts:608 |
+| save adopted: an earlier attempt had landed | apps/web/src/lib/lettering.ts:608 |
+| warn | apps/web/src/lib/lettering.ts:617 |
+| name taken: saved under another | apps/web/src/lib/lettering.ts:617 |
+| save conflict | apps/web/src/lib/lettering.ts:619 |
+| warn | apps/web/src/lib/lettering.ts:628 |
+| save retry scheduled | apps/web/src/lib/lettering.ts:628 |
+| save gave up | apps/web/src/lib/lettering.ts:629 |
+| [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:740 |
 | [font-lab] offline: | apps/web/src/lib/persistence.ts:237 |
 | [font-lab] save refused: | apps/web/src/lib/persistence.ts:400 |
 | save failed | apps/web/src/lib/persistence.ts:405 |
@@ -325,8 +325,8 @@ Data rules:
 | No se pudo comprobar qué tipografías hay | apps/web/src/components/Trash.tsx:245 |
 | (no se puede abrir) | apps/web/src/lib/damaged.ts:15 |
 | Por qué… | apps/web/src/lib/damaged.ts:17 |
-| El pie de esta pieza usa “{id}”, que no se puede abrir. En el menú de tipografías pone por qué. | apps/web/src/lib/lettering.ts:1058 |
-| Esta pieza toma sus letras de “{id}”, que no se puede abrir. En el menú de tipografías pone por qué. | apps/web/src/lib/lettering.ts:1061 |
+| El pie de esta pieza usa “{id}”, que no se puede abrir. En el menú de tipografías pone por qué. | apps/web/src/lib/lettering.ts:1067 |
+| Esta pieza toma sus letras de “{id}”, que no se puede abrir. En el menú de tipografías pone por qué. | apps/web/src/lib/lettering.ts:1070 |
 | Su cursiva no se puede abrir… | apps/web/src/lib/pair.ts:29 |
 | Su redonda no se puede abrir… | apps/web/src/lib/pair.ts:29 |
 | El laboratorio no respondió. Comprueba que sigue en marcha y vuelve a intentarlo. | apps/web/src/lib/repair.ts:74 |
@@ -1039,7 +1039,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| para publicarlas juntas | apps/web/src/components/CommandPalette.tsx:87 |
+| para publicarlas juntas | apps/web/src/components/CommandPalette.tsx:82 |
 
 #### needs-external-failure: the completion worker stops without a message (1)
 
@@ -1243,91 +1243,91 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Volver atrás | apps/web/src/lib/lettering.ts:66 |
+| Volver atrás | apps/web/src/lib/lettering.ts:68 |
 
 #### needs-external-failure: a save of a piece with no answer until the timeout (1)
 
 | Text | Source |
 | --- | --- |
-| el servidor tardó demasiado | apps/web/src/lib/lettering.ts:170 |
+| el servidor tardó demasiado | apps/web/src/lib/lettering.ts:173 |
 
 #### not-reached: default name of a piece, replaced by its text; shows only when the text has no letter or figure (1)
 
 | Text | Source |
 | --- | --- |
-| pieza | apps/web/src/lib/lettering.ts:268 |
+| pieza | apps/web/src/lib/lettering.ts:271 |
 
 #### needs-external-failure: on a read-only server, leaving an edited piece for another piece or typeface in a browser that cannot keep a copy of it (1)
 
 | Text | Source |
 | --- | --- |
-| «{name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos? | apps/web/src/lib/lettering.ts:281 |
+| «{name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos? | apps/web/src/lib/lettering.ts:284 |
 
 #### needs-data: someone else (an agent or another window) saving the open piece while this window has no unsaved changes to it (1)
 
 | Text | Source |
 | --- | --- |
-| {author} actualizó la pieza (rev {now}). | apps/web/src/lib/lettering.ts:424 |
+| {author} actualizó la pieza (rev {now}). | apps/web/src/lib/lettering.ts:427 |
 
 #### needs-data: someone else saving the open piece while this window was not receiving events, so the save is picked up with no author (1)
 
 | Text | Source |
 | --- | --- |
-| Un agente | apps/web/src/lib/lettering.ts:424 |
+| Un agente | apps/web/src/lib/lettering.ts:427 |
 
 #### needs-data: a piece never saved whose name turns out to be taken: a piece of that name saved by someone else before the first save of this one, or before this one is recovered from its copy (1)
 
 | Text | Source |
 | --- | --- |
-| Ya había otra pieza llamada «{was}»: la tuya ahora se llama «{now}». | apps/web/src/lib/lettering.ts:534 |
+| Ya había otra pieza llamada «{was}»: la tuya ahora se llama «{now}». | apps/web/src/lib/lettering.ts:537 |
 
 #### not-reached: fallback label of an edit without one, sent to the server as the change message (1)
 
 | Text | Source |
 | --- | --- |
-| Editar lettering | apps/web/src/lib/lettering.ts:593 |
+| Editar lettering | apps/web/src/lib/lettering.ts:596 |
 
 #### needs-external-failure: a save of a piece refused as a revision conflict, and the read of the server's copy that follows failing too (1)
 
 | Text | Source |
 | --- | --- |
-| Conflicto de revisión | apps/web/src/lib/lettering.ts:615 |
+| Conflicto de revisión | apps/web/src/lib/lettering.ts:621 |
 
 #### needs-external-failure: the server coming back while a piece made with no server and no typeface has unsaved changes, in a browser that cannot keep a copy of it (1)
 
 | Text | Source |
 | --- | --- |
-| No se cambió de tipografía: la pieza «{name}» solo está en esta ventana. | apps/web/src/lib/lettering.ts:725 |
+| No se cambió de tipografía: la pieza «{name}» solo está en esta ventana. | apps/web/src/lib/lettering.ts:732 |
 
 #### needs-data: recovering unsaved changes kept in this browser over the saved piece; the name of that undo step then shows in the tooltip of the undo button and goes with the save (1)
 
 | Text | Source |
 | --- | --- |
-| Recuperar lo que no se guardó | apps/web/src/lib/lettering.ts:743 |
+| Recuperar lo que no se guardó | apps/web/src/lib/lettering.ts:750 |
 
 #### needs-external-failure: Aceptar on a lettering proposal while the open piece has changes its save cannot store (the save answered with an error, or a revision conflict left open) (1)
 
 | Text | Source |
 | --- | --- |
-| La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez. | apps/web/src/lib/lettering.ts:891 |
+| La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez. | apps/web/src/lib/lettering.ts:898 |
 
 #### not-reached: fallback for a proposal with no author; the server always names one (1)
 
 | Text | Source |
 | --- | --- |
-| Un agente | apps/web/src/lib/lettering.ts:986 |
+| Un agente | apps/web/src/lib/lettering.ts:995 |
 
 #### needs-data: a piece of drawn letters whose caption is set in another typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:1059 |
+| El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:1068 |
 
 #### needs-data: a piece that takes its letters from another typeface that is not in the lab, for example one deleted since (1)
 
 | Text | Source |
 | --- | --- |
-| Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:1062 |
+| Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera. | apps/web/src/lib/lettering.ts:1071 |
 
 #### needs-data: a letter with its own knob change and a master moved to the edge of that knob (1)
 

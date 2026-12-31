@@ -142,7 +142,10 @@ export const acceptProposal = async (id: string) => {
     if (!res) return
     resolveLocal(s.project.id, id, 'accepted')
     useStore.getState().settle(`proposal:${id}`)
-    if (res?.project && useStore.getState().project.id === s.project.id) useStore.getState().replaceProject(sanitize(res.project), `Aceptar: ${pr?.title ?? 'propuesta'}`, { serverRev: res.project.rev })
+    const now = useStore.getState()
+    // work done while the lab answered is not covered: the two meet, and the designer chooses
+    if (now.project.id === s.project.id && (now.dirty || now.gestureStart)) return (expect.accepting = false), void (await look(s.project.id, { reason: '409' }))
+    if (res?.project && now.project.id === s.project.id) useStore.getState().replaceProject(sanitize(res.project), `Aceptar: ${pr?.title ?? 'propuesta'}`, { serverRev: res.project.rev })
   } catch (e) {
     s.toast({ about: `proposal:${id}`, text: `No se pudo aceptar: ${(e as Error).message}`, tone: 'error' })
   } finally {

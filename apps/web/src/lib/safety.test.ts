@@ -1671,6 +1671,49 @@ test('«+ Nueva…» with a name already in use makes a second piece, not a ques
   expect([lt().comp?.name, lt().conflict, lt().dirty, at.get('logo')?.text, at.get('logo-2')?.text, toasted('logo-2')]).toEqual(['logo-2', null, false, 'nasqa', 'otra cosa', [renamed]])
 }))
 
+for (const later of ['edited', 'as it was', 'edited, and another took the name'] as const)
+  test(`a piece whose first save went in and was never answered, ${later}: ${later.endsWith('name') ? 'it takes a name of its own' : 'its next save goes on from that one'}`, () => withPiece(async () => {
+    const at = serverWith({ ...piece }), { put } = api.lettering
+    await loadLettering('a')
+    // the lab writes it, and goes before it answers
+    api.lettering.put = async (...all) => { if (!later.endsWith('name')) await put(...all); throw new TypeError('Failed to fetch') }
+    await createComposition('nueva', 'uno')
+    await settled()
+    expect([lt().comp?.name, lt().serverRev, lt().dirty]).toEqual(['nueva', 0, true])
+    if (later !== 'as it was') type('dos')
+    if (later.endsWith('name')) at.set('nueva', { ...piece, name: 'nueva', text: 'de otra', rev: 1 })
+    api.lettering.put = put
+    await saveLettering()
+    await settled()
+    const pieces = [...at.values()].map((c) => `${c.name}: ${c.text}, rev ${c.rev}`)
+    expect([lt().comp?.name, lt().dirty, lt().conflict, pieces.slice(1), toasted('Ya había otra')]).toEqual(
+      later === 'edited' ? ['nueva', false, null, ['nueva: dos, rev 2'], []]
+        : later === 'as it was' ? ['nueva', false, null, ['nueva: uno, rev 1'], []]
+          : ['nueva-2', false, null, ['nueva: de otra, rev 1', 'nueva-2: dos, rev 1'], ['Ya había otra pieza llamada «nueva»: la tuya ahora se llama «nueva-2».']])
+  }))
+
+test('a later save that went in and was never answered is not somebody else’s: the next one goes on from it, and what another saved since is asked about', () => withPiece(async () => {
+  const at = serverWith({ ...piece }), { put } = api.lettering
+  await loadLettering('a')
+  api.lettering.put = async (...all) => { await put(...all); throw new TypeError('Failed to fetch') }
+  type('uno')
+  await saveLettering()
+  type('dos')
+  api.lettering.put = put
+  await saveLettering()
+  await settled()
+  expect([at.get('logo')?.text, at.get('logo')?.rev, lt().dirty, lt().conflict]).toEqual(['dos', 3, false, null])
+  api.lettering.put = async (...all) => { await put(...all); throw new TypeError('Failed to fetch') }
+  type('tres')
+  await saveLettering()
+  at.set('logo', { ...piece, text: 'de otra', rev: 5 })
+  type('cuatro')
+  api.lettering.put = put
+  await saveLettering()
+  await settled()
+  expect([at.get('logo')?.text, lt().comp?.text, lt().conflict?.text]).toEqual(['de otra', 'cuatro', 'de otra'])
+}))
+
 test('a new piece is not renamed on an old list: with none to be had it stays unsaved, and nothing is asked', () => withPiece(async () => {
   const at = serverWith(piece), { max } = SAVE_RETRY
   SAVE_RETRY.max = 0
