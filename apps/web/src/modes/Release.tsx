@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store'
 import { api, type QaGroup, type QaIssue, type QaResult } from '../lib/api'
-import { useJob, runQa, runRelease, stopWork, runAgent, copyText, checkAgent, type Job, type Work } from '../lib/actions'
+import { runQa, runRelease, stopWork, runAgent, copyText, checkAgent } from '../lib/actions'
+import { askWork, useJob, type Job, type Work } from '../lib/work'
 import { leftOut } from '../lib/leftout'
 import { filesOf } from '../lib/skin'
 import * as Ic from '../components/Icons'
@@ -29,7 +30,8 @@ const FIXES: [RegExp, string][] = [
 const fixFor = (i: QaIssue) => FIXES.find(([re]) => re.test(i.id))?.[1]
 
 const kb = (n: number) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`)
-const ago = (t?: number) => (t ? new Date(t).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }) : '')
+/** The time, and the day when it is not today. */
+const when = (at: string) => new Date(at).toLocaleString('es', { ...(new Date(at).toDateString() !== new Date().toDateString() && { day: 'numeric', month: 'short' }), hour: '2-digit', minute: '2-digit' })
 
 const Skeleton = ({ rows = 4 }: { rows?: number }) => (
   <div style={{ display: 'grid', gap: 8 }} aria-busy="true">
@@ -134,11 +136,12 @@ const Verdict = ({ result, qaRole }: { result: QaResult; qaRole?: string }) => {
     </>
   )
 }
-/** After a QA that did not finish: the one before it, told as what it is, or that there is none here. */
-const EarlierQa = ({ job: { result, rev, at, kept }, qaRole }: { job: Job<QaResult>; qaRole?: string }) =>
-  // another tab may have finished one since
-  result && (!kept || kept.mark === result.mark) ? <details><summary>Resultado del QA anterior: rev {rev}, {ago(at)}</summary><Verdict result={result} qaRole={qaRole} /></details>
-  : <p className="muted" style={{ margin: 0 }}>{kept ? `El último QA que terminó es el de la rev ${kept.rev}, y esta página no tiene su resultado.` : 'Esta página no tiene ningún resultado anterior.'}</p>
+/** After a QA that did not finish: the one before it, told as what it is, or that there is none. */
+const EarlierQa = ({ result, qaRole }: { result?: QaResult; qaRole?: string }) =>
+  result ? <details><summary>Resultado del QA anterior: rev {result.rev}{result.at && `, ${when(result.at)}`}</summary><Verdict result={result} qaRole={qaRole} /></details>
+  : <p className="muted" style={{ margin: 0 }}>No hay ningún resultado anterior de estos archivos.</p>
+/** One that runs, from when the lab has it: this page may have been opened later. */
+const Since = ({ at }: { at?: string }) => !!at && <p className="muted" style={{ margin: '0 0 8px' }}>En marcha desde: {when(at)}.</p>
 
 /** What goes out with this family: its other half, or the way to get one. */
 const Pair = () => {
@@ -165,6 +168,9 @@ export default function Release() {
   const dirty = useStore((s) => s.dirty)
   const readOnly = useStore((s) => s.readOnly)
   const online = server === 'online' && !readOnly
+  const id = useStore((s) => s.project.id), events = useStore((s) => s.events)
+  // `events`: some may have been missed until the line opened
+  useEffect(() => { if (server === 'online') void askWork(id) }, [server, id, events])
   const [qaRole, setQaRole] = useState<string>()
   useEffect(() => {
     if (online) void checkAgent().then((st) => st?.available && setQaRole(st.roles.find((r) => r.id === 'qa')?.id ?? st.roles[0]?.id))
@@ -185,15 +191,15 @@ export default function Release() {
         <section className="card">
           <div className="card-h">
             <span className="grow">Control de calidad</span>
-            {qa.status === 'done' && <span className="muted" style={{ fontWeight: 400 }}>{stale(qa) ? 'Desactualizado · ' : ''}{ago(qa.at)} · {Math.round((qa.ms ?? 0) / 1000)} s</span>}
+            {qa.status === 'done' && <span className="muted" style={{ fontWeight: 400 }}>{[stale(qa) && 'Desactualizado', qa.result?.at && when(qa.result.at), qa.ms !== undefined && `${Math.round(qa.ms / 1000)} s`].filter(Boolean).join(' · ')}</span>}
             <Ask work="qa" icon={<Ic.Play />} label={qa.status === 'done' ? 'Repetir QA' : 'Ejecutar QA'} run={runQa} />
           </div>
           <div className="card-b">
             <Says job={qa} />
             {qa.status === 'idle' && <p className="muted" style={{ margin: 0 }}>OTS (el sanitizador que usan Chrome y Firefox) y Font Bakery (perfil universal) sobre los TTF del release. Si no hay release, se genera antes.</p>}
-            {qa.status === 'running' && <><p className="muted" style={{ marginTop: 0 }}>Preparando y comprobando los archivos. Puede tardar unos minutos…</p><Skeleton rows={6} /></>}
+            {qa.status === 'running' && <><p className="muted" style={{ marginTop: 0 }}>Preparando y comprobando los archivos. Puede tardar unos minutos…</p><Since at={qa.since} /><Skeleton rows={6} /></>}
             {qa.status === 'done' && qa.result && <Verdict result={qa.result} qaRole={qaRole} />}
-            {(qa.status === 'error' || qa.status === 'stopped') && <EarlierQa job={qa} qaRole={qaRole} />}
+            {(qa.status === 'error' || qa.status === 'stopped') && <EarlierQa result={qa.result} qaRole={qaRole} />}
           </div>
         </section>
         </div>
@@ -201,17 +207,17 @@ export default function Release() {
           <section className="card">
             <div className="card-h">
               <span className="grow">Release web</span>
-              {rel.status === 'done' && <span className="muted" style={{ fontWeight: 400 }}>{stale(rel) ? 'Desactualizado · ' : ''}rev {rel.result?.rev ?? rel.rev}</span>}
+              {rel.status === 'done' && <span className="muted" style={{ fontWeight: 400 }}>{stale(rel) ? 'Desactualizado · ' : ''}rev {rel.result?.rev}</span>}
               <Ask work="release" icon={<Ic.Download />} label={rel.status === 'done' ? 'Regenerar' : 'Generar release'} run={runRelease} />
             </div>
             <div className="card-b">
               <Says job={rel} />
               {fixed && <p className="muted" style={{ margin: rel.result ? '0 0 8px' : 0 }}>{fixed}</p>}
               {rel.status === 'idle' && !fixed && <p className="muted" style={{ margin: 0 }}>Variable WOFF2, estáticos TTF/WOFF2 por instancia, subconjuntos, fonts.css con fallback métrico y un specimen.</p>}
-              {rel.status === 'running' && <Skeleton rows={5} />}
+              {rel.status === 'running' && <><Since at={rel.since} /><Skeleton rows={5} /></>}
               {rel.result && rel.status !== 'running' && (
                 <>
-                  {rel.status !== 'done' && <p className="muted" style={{ margin: '0 0 8px' }}>Estos son los archivos del último release que esta página conoce (rev {rel.result.rev ?? rel.rev}).</p>}
+                  {rel.status !== 'done' && <p className="muted" style={{ margin: '0 0 8px' }}>Estos archivos son del release anterior (rev {rel.result.rev}).</p>}
                   <table className="files">
                     <tbody>
                       {rel.result.files.map((f) => (

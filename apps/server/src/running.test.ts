@@ -1,0 +1,102 @@
+import { afterAll, beforeAll, expect, test } from 'bun:test'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createApp } from './app'
+import { disk } from './disk'
+import { createLab } from './lab'
+import { oneWeight } from './one-weight.fixture'
+import { createReleaser } from './release'
+import { runTool } from './tools'
+
+/** The lab says what is at work, whoever asked for it, how the last one ended and what there is, and says when to ask again. */
+
+let root: string, lab: ReturnType<typeof createLab>
+beforeAll(async () => { root = await mkdtemp(join(tmpdir(), 'fontlab-running-')); lab = createLab({ root }) })
+afterAll(async () => { await lab.stop(); await rm(root, { recursive: true, force: true }) })
+
+const METRICS = { fonts: [{ path: '', upm: 1000, ascent: 950, descent: -250, lineGap: 0, widths: {} }] }
+const gate = () => { const here = Promise.withResolvers<void>(), go = Promise.withResolvers<void>(); return { here: here.promise, go: () => go.resolve(), wait: async () => { here.resolve(); await go.promise } } }
+/** The lab over a compiler that does `before` each of its jobs. `heard`: what it says each time that it gives news. */
+const over = (before: (cmd: string) => unknown = () => {}) => {
+  const worker = { request: async (cmd: string, p: any) => {
+    await before(cmd)
+    if (cmd === 'qa') return { ots: [], fontbakery: [] }
+    if (cmd === 'metrics') return METRICS
+    await Bun.write(join(p.outDir, 'static/x-Regular.ttf'), 'fuente')
+    return { files: [{ name: 'static/x-Regular.ttf', path: join(p.outDir, 'static/x-Regular.ttf'), bytes: 6, kind: 'ttf' }] }
+  } }
+  const its = { ...lab, releaser: createReleaser(lab.store, worker as never, lab.bus) }, app = createApp(its), demo = createApp(its, { readOnly: true })
+  const post = (path: string, body: object = {}, to = app) => to.request(`/api/projects/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const told = async (id: string, to = app) => { const r = await to.request(`/api/projects/${id}/work`); return { status: r.status, body: (await r.json()) as any } }
+  const heard: string[] = [], asks: Promise<unknown>[] = []
+  const off = lab.bus.subscribe(({ event, data }) => { if (event === 'work:changed') asks.push(its.releaser.tell((data as { id: string }).id).then((t) => heard.push([t.release, t.qa].map((x) => `${x.running.length} ${x.last?.how ?? '-'} ${x.result ? 'result' : '-'}`).join(' | ')))) })
+  return { its, app, demo, post, told, heard: async () => (off(), await Promise.all(asks), heard) }
+}
+
+test('a QA that an agent asked for is seen and stopped by whoever looks, and the release it made is there before it ends', async () => {
+  const { here, go, wait } = gate(), { its, demo, post, told, heard } = over((cmd) => (cmd === 'qa' ? wait() : undefined))
+  await lab.store.create('Ajena', 'ajena', oneWeight)
+  expect((await told('ajena')).body).toEqual({ release: { running: [] }, qa: { running: [] } })
+  const run = runTool({ lab: its, projectId: 'ajena', mode: 'propose', author: 'agent' }, 'run_qa', {}).then(() => 'done', (e) => e.message)
+  await here
+  const { release, qa } = (await told('ajena')).body
+  expect(qa).toEqual({ running: [{ key: expect.any(String), at: expect.any(String) }] })
+  expect(release).toMatchObject({ running: [], last: { how: 'done' }, result: { rev: 0, files: expect.any(Array) } })
+  expect(release.result.paths).toBeUndefined()
+  // the demo looks, and stops nothing
+  expect([(await told('ajena', demo)).body.qa, (await post('ajena/qa/stop', { key: qa.running[0].key }, demo)).status]).toEqual([qa, 403])
+  const stopping = post('ajena/qa/stop', { key: qa.running[0].key })
+  await Bun.sleep(30)
+  go()
+  expect(((await (await stopping).json()) as any).stopped).toBe(true)
+  expect(await run).toContain('Se detuvo el QA')
+  expect((await told('ajena')).body.qa).toEqual({ running: [], last: { key: qa.running[0].key, how: 'stopped', message: expect.stringContaining('Se detuvo el QA'), at: expect.any(String), ms: expect.any(Number) } })
+  const all = await heard()
+  expect([all.at(-1), all.length]).toEqual(['0 done result | 0 stopped -', 3])
+}, 30_000)
+
+test('each one that ends says how, in the words its own asker had, and leaves the result there is', async () => {
+  let broken = false
+  const { post, told, heard } = over((cmd) => { if (broken && cmd === 'qa') throw new Error('roto') })
+  await lab.store.create('Propia', 'propia', oneWeight)
+  const { mark } = (await (await post('propia/qa')).json()) as any
+  const good = (await told('propia')).body
+  expect(good).toMatchObject({ release: { running: [], result: { mark } }, qa: { running: [], last: { how: 'done' }, result: { mark, at: expect.any(String) } } })
+  broken = true
+  const { error } = (await (await post('propia/qa')).json()) as any
+  expect((await told('propia')).body.qa).toMatchObject({ running: [], last: { how: 'failed', message: error }, result: good.qa.result })
+  // each time that something changes: it begins, its release is there, it ends; and again, without a release
+  expect((await heard()).length).toBe(5)
+}, 30_000)
+
+test('what is told is of one moment: a QA that ends while the files are being read is told with its result', async () => {
+  const { its, post } = over()
+  await lab.store.create('Momento', 'momento', oneWeight)
+  await post('momento/qa')
+  const old = (await its.releaser.tell('momento')).qa.result.at, { here, go, wait } = gate(), { read } = disk
+  let first = true
+  // its result has been read by then, and the release is read later
+  disk.read = async (path) => { const was = await read(path); if (first && String(path).includes('release.json')) { first = false; await wait() } return was }
+  try {
+    const telling = its.releaser.tell('momento')
+    await here
+    await Bun.sleep(20)
+    await post('momento/qa')
+    go()
+    const { result, last } = (await telling).qa
+    expect([result.at === old, last?.how, last!.at >= result.at]).toEqual([false, 'done', true])
+  } finally { disk.read = read }
+}, 30_000)
+
+test('a typeface born with the name of one that was deleted has no work behind it, and one that is not there is not told', async () => {
+  const { post, told } = over()
+  await lab.store.create('Efímera', 'efimera', oneWeight)
+  await post('efimera/release')
+  expect((await told('efimera')).body.release.last.how).toBe('done')
+  const gone = await lab.store.remove('efimera')
+  expect((await told('efimera')).status).toBe(404)
+  await lab.store.erase(gone.entry)
+  await lab.store.create('Efímera', 'efimera', oneWeight)
+  expect((await told('efimera')).body).toEqual({ release: { running: [] }, qa: { running: [] } })
+}, 30_000)

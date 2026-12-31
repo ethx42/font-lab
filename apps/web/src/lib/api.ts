@@ -111,11 +111,12 @@ export type QaGroup = { group: string; profile?: string; counts: Record<string, 
 /** The other half of the family, in the same package. */
 export type Companion = { id: string; family: string; rev: number; half: Pair['half'] }
 /** `unable`: the checks that could not be made. Of a font whose sanitizer is `unable` nothing is known either, though it says no `pass`. */
-export type QaResult = { rev?: number; mark?: string; companion?: Companion; /** what an italic on its own misses */ note?: string; ots: { file?: string; pass?: boolean; unable?: boolean; message?: string }[]; fontbakery: QaGroup[]; unable?: string[] }
+export type QaResult = { rev?: number; mark?: string; at?: string; companion?: Companion; /** what an italic on its own misses */ note?: string; ots: { file?: string; pass?: boolean; unable?: boolean; message?: string }[]; fontbakery: QaGroup[]; unable?: string[] }
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
 export type ReleaseResult = { rev?: number; mark?: string; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string; /** characters left out of the files, on an empty canvas */ missing?: string[]; companion?: Companion }
-/** A release or a QA that was stopped, the release there is now and, of a QA, the last one that finished. */
-export type Stopped = { stopped: true; message: string; release?: ReleaseResult; kept?: { rev: number; mark: string } }
+/** As the lab has it: what is `running`, whoever asked for it, with the `key` that stops it, how the `last` one ended (without `key`, a release that a QA made) and the `result` there is. */
+export type Told<T> = { running: { key: string; at: string }[]; last?: { key?: string; how: 'done' | 'failed' | 'stopped'; message?: string; at: string; ms?: number }; result?: T }
+export type LabWork = { qa: Told<QaResult>; release: Told<ReleaseResult> }
 export type AgentStatus = { available: boolean; /** this lab lets an agent apply its changes; if not, they are proposals */ auto?: boolean; provider?: string; model?: string; reason?: string; roles: { id: string; label: string; tools: string[] }[] }
 export type HistoryEntry = { rev: number; author?: string; message?: string; at?: string; updatedAt?: string }
 
@@ -180,11 +181,9 @@ export const api = {
     })
   },
   /** `key` names it for `stopWork`. */
-  release: (id: string, key: string) => req<ReleaseResult | Stopped>(`/api/projects/${encodeURIComponent(id)}/release`, { method: 'POST', json: {}, timeout: 0, headers: { 'idempotency-key': key } }),
-  qa: async (id: string, key: string) => {
-    const body = await req<Partial<QaResult> | Stopped>(`/api/projects/${encodeURIComponent(id)}/qa`, { method: 'POST', json: {}, timeout: 0, headers: { 'idempotency-key': key } })
-    return 'stopped' in body ? body : ({ ...body, ots: body.ots ?? [], fontbakery: body.fontbakery ?? [] } as QaResult)
-  },
+  release: (id: string, key: string) => req<unknown>(`/api/projects/${encodeURIComponent(id)}/release`, { method: 'POST', json: {}, timeout: 0, headers: { 'idempotency-key': key } }),
+  qa: (id: string, key: string) => req<unknown>(`/api/projects/${encodeURIComponent(id)}/qa`, { method: 'POST', json: {}, timeout: 0, headers: { 'idempotency-key': key } }),
+  work: (id: string) => req<LabWork>(`/api/projects/${encodeURIComponent(id)}/work`),
   /** Answers once that work is over. `stopped: false`: it ended by itself, or the lab does not have it, or not yet. */
   stopWork: (work: 'release' | 'qa', id: string, key: string) => req<{ stopped: boolean }>(`/api/projects/${encodeURIComponent(id)}/${work}/stop`, { method: 'POST', json: { key }, timeout: 0 }),
   proposals: async (id: string) => pick<RawProposal[]>(await req(`/api/projects/${encodeURIComponent(id)}/proposals`), 'proposals', 'items') ?? [],
@@ -240,7 +239,7 @@ export type ServerEvent = { type: string; data: Record<string, unknown> }
 const EVENT_NAMES = [
   'project:updated', 'project:created', 'project:deleted', 'project:restored', 'project:paired', 'proposal:created', 'proposal:updated', 'proposal:accepted', 'proposal:rejected',
   'agent:start', 'agent:text', 'agent:tool', 'agent:tool_result', 'agent:done', 'agent:stopped', 'agent:error',
-  'qa:done', 'release:done', 'compile:done',
+  'work:changed',
   'lettering:updated', 'lettering:proposal', 'lettering:proposal-accepted', 'lettering:proposal-rejected',
 ]
 

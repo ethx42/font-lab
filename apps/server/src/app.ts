@@ -262,6 +262,12 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     })
   }
 
+  /** The releases and QA of a typeface as they are now, whoever asked for them: `{release, qa}`, each with what is `running` (its `key` stops it), how the `last` ended and the `result` there is. `work:changed` says when to ask again. */
+  app.get('/api/projects/:id/work', async (c) => {
+    const { id } = await store.get(c.req.param('id'))
+    return c.json(await lab.releaser.tell(id))
+  })
+
   /** PNG via the engine (no compile). Query: text, size, location | locations (a;b;c or JSON array), params (JSON), master, proposal, width. */
   app.get('/api/projects/:id/render.png', async (c) => {
     const q = c.req.query()
