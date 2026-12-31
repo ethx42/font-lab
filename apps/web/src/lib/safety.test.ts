@@ -1806,12 +1806,14 @@ test('a gesture in hand as the page goes is let go, copied and sent; the address
   const put = spyOn(api, 'putProject'), told = spyOn(console, 'error').mockImplementation(() => {}), go = startPersistence(), off = spyOn(window, 'removeEventListener')
   try {
     globalThis.history.replaceState = () => { throw new Error('too many') }
-    seed(S, { gestureStart: st().project, project: withGlyphEdit(st().project, 'o', { lsb: 20 }), lastLabel: 'o', glyph: st().glyph === 'o' ? 'n' : 'o' })
+    seed(S, { gestureStart: st().project, project: withGlyphEdit(st().project, 'o', { lsb: 20 }), lastLabel: 'o', tester: { ...st().tester, size: st().tester.size + 1 } })
+    // the address has something to write, and by nothing that ends a gesture, as another glyph would
+    expect(st().gestureStart !== null).toBe(true)
     // part of what is asserted: a stop that ends here does none of what comes after
     let threw = false
     try { go() } catch { threw = true }
     await Bun.sleep(5)
-    expect([st().gestureStart, put.mock.calls.map(([p]) => p.glyphEdits.o?.lsb), due(), off.mock.calls.map(([type]) => type).sort(), told.mock.calls.length, threw]).toEqual([null, [20], [], ['beforeunload', 'blur', 'hashchange', 'pagehide', 'pointercancel', 'pointerup'], 1, false])
+    expect([!!st().gestureStart, put.mock.calls.map(([p]) => p.glyphEdits.o?.lsb), due(), off.mock.calls.map(([type]) => type).sort(), told.mock.calls.length, threw]).toEqual([false, [20], [], ['beforeunload', 'blur', 'hashchange', 'pagehide', 'pointercancel', 'pointerup'], 1, false])
   } finally { told.mockRestore() }
 }))
 
@@ -1824,6 +1826,6 @@ for (const owed of [true, false]) test(`a piece ${owed ? 'just edited is copied 
     stop()
     const copied = copies().length
     await Bun.sleep(5)
-    expect([lt().gestureStart, copied, puts]).toEqual([null, owed ? 1 : 0, owed ? ['adiós'] : []])
+    expect([!!lt().gestureStart, copied, puts]).toEqual([false, owed ? 1 : 0, owed ? ['adiós'] : []])
   }, { put: async (_, c) => (puts.push(c.text), { ...c, rev: (c.rev ?? 0) + 1 }) })
 })
