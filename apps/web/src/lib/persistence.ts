@@ -322,6 +322,8 @@ const start = async (): Promise<void> => {
 // ---------- saving ----------
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined
+/** How many times a page has gone: work that was under way at one sets no timer after it. */
+let ended = 0
 let inflight: Promise<void> | null = null
 /** What can be sent goes in a moment. `saveNow` is the one that says what can. */
 const saveSoon = () => {
@@ -334,6 +336,7 @@ export const saveNow = async (again = false): Promise<void> => {
   const s = S.getState()
   if (s.server !== 'online' || s.readOnly || !s.dirty || s.gestureStart || s.conflict || s.project.id === 'local' || gone.has(s.project.id)) return
   if (inflight) return inflight
+  const since = ended
   const project = { ...s.project, rev: s.serverRev, updatedAt: new Date().toISOString() }
   S.setState({ saving: true, saveError: null })
   let resend = false, went = false
@@ -389,7 +392,7 @@ export const saveNow = async (again = false): Promise<void> => {
     }
     if (resend) await saveNow(true)
     // a call that came while this one was out joined it and sent nothing: what it did not carry is asked for again. After a save that did not go in, nothing is
-    else if (went && S.getState().dirty) saveSoon()
+    else if (went && since === ended && S.getState().dirty) saveSoon()
   })()
   return inflight
 }
@@ -675,7 +678,7 @@ export const startPersistence = () => {
   const stop = S.subscribe((s, prev) => {
     if (s.project !== prev.project) {
       clearTimeout(backup)
-      backup = setTimeout(() => void backUp(), 400)
+      backup = setTimeout(() => (backup = undefined, void backUp()), 400)
     }
     if (s.dirty && !s.gestureStart && s.server === 'online' && !s.readOnly && !s.conflict && (s.project !== prev.project || s.dirty !== prev.dirty || s.gestureStart !== prev.gestureStart)) {
       saveSoon()
@@ -684,7 +687,19 @@ export const startPersistence = () => {
     if (s.agentOpen !== prev.agentOpen) ls.set('fontlab:agentOpen', s.agentOpen)
     if (s.tester !== prev.tester || s.mode !== prev.mode || s.location !== prev.location || s.glyph !== prev.glyph || s.project.id !== prev.project.id) writeUrl()
   })
-  return () => (stop(), stopListening(), document.removeEventListener('visibilitychange', hidden), window.removeEventListener('beforeunload', leaving), window.removeEventListener('hashchange', followUrl), ends.forEach((e) => window.removeEventListener(e, closeGesture)))
+  return () => {
+    stop()
+    stopListening()
+    ended++
+    // the copy owed to this browser is written now, not dropped; with it goes what is not saved, so the save and the address can be left
+    if (backup !== undefined) (clearTimeout(backup), void backUp())
+    clearTimeout(saveTimer)
+    clearTimeout(urlTimer)
+    document.removeEventListener('visibilitychange', hidden)
+    window.removeEventListener('beforeunload', leaving)
+    window.removeEventListener('hashchange', followUrl)
+    ends.forEach((e) => window.removeEventListener(e, closeGesture))
+  }
 }
 
 // ---------- shareable URL ----------
@@ -761,12 +776,13 @@ export const followUrl = () => {
   return (following ??= follow().finally(() => { following = undefined }))
 }
 const follow = async () => {
+  const since = ended
   while (wanted !== undefined) {
     const u = readUrl(wanted)
     wanted = undefined
     const there = !u.project || u.project === S.getState().project.id || (await switchProject(u.project))
     if (wanted !== undefined) continue
     if (there) applyUrlToStore(u)
-    writeUrl()
+    if (since === ended) writeUrl()
   }
 }
