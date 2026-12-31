@@ -1,5 +1,5 @@
 /// <reference types="bun" />
-import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -7,11 +7,11 @@ import type { Project } from '@lab/engine'
 import { createApp } from '../../../server/src/app'
 import { createLab } from '../../../server/src/lab'
 import { acceptProposal } from './actions'
-import { api } from './api'
+import { ApiError, TimeoutError, api } from './api'
 import { disk, windowId } from './copies'
 import { listenWith } from './events.fixture'
-import { createComposition, loadLettering, saveLettering, useLettering } from './lettering'
-import { boot, openProject, resolveConflict, saveNow } from './persistence'
+import { ACCEPT_HOLD, acceptLetteringProposal, catchUpLettering, createComposition, loadLettering, refreshProposals, saveLettering, useLettering } from './lettering'
+import { boot, catchUp, loadProposals, openProject, resolveConflict, saveNow } from './persistence'
 import { reset } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
 
@@ -156,4 +156,112 @@ test('a new piece the lab wrote and never answered for, edited, and the lab star
   await until(() => !useLettering.getState().dirty && !useLettering.getState().saving)
   expect([await names(), useLettering.getState().comp?.name, useLettering.getState().conflict]).toEqual([[['nasqa', 'dos']], 'nasqa', null])
   reset(useLettering, {})
+})
+
+describe('an accept that is not answered in time', () => {
+  const late = () => new TimeoutError('El servidor no respondió en 15 s'), pid = () => st().proposals.find((p) => p.status === 'pending')!.id
+  const said = () => st().toasts.map((t) => t.text), SLOW = 'El laboratorio tarda en aceptar la propuesta. Se le vuelve a preguntar cómo quedó.'
+  const LOST = 'No se sabe si la propuesta se aceptó: el laboratorio no contestó a tiempo. Cuando conteste, la lista de propuestas dirá cómo quedó.'
+  const kern = () => st().project.kerning.manual['n o']
+  beforeEach(() => S.setState({ toasts: [] }))
+
+  test('is asked again by its name: the lab does it once, and its first answer is what is shown', async () => {
+    const keys: string[] = [], id = pid()
+    let seen: string[] = []
+    api.accept = async (...to) => { keys.push(to[2]); const res = await realAccept(...to); if (keys.length < 3) throw late(); seen = said(); return res }
+    await acceptProposal(id)
+    expect([keys.length, new Set(keys).size, kern(), st().dirty, st().conflict, st().serverRev, (await held()).rev]).toEqual([3, 1, -5, false, null, 1, 1])
+    expect([seen, said(), st().proposals.find((p) => p.id === id)?.status]).toEqual([[SLOW], [], 'accepted'])
+  })
+
+  test('of a lab that started again meanwhile, is what became of the proposal', async () => {
+    const id = pid()
+    let n = 0
+    api.accept = async (...to) => {
+      if (n++) return realAccept(...to)
+      await realAccept(...to)
+      await lab.stop()
+      app = createApp((lab = createLab({ root })))
+      throw late()
+    }
+    await acceptProposal(id)
+    expect([n, kern(), st().dirty, st().conflict, said(), st().proposals.find((p) => p.id === id)?.status, (await held()).rev]).toEqual([2, -5, false, null, [], 'accepted', 1])
+  })
+
+  test('nor when it is asked again: nothing is claimed, and the list tells later', async () => {
+    const id = pid(), list = api.proposals
+    api.accept = async () => { throw late() }
+    api.proposals = async () => { throw late() }
+    try { await acceptProposal(id) } finally { api.proposals = list }
+    expect([said(), kern(), st().proposals.find((p) => p.id === id)?.status]).toEqual([[LOST], undefined, 'pending'])
+    // it was applied after all
+    await call('POST', `/api/proposals/${id}/accept`, {})
+    await catchUp()
+    await until(() => st().proposals.find((p) => p.id === id)?.status === 'accepted' && kern() === -5)
+    expect([kern(), said().filter((t) => t === LOST)]).toEqual([-5, []])
+  })
+
+  test('is refused when asked again: the reason is said', async () => {
+    let n = 0
+    api.accept = async () => { throw n++ ? new ApiError(409, { error: 'No encaja.' }, 'No encaja.') : late() }
+    await acceptProposal(pid())
+    expect(said()).toEqual(['No se pudo aceptar «k»: No encaja.'])
+  })
+
+  test('is not sent twice by a second press', async () => {
+    let n = 0
+    api.accept = async (...to) => { n++; await Bun.sleep(20); return realAccept(...to) }
+    await Promise.all([acceptProposal(pid()), acceptProposal(pid())])
+    expect([n, said()]).toEqual([1, []])
+  })
+
+  test('of a piece, the same: once, and on the table', async () => {
+    const accept = api.lettering.accept, keys: string[] = [], L = useLettering
+    await loadLettering('sx')
+    await createComposition('nasqa', 'uno')
+    await until(() => !L.getState().dirty && !L.getState().saving)
+    const propose = async (text: string) => {
+      await call('POST', '/api/tools/compose_lettering', { projectId: 'sx', mode: 'propose', author: 'agent:t', input: { name: 'nasqa', patch: { text }, title: 't', rationale: 'x' } })
+      await refreshProposals('sx')
+      ACCEPT_HOLD.at = 0
+      return L.getState().proposals[0]!.id
+    }
+    try {
+      api.lettering.accept = async (...to) => { keys.push(to[3]); const res = await accept(...to); if (keys.length < 2) throw late(); return res }
+      await acceptLetteringProposal(await propose('dos'))
+      expect([keys.length, new Set(keys).size, L.getState().comp?.text, L.getState().conflict, L.getState().proposals, said().at(-1)]).toEqual([2, 1, 'dos', null, [], 'Propuesta de lettering aceptada.'])
+      // applied, and every answer lost
+      api.lettering.accept = async (...to) => { await accept(...to).catch(() => {}); throw late() }
+      await acceptLetteringProposal(await propose('tres'))
+      await until(() => L.getState().comp?.text === 'tres')
+      expect([L.getState().comp?.text, L.getState().conflict, L.getState().dirty, said().at(-1)]).toEqual(['tres', null, false, 'Propuesta de lettering aceptada.'])
+      // nothing known
+      const stands = api.lettering.stands, id = await propose('cuatro')
+      api.lettering.accept = async () => { throw late() }
+      api.lettering.stands = async () => { throw late() }
+      try { await acceptLetteringProposal(id) } finally { api.lettering.stands = stands }
+      expect([said().at(-1), L.getState().comp?.text]).toEqual([LOST, 'tres'])
+      await call('POST', `/api/lettering-proposals/${id}/accept`, { rev: L.getState().serverRev })
+      await catchUpLettering()
+      await until(() => L.getState().comp?.text === 'cuatro')
+      expect([L.getState().comp?.text, said().includes(LOST)]).toEqual(['cuatro', false])
+    } finally { api.lettering.accept = accept; reset(L, {}) }
+  }, 60_000)
+})
+
+test('what was said of a proposal goes when it is accepted, wherever that was done, and what is said of another names it', async () => {
+  const other = (await call('POST', '/api/projects/sx/proposals', { title: 'otra', patch: { kerning: { manual: { 'n o': -9 } } } })).id
+  await loadProposals('sx')
+  S.setState({ toasts: [] })
+  const id = st().proposals.find((p) => p.title === 'k')!.id
+  api.accept = async () => { throw new ApiError(409, { error: 'No encaja.' }, 'No encaja.') }
+  await acceptProposal(id)
+  await acceptProposal(other)
+  expect(st().toasts.map((t) => t.text)).toEqual(['No se pudo aceptar «k»: No encaja.', 'No se pudo aceptar «otra»: No encaja.'])
+  await call('POST', `/api/proposals/${id}/accept`, {})
+  await loadProposals('sx')
+  expect(st().toasts.map((t) => t.text)).toEqual(['No se pudo aceptar «otra»: No encaja.'])
+  api.accept = realAccept
+  await acceptProposal(other)
+  expect(st().toasts.filter((t) => t.tone === 'error')).toEqual([])
 })

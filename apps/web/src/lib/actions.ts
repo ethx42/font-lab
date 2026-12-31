@@ -1,4 +1,5 @@
-import { ApiError, api, isReplaced, type AgentStatus } from './api'
+import { Unanswered, acceptOnce } from './accepts'
+import { ApiError, api, isReplaced, newKey, type AgentStatus } from './api'
 import { acceptRefused, useStore, threeTries } from './store'
 import { expect, here, look, proposalsInOrder, sanitize, saveNow, work } from './persistence'
 import { normalizeProposal } from './proposals'
@@ -18,8 +19,7 @@ const run = async (k: Work) => {
   if (readOnlyBlocked(NAMED[k])) return
   const project = useStore.getState().project.id
   if (jobOf(k, project).status === 'running') return
-  // `randomUUID` is only there over https or on this computer
-  const key = crypto.getRandomValues(new Uint32Array(4)).join('-'), mine = { key, seen: seenOf(k, project) }
+  const key = newKey(), mine = { key, seen: seenOf(k, project) }
   const never = (how: 'error' | 'stopped', says: string) => mark(k, project, key, { how, says })
   setPage(k, project, { mine, stop: undefined })
   let sent = false
@@ -120,7 +120,7 @@ const acceptOn = async (project: string, id: string) => {
     if (now.project.id === project && now.dirty) return null
     const still = here()
     try {
-      return { res: await api.accept(id, now.serverMark), on: now.gestureStart ?? now.project, still }
+      return { res: await acceptOnce(id, (key) => api.accept(id, now.serverMark, key), async () => (await api.proposals(project)).find((p) => p.id === id)?.status), on: now.gestureStart ?? now.project, still }
     } catch (e) {
       if (!isReplaced(e)) throw e
       expect.accepting = false
@@ -134,11 +134,14 @@ const acceptOn = async (project: string, id: string) => {
   }
 }
 
+/** A second press while the lab answers the first is the same one. */
+const underway = new Set<string>()
 /** Accepting is one undo step: the server applies the patch on the latest rev and returns the project. */
 export const acceptProposal = async (id: string) => {
   const s = useStore.getState()
   const pr = s.proposals.find((p) => p.id === id)
-  if (readOnlyBlocked('aceptar propuestas')) return
+  if (readOnlyBlocked('aceptar propuestas') || underway.has(id)) return
+  underway.add(id)
   try {
     const accepted = await acceptOn(s.project.id, id)
     if (!accepted) return
@@ -146,10 +149,12 @@ export const acceptProposal = async (id: string) => {
     resolveLocal(s.project.id, id, 'accepted')
     useStore.getState().settle(`proposal:${id}`)
     const now = useStore.getState()
-    if (!res?.project || now.project.id !== s.project.id) return
+    if (now.project.id !== s.project.id) return
     // the answer takes the place only of what it was made on. With work done meanwhile, or another document of the lab here by now, what the lab has is met: the designer chooses, or the answer was of before
     const other = !still() || work(now.project) !== work(on)
-    if (!other) {
+    // with the answer lost, what the lab has is read, and it is the designer's own doing
+    if (!res?.project) expect.quiet = true
+    else if (!other) {
       now.replaceProject(sanitize(res.project), `Aceptar: ${pr?.title ?? 'propuesta'}`, { serverRev: res.project.rev })
       if (!now.conflict) return
       // that choice was between this document and one the lab had meanwhile, maybe a later one
@@ -158,8 +163,14 @@ export const acceptProposal = async (id: string) => {
     expect.accepting = false
     await look(s.project.id, { reason: '409' })
   } catch (e) {
-    s.toast({ about: `proposal:${id}`, text: `No se pudo aceptar: ${(e as Error).message}`, tone: 'error' })
+    const lost = e instanceof Unanswered
+    s.toast({ about: `proposal:${id}`, text: lost ? e.message : `No se pudo aceptar «${pr?.title ?? 'propuesta'}»: ${(e as Error).message}`, tone: 'error' })
+    if (!lost || useStore.getState().project.id !== s.project.id) return
+    // what was told of a save while this waited was not heard
+    expect.accepting = false
+    await look(s.project.id, { reason: 'remote' })
   } finally {
+    underway.delete(id)
     expect.accepting = expect.quiet = false
   }
 }

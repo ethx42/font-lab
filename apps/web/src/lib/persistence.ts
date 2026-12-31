@@ -5,7 +5,7 @@ import { type Basis, asking, fromLab, markOf, marked, ofThisBrowser } from './ma
 import { letterReason, refusal, wrongLetters } from './limits'
 import { backUpPiece, catchUpLettering, forgetFailure, forgetFont, forgetFontsBut, guardPiece, keepPlaceholderPiece, onLetteringEvent, switchProject } from './lettering'
 import { attempt } from './attempt'
-import { useStore, closeGesture, letGo, threeTries, ls, hour, newSnapshot, snapshotName, type Conflict, type Snapshot, type TesterState, type Mode } from './store'
+import { useStore, failedProposals, closeGesture, letGo, threeTries, ls, hour, newSnapshot, snapshotName, type Conflict, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal, type Proposal } from './proposals'
 import { wayBack } from './way-back'
 import { always } from './messages'
@@ -25,11 +25,13 @@ export const sanitize = (p: Project): Project => marked(wholePlaces({
 }), markOf(p))
 
 export const proposalsInOrder = inOrderOf<Proposal[]>()
-const loadProposals = async (id: string) => {
+export const loadProposals = async (id: string) => {
   const { take } = proposalsInOrder(id).ask()
   try {
     const raw = await api.proposals(id), proposals = S.getState().project.id === id && take(raw.map(normalizeProposal).reverse())
-    if (proposals) S.setState({ proposals })
+    if (!proposals) return
+    S.setState({ proposals })
+    for (const pid of failedProposals()) if (proposals.some((p) => p.id === pid && p.status !== 'pending')) S.getState().settle(`proposal:${pid}`)
   } catch {
     /* endpoint not ready yet */
   }

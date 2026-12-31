@@ -4,7 +4,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { featureCode, isStatic, outlineOf, projectToIR, type Project } from '@lab/engine'
 import { createApp } from './app'
+import { HttpError } from './errors'
 import { createFeatures } from './features'
+import { DRAW_LIMITS } from './ir'
 import { createLab } from './lab'
 import { oneWeight } from './one-weight.fixture'
 import { OverLimit, WorkerError, WorkerLost, createWorker } from './worker'
@@ -210,7 +212,7 @@ describe('while an accept is being checked', () => {
 const hangs = '@a = [a-z A-Z];\nfeature liga { sub @a @a @a @a by d; } liga;'
 const took = async <T>(run: Promise<T>) => { const t0 = performance.now(), out = await run; return { out, ms: performance.now() - t0 } }
 
-describe('code that takes the compiler too long', () => {
+describe('code that takes the compiler too much', () => {
   test('is refused, at once the next time, and never applied', async () => {
     const id = 'atasco'
     await lab.store.create('Atasco', id, oneWeight)
@@ -219,9 +221,9 @@ describe('code that takes the compiler too long', () => {
     expect(ms).toBeLessThan(14_000)
     // on a computer with much to do it has no answer in time, and says so; it is there soon after
     for (const end = performance.now() + 60_000; out.status === 503 && performance.now() < end; out = await accept(heavy)) expect(out.body).toMatchObject({ code: 'busy', again: true })
-    expect(out).toEqual({ status: 409, body: { error: 'Con esta propuesta la vista previa y el release se quedarían parados: sus funciones OpenType necesitan demasiado tiempo o demasiada memoria para compilar. Suele deberse a sustituciones con clases muy grandes. Recházala y pide otra con menos combinaciones.' } })
+    expect(out).toEqual({ status: 409, body: { error: 'Con esta propuesta la vista previa y el release se quedarían parados: sus funciones OpenType necesitan demasiada memoria para compilar. Suele deberse a sustituciones con clases muy grandes. Recházala y pide otra con menos combinaciones.' } })
     await between(() => async () => { throw new Error('nobody should ask') }, async () => expect(await accept(heavy)).toEqual(out))
-    expect(await call('POST', `/api/projects/${id}/proposals`, use(hangs))).toMatchObject({ status: 400, body: { error: expect.stringMatching(/not proposed or applied\. .*too much time or memory.*classes/) } })
+    expect(await call('POST', `/api/projects/${id}/proposals`, use(hangs))).toMatchObject({ status: 400, body: { error: expect.stringMatching(/not proposed or applied\. .*too much memory.*classes/) } })
     expect([(await project(id)).features.extra, (await project(id)).rev, (await lab.store.proposalById(heavy)).status]).toEqual(['', 0, 'open'])
   }, 120_000)
 
@@ -301,23 +303,84 @@ test('a check that is late is no verdict: it says so in time, and its answer ser
   const p = await project('muda'), to = { ...p, features: { extra: good.replaceAll('ss02', 'ss20') } }, gate = Promise.withResolvers<void>(), { vet } = lab.features
   await between((get) => async (q) => { await gate.promise; return get(q) }, async () => {
     const { out, ms } = await took(vet.check(p, to, true, performance.now() + 100).catch((e) => e))
-    expect([out.status, out.what, out.message, ms < 1000]).toEqual([503, 'busy', 'No se pudo comprobar si las funciones OpenType de la propuesta compilan. El laboratorio va lento o está ocupado con otra comprobación. Vuelve a intentarlo en un momento.', true])
+    expect([out.status, out.what, out.message, ms < 1000]).toEqual([503, 'busy', 'No se pudo comprobar si las funciones OpenType de la propuesta compilan. No hubo tiempo de comprobarlo: el ordenador puede estar ocupado o el código ser muy pesado. Vuelve a intentarlo; si se repite, pide uno con menos combinaciones.', true])
     gate.resolve()
     await vet.check(p, to, true)
   })
   await between(() => async () => { throw new Error('nobody should ask') }, () => vet.check(p, to, true, performance.now()))
 }, 60_000)
 
-// Windows looks at no process: the timeout is the limit there
-test.skipIf(process.platform === 'win32')('a job is ended for what it takes, not for how long it waits', async () => {
+test('the drawing that tells whether there is kerning goes on after an accept has given up', async () => {
+  const p = await project('muda'), to = { ...p, features: { extra: 'feature ss21 { sub a by b; } ss21; # @KL_o' } }, drawn = Promise.withResolvers<boolean>()
+  let drawings = 0
+  const { vet } = createFeatures(lab.checker, () => (drawings++, drawn.promise))
+  await expect(vet.check(p, to, true, performance.now() + 50)).rejects.toMatchObject({ status: 503, what: 'busy' })
+  drawn.resolve(true)
+  await vet.check(p, to, true)
+  expect([drawings, DRAW_LIMITS.kerned]).toEqual([1, DRAW_LIMITS.preview])
+}, 60_000)
+
+test('time is no verdict on the code: it is asked again the next time, and may be sound', async () => {
+  const id = 'despacio', extra = good.replaceAll('ss02', 'ss16')
+  await lab.store.create('Despacio', id, oneWeight)
+  const pid = await unchecked(id, { features: { extra } })
+  await between(() => async () => { throw new HttpError(503, 'Tardó más de 30 s', 'timed-out') }, async () => {
+    expect(await accept(pid)).toEqual({ status: 503, body: { error: 'No se pudo comprobar si las funciones OpenType de la propuesta compilan. No hubo tiempo de comprobarlo: el ordenador puede estar ocupado o el código ser muy pesado. Vuelve a intentarlo; si se repite, pide uno con menos combinaciones.', code: 'busy', again: true } })
+    expect(await call('POST', `/api/projects/${id}/proposals`, use(extra))).toMatchObject({ status: 503, body: { error: expect.stringMatching(/There was no time.*busy or the code very heavy.*Call it again.*smaller classes/), code: 'busy' } })
+  })
+  expect((await accept(pid)).status).toBe(200)
+}, 60_000)
+
+const takes = async (most: { memory: number }) => {
   const script = join(root, 'takes.ts')
   await writeFile(script, `console.log('{"pid": ' + process.pid + ', "job": null}')
 for await (const line of console) { const { id, cmd } = JSON.parse(line); if (cmd === 'work') for (;;); if (cmd === 'wait') await Bun.sleep(1e6); console.log(JSON.stringify({ id, ok: true })) }`)
-  const worker = createWorker('takes', { cmd: [process.execPath, script], most: { cpu: 0.5, memory: 2 ** 32 } }), said = spyOn(console, 'error').mockImplementation(() => {})
+  return createWorker('takes', { cmd: [process.execPath, script], most })
+}
+
+test('however long a job works or waits, it is late and not over its limit', async () => {
+  const worker = await takes({ memory: 2 ** 32 }), said = spyOn(console, 'error').mockImplementation(() => {})
   try {
-    await worker.request('ping')
-    await expect(worker.request('work', {}, 40_000)).rejects.toBeInstanceOf(OverLimit)
-    await worker.request('ping')
-    await expect(worker.request('wait', {}, 1_500)).rejects.toMatchObject({ what: 'timed-out' })
+    for (const cmd of ['work', 'wait']) {
+      await worker.request('ping')
+      await expect(worker.request(cmd, {}, 3_000)).rejects.toMatchObject({ what: 'timed-out' })
+    }
   } finally { said.mockRestore(); await worker.stop() }
 }, 60_000)
+
+// Windows looks at no process: the memory is a limit of its job there
+test.skipIf(process.platform === 'win32')('a job is ended for the memory it takes', async () => {
+  const worker = await takes({ memory: 2 ** 20 }), said = spyOn(console, 'error').mockImplementation(() => {})
+  try {
+    await worker.request('ping')
+    await expect(worker.request('wait', {}, 40_000)).rejects.toBeInstanceOf(OverLimit)
+  } finally { said.mockRestore(); await worker.stop() }
+}, 60_000)
+
+describe('code that the compiler reads and breaks the font', () => {
+  const why = 'las funciones OpenType no compilan: el compilador entiende su código, pero no puede hacer la tipografía con él. Suele ser un número demasiado grande o algo que una fuente variable no admite. Corrige su código.'
+  const inside = { code: 'features-broken', data: expect.objectContaining({ inside: true }) }
+
+  test('blocks the release and the preview with its reason', async () => {
+    await lab.store.create('Dentro', 'dentro', oneWeight)
+    await edit('dentro', () => ({ features: { extra: 'feature kern { pos a 99999; } kern;' } }))
+    expect(await call('POST', '/api/projects/dentro/release', {})).toEqual({ status: 409, body: { error: `Release bloqueado: ${why}`, ...inside } })
+    expect(await call('POST', '/api/projects/dentro/qa', {})).toMatchObject({ status: 409, body: { error: `Release bloqueado: ${why}`, ...inside } })
+    expect(await call('POST', '/api/projects/dentro/preview', { location: 400 })).toEqual({ status: 400, body: { error: `No hay vista previa: ${why}`, ...inside } })
+  }, 120_000)
+
+  test('also when only the variable font is broken', async () => {
+    await lab.store.create('Cursor', 'cursor')
+    await edit('cursor', () => ({ features: { extra: 'table GDEF { LigatureCaretByIndex a 9999; } GDEF;' } }))
+    expect(await call('POST', '/api/projects/cursor/release', {})).toEqual({ status: 409, body: { error: `Release bloqueado: ${why}`, ...inside } })
+  }, 180_000)
+
+  test('is not blamed for a compiler that fails by itself', async () => {
+    const said = spyOn(console, 'error').mockImplementation(() => {}), real = lab.batch.request
+    lab.batch.request = (async () => { throw new WorkerError('build_release: KeyError: x') }) as never
+    try {
+      await edit('fea', () => ({ features: { extra: good } }))
+      expect(await call('POST', '/api/projects/fea/release', {})).toMatchObject({ status: 500, body: { error: expect.stringContaining('no se terminó') } })
+    } finally { lab.batch.request = real; said.mockRestore() }
+  }, 60_000)
+})

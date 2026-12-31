@@ -4426,13 +4426,6 @@
     "es": "[font-lab] OpenType features not checked: {0}",
     "note": "Server console: a change of the letters went on without the answer of the compiler. {0}: the message of the error."
   },
-  "server:features.ts:316cde14": {
-    "id": "proposals.accept.featuresBroken.error",
-    "decision": "change",
-    "en": "With this proposal the typeface would be left with no preview and no export. Its OpenType features would not compile: {why} Reject it and ask for another that fixes this.",
-    "es": "Con esta propuesta la tipografía se quedaría sin vista previa ni exportación. Sus funciones OpenType no compilarían: {why} Recházala y pide otra que lo corrija.",
-    "note": "409. {why} (today {whyOf}) = server.features.why, which ends in a full stop. The dashboard says “No se pudo aceptar:” before it. New wording, waiting for the owner."
-  },
   "server:features.ts:89518fe6": {
     "id": "server.tool.features.where",
     "decision": "change",
@@ -4510,47 +4503,12 @@
     "es": "Ya estaba así sin ella",
     "note": "Heading over a list; the code adds a colon. “It” is the proposal. agent-facing: English only under the current rule. New wording, waiting for the owner."
   },
-  "server:features.ts:a9a45af0": {
-    "id": "server.features.tooHeavy.reason",
-    "decision": "keep",
-    "en": "they need too much time or memory to compile. This usually comes from substitutions with very large classes.",
-    "es": "necesitan demasiado tiempo o demasiada memoria para compilar. Suele deberse a sustituciones con clases muy grandes.",
-    "note": "part of one message. The end of a sentence whose subject is the OpenType features: inside proposals.accept.featuresTooHeavy.error, and the detail of engine.check.features.compile.title. New wording, waiting for the owner."
-  },
-  "server:features.ts:6564ed26": {
-    "id": "server.features.cannotBuild.reason",
-    "decision": "change",
-    "en": "the compiler reads their code but cannot make the typeface with it. It is usually a number that is too large, or something that a variable font does not allow.",
-    "es": "el compilador entiende su código, pero no puede hacer la tipografía con él. Suele ser un número demasiado grande o algo que una fuente variable no admite.",
-    "note": "part of one message. In the place of server.features.why when what fails is the inside of the compiler: its words go only to the agents (server.tool.features.where). New wording, waiting for the owner."
-  },
-  "server:features.ts:f690fa7e": {
-    "id": "proposals.accept.featuresTooHeavy.error",
-    "decision": "change",
-    "en": "With this proposal the preview and the export would be left waiting: its OpenType features {why} Reject it and ask for another with fewer combinations.",
-    "es": "Con esta propuesta la vista previa y la exportación se quedarían paradas: sus funciones OpenType {why} Recházala y pide otra con menos combinaciones.",
-    "note": "409. {why} (today {HEAVY}) = server.features.tooHeavy.reason, which ends in a full stop. The dashboard says “No se pudo aceptar:” before it. New wording, waiting for the owner."
-  },
-  "server:features.ts:c913e540": {
-    "id": "server.tool.features.tooHeavy",
-    "decision": "keep",
-    "en": "They take the compiler too much time or memory: a rule with large classes one after another is written out in every combination. Use smaller classes or shorter rules.",
-    "es": "Le piden al compilador demasiado tiempo o demasiada memoria: una regla con varias clases grandes seguidas se escribe con todas sus combinaciones. Usa clases más pequeñas o reglas más cortas.",
-    "note": "part of one message: {where} of the two refusals of a change. agent-facing: English only under the current rule. New wording, waiting for the owner."
-  },
   "server:features.ts:a4d39838": {
     "id": "server.tool.features.cannotBuild",
     "decision": "keep",
     "en": "The compiler reads the code but cannot build the font with it ({detail}). It is usually a number out of range, or something that a variable font cannot carry.",
     "es": "El compilador lee el código, pero no puede hacer la tipografía con él ({detail}). Suele ser un número fuera de rango o algo que una fuente variable no admite.",
     "note": "part of one message: {where} of the two refusals of a change. {detail}: the words of fontTools. agent-facing: English only under the current rule. New wording, waiting for the owner."
-  },
-  "server:features.ts:7e1d6fd4": {
-    "id": "server.features.late.reason",
-    "decision": "keep",
-    "en": "The lab is slow or busy with another check. Try again in a moment.",
-    "es": "El laboratorio va lento o está ocupado con otra comprobación. Vuelve a intentarlo en un momento.",
-    "note": "{why} of the two messages about features that could not be checked, and the detail of that notice. New wording, waiting for the owner."
   },
   "server:features.ts:4b5e84be": {
     "id": "server.internal.features.family",
@@ -4580,13 +4538,6 @@
     "es": "{cmd}: over its limit",
     "note": "Inside the server: nobody reads it in the dashboard. Stays in the code, in English."
   },
-  "server:worker.ts:4675f70c": {
-    "id": "server.log.worker.overLimit",
-    "decision": "remove",
-    "en": "[{name}] {cmd} took {Math} MB and {0} s: restarting",
-    "es": "[{name}] {cmd} took {Math} MB and {0} s: restarting",
-    "note": "Console log of the server for developers: stays in the code, in English."
-  },
   "server:ir.ts:d7c0f5e2": {
     "id": "server.error.timeout",
     "decision": "change",
@@ -4614,5 +4565,47 @@
     "en": "Request abandoned",
     "es": "Request abandoned",
     "note": "Answer to a request whose sender has already gone (its signal was aborted): nobody reads it. A code is enough."
+  },
+  "server:features.ts:f30a9bfa": {
+    "id": "proposals.accept.featuresBroken.error",
+    "decision": "change",
+    "en": "With this proposal the typeface would be left with no preview and no export. Its OpenType features would not compile: {why} Reject it and ask for another that fixes this.",
+    "es": "Con esta propuesta la tipografía se quedaría sin vista previa ni exportación. Sus funciones OpenType no compilarían: {why} Recházala y pide otra que lo corrija.",
+    "note": "409. {why} (today {sayBroken}) = server.features.why, which ends in a full stop. The dashboard says “No se pudo aceptar «title»:” before it. New wording, waiting for the owner."
+  },
+  "server:features.ts:87e1669c": {
+    "id": "proposals.accept.featuresTooHeavy.error",
+    "decision": "change",
+    "en": "With this proposal the preview and the export would be left waiting: its OpenType features {why} Reject it and ask for another with fewer combinations.",
+    "es": "Con esta propuesta la vista previa y la exportación se quedarían paradas: sus funciones OpenType {why} Recházala y pide otra con menos combinaciones.",
+    "note": "409. {why} (today {sayBroken}) = server.features.tooHeavy.reason, which ends in a full stop. The dashboard says “No se pudo aceptar «title»:” before it. New wording, waiting for the owner."
+  },
+  "server:features.ts:f6cd69ff": {
+    "id": "server.tool.features.tooHeavy",
+    "decision": "keep",
+    "en": "They take the compiler too much memory: a rule with large classes one after another is written out in every combination. Use smaller classes or shorter rules.",
+    "es": "Le piden al compilador demasiada memoria: una regla con varias clases grandes seguidas se escribe con todas sus combinaciones. Usa clases más pequeñas o reglas más cortas.",
+    "note": "part of one message: {where} of the two refusals of a change. agent-facing: English only under the current rule. New wording, waiting for the owner."
+  },
+  "server:features.ts:a01c9df1": {
+    "id": "server.features.late.reason",
+    "decision": "keep",
+    "en": "There was no time to check it: the computer may be busy, or the code very heavy. Try again; if it happens again, ask for code with fewer combinations.",
+    "es": "No hubo tiempo de comprobarlo: el ordenador puede estar ocupado o el código ser muy pesado. Vuelve a intentarlo; si se repite, pide uno con menos combinaciones.",
+    "note": "{why} of the two messages about features that could not be checked, and the detail of that notice. New wording, waiting for the owner."
+  },
+  "server:features.ts:25d57c02": {
+    "id": "server.tool.features.late",
+    "decision": "keep",
+    "en": "There was no time: the computer may be busy or the code very heavy. Call it again in a moment; if it happens again, use smaller classes or shorter rules.",
+    "es": "No hubo tiempo: el ordenador puede estar ocupado o el código ser muy pesado. Llama otra vez en un momento; si se repite, usa clases más pequeñas o reglas más cortas.",
+    "note": "part of one message: the end of the refusal of a change whose features could not be checked. agent-facing: English only under the current rule. New wording, waiting for the owner."
+  },
+  "server:worker.ts:b45f216a": {
+    "id": "server.log.worker.overLimit",
+    "decision": "remove",
+    "en": "[{name}] {cmd} took {Math} MB: restarting",
+    "es": "[{name}] {cmd} took {Math} MB: restarting",
+    "note": "Console log of the server for developers: stays in the code, in English."
   }
 }

@@ -26,6 +26,17 @@ const errMessage = (body: unknown, fallback: string) =>
       ? body.slice(0, 300)
       : fallback
 
+/** What a request that is not read by `req` was refused with. */
+const refusedBy = async (res: Response, fallback: string) => {
+  const text = await res.text().catch(() => '')
+  let body: unknown = text
+  try { body = JSON.parse(text) } catch { /* plain text */ }
+  return new ApiError(res.status, body, errMessage(body, fallback))
+}
+
+/** A name for a request, which is then done once however many times it is sent. `randomUUID` is only there over https or on this computer. */
+export const newKey = () => crypto.getRandomValues(new Uint32Array(4)).join('-')
+
 // ---- logging: one line per notable request, every line prefixed so the console can be filtered ----
 
 export type Outcome = number | 'timeout' | 'network' | 'aborted'
@@ -191,7 +202,7 @@ export const api = {
     return logged('POST', path, undefined, async () => {
       const t0 = performance.now()
       const res = await fetch(BASE + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ location, project }), signal })
-      if (!res.ok) throw new ApiError(res.status, await res.text().catch(() => ''), `Compilación falló (${res.status})`)
+      if (!res.ok) throw await refusedBy(res, `Compilación falló (${res.status})`)
       const buf = await res.arrayBuffer()
       return { status: res.status, value: { buf, ms: Number(res.headers.get('x-preview-ms')) || Math.round(performance.now() - t0) } }
     })
@@ -208,8 +219,8 @@ export const api = {
   agentRun: (projectId: string, goal: string, mode: 'propose' | 'auto', role?: string) => req<Record<string, unknown>>('/api/agent/run', { method: 'POST', json: { projectId, goal, mode, role }, timeout: 30000 }),
   agentStatus: () => req<AgentStatus>('/api/agent/status', { timeout: 4000 }),
   agentStop: (runId: string) => req<unknown>(`/api/agent/runs/${encodeURIComponent(runId)}/stop`, { method: 'POST', json: {} }),
-  /** `basedOn`: the mark of the typeface on screen; 409 → ApiError when the lab has another */
-  accept: (pid: string, basedOn?: string | null) => req<{ proposal?: RawProposal; project?: Project }>(`/api/proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: { ...(basedOn && { basedOn }) } }),
+  /** `basedOn`: the mark of the typeface on screen; 409 → ApiError when the lab has another. `key`: its name, to ask again */
+  accept: (pid: string, basedOn: string | null | undefined, key: string) => req<{ proposal?: RawProposal; project?: Project }>(`/api/proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: { ...(basedOn && { basedOn }) }, headers: { 'idempotency-key': key } }),
   fileUrl: (url: string) => (url.startsWith('http') ? url : BASE + url),
   lettering: {
     encargos: (letters: string) => req<Encargo[]>(`/api/encargos/${encodeURIComponent(letters)}`),
@@ -225,18 +236,15 @@ export const api = {
       const path = `/api/projects/${encodeURIComponent(id)}/lettering/render`
       return logged('POST', path, undefined, async () => {
         const res = await fetch(BASE + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal })
-        if (!res.ok) {
-          const text = await res.text().catch(() => '')
-          let parsed: unknown = text
-          try { parsed = JSON.parse(text) } catch { /* plain text */ }
-          throw new ApiError(res.status, parsed, errMessage(parsed, `Render falló (${res.status})`))
-        }
+        if (!res.ok) throw await refusedBy(res, `Render falló (${res.status})`)
         return { status: res.status, value: { blob: await res.blob(), ms: Number(res.headers.get('x-render-ms')) || 0 } }
       })
     },
     proposals: (id: string, signal?: AbortSignal) => req<LetteringProposal[]>(`/api/projects/${encodeURIComponent(id)}/lettering/proposals?status=open`, { signal }),
-    /** `rev` and `basedOn`: the piece as it is on screen (0 and null when there is none); 409 → ApiError when the saved one is another */
-    accept: (pid: string, rev: number, basedOn?: string | null) => req<{ composition: Composition }>(`/api/lettering-proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: { rev, basedOn } }),
+    /** `rev` and `basedOn`: the piece as it is on screen (0 and null when there is none); 409 → ApiError when the saved one is another. `key`: its name, to ask again */
+    accept: (pid: string, rev: number, basedOn: string | null | undefined, key: string) => req<{ composition: Composition }>(`/api/lettering-proposals/${encodeURIComponent(pid)}/accept`, { method: 'POST', json: { rev, basedOn }, headers: { 'idempotency-key': key } }),
+    /** How a proposal stands, whether it is still open or not. */
+    stands: async (id: string, pid: string) => (await req<LetteringProposal[]>(`/api/projects/${encodeURIComponent(id)}/lettering/proposals`)).find((p) => p.id === pid)?.status,
     reject: (pid: string) => req<unknown>(`/api/lettering-proposals/${encodeURIComponent(pid)}/reject`, { method: 'POST', json: {} }),
     /** compose_lettering through the shared tool contract, always as a proposal; its preview render can take seconds (rd) */
     propose: (id: string, input: { name: string; patch: Record<string, unknown>; title: string; rationale: string }) =>

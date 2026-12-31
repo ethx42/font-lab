@@ -10,6 +10,8 @@ const SAID: [Block, string][] = [
   [{ code: 'drawings-empty', data: { glyphs: many } }, `estas letras tienen el dibujo vacío: ${thirty}. Dibújalas o quita su dibujo.`],
   [{ code: 'canvas-empty', data: {} }, 'el lienzo está vacío. Dibuja al menos una letra.'],
   [{ code: 'features-broken', data: { detail: 'missing', line: 3, glyphs: ['nope'] } }, 'las funciones OpenType no compilan: en la línea 3 de su código, nombran glifos que la tipografía no tiene: nope. Corrige su código.'],
+  [{ code: 'features-broken', data: { detail: 'AssertionError: 99999', inside: true } }, 'las funciones OpenType no compilan: el compilador entiende su código, pero no puede hacer la tipografía con él. Suele ser un número demasiado grande o algo que una fuente variable no admite. Corrige su código.'],
+  [{ code: 'features-broken', data: { detail: 'check_features: over its limit', over: true } }, 'las funciones OpenType necesitan demasiada memoria para compilar. Suele deberse a sustituciones con clases muy grandes. Corrige su código.'],
   [{ code: 'features-broken', data: { detail: 'Expected ;' } }, 'las funciones OpenType no compilan: el compilador dice «Expected ;». Corrige su código.'],
 ]
 const PAIR: [Block, string][] = [

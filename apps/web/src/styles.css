@@ -197,6 +197,8 @@ select.field { padding-right: 4px; }
 .proj-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sep { width: 1px; height: 20px; background: var(--line); flex: none; }
 .compile { display: flex; align-items: center; gap: 6px; color: var(--text-2); height: 24px; padding: 0 var(--s2); border-radius: var(--r-ctl); white-space: nowrap; }
+button.compile { border: 0; background: transparent; }
+button.compile:hover { background: var(--hover); }
 .compile .bar { width: 28px; height: 4px; border-radius: 2px; background: var(--skel-2); }
 .palette-btn { display: flex; align-items: center; gap: var(--s2); height: 28px; min-width: 76px; width: 226px; flex: 0 8 auto; overflow: hidden; padding: 0 6px 0 var(--s2); border-radius: 6px; border: 1px solid var(--line); background: var(--sunken); color: var(--text-3); }
 .palette-btn:hover { border-color: var(--line-2); color: var(--text-2); }

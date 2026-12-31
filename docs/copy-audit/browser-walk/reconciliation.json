@@ -2,12 +2,12 @@
  "totals": {
   "rendered": 18256,
   "renderedBy": {
-   "inventory": 7559,
+   "inventory": 7557,
    "data:glyph-name": 6420,
    "data:punctuation": 1547,
    "fragments": 693,
    "data:quantity": 452,
-   "composition": 440,
+   "composition": 442,
    "data:character": 266,
    "data:project-names": 163,
    "data:project-ids": 118,
@@ -38,12 +38,12 @@
    "data:signature": 1
   },
   "unexplained": 6,
-  "rows": 3563,
-  "seen": 2833,
+  "rows": 3569,
+  "seen": 2835,
   "unseenBy": {
-   "agent-only-path": 182,
-   "needs-external-failure": 174,
-   "needs-data": 134,
+   "agent-only-path": 183,
+   "needs-external-failure": 176,
+   "needs-data": 135,
    "not-reached": 89,
    "log-only": 82,
    "export-only": 26,
@@ -3382,6 +3382,24 @@
    "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
+   "key": "web:lib/accepts.ts:492a6f56",
+   "text": "El laboratorio tarda en aceptar la propuesta. Se le vuelve a preguntar cómo quedó.",
+   "at": "apps/web/src/lib/accepts.ts:22",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "toast",
+   "reason": "needs-external-failure: a lab that takes longer than 15 s to answer an accept; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:lib/accepts.ts:458a7899",
+   "text": "No se sabe si la propuesta se aceptó: el laboratorio no contestó a tiempo. Cuando conteste, la lista de propuestas dirá cómo quedó.",
+   "at": "apps/web/src/lib/accepts.ts:27",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "label",
+   "reason": "needs-external-failure: a lab that takes longer than 15 s to answer an accept; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "web:lib/actions.ts:80bdb838",
    "text": "El QA se detuvo antes de empezar. Puedes repetirlo cuando quieras.",
    "at": "apps/web/src/lib/actions.ts:28",
@@ -3411,7 +3429,7 @@
   {
    "key": "web:lib/api.ts:79a7e84a",
    "text": "[font-lab] {what}: {logSafe} {logSafe2} status={status} ms={Math} attempt={attempt} id={logSafe3}",
-   "at": "apps/web/src/lib/api.ts:49",
+   "at": "apps/web/src/lib/api.ts:60",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -3420,7 +3438,7 @@
   {
    "key": "web:lib/api.ts:4c8ea476",
    "text": "warn",
-   "at": "apps/web/src/lib/api.ts:57",
+   "at": "apps/web/src/lib/api.ts:68",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -3429,7 +3447,7 @@
   {
    "key": "web:lib/api.ts:2faed5e7",
    "text": "slow response",
-   "at": "apps/web/src/lib/api.ts:57",
+   "at": "apps/web/src/lib/api.ts:68",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -3438,7 +3456,7 @@
   {
    "key": "web:lib/api.ts:32faaeca",
    "text": "debug",
-   "at": "apps/web/src/lib/api.ts:61",
+   "at": "apps/web/src/lib/api.ts:72",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -3447,7 +3465,7 @@
   {
    "key": "web:lib/api.ts:0d0ec447",
    "text": "superseded",
-   "at": "apps/web/src/lib/api.ts:61",
+   "at": "apps/web/src/lib/api.ts:72",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -3456,7 +3474,7 @@
   {
    "key": "web:lib/api.ts:4c8ea476~1",
    "text": "warn",
-   "at": "apps/web/src/lib/api.ts:62",
+   "at": "apps/web/src/lib/api.ts:73",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -3465,7 +3483,7 @@
   {
    "key": "web:lib/api.ts:4d0255e8",
    "text": "request failed",
-   "at": "apps/web/src/lib/api.ts:63",
+   "at": "apps/web/src/lib/api.ts:74",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -3474,7 +3492,7 @@
   {
    "key": "web:lib/api.ts:f030bbbd",
    "text": "GET",
-   "at": "apps/web/src/lib/api.ts:72",
+   "at": "apps/web/src/lib/api.ts:83",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -3483,7 +3501,7 @@
   {
    "key": "web:lib/api.ts:a70cb72a",
    "text": "El laboratorio tiene ahora otra versión.",
-   "at": "apps/web/src/lib/api.ts:88",
+   "at": "apps/web/src/lib/api.ts:99",
    "package": "web",
    "surface": "Server request errors",
    "kind": "error",
@@ -3492,7 +3510,7 @@
   {
    "key": "web:lib/api.ts:e1359b78",
    "text": "El servidor no respondió en {Math} s",
-   "at": "apps/web/src/lib/api.ts:94",
+   "at": "apps/web/src/lib/api.ts:105",
    "package": "web",
    "surface": "Server request errors",
    "kind": "error",
@@ -3501,7 +3519,7 @@
   {
    "key": "web:lib/api.ts:61ff81c3",
    "text": "POST",
-   "at": "apps/web/src/lib/api.ts:191",
+   "at": "apps/web/src/lib/api.ts:202",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -3510,7 +3528,7 @@
   {
    "key": "web:lib/api.ts:61ff81c3~1",
    "text": "POST",
-   "at": "apps/web/src/lib/api.ts:226",
+   "at": "apps/web/src/lib/api.ts:237",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -3519,16 +3537,16 @@
   {
    "key": "web:lib/api.ts:dddd6b04",
    "text": "Render falló ({status})",
-   "at": "apps/web/src/lib/api.ts:232",
+   "at": "apps/web/src/lib/api.ts:239",
    "package": "web",
    "surface": "Server request errors",
-   "kind": "error",
+   "kind": "label",
    "reason": "needs-external-failure: the render of a release image fails"
   },
   {
    "key": "web:lib/api.ts:10a62654",
    "text": "fontlab-events {BASE}",
-   "at": "apps/web/src/lib/api.ts:325",
+   "at": "apps/web/src/lib/api.ts:333",
    "package": "web",
    "surface": "Server request errors",
    "kind": "other",
@@ -3744,7 +3762,7 @@
   {
    "key": "web:lib/lettering.ts:80b9cab0",
    "text": "Volver atrás",
-   "at": "apps/web/src/lib/lettering.ts:68",
+   "at": "apps/web/src/lib/lettering.ts:69",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3753,7 +3771,7 @@
   {
    "key": "web:lib/lettering.ts:a1bb01cc",
    "text": "el servidor tardó demasiado",
-   "at": "apps/web/src/lib/lettering.ts:173",
+   "at": "apps/web/src/lib/lettering.ts:174",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3762,7 +3780,7 @@
   {
    "key": "web:lib/lettering.ts:9b858a74",
    "text": "pieza",
-   "at": "apps/web/src/lib/lettering.ts:271",
+   "at": "apps/web/src/lib/lettering.ts:272",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "generated-project-data",
@@ -3771,7 +3789,7 @@
   {
    "key": "web:lib/lettering.ts:30f71955",
    "text": "«{name}» tiene cambios sin guardar, y este navegador no pudo guardar una copia. ¿Salir y perderlos?",
-   "at": "apps/web/src/lib/lettering.ts:284",
+   "at": "apps/web/src/lib/lettering.ts:285",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "warning",
@@ -3780,7 +3798,7 @@
   {
    "key": "web:lib/lettering.ts:43cc3ae8",
    "text": "{author} actualizó la pieza (rev {now}).",
-   "at": "apps/web/src/lib/lettering.ts:427",
+   "at": "apps/web/src/lib/lettering.ts:428",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3789,7 +3807,7 @@
   {
    "key": "web:lib/lettering.ts:52a3d6a7",
    "text": "Un agente",
-   "at": "apps/web/src/lib/lettering.ts:427",
+   "at": "apps/web/src/lib/lettering.ts:428",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3798,7 +3816,7 @@
   {
    "key": "web:lib/lettering.ts:5ca40061",
    "text": "Ya había otra pieza llamada «{was}»: la tuya ahora se llama «{now}».",
-   "at": "apps/web/src/lib/lettering.ts:542",
+   "at": "apps/web/src/lib/lettering.ts:550",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3807,7 +3825,7 @@
   {
    "key": "web:lib/lettering.ts:edb27dd3",
    "text": "Editar lettering",
-   "at": "apps/web/src/lib/lettering.ts:601",
+   "at": "apps/web/src/lib/lettering.ts:609",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -3816,7 +3834,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:613",
+   "at": "apps/web/src/lib/lettering.ts:621",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3825,7 +3843,7 @@
   {
    "key": "web:lib/lettering.ts:51d8385e",
    "text": "save adopted: an earlier attempt had landed",
-   "at": "apps/web/src/lib/lettering.ts:613",
+   "at": "apps/web/src/lib/lettering.ts:621",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3834,7 +3852,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476~1",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:622",
+   "at": "apps/web/src/lib/lettering.ts:630",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3843,7 +3861,7 @@
   {
    "key": "web:lib/lettering.ts:b2c7e255",
    "text": "name taken: saved under another",
-   "at": "apps/web/src/lib/lettering.ts:622",
+   "at": "apps/web/src/lib/lettering.ts:630",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3852,7 +3870,7 @@
   {
    "key": "web:lib/lettering.ts:8a4fb278",
    "text": "save conflict",
-   "at": "apps/web/src/lib/lettering.ts:624",
+   "at": "apps/web/src/lib/lettering.ts:632",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3861,7 +3879,7 @@
   {
    "key": "web:lib/lettering.ts:68a366eb",
    "text": "Conflicto de revisión",
-   "at": "apps/web/src/lib/lettering.ts:626",
+   "at": "apps/web/src/lib/lettering.ts:634",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3870,7 +3888,7 @@
   {
    "key": "web:lib/lettering.ts:4c8ea476~2",
    "text": "warn",
-   "at": "apps/web/src/lib/lettering.ts:633",
+   "at": "apps/web/src/lib/lettering.ts:641",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3879,7 +3897,7 @@
   {
    "key": "web:lib/lettering.ts:439134bf",
    "text": "save retry scheduled",
-   "at": "apps/web/src/lib/lettering.ts:633",
+   "at": "apps/web/src/lib/lettering.ts:641",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3888,7 +3906,7 @@
   {
    "key": "web:lib/lettering.ts:9b36fcfa",
    "text": "save gave up",
-   "at": "apps/web/src/lib/lettering.ts:634",
+   "at": "apps/web/src/lib/lettering.ts:642",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3897,7 +3915,7 @@
   {
    "key": "web:lib/lettering.ts:3790d0f4",
    "text": "No se cambió de tipografía: la pieza «{name}» solo está en esta ventana.",
-   "at": "apps/web/src/lib/lettering.ts:737",
+   "at": "apps/web/src/lib/lettering.ts:745",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3906,7 +3924,7 @@
   {
    "key": "web:lib/lettering.ts:6568f66d",
    "text": "[font-lab] unreadable copy of a piece: {projectId}/{window}",
-   "at": "apps/web/src/lib/lettering.ts:745",
+   "at": "apps/web/src/lib/lettering.ts:753",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -3915,7 +3933,7 @@
   {
    "key": "web:lib/lettering.ts:b7e37fa9",
    "text": "Recuperar lo que no se guardó",
-   "at": "apps/web/src/lib/lettering.ts:755",
+   "at": "apps/web/src/lib/lettering.ts:763",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -3924,7 +3942,7 @@
   {
    "key": "web:lib/lettering.ts:f316968c",
    "text": "La propuesta no se aceptó porque la pieza no se pudo guardar. Guárdala y acéptala otra vez.",
-   "at": "apps/web/src/lib/lettering.ts:903",
+   "at": "apps/web/src/lib/lettering.ts:911",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -3933,7 +3951,7 @@
   {
    "key": "web:lib/lettering.ts:52a3d6a7~1",
    "text": "Un agente",
-   "at": "apps/web/src/lib/lettering.ts:1002",
+   "at": "apps/web/src/lib/lettering.ts:1014",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -3942,7 +3960,7 @@
   {
    "key": "web:lib/lettering.ts:87828869",
    "text": "El pie de esta pieza usa “{id}”, que no se puede abrir. En el menú de tipografías pone por qué.",
-   "at": "apps/web/src/lib/lettering.ts:1074",
+   "at": "apps/web/src/lib/lettering.ts:1086",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3951,7 +3969,7 @@
   {
    "key": "web:lib/lettering.ts:be7b0033",
    "text": "El pie de esta pieza usa “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
-   "at": "apps/web/src/lib/lettering.ts:1075",
+   "at": "apps/web/src/lib/lettering.ts:1087",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3960,7 +3978,7 @@
   {
    "key": "web:lib/lettering.ts:099d09e1",
    "text": "Esta pieza toma sus letras de “{id}”, que no se puede abrir. En el menú de tipografías pone por qué.",
-   "at": "apps/web/src/lib/lettering.ts:1077",
+   "at": "apps/web/src/lib/lettering.ts:1089",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -3969,7 +3987,7 @@
   {
    "key": "web:lib/lettering.ts:5b83ab58",
    "text": "Esta pieza toma sus letras de “{id}”, que no está en el laboratorio. Si la eliminaste, recupérala desde la Papelera.",
-   "at": "apps/web/src/lib/lettering.ts:1078",
+   "at": "apps/web/src/lib/lettering.ts:1090",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -4023,7 +4041,7 @@
   {
    "key": "web:lib/persistence.ts:a92e940e",
    "text": "Abrir proyecto",
-   "at": "apps/web/src/lib/persistence.ts:65",
+   "at": "apps/web/src/lib/persistence.ts:67",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -4032,7 +4050,7 @@
   {
    "key": "web:lib/persistence.ts:c35d89be",
    "text": "El laboratorio tiene ahora otra versión de «{family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas.",
-   "at": "apps/web/src/lib/persistence.ts:152",
+   "at": "apps/web/src/lib/persistence.ts:154",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -4041,7 +4059,7 @@
   {
    "key": "web:lib/persistence.ts:f5afb20a",
    "text": "[font-lab] offline:",
-   "at": "apps/web/src/lib/persistence.ts:237",
+   "at": "apps/web/src/lib/persistence.ts:239",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "log",
@@ -4050,7 +4068,7 @@
   {
    "key": "web:lib/persistence.ts:b15d1dcd",
    "text": "No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana.",
-   "at": "apps/web/src/lib/persistence.ts:282",
+   "at": "apps/web/src/lib/persistence.ts:284",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -4059,7 +4077,7 @@
   {
    "key": "web:lib/persistence.ts:ef441353",
    "text": "no projects on a read-only server",
-   "at": "apps/web/src/lib/persistence.ts:330",
+   "at": "apps/web/src/lib/persistence.ts:332",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -4068,7 +4086,7 @@
   {
    "key": "web:lib/persistence.ts:c55303d3",
    "text": "Edición del diseñador",
-   "at": "apps/web/src/lib/persistence.ts:362",
+   "at": "apps/web/src/lib/persistence.ts:364",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -4077,7 +4095,7 @@
   {
    "key": "web:lib/persistence.ts:68a366eb",
    "text": "Conflicto de revisión",
-   "at": "apps/web/src/lib/persistence.ts:394",
+   "at": "apps/web/src/lib/persistence.ts:396",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -4086,7 +4104,7 @@
   {
    "key": "web:lib/persistence.ts:4776ca08",
    "text": "[font-lab] save refused:",
-   "at": "apps/web/src/lib/persistence.ts:400",
+   "at": "apps/web/src/lib/persistence.ts:402",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "log",
@@ -4095,7 +4113,7 @@
   {
    "key": "web:lib/persistence.ts:69efb810",
    "text": "save failed",
-   "at": "apps/web/src/lib/persistence.ts:405",
+   "at": "apps/web/src/lib/persistence.ts:407",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "log",
@@ -4104,7 +4122,7 @@
   {
    "key": "web:lib/persistence.ts:d145d2d5",
    "text": "Antes de eliminarse",
-   "at": "apps/web/src/lib/persistence.ts:488",
+   "at": "apps/web/src/lib/persistence.ts:490",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -4113,7 +4131,7 @@
   {
    "key": "web:lib/persistence.ts:52a3d6a7",
    "text": "Un agente",
-   "at": "apps/web/src/lib/persistence.ts:575",
+   "at": "apps/web/src/lib/persistence.ts:577",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -5418,52 +5436,34 @@
   {
    "key": "server:features.ts:4b5e84be",
    "text": "Check",
-   "at": "apps/server/src/features.ts:34",
+   "at": "apps/server/src/features.ts:31",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "generated-project-data",
    "reason": "agent-only-path: kept inside the server"
   },
   {
-   "key": "server:features.ts:a9a45af0",
-   "text": "necesitan demasiado tiempo o demasiada memoria para compilar. Suele deberse a sustituciones con clases muy grandes.",
-   "at": "apps/server/src/features.ts:40",
+   "key": "server:features.ts:87e1669c",
+   "text": "Con esta propuesta la vista previa y el release se quedarían parados: sus funciones OpenType {sayBroken} Recházala y pide otra con menos combinaciones.",
+   "at": "apps/server/src/features.ts:37",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
    "reason": "needs-data: a proposal whose OpenType features do not compile, from before the lab refused them; written after the walk, which has not been recorded again"
   },
   {
-   "key": "server:features.ts:6564ed26",
-   "text": "el compilador entiende su código, pero no puede hacer la tipografía con él. Suele ser un número demasiado grande o algo que una fuente variable no admite.",
-   "at": "apps/server/src/features.ts:41",
+   "key": "server:features.ts:f30a9bfa",
+   "text": "Con esta propuesta la tipografía se quedaría sin vista previa ni release. Sus funciones OpenType no compilarían: {sayBroken} Recházala y pide otra que lo corrija.",
+   "at": "apps/server/src/features.ts:38",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
    "reason": "needs-data: a proposal whose OpenType features do not compile, from before the lab refused them; written after the walk, which has not been recorded again"
   },
   {
-   "key": "server:features.ts:f690fa7e",
-   "text": "Con esta propuesta la vista previa y el release se quedarían parados: sus funciones OpenType {HEAVY} Recházala y pide otra con menos combinaciones.",
-   "at": "apps/server/src/features.ts:42",
-   "package": "server",
-   "surface": "Drawing processes",
-   "kind": "other",
-   "reason": "needs-data: a proposal whose OpenType features do not compile, from before the lab refused them; written after the walk, which has not been recorded again"
-  },
-  {
-   "key": "server:features.ts:316cde14",
-   "text": "Con esta propuesta la tipografía se quedaría sin vista previa ni release. Sus funciones OpenType no compilarían: {whyOf} Recházala y pide otra que lo corrija.",
-   "at": "apps/server/src/features.ts:43",
-   "package": "server",
-   "surface": "Drawing processes",
-   "kind": "other",
-   "reason": "needs-data: a proposal whose OpenType features do not compile, from before the lab refused them; written after the walk, which has not been recorded again"
-  },
-  {
-   "key": "server:features.ts:c913e540",
-   "text": "They take the compiler too much time or memory: a rule with large classes one after another is written out in every combination. Use smaller classes or shorter rules.",
-   "at": "apps/server/src/features.ts:44",
+   "key": "server:features.ts:f6cd69ff",
+   "text": "They take the compiler too much memory: a rule with large classes one after another is written out in every combination. Use smaller classes or shorter rules.",
+   "at": "apps/server/src/features.ts:39",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -5472,7 +5472,7 @@
   {
    "key": "server:features.ts:a4d39838",
    "text": "The compiler reads the code but cannot build the font with it ({detail}). It is usually a number out of range, or something that a variable font cannot carry.",
-   "at": "apps/server/src/features.ts:45",
+   "at": "apps/server/src/features.ts:40",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -5481,16 +5481,16 @@
   {
    "key": "server:features.ts:f0ac46a2",
    "text": "Line {line} of the code",
-   "at": "apps/server/src/features.ts:46",
+   "at": "apps/server/src/features.ts:41",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
    "reason": "agent-only-path: only the tools and POST /proposals say it"
   },
   {
-   "key": "server:features.ts:7e1d6fd4",
-   "text": "El laboratorio va lento o está ocupado con otra comprobación. Vuelve a intentarlo en un momento.",
-   "at": "apps/server/src/features.ts:51",
+   "key": "server:features.ts:a01c9df1",
+   "text": "No hubo tiempo de comprobarlo: el ordenador puede estar ocupado o el código ser muy pesado. Vuelve a intentarlo; si se repite, pide uno con menos combinaciones.",
+   "at": "apps/server/src/features.ts:46",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -5499,7 +5499,7 @@
   {
    "key": "server:features.ts:523f13f6",
    "text": "El compilador se cerró. Vuelve a intentarlo.",
-   "at": "apps/server/src/features.ts:52",
+   "at": "apps/server/src/features.ts:47",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -5508,7 +5508,7 @@
   {
    "key": "server:features.ts:d3eb4fa0",
    "text": "El compilador falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
-   "at": "apps/server/src/features.ts:52",
+   "at": "apps/server/src/features.ts:47",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -5517,7 +5517,7 @@
   {
    "key": "server:features.ts:c3240e33",
    "text": "No se pudo comprobar si las funciones OpenType de la propuesta compilan. {why}",
-   "at": "apps/server/src/features.ts:57",
+   "at": "apps/server/src/features.ts:52",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -5526,7 +5526,16 @@
   {
    "key": "server:features.ts:26b0803a",
    "text": "The lab could not check whether the OpenType features compile, so this change was not proposed or applied. {0}",
-   "at": "apps/server/src/features.ts:58",
+   "at": "apps/server/src/features.ts:53",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "other",
+   "reason": "agent-only-path: only the tools and POST /proposals say it"
+  },
+  {
+   "key": "server:features.ts:25d57c02",
+   "text": "There was no time: the computer may be busy or the code very heavy. Call it again in a moment; if it happens again, use smaller classes or shorter rules.",
+   "at": "apps/server/src/features.ts:53",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -5535,7 +5544,7 @@
   {
    "key": "server:features.ts:62db132c",
    "text": "Call it again in a moment.",
-   "at": "apps/server/src/features.ts:58",
+   "at": "apps/server/src/features.ts:53",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -5544,7 +5553,7 @@
   {
    "key": "server:features.ts:18ca7c93",
    "text": "Tell the user why, in the words of the lab: {why}",
-   "at": "apps/server/src/features.ts:58",
+   "at": "apps/server/src/features.ts:53",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -5553,7 +5562,7 @@
   {
    "key": "server:features.ts:9434be01",
    "text": "no answer in time",
-   "at": "apps/server/src/features.ts:102",
+   "at": "apps/server/src/features.ts:97",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -5562,7 +5571,7 @@
   {
    "key": "server:features.ts:8874ee04",
    "text": "[font-lab] OpenType features not checked: {0}",
-   "at": "apps/server/src/features.ts:111",
+   "at": "apps/server/src/features.ts:106",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5571,7 +5580,7 @@
   {
    "key": "server:features.ts:24fefb41",
    "text": "This change would leave the OpenType features of the font not compiling, so it was not proposed or applied. {where} Keep the glyphs that they name, or change the features first with set_features and send this once the designer accepts it.",
-   "at": "apps/server/src/features.ts:116",
+   "at": "apps/server/src/features.ts:111",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -6021,7 +6030,7 @@
   {
    "key": "server:release.ts:398f6118",
    "text": "release produced no static TTF",
-   "at": "apps/server/src/release.ts:392",
+   "at": "apps/server/src/release.ts:393",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -6030,7 +6039,7 @@
   {
    "key": "server:release.ts:eb6d9d66",
    "text": "no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
-   "at": "apps/server/src/release.ts:439",
+   "at": "apps/server/src/release.ts:440",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -6039,7 +6048,7 @@
   {
    "key": "server:release.ts:dc45f934",
    "text": "El QA no se terminó: {cause}",
-   "at": "apps/server/src/release.ts:441",
+   "at": "apps/server/src/release.ts:442",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -6048,7 +6057,7 @@
   {
    "key": "server:release.ts:316aa5d5",
    "text": "El QA se terminó, pero su resultado no se guardó: {cause}",
-   "at": "apps/server/src/release.ts:470",
+   "at": "apps/server/src/release.ts:471",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -6057,7 +6066,7 @@
   {
    "key": "server:release.ts:d2d9acc1",
    "text": "[font-lab] release of {id}: {e}",
-   "at": "apps/server/src/release.ts:478",
+   "at": "apps/server/src/release.ts:479",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "log",
@@ -6624,7 +6633,7 @@
   {
    "key": "server:worker.ts:8609e1ae",
    "text": "{cmd}: over its limit",
-   "at": "apps/server/src/worker.ts:18",
+   "at": "apps/server/src/worker.ts:19",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -6633,7 +6642,7 @@
   {
    "key": "server:worker.ts:e6edfd6b",
    "text": "No se pudo detener el proceso que hacía el trabajo ({name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo.",
-   "at": "apps/server/src/worker.ts:32",
+   "at": "apps/server/src/worker.ts:41",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -6642,16 +6651,16 @@
   {
    "key": "server:worker.ts:d3648c4b",
    "text": "[{name}] process {pid}, or what it started, could not be ended",
-   "at": "apps/server/src/worker.ts:84",
+   "at": "apps/server/src/worker.ts:93",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
    "reason": "log-only"
   },
   {
-   "key": "server:worker.ts:4675f70c",
-   "text": "[{name}] {cmd} took {Math} MB and {0} s: restarting",
-   "at": "apps/server/src/worker.ts:110",
+   "key": "server:worker.ts:b45f216a",
+   "text": "[{name}] {cmd} took {Math} MB: restarting",
+   "at": "apps/server/src/worker.ts:116",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -6660,7 +6669,7 @@
   {
    "key": "server:worker.ts:5a21f08b",
    "text": "[{name}] non-JSON output: {line}",
-   "at": "apps/server/src/worker.ts:120",
+   "at": "apps/server/src/worker.ts:126",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -6669,7 +6678,7 @@
   {
    "key": "server:worker.ts:07852ace",
    "text": "[{name}] output ended",
-   "at": "apps/server/src/worker.ts:135",
+   "at": "apps/server/src/worker.ts:141",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -6678,7 +6687,7 @@
   {
    "key": "server:worker.ts:beed361b",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:136",
+   "at": "apps/server/src/worker.ts:142",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -6687,7 +6696,7 @@
   {
    "key": "server:worker.ts:fda9942b",
    "text": "{name} worker exited with code {code}",
-   "at": "apps/server/src/worker.ts:168",
+   "at": "apps/server/src/worker.ts:174",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -6696,7 +6705,7 @@
   {
    "key": "server:worker.ts:3fba029c",
    "text": "{name} worker did not start: {e}",
-   "at": "apps/server/src/worker.ts:179",
+   "at": "apps/server/src/worker.ts:185",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -6705,7 +6714,7 @@
   {
    "key": "server:worker.ts:4442698b",
    "text": "Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el laboratorio.",
-   "at": "apps/server/src/worker.ts:180",
+   "at": "apps/server/src/worker.ts:186",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -6714,7 +6723,7 @@
   {
    "key": "server:worker.ts:913a237c",
    "text": "[{name}] {cmd} exceeded {timeout} ms: restarting",
-   "at": "apps/server/src/worker.ts:190",
+   "at": "apps/server/src/worker.ts:196",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -6723,7 +6732,7 @@
   {
    "key": "server:worker.ts:9b0a6872",
    "text": "Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.",
-   "at": "apps/server/src/worker.ts:191",
+   "at": "apps/server/src/worker.ts:197",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -6732,7 +6741,7 @@
   {
    "key": "server:worker.ts:282f31d5",
    "text": "{name} worker write failed: {e}",
-   "at": "apps/server/src/worker.ts:199",
+   "at": "apps/server/src/worker.ts:205",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -6741,7 +6750,7 @@
   {
    "key": "server:worker.ts:beed361b~1",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:207",
+   "at": "apps/server/src/worker.ts:213",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -6750,7 +6759,7 @@
   {
    "key": "server:worker.ts:beed361b~2",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:222",
+   "at": "apps/server/src/worker.ts:228",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -6759,7 +6768,7 @@
   {
    "key": "server:worker.ts:beed361b~3",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:223",
+   "at": "apps/server/src/worker.ts:229",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -8496,16 +8505,34 @@
   {
    "key": "lettering:blocked.ts:1a94b87d",
    "text": " El release anterior (rev {rev}) sigue intacto.",
-   "at": "packages/lettering/src/blocked.ts:23",
+   "at": "packages/lettering/src/blocked.ts:26",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
    "reason": "needs-data: a typeface with a release that is blocked, stopped or fails afterwards; written after the walk, which has not been recorded again"
   },
   {
+   "key": "lettering:blocked.ts:3db16ab4",
+   "text": "necesitan demasiada memoria para compilar. Suele deberse a sustituciones con clases muy grandes.",
+   "at": "packages/lettering/src/blocked.ts:44",
+   "package": "lettering",
+   "surface": "Lettering engine",
+   "kind": "error",
+   "reason": "needs-data: a typeface whose OpenType features do not compile; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "lettering:blocked.ts:6564ed26",
+   "text": "el compilador entiende su código, pero no puede hacer la tipografía con él. Suele ser un número demasiado grande o algo que una fuente variable no admite.",
+   "at": "packages/lettering/src/blocked.ts:45",
+   "package": "lettering",
+   "surface": "Lettering engine",
+   "kind": "error",
+   "reason": "needs-data: a typeface whose OpenType features do not compile; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "lettering:blocked.ts:90e1c4b9",
    "text": "en la línea {line} de su código, ",
-   "at": "packages/lettering/src/blocked.ts:41",
+   "at": "packages/lettering/src/blocked.ts:46",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -8514,7 +8541,7 @@
   {
    "key": "lettering:blocked.ts:256fedc1",
    "text": "nombran glifos que la tipografía no tiene: {named}{0}",
-   "at": "packages/lettering/src/blocked.ts:41",
+   "at": "packages/lettering/src/blocked.ts:46",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -8523,7 +8550,16 @@
   {
    "key": "lettering:blocked.ts:7501c4db",
    "text": "el compilador dice «{detail}»",
-   "at": "packages/lettering/src/blocked.ts:41",
+   "at": "packages/lettering/src/blocked.ts:46",
+   "package": "lettering",
+   "surface": "Lettering engine",
+   "kind": "error",
+   "reason": "needs-data: a typeface whose OpenType features do not compile; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "lettering:blocked.ts:79d6a631",
+   "text": "las funciones OpenType {sayBroken} Corrige su código.",
+   "at": "packages/lettering/src/blocked.ts:48",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -8532,7 +8568,7 @@
   {
    "key": "lettering:blocked.ts:2a4e6bc1",
    "text": "las funciones OpenType no compilan: {sayBroken} Corrige su código.",
-   "at": "packages/lettering/src/blocked.ts:43",
+   "at": "packages/lettering/src/blocked.ts:48",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -21439,7 +21475,7 @@
    "at": "apps/web/src/components/TopBar.tsx:187",
    "package": "web",
    "surface": "Top bar and project menu",
-   "kind": "label",
+   "kind": "button",
    "seen": [
     "font-faults",
     "inspector-glyph",
@@ -22585,7 +22621,7 @@
   {
    "key": "web:lib/actions.ts:31e70db1",
    "text": "Solo lectura — demo pública: {what} no está disponible.",
-   "at": "apps/web/src/lib/actions.ts:12",
+   "at": "apps/web/src/lib/actions.ts:13",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -22661,7 +22697,7 @@
   {
    "key": "web:lib/actions.ts:d28a4068",
    "text": "aceptar propuestas",
-   "at": "apps/web/src/lib/actions.ts:141",
+   "at": "apps/web/src/lib/actions.ts:143",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -22672,7 +22708,7 @@
   {
    "key": "web:lib/actions.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/actions.ts:153",
+   "at": "apps/web/src/lib/actions.ts:158",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -22683,7 +22719,7 @@
   {
    "key": "web:lib/actions.ts:02e770e5",
    "text": "propuesta",
-   "at": "apps/web/src/lib/actions.ts:153",
+   "at": "apps/web/src/lib/actions.ts:158",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -22696,9 +22732,9 @@
    ]
   },
   {
-   "key": "web:lib/actions.ts:c5ef2861",
-   "text": "No se pudo aceptar: {message}",
-   "at": "apps/web/src/lib/actions.ts:161",
+   "key": "web:lib/actions.ts:dbefc36b",
+   "text": "No se pudo aceptar «{title}»: {message}",
+   "at": "apps/web/src/lib/actions.ts:167",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -22708,9 +22744,24 @@
    ]
   },
   {
+   "key": "web:lib/actions.ts:02e770e5~1",
+   "text": "propuesta",
+   "at": "apps/web/src/lib/actions.ts:167",
+   "package": "web",
+   "surface": "Release and QA jobs",
+   "kind": "toast",
+   "seen": [
+    "criadero-font",
+    "criadero-lettering",
+    "criadero-stale",
+    "last-corners",
+    "lettering-offline"
+   ]
+  },
+  {
    "key": "web:lib/actions.ts:a2c2a654",
    "text": "rechazar propuestas",
-   "at": "apps/web/src/lib/actions.ts:168",
+   "at": "apps/web/src/lib/actions.ts:179",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -22721,7 +22772,7 @@
   {
    "key": "web:lib/actions.ts:62fbb321",
    "text": "No se pudo rechazar: {message}",
-   "at": "apps/web/src/lib/actions.ts:175",
+   "at": "apps/web/src/lib/actions.ts:186",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -22732,7 +22783,7 @@
   {
    "key": "web:lib/api.ts:2dec9790",
    "text": "rev conflict",
-   "at": "apps/web/src/lib/api.ts:62",
+   "at": "apps/web/src/lib/api.ts:73",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -22743,7 +22794,7 @@
   {
    "key": "web:lib/api.ts:11f9578d",
    "text": "error",
-   "at": "apps/web/src/lib/api.ts:63",
+   "at": "apps/web/src/lib/api.ts:74",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -22754,7 +22805,7 @@
   {
    "key": "web:lib/api.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/web/src/lib/api.ts:179",
+   "at": "apps/web/src/lib/api.ts:190",
    "package": "web",
    "surface": "Server request errors",
    "kind": "other",
@@ -22769,10 +22820,10 @@
   {
    "key": "web:lib/api.ts:3d6ec53a",
    "text": "Compilación falló ({status})",
-   "at": "apps/web/src/lib/api.ts:194",
+   "at": "apps/web/src/lib/api.ts:205",
    "package": "web",
    "surface": "Server request errors",
-   "kind": "error",
+   "kind": "label",
    "seen": [
     "font-faults",
     "inspector-glyph",
@@ -22783,7 +22834,7 @@
   {
    "key": "web:lib/api.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/web/src/lib/api.ts:220",
+   "at": "apps/web/src/lib/api.ts:231",
    "package": "web",
    "surface": "Server request errors",
    "kind": "other",
@@ -22798,7 +22849,7 @@
   {
    "key": "web:lib/api.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/web/src/lib/api.ts:243",
+   "at": "apps/web/src/lib/api.ts:251",
    "package": "web",
    "surface": "Server request errors",
    "kind": "other",
@@ -24580,7 +24631,7 @@
   {
    "key": "web:lib/lettering.ts:ae9ef189",
    "text": "Deshacer: {label}",
-   "at": "apps/web/src/lib/lettering.ts:134",
+   "at": "apps/web/src/lib/lettering.ts:135",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -24592,7 +24643,7 @@
   {
    "key": "web:lib/lettering.ts:5adac45b",
    "text": "Rehacer: {label}",
-   "at": "apps/web/src/lib/lettering.ts:144",
+   "at": "apps/web/src/lib/lettering.ts:145",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -24603,7 +24654,7 @@
   {
    "key": "web:lib/lettering.ts:0d929d32",
    "text": "no hay conexión con el servidor",
-   "at": "apps/web/src/lib/lettering.ts:173",
+   "at": "apps/web/src/lib/lettering.ts:174",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -24616,7 +24667,7 @@
   {
    "key": "web:lib/lettering.ts:d949c9db",
    "text": "el servidor falló ({o})",
-   "at": "apps/web/src/lib/lettering.ts:173",
+   "at": "apps/web/src/lib/lettering.ts:174",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -24628,7 +24679,7 @@
   {
    "key": "web:lib/lettering.ts:93fc2531",
    "text": "el servidor lo rechazó ({o}): {errText}",
-   "at": "apps/web/src/lib/lettering.ts:173",
+   "at": "apps/web/src/lib/lettering.ts:174",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -24639,7 +24690,7 @@
   {
    "key": "web:lib/lettering.ts:b85e282c",
    "text": "No se pudo cargar el lettering: {why}.",
-   "at": "apps/web/src/lib/lettering.ts:262",
+   "at": "apps/web/src/lib/lettering.ts:263",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -24650,7 +24701,7 @@
   {
    "key": "web:lib/lettering.ts:1de32308",
    "text": "«{name}» tiene cambios sin guardar: sigue abierta para no perderlos.",
-   "at": "apps/web/src/lib/lettering.ts:291",
+   "at": "apps/web/src/lib/lettering.ts:292",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -24661,7 +24712,7 @@
   {
    "key": "web:lib/lettering.ts:c946faa3",
    "text": "No se pudo abrir el proyecto: {why}.",
-   "at": "apps/web/src/lib/lettering.ts:317",
+   "at": "apps/web/src/lib/lettering.ts:318",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -24672,7 +24723,7 @@
   {
    "key": "web:lib/lettering.ts:68e5d951",
    "text": "No se pudo abrir «{name}»: {why}.",
-   "at": "apps/web/src/lib/lettering.ts:362",
+   "at": "apps/web/src/lib/lettering.ts:363",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -24683,7 +24734,7 @@
   {
    "key": "web:lib/lettering.ts:0406fea9",
    "text": "Cambio remoto ({author})",
-   "at": "apps/web/src/lib/lettering.ts:426",
+   "at": "apps/web/src/lib/lettering.ts:427",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -24695,7 +24746,7 @@
   {
    "key": "web:lib/lettering.ts:168fedf2",
    "text": "agente",
-   "at": "apps/web/src/lib/lettering.ts:426",
+   "at": "apps/web/src/lib/lettering.ts:427",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -24706,7 +24757,7 @@
   {
    "key": "web:lib/lettering.ts:877534ab",
    "text": "No se pudo guardar: {why}. Reintentando…",
-   "at": "apps/web/src/lib/lettering.ts:495",
+   "at": "apps/web/src/lib/lettering.ts:503",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -24719,7 +24770,7 @@
   {
    "key": "web:lib/lettering.ts:8e146be7",
    "text": "No se pudo guardar{0}: {why}. Los cambios siguen sin guardar; pulsa Guardar para reintentar.",
-   "at": "apps/web/src/lib/lettering.ts:495",
+   "at": "apps/web/src/lib/lettering.ts:503",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -24730,7 +24781,7 @@
   {
    "key": "web:lib/lettering.ts:19c2b7da",
    "text": " tras {attempt} intentos",
-   "at": "apps/web/src/lib/lettering.ts:495",
+   "at": "apps/web/src/lib/lettering.ts:503",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "status",
@@ -24741,7 +24792,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:624",
+   "at": "apps/web/src/lib/lettering.ts:632",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -24752,7 +24803,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~1",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:634",
+   "at": "apps/web/src/lib/lettering.ts:642",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "log",
@@ -24763,7 +24814,7 @@
   {
    "key": "web:lib/lettering.ts:6153a527",
    "text": "Usar versión del servidor (rev {rev})",
-   "at": "apps/web/src/lib/lettering.ts:644",
+   "at": "apps/web/src/lib/lettering.ts:652",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -24774,7 +24825,7 @@
   {
    "key": "web:lib/lettering.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/lettering.ts:737",
+   "at": "apps/web/src/lib/lettering.ts:745",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "button",
@@ -24788,7 +24839,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~2",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:922",
+   "at": "apps/web/src/lib/lettering.ts:930",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -24799,7 +24850,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~3",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:926",
+   "at": "apps/web/src/lib/lettering.ts:934",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -24810,7 +24861,7 @@
   {
    "key": "web:lib/lettering.ts:18f07d54",
    "text": "Propuesta de lettering aceptada.",
-   "at": "apps/web/src/lib/lettering.ts:941",
+   "at": "apps/web/src/lib/lettering.ts:950",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -24821,7 +24872,7 @@
   {
    "key": "web:lib/lettering.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/lettering.ts:948",
+   "at": "apps/web/src/lib/lettering.ts:960",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "history-message",
@@ -24832,7 +24883,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~4",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:952",
+   "at": "apps/web/src/lib/lettering.ts:964",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -24843,7 +24894,7 @@
   {
    "key": "web:lib/lettering.ts:11f9578d~5",
    "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:991",
+   "at": "apps/web/src/lib/lettering.ts:1003",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -24854,7 +24905,7 @@
   {
    "key": "web:lib/lettering.ts:86f905e6",
    "text": "{String} propone lettering: {String2}",
-   "at": "apps/web/src/lib/lettering.ts:1002",
+   "at": "apps/web/src/lib/lettering.ts:1014",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "toast",
@@ -24865,7 +24916,7 @@
   {
    "key": "web:lib/lettering.ts:0608c405",
    "text": "agent",
-   "at": "apps/web/src/lib/lettering.ts:1002",
+   "at": "apps/web/src/lib/lettering.ts:1014",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "other",
@@ -24876,7 +24927,7 @@
   {
    "key": "web:lib/lettering.ts:939bb46a",
    "text": "local",
-   "at": "apps/web/src/lib/lettering.ts:1261",
+   "at": "apps/web/src/lib/lettering.ts:1273",
    "package": "web",
    "surface": "Lettering mode, saving",
    "kind": "error",
@@ -25158,7 +25209,7 @@
   {
    "key": "web:lib/persistence.ts:a057c645",
    "text": "Recuperar «{name}»",
-   "at": "apps/web/src/lib/persistence.ts:87",
+   "at": "apps/web/src/lib/persistence.ts:89",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -25169,7 +25220,7 @@
   {
    "key": "web:lib/persistence.ts:a057c645~1",
    "text": "Recuperar «{name}»",
-   "at": "apps/web/src/lib/persistence.ts:87",
+   "at": "apps/web/src/lib/persistence.ts:89",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -25180,7 +25231,7 @@
   {
    "key": "web:lib/persistence.ts:df3eb6e5",
    "text": "Hay cambios de las {hour} que no llegaron a guardarse. Están en las instantáneas del Tester.",
-   "at": "apps/web/src/lib/persistence.ts:106",
+   "at": "apps/web/src/lib/persistence.ts:108",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -25191,7 +25242,7 @@
   {
    "key": "web:lib/persistence.ts:fd8fe561",
    "text": "Recuperar",
-   "at": "apps/web/src/lib/persistence.ts:106",
+   "at": "apps/web/src/lib/persistence.ts:108",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -25206,7 +25257,7 @@
   {
    "key": "web:lib/persistence.ts:c4b5e582",
    "text": "La instantánea dura lo que esta ventana: este navegador no pudo guardarla.",
-   "at": "apps/web/src/lib/persistence.ts:199",
+   "at": "apps/web/src/lib/persistence.ts:201",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -25218,7 +25269,7 @@
   {
    "key": "web:lib/persistence.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/persistence.ts:199",
+   "at": "apps/web/src/lib/persistence.ts:201",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -25232,7 +25283,7 @@
   {
    "key": "web:lib/persistence.ts:906deada",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/persistence.ts:227",
+   "at": "apps/web/src/lib/persistence.ts:229",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "generated-project-data",
@@ -25247,7 +25298,7 @@
   {
    "key": "web:lib/persistence.ts:0f638d9d",
    "text": "Trabajo sin conexión",
-   "at": "apps/web/src/lib/persistence.ts:231",
+   "at": "apps/web/src/lib/persistence.ts:233",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -25258,7 +25309,7 @@
   {
    "key": "web:lib/persistence.ts:2f5ab07e",
    "text": "Servidor disponible: reconectado.",
-   "at": "apps/web/src/lib/persistence.ts:250",
+   "at": "apps/web/src/lib/persistence.ts:252",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -25270,7 +25321,7 @@
   {
    "key": "web:lib/persistence.ts:0f638d9d~1",
    "text": "Trabajo sin conexión",
-   "at": "apps/web/src/lib/persistence.ts:282",
+   "at": "apps/web/src/lib/persistence.ts:284",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -25281,7 +25332,7 @@
   {
    "key": "web:lib/persistence.ts:2271883b",
    "text": "Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Descárgalo si quieres conservarlo.",
-   "at": "apps/web/src/lib/persistence.ts:283",
+   "at": "apps/web/src/lib/persistence.ts:285",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -25292,7 +25343,7 @@
   {
    "key": "web:lib/persistence.ts:906deada~1",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/persistence.ts:308",
+   "at": "apps/web/src/lib/persistence.ts:310",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "generated-project-data",
@@ -25307,7 +25358,7 @@
   {
    "key": "web:lib/persistence.ts:297ee07a",
    "text": "Solo lectura — demo pública: tus cambios se quedan en este navegador.",
-   "at": "apps/web/src/lib/persistence.ts:377",
+   "at": "apps/web/src/lib/persistence.ts:379",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -25318,7 +25369,7 @@
   {
    "key": "web:lib/persistence.ts:a720f957",
    "text": "el laboratorio falló",
-   "at": "apps/web/src/lib/persistence.ts:402",
+   "at": "apps/web/src/lib/persistence.ts:404",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -25329,7 +25380,7 @@
   {
    "key": "web:lib/persistence.ts:b061d27f",
    "text": "el laboratorio no aceptó el cambio",
-   "at": "apps/web/src/lib/persistence.ts:402",
+   "at": "apps/web/src/lib/persistence.ts:404",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -25344,7 +25395,7 @@
   {
    "key": "web:lib/persistence.ts:2c4b7706",
    "text": "Sin conexión con el servidor",
-   "at": "apps/web/src/lib/persistence.ts:404",
+   "at": "apps/web/src/lib/persistence.ts:406",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -25355,7 +25406,7 @@
   {
    "key": "web:lib/persistence.ts:c8b4b659",
    "text": "El laboratorio falló al guardar. Tus cambios siguen aquí.",
-   "at": "apps/web/src/lib/persistence.ts:419",
+   "at": "apps/web/src/lib/persistence.ts:421",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -25366,7 +25417,7 @@
   {
    "key": "web:lib/persistence.ts:c3910b5c",
    "text": "El laboratorio no aceptó el último cambio de «{changed}».",
-   "at": "apps/web/src/lib/persistence.ts:424",
+   "at": "apps/web/src/lib/persistence.ts:426",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -25377,7 +25428,7 @@
   {
    "key": "web:lib/persistence.ts:dfb3eb77",
    "text": "El laboratorio no aceptó los últimos cambios{0}.",
-   "at": "apps/web/src/lib/persistence.ts:424",
+   "at": "apps/web/src/lib/persistence.ts:426",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -25392,7 +25443,7 @@
   {
    "key": "web:lib/persistence.ts:95171726",
    "text": " ({changed}{0})",
-   "at": "apps/web/src/lib/persistence.ts:424",
+   "at": "apps/web/src/lib/persistence.ts:426",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -25404,7 +25455,7 @@
   {
    "key": "web:lib/persistence.ts:163484a7",
    "text": "«{n}»",
-   "at": "apps/web/src/lib/persistence.ts:424",
+   "at": "apps/web/src/lib/persistence.ts:426",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -25415,7 +25466,7 @@
   {
    "key": "web:lib/persistence.ts:df316e17",
    "text": "…",
-   "at": "apps/web/src/lib/persistence.ts:424",
+   "at": "apps/web/src/lib/persistence.ts:426",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -25430,7 +25481,7 @@
   {
    "key": "web:lib/persistence.ts:551473ce",
    "text": "Volver a lo guardado: {letters}",
-   "at": "apps/web/src/lib/persistence.ts:429",
+   "at": "apps/web/src/lib/persistence.ts:431",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -25441,7 +25492,7 @@
   {
    "key": "web:lib/persistence.ts:07a27532",
    "text": "Volver a lo último guardado",
-   "at": "apps/web/src/lib/persistence.ts:429",
+   "at": "apps/web/src/lib/persistence.ts:431",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -25456,7 +25507,7 @@
   {
    "key": "web:lib/persistence.ts:4cbbf348~1",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/persistence.ts:436",
+   "at": "apps/web/src/lib/persistence.ts:438",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -25470,7 +25521,7 @@
   {
    "key": "web:lib/persistence.ts:aa47d2b1",
    "text": "No se puede dejar «{family}»: lo último no está guardado ni en el laboratorio ni en este navegador.",
-   "at": "apps/web/src/lib/persistence.ts:437",
+   "at": "apps/web/src/lib/persistence.ts:439",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -25481,7 +25532,7 @@
   {
    "key": "web:lib/persistence.ts:57673eec",
    "text": "Lo último de «{family}» no se pudo guardar en el laboratorio. Está en sus instantáneas, en este navegador.",
-   "at": "apps/web/src/lib/persistence.ts:458",
+   "at": "apps/web/src/lib/persistence.ts:460",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -25494,7 +25545,7 @@
   {
    "key": "web:lib/persistence.ts:3ef06a62",
    "text": "«{family}» se eliminó desde otra ventana, y lo último que hiciste solo está aquí.",
-   "at": "apps/web/src/lib/persistence.ts:489",
+   "at": "apps/web/src/lib/persistence.ts:491",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -25505,7 +25556,7 @@
   {
    "key": "web:lib/persistence.ts:4924d6ab",
    "text": "«{family}» se eliminó desde otra ventana. Está en la papelera.",
-   "at": "apps/web/src/lib/persistence.ts:497",
+   "at": "apps/web/src/lib/persistence.ts:499",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -25516,7 +25567,7 @@
   {
    "key": "web:lib/persistence.ts:6153a527",
    "text": "Usar versión del servidor (rev {rev})",
-   "at": "apps/web/src/lib/persistence.ts:537",
+   "at": "apps/web/src/lib/persistence.ts:539",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -25527,7 +25578,7 @@
   {
    "key": "web:lib/persistence.ts:0406fea9",
    "text": "Cambio remoto ({author})",
-   "at": "apps/web/src/lib/persistence.ts:573",
+   "at": "apps/web/src/lib/persistence.ts:575",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -25538,7 +25589,7 @@
   {
    "key": "web:lib/persistence.ts:168fedf2",
    "text": "agente",
-   "at": "apps/web/src/lib/persistence.ts:573",
+   "at": "apps/web/src/lib/persistence.ts:575",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -25549,7 +25600,7 @@
   {
    "key": "web:lib/persistence.ts:81f7e272",
    "text": "{author} actualizó el proyecto (rev {rev}).",
-   "at": "apps/web/src/lib/persistence.ts:575",
+   "at": "apps/web/src/lib/persistence.ts:577",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -25561,7 +25612,7 @@
   {
    "key": "web:lib/persistence.ts:7cbc8028",
    "text": "{String} empezó: {String2}",
-   "at": "apps/web/src/lib/persistence.ts:648",
+   "at": "apps/web/src/lib/persistence.ts:650",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -25573,7 +25624,7 @@
   {
    "key": "web:lib/persistence.ts:168fedf2~1",
    "text": "agente",
-   "at": "apps/web/src/lib/persistence.ts:648",
+   "at": "apps/web/src/lib/persistence.ts:650",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -25584,7 +25635,7 @@
   {
    "key": "web:lib/persistence.ts:0137e654",
    "text": "Error del agente",
-   "at": "apps/web/src/lib/persistence.ts:652",
+   "at": "apps/web/src/lib/persistence.ts:654",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -25595,7 +25646,7 @@
   {
    "key": "web:lib/persistence.ts:7a8f9938",
    "text": "Detenido.",
-   "at": "apps/web/src/lib/persistence.ts:652",
+   "at": "apps/web/src/lib/persistence.ts:654",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -25606,7 +25657,7 @@
   {
    "key": "web:lib/persistence.ts:894609e7",
    "text": "Terminado.",
-   "at": "apps/web/src/lib/persistence.ts:652",
+   "at": "apps/web/src/lib/persistence.ts:654",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -25615,9 +25666,20 @@
    ]
   },
   {
+   "key": "web:lib/preview.ts:1aa787fe",
+   "text": "preview",
+   "at": "apps/web/src/lib/preview.ts:18",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "toast",
+   "seen": [
+    "mcp:instructions"
+   ]
+  },
+  {
    "key": "web:lib/preview.ts:f57dc64a",
    "text": "LabPreview{0}",
-   "at": "apps/web/src/lib/preview.ts:24",
+   "at": "apps/web/src/lib/preview.ts:29",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -26481,7 +26543,7 @@
   {
    "key": "web:lib/store.ts:906deada",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/store.ts:206",
+   "at": "apps/web/src/lib/store.ts:209",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "generated-project-data",
@@ -26496,7 +26558,7 @@
   {
    "key": "web:lib/store.ts:c1c11e7c",
    "text": "Handgloves Hamburgefonstiv",
-   "at": "apps/web/src/lib/store.ts:240",
+   "at": "apps/web/src/lib/store.ts:243",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "sample-text",
@@ -26511,7 +26573,7 @@
   {
    "key": "web:lib/store.ts:eefe19f1",
    "text": "{refused}: {why}",
-   "at": "apps/web/src/lib/store.ts:266",
+   "at": "apps/web/src/lib/store.ts:269",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -26522,7 +26584,7 @@
   {
    "key": "web:lib/store.ts:00de2288",
    "text": "No se hizo",
-   "at": "apps/web/src/lib/store.ts:266",
+   "at": "apps/web/src/lib/store.ts:269",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -26534,7 +26596,7 @@
   {
    "key": "web:lib/store.ts:f08a0a34",
    "text": "No se hizo: {why}",
-   "at": "apps/web/src/lib/store.ts:275",
+   "at": "apps/web/src/lib/store.ts:278",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -26545,7 +26607,7 @@
   {
    "key": "web:lib/store.ts:ae9ef189",
    "text": "Deshacer: {label}",
-   "at": "apps/web/src/lib/store.ts:287",
+   "at": "apps/web/src/lib/store.ts:290",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -26557,7 +26619,7 @@
   {
    "key": "web:lib/store.ts:5adac45b",
    "text": "Rehacer: {label}",
-   "at": "apps/web/src/lib/store.ts:296",
+   "at": "apps/web/src/lib/store.ts:299",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -26568,7 +26630,7 @@
   {
    "key": "web:lib/store.ts:187a048b",
    "text": "{label} va de {range} a {range2}: se queda en el extremo.",
-   "at": "apps/web/src/lib/store.ts:302",
+   "at": "apps/web/src/lib/store.ts:305",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -26580,7 +26642,7 @@
   {
    "key": "web:lib/store.ts:ed8b9e35",
    "text": "todos los masters",
-   "at": "apps/web/src/lib/store.ts:304",
+   "at": "apps/web/src/lib/store.ts:307",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -26594,7 +26656,7 @@
   {
    "key": "web:lib/store.ts:497137d0",
    "text": "{label} → {0} ({who})",
-   "at": "apps/web/src/lib/store.ts:305",
+   "at": "apps/web/src/lib/store.ts:308",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -26606,7 +26668,7 @@
   {
    "key": "web:lib/store.ts:c9428f2d",
    "text": "Restablecer {label}",
-   "at": "apps/web/src/lib/store.ts:310",
+   "at": "apps/web/src/lib/store.ts:313",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -26621,7 +26683,7 @@
   {
    "key": "web:lib/store.ts:fac82f09",
    "text": "Kerning {pair} {0}{Math}",
-   "at": "apps/web/src/lib/store.ts:320",
+   "at": "apps/web/src/lib/store.ts:323",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -26636,7 +26698,7 @@
   {
    "key": "web:lib/store.ts:a979ef10",
    "text": "+",
-   "at": "apps/web/src/lib/store.ts:320",
+   "at": "apps/web/src/lib/store.ts:323",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "history-message",
@@ -26651,7 +26713,7 @@
   {
    "key": "web:lib/store.ts:c4b5e582",
    "text": "La instantánea dura lo que esta ventana: este navegador no pudo guardarla.",
-   "at": "apps/web/src/lib/store.ts:366",
+   "at": "apps/web/src/lib/store.ts:369",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "toast",
@@ -26663,7 +26725,7 @@
   {
    "key": "web:lib/store.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/store.ts:366",
+   "at": "apps/web/src/lib/store.ts:369",
    "package": "web",
    "surface": "Modes and undo history",
    "kind": "button",
@@ -33690,7 +33752,7 @@
   {
    "key": "web:styles.css:60ecbc7f",
    "text": "›",
-   "at": "apps/web/src/styles.css:857",
+   "at": "apps/web/src/styles.css:859",
    "package": "web",
    "surface": "Generated by CSS",
    "kind": "other",
@@ -33705,7 +33767,7 @@
   {
    "key": "web:styles.css:60ecbc7f~1",
    "text": "›",
-   "at": "apps/web/src/styles.css:869",
+   "at": "apps/web/src/styles.css:871",
    "package": "web",
    "surface": "Generated by CSS",
    "kind": "other",
@@ -34265,7 +34327,7 @@
   {
    "key": "server:features.ts:69c0b815",
    "text": "Weight",
-   "at": "apps/server/src/features.ts:36",
+   "at": "apps/server/src/features.ts:33",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "generated-project-data",
@@ -34280,7 +34342,7 @@
   {
    "key": "server:features.ts:89518fe6",
    "text": "{0}: {detail}.",
-   "at": "apps/server/src/features.ts:46",
+   "at": "apps/server/src/features.ts:41",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -34292,7 +34354,7 @@
   {
    "key": "server:features.ts:822bfb0f",
    "text": "The compiler says",
-   "at": "apps/server/src/features.ts:46",
+   "at": "apps/server/src/features.ts:41",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -34303,7 +34365,7 @@
   {
    "key": "server:features.ts:b9181359",
    "text": "The OpenType features would not compile, so this change was not proposed or applied. {where} Fix the code and send it whole again. It is AFDKO .fea syntax: every statement ends in \";\" (the line given is where the reading stopped, so the fault may be just before it) and every block with its own tag (\"} liga;\"). include() is not allowed. It can only name glyphs that the font has: get_project lists them under \"glyphs\", and one still in a proposal counts once it is accepted. For restore, choose a revision whose features compile.",
-   "at": "apps/server/src/features.ts:117",
+   "at": "apps/server/src/features.ts:112",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -34864,7 +34926,7 @@
   {
    "key": "server:release.ts:8fb28f88",
    "text": " ({format})",
-   "at": "apps/server/src/release.ts:439",
+   "at": "apps/server/src/release.ts:440",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -34876,7 +34938,7 @@
   {
    "key": "server:release.ts:c5a87f32",
    "text": "{0} más",
-   "at": "apps/server/src/release.ts:439",
+   "at": "apps/server/src/release.ts:440",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -35469,7 +35531,7 @@
   {
    "key": "server:worker.ts:9e8365bc",
    "text": "{cmd}: {error}",
-   "at": "apps/server/src/worker.ts:126",
+   "at": "apps/server/src/worker.ts:132",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -42591,7 +42653,7 @@
   {
    "key": "lettering:blocked.ts:804fbcd0",
    "text": "faltan {length} letras por dibujar ({named}{0})",
-   "at": "packages/lettering/src/blocked.ts:30",
+   "at": "packages/lettering/src/blocked.ts:33",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -42603,7 +42665,7 @@
   {
    "key": "lettering:blocked.ts:df316e17",
    "text": "…",
-   "at": "packages/lettering/src/blocked.ts:30",
+   "at": "packages/lettering/src/blocked.ts:33",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -42618,7 +42680,7 @@
   {
    "key": "lettering:blocked.ts:7c8c7aa6",
    "text": "{0} el dibujo vacío: {named}. Dibújalas o quita su dibujo.",
-   "at": "packages/lettering/src/blocked.ts:31",
+   "at": "packages/lettering/src/blocked.ts:34",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -42630,7 +42692,7 @@
   {
    "key": "lettering:blocked.ts:9cacfc82",
    "text": "esta letra tiene",
-   "at": "packages/lettering/src/blocked.ts:31",
+   "at": "packages/lettering/src/blocked.ts:34",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -42642,7 +42704,7 @@
   {
    "key": "lettering:blocked.ts:3bbe09db",
    "text": "estas letras tienen",
-   "at": "packages/lettering/src/blocked.ts:31",
+   "at": "packages/lettering/src/blocked.ts:34",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -42653,7 +42715,7 @@
   {
    "key": "lettering:blocked.ts:58de33f9",
    "text": "el lienzo está vacío. Dibuja al menos una letra.",
-   "at": "packages/lettering/src/blocked.ts:32",
+   "at": "packages/lettering/src/blocked.ts:35",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -42664,7 +42726,7 @@
   {
    "key": "lettering:blocked.ts:d40b3cb7",
    "text": "la cursiva tiene algún master sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus masters.",
-   "at": "packages/lettering/src/blocked.ts:33",
+   "at": "packages/lettering/src/blocked.ts:36",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -42675,7 +42737,7 @@
   {
    "key": "lettering:blocked.ts:10edd209",
    "text": "la redonda tiene algún master inclinado, y sus archivos se llamarían como los de la cursiva. Ponlos rectos.",
-   "at": "packages/lettering/src/blocked.ts:34",
+   "at": "packages/lettering/src/blocked.ts:37",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -42686,7 +42748,7 @@
   {
    "key": "lettering:blocked.ts:4e4d04a1",
    "text": "{0}{1}.",
-   "at": "packages/lettering/src/blocked.ts:41",
+   "at": "packages/lettering/src/blocked.ts:46",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -42698,7 +42760,7 @@
   {
    "key": "lettering:blocked.ts:df316e17~1",
    "text": "…",
-   "at": "packages/lettering/src/blocked.ts:41",
+   "at": "packages/lettering/src/blocked.ts:46",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -42713,7 +42775,7 @@
   {
    "key": "lettering:blocked.ts:97c67ace",
    "text": "Release bloqueado por la {0}:",
-   "at": "packages/lettering/src/blocked.ts:47",
+   "at": "packages/lettering/src/blocked.ts:52",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -42724,7 +42786,7 @@
   {
    "key": "lettering:blocked.ts:9223b212",
    "text": "cursiva",
-   "at": "packages/lettering/src/blocked.ts:47",
+   "at": "packages/lettering/src/blocked.ts:52",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -42738,7 +42800,7 @@
   {
    "key": "lettering:blocked.ts:a8c82843",
    "text": "redonda",
-   "at": "packages/lettering/src/blocked.ts:47",
+   "at": "packages/lettering/src/blocked.ts:52",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",
@@ -42753,7 +42815,7 @@
   {
    "key": "lettering:blocked.ts:63f005dd",
    "text": "Release bloqueado:",
-   "at": "packages/lettering/src/blocked.ts:47",
+   "at": "packages/lettering/src/blocked.ts:52",
    "package": "lettering",
    "surface": "Lettering engine",
    "kind": "error",

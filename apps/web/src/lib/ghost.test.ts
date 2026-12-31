@@ -345,10 +345,10 @@ test('no refusal of another document reaches the dashboard in the words meant fo
   before = (_, method) => (method === 'GET' ? undefined : answer({ error: CHANGED, rev: 9, mark: 'x' }, undefined, 409))
   const writes = [
     () => api.putProject(st().project, 'x', 'y'),
-    () => api.accept('a~P', 'y'),
+    () => api.accept('a~P', 'y', 'k'),
     () => api.restore('a', 1, 'y'),
     () => api.lettering.put('a', { ...newComposition('rotulo', 'x', {}), rev: 1 }, 'x', 1, 'y'),
-    () => api.lettering.accept('a~L', 1, 'y'),
+    () => api.lettering.accept('a~L', 1, 'y', 'k'),
   ]
   for (const write of writes) {
     const e = await write().then(() => null, (x: unknown) => x as ApiError)

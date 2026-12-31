@@ -10,7 +10,8 @@ import { later } from './later'
 import { type Basis, asking, markOf, marked } from './mark'
 import { isGone, openProject, settle } from './persistence'
 import { type inOrder, inOrderOf } from './turns'
-import { acceptRefused, goToType, useStore, threeTries } from './store'
+import { acceptOnce } from './accepts'
+import { acceptRefused, goToType, failedProposals, useStore, threeTries } from './store'
 import { wayBack } from './way-back'
 import { always, type About } from './messages'
 
@@ -446,7 +447,14 @@ export const refreshList = async (projectId: string, meets = false) => {
   const saved = list.find((x) => x.name === L.getState().comp?.name)
   if (saved) await adoptSaved(saved.name, saved.rev)
 }
-export const refreshProposals = refresh('proposals', proposalsInOrder, (id) => api.lettering.proposals(id))
+const readProposals = refresh('proposals', proposalsInOrder, (id) => api.lettering.proposals(id))
+export const refreshProposals = async (projectId: string) => {
+  const open = await readProposals(projectId)
+  // the list has the open ones only: of one that is not there, the lab says how it ended
+  for (const pid of open ? failedProposals() : []) if (pid.startsWith(`${projectId}~`) && !open!.some((p) => p.id === pid) && !useStore.getState().proposals.some((p) => p.id === pid))
+    void api.lettering.stands(projectId, pid).then((how) => { if (how && how !== 'open') useStore.getState().settle(`proposal:${pid}`) }, () => {})
+  return open
+}
 /** One that was accepted or rejected here. */
 const resolved = (projectId: string, pid: string) => {
   const change = proposalsInOrder(projectId).did((all) => all.filter((p) => p.id !== pid))
@@ -933,15 +941,19 @@ export const acceptLetteringProposal = async (pid: string) => {
   // which says nothing and leaves the proposal to be accepted again; or this is the second click
   if (L.getState().projectId !== projectId || accepting || (!open && list.some((x) => x.name === prop.name))) return
   accepting = true
-  let refused = false
+  let refused = false, done = false
   const still = here()
   try {
-    const { composition } = await api.lettering.accept(pid, open ? serverRev : 0, open ? serverMark ?? undefined : null), now = L.getState()
+    const answer = await acceptOnce(pid, (key) => api.lettering.accept(pid, open ? serverRev : 0, open ? serverMark ?? undefined : null, key), () => api.lettering.stands(projectId!, pid)), now = L.getState()
+    done = !answer
     resolved(projectId!, pid)
     toast('Propuesta de lettering aceptada.', undefined, `proposal:${pid}`)
     // still on the table: another piece opened meanwhile, or this one opened again, is not replaced
     const same = open ? still() : now.comp === comp && !now.dirty && !now.gestureStart
     if (now.projectId !== projectId || !same) return
+    // the answer is lost: what is on the table meets the lab's below, and what is not is opened
+    if (!answer) return void (open || (await openComposition(prop.name)))
+    const { composition } = answer
     // work done while the lab answered is not covered: the designer chooses, as with a typeface
     if (open && !sameContent(now.comp!, comp)) return L.setState({ conflict: composition })
     if (!open) L.setState({ comp: null })
@@ -954,7 +966,7 @@ export const acceptLetteringProposal = async (pid: string) => {
     accepting = false
     // from the answer: that is when the proposal's row leaves the list
     ACCEPT_HOLD.at = Date.now()
-    hushed = refused
+    hushed = refused || done
     try {
       if (refused) await meetRefused(projectId!, prop.name, comp, pid)
       await catchUpLettering()

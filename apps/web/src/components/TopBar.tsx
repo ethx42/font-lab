@@ -3,7 +3,7 @@ import { placeAt, sameAt, type Axis } from '@lab/engine'
 import type { ProjectSummary } from '../lib/api'
 import { loadBroken, openType, SHUT, useTypes, wayOf } from '../lib/damaged'
 import { goToType, useStore } from '../lib/store'
-import { fontKey } from '../lib/preview'
+import { fontKey, sayPreview } from '../lib/preview'
 import { MOD } from '../lib/hooks'
 import { leaveField } from '../lib/nav'
 import { play, usePlay } from '../lib/play'
@@ -178,13 +178,13 @@ const Axes = () => {
   )
 }
 
-const CompileStatus = () => {
+export const CompileStatus = () => {
   const pv = useStore((s) => s.preview)
   const server = useStore((s) => s.server)
   const stale = useStore((s) => s.preview.key !== undefined && s.preview.key !== fontKey(s))
   if (server !== 'online') return <div className="compile" title="El motor renderiza en el navegador; la fuente real necesita el servidor."><span className="dot dim" />Motor local</div>
   if (pv.status === 'compiling') return <div className="compile" aria-live="polite"><span className="bar pulse-bar" />Compilando</div>
-  if (pv.status === 'error') return <div className="compile" title={pv.error}><span className="dot red" />Error de compilación</div>
+  if (pv.status === 'error') return <button className="compile" title={pv.error} onClick={sayPreview}><span className="dot red" />Error de compilación</button>
   if (pv.status === 'ready') return <div className="compile" title={`Fuente real cargada como FontFace (${pv.family})`}><span className={`dot ${stale ? 'yellow' : 'cyan'}`} />{stale ? 'Desactualizada' : 'Fuente real'} · {fmtBytes(pv.bytes)} · {pv.ms} ms</div>
   return <div className="compile"><span className="dot dim" />Sin compilar</div>
 }

@@ -61,6 +61,9 @@ export const acceptRefused = (kind: keyof typeof KINDS, why: 'unread' | 'changed
   useStore.getState().toast({ about: `proposal:${id}`, text: why === 'choose' ? `La propuesta no se aceptó porque hay dos versiones de ${of}. Elige primero cuál conservar y acepta otra vez.` : why === 'unread' ? `No se pudo aceptar: el laboratorio tiene otra versión de ${of} y no se pudo traer aquí. Vuelve a intentarlo.` : `No se pudo aceptar: el laboratorio tenía otra versión de ${of}. Ya está en pantalla: mírala y vuelve a aceptar.`, tone: 'error' })
 }
 
+/** The proposals of which a failure is still told: it is of no use once they are over, wherever that was done. */
+export const failedProposals = () => useStore.getState().toasts.flatMap(({ about, tone }) => (tone === 'error' && about?.startsWith('proposal:') ? [about.slice('proposal:'.length)] : []))
+
 export type Conflict = { remote: Project; author?: string; reason: '409' | 'remote' }
 
 const ls = {

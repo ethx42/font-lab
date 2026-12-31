@@ -23,9 +23,9 @@ export const LEAVING = { ms: 5_000 }
 export const createLab = (opts: { root?: string; baseUrl?: string; readOnly?: boolean; allowAuto?: boolean } = {}): Lab & { agents: Agents } => {
   const bus = createBus()
   const fast = createWorker('preview')
-  // Espina, the slowest, takes 3 s and 80 MB
-  const checker = createWorker('funciones', { most: { cpu: 7, memory: 2 ** 30 } })
-  const preview = createPreview(fast), features = createFeatures(checker, drawKerned)
+  // Espina takes 80 MB
+  const checker = createWorker('funciones', { most: { memory: 2 ** 30 } })
+  const features = createFeatures(checker, drawKerned), preview = createPreview(fast, features.problemOf)
   const store = createStore(opts.root ?? PROJECTS_DIR, bus, opts.readOnly ?? READONLY, features.vet)
   const batch = createWorker('batch')
   const processes = () => Promise.all([fast.stop(), batch.stop(), checker.stop(), restDrawing()])
@@ -48,7 +48,7 @@ export const createLab = (opts: { root?: string; baseUrl?: string; readOnly?: bo
     checker,
     preview,
     features,
-    releaser: createReleaser(store, batch, bus),
+    releaser: createReleaser(store, batch, bus, features.problemOf),
     calls: createCalls(),
     allowAuto: opts.allowAuto ?? ALLOW_AUTO,
     baseUrl: opts.baseUrl ?? `http://localhost:${PORT}`,

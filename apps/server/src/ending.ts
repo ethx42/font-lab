@@ -34,11 +34,10 @@ const processes = async (ms: number): Promise<Rows> => {
   const cmd = ['ps', '-A', '-o', 'pid=,ppid=,stat=,lstart=']
   return rowsOf((await run(cmd, ms)).said, /^\s*(\d+)\s+(\d+)\s+[^Z\s]\S*\s+(.+?)\s*$/)
 }
-/** What a process has of memory (bytes) and has had of the processor (s); undefined if the system does not say. */
-export const usageOf = async (pid: number): Promise<{ memory: number; cpu: number } | undefined> => {
-  const cmd = ['ps', '-o', 'rss=,time=', '-p', String(pid)]
-  const [, kb, days, time] = /^\s*(\d+)\s+(?:(\d+)-)?([\d:.]+)\s*$/.exec((await run(cmd, GRACE.itself)).said) ?? []
-  return time ? { memory: Number(kb) * 1024, cpu: Number(days ?? 0) * 86_400 + time.split(':').reduce((s, x) => s * 60 + Number(x), 0) } : undefined
+/** What a process has of memory (bytes); 0 if the system does not say. */
+export const memoryOf = async (pid: number) => {
+  const cmd = ['ps', '-o', 'rss=', '-p', String(pid)]
+  return (Number((await run(cmd, GRACE.itself)).said) || 0) * 1024
 }
 /** Those and their descendants, each with its start. */
 const withChildren = (roots: Iterable<[number, string | undefined]>, all: Rows) => {

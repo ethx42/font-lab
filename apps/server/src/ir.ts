@@ -7,7 +7,7 @@ import type { RenderOpts } from './render'
 import { createWorker } from './worker'
 
 /** Longest a drawing may take (ms) before its process is ended: Osario and Líquida need up to 20 s from cold on a busy laptop. A release draws every master, and nobody waits in front of it. */
-export const DRAW_LIMITS = { preview: 90_000, png: 90_000, complete: 120_000, checks: 300_000, compare: 600_000, spacing: 300_000, kerned: 8_000, ir: 600_000, release: 600_000 } as const
+export const DRAW_LIMITS = { preview: 90_000, png: 90_000, complete: 120_000, checks: 300_000, compare: 600_000, spacing: 300_000, kerned: 90_000, ir: 600_000, release: 600_000 } as const
 
 /** Each started by its first job and with its jobs in order: neither a sheet, a release nor a check of the features holds the type tester. */
 const cmd = [process.execPath, join(import.meta.dir, 'ir.cli.ts')]

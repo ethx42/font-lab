@@ -1,8 +1,8 @@
 import { defaultMaster, type Project } from '@lab/engine'
-import { sayFeatures } from '@lab/lettering'
+import { sayFeatures, type Broken } from '@lab/lettering'
 import { drawIR } from './ir'
 import { HttpError, badRequest } from './errors'
-import { FeaturesError, type Worker } from './worker'
+import { brokenBy, type Worker } from './worker'
 
 export type Location = Record<string, number>
 
@@ -32,8 +32,8 @@ const LRU_SIZE = 64
 export const previewKey = ({ rev: _rev, updatedAt: _at, brief: _brief, ...shape }: Project, location: Location) =>
   new Bun.CryptoHasher('sha256').update(JSON.stringify([location, shape])).digest('hex')
 
-/** Real-font previews (TTF) of any design location, cached by content. */
-export const createPreview = (worker: Worker) => {
+/** Real-font previews (TTF) of any design location, cached by content. `problemOf`: what is wrong with the features of a project. */
+export const createPreview = (worker: Worker, problemOf?: (p: Project) => Promise<Broken | null>) => {
   const cache = new Map<string, Uint8Array<ArrayBuffer>>()
   /** `live`: how many requests still wait for it; at none, it leaves the queues. */
   const inflight = new Map<string, { job: Promise<Uint8Array<ArrayBuffer>>; live: number; quit: AbortController }>()
@@ -45,9 +45,9 @@ export const createPreview = (worker: Worker) => {
   }
 
   const compile = async (p: Project, location: Location, key: string, signal: AbortSignal) => {
-    const { ttf: b64 } = await worker.request<{ ttf: string }>('compile_preview', { ir: await drawIR(p, location, undefined, signal) }, undefined, signal).catch((e) => {
-      if (!(e instanceof FeaturesError)) throw e
-      const data = e.in(p.features.extra)
+    const { ttf: b64 } = await worker.request<{ ttf: string }>('compile_preview', { ir: await drawIR(p, location, undefined, signal) }, undefined, signal).catch(async (e) => {
+      const data = await brokenBy(e, 'compile_preview', p, problemOf)
+      if (!data) throw e
       throw new HttpError(400, `No hay vista previa: ${sayFeatures(data)}`, { code: 'features-broken', data })
     })
     const ttf = Buffer.from(b64, 'base64')

@@ -1,7 +1,8 @@
 import type { Subprocess } from 'bun'
 import { PIPELINE_DIR } from './config'
+import type { Project } from '@lab/engine'
 import type { Broken } from '@lab/lettering'
-import { endTree, usageOf, type Who } from './ending'
+import { endTree, memoryOf, type Who } from './ending'
 import { HttpError, abandoned, inWriting } from './errors'
 
 export type Failed = { op: 'writing' | 'reading'; code: string; path: string }
@@ -14,7 +15,7 @@ export class WorkerError extends Error {
 }
 /** It died, or cannot be heard any more, before it answered: another takes its place. One that answers with an error does so again for the same work. */
 export class WorkerLost extends WorkerError {}
-/** It was ended because the job took more than its process may. */
+/** It was ended because the job took more memory than its process may. */
 export class OverLimit extends WorkerError { constructor(cmd: string) { super(`${cmd}: over its limit`) } }
 
 /** The compiler does not take the feature code of the project. `below`: how many lines follow the faulty one, when it says which. */
@@ -27,6 +28,14 @@ export class FeaturesError extends HttpError {
     return { detail: this.detail, ...(line > 0 && { line }), ...(glyphs && { glyphs }) }
   }
 }
+
+/**
+ * What is wrong with the feature code of the project when it is why the compiler did not make its font. Some code gets through the reading and breaks it later, and the compiler does not
+ * say that it was the code: `problemOf` tells, and is asked only then.
+ */
+export const brokenBy = async (e: unknown, cmd: string, p: Project, problemOf?: (p: Project) => Promise<Broken | null>) =>
+  e instanceof FeaturesError ? e.in(p.features.extra)
+  : e instanceof WorkerError && !(e instanceof WorkerLost) && !('code' in e) && e.message.startsWith(`${cmd}: `) ? ((await problemOf?.(p).catch(() => null)) ?? null) : null
 
 /** The work has no answer, and what was doing it is still there. */
 const unended = (name: string) => new HttpError(503, `No se pudo detener el proceso que hacía el trabajo (${name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo.`, 'still-running', { unended: true })
@@ -42,15 +51,15 @@ const introduced = (line: string): Who | undefined => {
 }
 
 const WINDOWS = process.platform === 'win32'
-const TIMEOUTS: Record<string, number> = { ping: 30_000, compile_preview: 30_000, check_features: WINDOWS ? 8_000 : 30_000, metrics: 30_000, build_release: 300_000, qa: 1_500_000 }
+const TIMEOUTS: Record<string, number> = { ping: 30_000, compile_preview: 30_000, check_features: 30_000, metrics: 30_000, build_release: 300_000, qa: 1_500_000 }
 
 /**
  * Persistent client for `python -m fontlab.worker` (JSON lines). One request in flight at a time;
  * the rest wait in a queue. A timeout or crash kills the process, rejects that request and restarts on demand.
- * `most`: what one job may take of the processor (s) and of memory (bytes) before its process is ended with `OverLimit`. It has to have said who it is, so ask for a `ping` first.
- * Windows does not tell without a cost: there the memory is a limit of its job, and the timeout is the one of the time.
+ * `most`: what one job may take of memory (bytes) before its process is ended with `OverLimit`. It has to have said who it is, so ask for a `ping` first.
+ * Windows does not tell without a cost: there it is a limit of its job. How long a job takes is of the computer, and no limit of the job.
  */
-export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[]; most?: { cpu: number; memory: number } } = {}) => {
+export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[]; most?: { memory: number } } = {}) => {
   const cmd = opts.cmd ?? ['uv', 'run', '--quiet', 'python', '-u', '-m', 'fontlab.worker']
   let proc: Subprocess<'pipe', 'pipe', 'inherit'> | null = null
   /** Its output closed: Python is gone too, and not only the `uv` in between. */
@@ -95,19 +104,16 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[];
   }
 
   /** It is looked at from outside: Python hears nothing while one long operation of its own lasts. Most jobs are over before the first look. */
-  const watch = async (id: number, { cpu, memory }: { cpu: number; memory: number }) => {
-    let from: number | undefined
+  const watch = async (id: number, { memory }: { memory: number }) => {
     for (;;) {
       await Bun.sleep(200)
       const pid = who()?.pid
       if (current?.id !== id) return
-      const used = pid && (await usageOf(pid))
+      const used = pid && (await memoryOf(pid))
       if (current?.id !== id) return
-      if (!used) continue
-      from ??= used.cpu
-      if (used.memory <= memory && used.cpu - from <= cpu) continue
+      if (!used || used <= memory) continue
       const { cmd } = current
-      console.error(`[${name}] ${cmd} took ${Math.round(used.memory / 2 ** 20)} MB and ${used.cpu - from} s: restarting`)
+      console.error(`[${name}] ${cmd} took ${Math.round(used / 2 ** 20)} MB: restarting`)
       return cut(new OverLimit(cmd))
     }
   }
@@ -188,7 +194,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[];
       timer: setTimeout(() => {
         if (current?.id !== id) return
         console.error(`[${name}] ${job.cmd} exceeded ${job.timeout} ms: restarting`)
-        cut(opts.most && WINDOWS ? new OverLimit(job.cmd) : new HttpError(503, `Tardó más de ${job.timeout / 1000} s y se detuvo (${name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.`, 'timed-out'))
+        cut(new HttpError(503, `Tardó más de ${job.timeout / 1000} s y se detuvo (${name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.`, 'timed-out'))
       }, job.timeout),
     }
     try {

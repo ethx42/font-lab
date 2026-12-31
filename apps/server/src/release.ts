@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missingChars, owedChars, placesProblem, sameAt, sayPlace, defsOf, type FontIR, type Project } from '@lab/engine'
-import { intact, sayBlock, withEarlier, type Block, type Earlier } from '@lab/lettering'
+import { intact, sayBlock, withEarlier, type Block, type Broken, type Earlier } from '@lab/lettering'
 import { alone, inBuild, readBuilt, replaceBuild, settleBuild, unlessBegun, type Leave } from './builds'
 import { findArial } from './config'
 import { changed, writeJson, writeWhole } from './disk'
@@ -11,7 +11,7 @@ import { drawRelease } from './ir'
 import type { Bus } from './events'
 import type { Store } from './store'
 import type { Half } from './trash'
-import { FeaturesError, WorkerError, WorkerLost, type Failed, type Worker } from './worker'
+import { WorkerError, brokenBy, WorkerLost, type Failed, type Worker } from './worker'
 
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
 export type Release = { rev: number; /** of the document it was built from: its number alone does not name one */ mark: string; at: string; files: ReleaseFile[]; css: string; specimenUrl: string; fallback: Fallback; /** characters of the set nobody has drawn, left out of the files (empty canvas) */ missing: string[]; /** the other half of the family, built in the same package */ companion?: { id: string; family: string; rev: number; mark: string; half: Half } }
@@ -243,8 +243,8 @@ const orStop = <T>(signal: AbortSignal, wait: Promise<T>) => new Promise<T>((res
 })
 const earlierOf = (old?: { rev?: number } | null): Earlier | undefined => (typeof old?.rev === 'number' ? { rev: old.rev } : undefined)
 
-/** Build every release binary, then CSS + specimen, into projects/<id>/build (serialized per project). */
-export const createReleaser = (store: Store, worker: Worker, bus?: Bus) => {
+/** Build every release binary, then CSS + specimen, into projects/<id>/build (serialized per project). `problemOf`: what is wrong with the features of a project. */
+export const createReleaser = (store: Store, worker: Worker, bus?: Bus, problemOf?: (p: Project) => Promise<Broken | null>) => {
   const running = new Map<string, Promise<unknown>>()
   const metrics = async (path: string, signal?: AbortSignal) => (await worker.request<{ fonts: FontMetrics[] }>('metrics', { paths: [path], chars: CHARS }, undefined, signal, !!signal)).fonts[0]
 
@@ -377,8 +377,9 @@ export const createReleaser = (store: Store, worker: Worker, bus?: Bus) => {
     const checked = await orStop(signal, savedOf(p.id))
     const irOf = async (q: Project) => foldCase(q, await drawRelease(releasable(q), signal))
     const make = async (q: Project, ir: FontIR, sibling?: FontIR) => {
-      const { files } = await worker.request<{ files: WorkerFile[] }>('build_release', { ir, sibling, outDir, subsets: true }, undefined, signal, true).catch((e) => {
-        throw e instanceof FeaturesError ? new Stopped({ code: 'features-broken', data: { ...e.in(q.features.extra), ...(mate && q.id !== p.id && { half: mate.half }) } }) : e
+      const { files } = await worker.request<{ files: WorkerFile[] }>('build_release', { ir, sibling, outDir, subsets: true }, undefined, signal, true).catch(async (e) => {
+        const broken = await orStop(signal, brokenBy(e, 'build_release', q, problemOf))
+        throw broken ? new Stopped({ code: 'features-broken', data: { ...broken, ...(mate && q.id !== p.id && { half: mate.half }) } }) : e
       })
       return { ir, raw: files, files: files.map(({ name, bytes, kind }): ReleaseFile => ({ name, bytes, kind, url: fileUrl(p.id, name) })) }
     }
