@@ -174,6 +174,8 @@ test('back online after someone else saved: the designer chooses', async () => {
 })
 /** The health timer, fired by hand: `beat` lets one period pass, `ticking` says whether anything is still waiting for the next. */
 const byHand = async (run: (beat: () => Promise<void>, ticking: () => boolean) => Promise<void>) => {
+  // a page that listens: no other looks for its lab
+  await boot()
   const { setInterval, clearInterval } = globalThis
   let due: (() => Promise<void>) | null = null
   globalThis.setInterval = ((f: () => Promise<void>) => ((due = f), f)) as never
@@ -355,6 +357,101 @@ test('a page that goes while it looks for its lab looks no more', async () => {
     for (const k of ['window', 'document', 'setInterval', 'clearInterval'] as const) had[k] === undefined ? Reflect.deleteProperty(globalThis, k) : Object.assign(globalThis, { [k]: had[k] })
   }
 })
+
+/** A page with its lab, a stand-in for the line that counts, and the searches held by hand: `look` is one turn of a search. */
+const inPage = async (run: (page: { lines: () => number; opened: () => number; searches: () => number; look: () => void }) => Promise<void>) => {
+  const had = { window: globalThis.window, document: globalThis.document, EventSource: globalThis.EventSource, setInterval: globalThis.setInterval, clearInterval: globalThis.clearInterval }
+  const lines = new Set<object>(), searches = new Map<number, () => void>()
+  let opened = 0, n = 0
+  Object.assign(globalThis, {
+    window: new EventTarget(), document: Object.assign(new EventTarget(), { visibilityState: 'visible' }),
+    EventSource: class { constructor() { opened++; lines.add(this) } close() { lines.delete(this) } addEventListener() {} },
+    setInterval: (f: () => void) => (searches.set(++n, f), n), clearInterval: (id: number) => void searches.delete(id),
+  })
+  try { await run({ lines: () => lines.size, opened: () => opened, searches: () => searches.size, look: () => searches.forEach((f) => f()) }) } finally {
+    for (const k of ['window', 'document', 'EventSource', 'setInterval', 'clearInterval'] as const) had[k] === undefined ? Reflect.deleteProperty(globalThis, k) : Object.assign(globalThis, { [k]: had[k] })
+  }
+}
+/** Holds the next answer of the lab until it is let go. */
+const hold = (name: 'health' | 'listProjects') => {
+  const answer = api[name] as () => Promise<unknown>, gate = Promise.withResolvers<void>()
+  Object.assign(api, { [name]: async () => (await gate.promise, answer()) })
+  return async () => { gate.resolve(); await Bun.sleep(20) }
+}
+
+test('a lab that answers a search after the page went is asked for nothing, and no line opens', () => inPage(async ({ lines, searches, look }) => {
+  const go = startPersistence()
+  await goOffline()
+  const answer = hold('health'), list = spyOn(api, 'listProjects')
+  look()
+  go()
+  await answer()
+  expect([list.mock.calls.length, lines(), searches()]).toEqual([0, 0, 0])
+}))
+
+test('a page that goes as a reconnection sets out, before it asks the lab, opens no line', () => inPage(async ({ lines }) => {
+  const go = startPersistence(), done = reconnect()
+  go()
+  await done
+  expect([st().server, lines()]).toEqual(['online', 0])
+}))
+
+test('two answers to one search reconnect once', () => inPage(async ({ look }) => {
+  const go = startPersistence()
+  await goOffline()
+  const answer = hold('health')
+  look(), look()
+  await answer()
+  expect(said()).toBe('Servidor disponible: reconectado. []')
+  go()
+}))
+
+for (const [work, set, begin] of [['boot', {}, () => boot()], ['reconnection', {}, () => reconnect()], ['reconnection with unsaved work', { dirty: true }, () => reconnect()]] as const) {
+  test(`a ${work} under way as the page goes opens no line`, () => inPage(async ({ lines, searches }) => {
+    const go = startPersistence()
+    seed(S, set)
+    const answer = hold('listProjects'), done = begin()
+    await Bun.sleep(5)
+    go()
+    await answer()
+    await done
+    expect([st().server, lines(), searches()]).toEqual(['online', 0, 0])
+  }))
+
+  test(`a ${work} under way as the page goes, and refused, looks for no lab`, () => inPage(async ({ lines, searches }) => {
+    const go = startPersistence()
+    seed(S, set)
+    api.listProjects = async () => { throw new ApiError(403, null, 'no') }
+    const answer = hold('listProjects'), done = begin()
+    await Bun.sleep(5)
+    go()
+    await answer()
+    await done
+    expect([st().server, lines(), searches()]).toEqual(['offline', 0, 0])
+  }))
+}
+
+for (const comes of [true, false]) test(`a page that goes and starts again during its first boot, as in development, ${comes ? 'has one line' : 'looks for its lab once'}`, () => inPage(async ({ lines, opened, searches }) => {
+  if (!comes) api.listProjects = async () => { throw new ApiError(403, null, 'no') }
+  const answer = hold('listProjects'), first = startPersistence()
+  void boot()
+  first()
+  const second = startPersistence(), done = boot()
+  await answer()
+  await done
+  expect([lines(), opened(), searches()]).toEqual(comes ? [1, 1, 0] : [0, 0, 1])
+  second()
+  expect([lines(), searches()]).toEqual([0, 0])
+}))
+
+test('a reconnection asked for after the page went opens its line, and the next stop closes it', () => inPage(async ({ lines }) => {
+  const go = startPersistence()
+  go()
+  await reconnect()
+  expect(lines()).toBe(1)
+  go()
+  expect(lines()).toBe(0)
+}))
 
 const type = (text: string) => lt().edit('Texto', (c) => ({ ...c, text }))
 const copies = () => [...held.keys()].filter((k) => k.startsWith('pieza/'))
