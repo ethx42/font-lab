@@ -11,7 +11,7 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { isLoopback, readDotenv } from '../../server/src/config'
 import { LETTERING_TOOL_SPECS } from '../../server/src/lettering/specs'
 import { BriefPatch, DRAWING_ADVICE, TOOL_SPECS, effectOf, hintsOf, z, type Effect, type ToolResult, type ToolSpec } from '../../server/src/specs'
-import { failureOf, type Failure } from '../../../packages/lettering/src/refusals'
+import { failureOf, refusalOf, type Failure, type Refusal as Coded } from '../../../packages/lettering/src/refusals'
 import { createLabClient, type Reply } from './lab'
 
 const REPO = resolve(import.meta.dir, '../../..')
@@ -79,7 +79,7 @@ const ask = (path: string, init: RequestInit | undefined, asked: Asked): Promise
 
 /** `note` goes before the answer; `before`: its work had ended when the call was made again. */
 type Outcome<T> = { ok: true; body: T; note: string; before: boolean } | Refusal
-type Refusal = { ok: false; error: string; failure?: Failure }
+type Refusal = { ok: false; error: string; failure?: Failure; coded?: Coded }
 const api = async <T>(path: string, asked: Asked, init?: RequestInit): Promise<Outcome<T>> => {
   const r = await ask(path, init, asked)
   if (r.state !== 'answered') return { ok: false, error: r.state === 'offline' ? OFFLINE : lost(asked, r) }
@@ -95,13 +95,13 @@ const api = async <T>(path: string, asked: Asked, init?: RequestInit): Promise<O
   // a refusal did nothing, and what it refused may be right by now: it is not given back, the call is made anew
   if (since !== undefined && status >= 400 && status < 500 && !body.done) return api(path, asked, init)
   const note = since === undefined || body.done ? '' : owed(since, body.data?.rev)
-  return status < 400 ? { ok: true, body, note, before } : { ok: false, error: note + (body.error ?? `HTTP ${status}`), failure: status >= 500 ? failureOf(body) : undefined }
+  return status < 400 ? { ok: true, body, note, before } : { ok: false, error: note + (body.error ?? `HTTP ${status}`), ...(status >= 500 ? { failure: failureOf(body) } : { coded: refusalOf(body) }) }
 }
 /** What the agent gets of a failure: its words, and for one of the lab with a code, what it may do about it. The three of the lab go beside the words too, for a program. */
 const advice = ({ code, again }: Failure) => (again ? `(${code}) Nothing was changed. The same call may work if you make it again.` : `(${code}) Do not just make the same call again: tell the designer first.`)
-const refusal = ({ error, failure }: Refusal, said = error): CallToolResult => ({
+const refusal = ({ error, failure, coded }: Refusal, said = error): CallToolResult => ({
   ...text(`${said}${failure ? `\n${advice(failure)}` : ''}`, true),
-  ...(failure && { structuredContent: failure }),
+  ...((failure ?? coded) && { structuredContent: failure ?? coded }),
 })
 const post = (body: object): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 

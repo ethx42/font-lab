@@ -71,7 +71,7 @@ const pairProblem = (upright: Project, italic: Project): Block | null =>
   : null
 
 /** The same, with more to say. */
-const adding = (block: Block, more: { half?: Half }) => ({ ...block, data: { ...block.data, ...more } }) as Block
+const adding = (block: Block, more: { half?: Half; earlier?: Earlier }) => ({ ...block, data: { ...block.data, ...more } }) as Block
 
 /** The one thing Font Bakery cannot forgive an italic that travels without its upright. */
 const ALONE = 'Esta cursiva salió sola. El fallo «ital_axis» dice que falta su redonda: los programas enlazan las dos para que el botón de cursiva funcione. Se quita al publicarla junto a su redonda. Hasta entonces el release no está listo.'
@@ -305,13 +305,16 @@ export const createReleaser = (store: Store, worker: Worker) => {
   const build = async (p: Project, mate: { project: Project; half: Half } | undefined, { signal }: Job): Promise<Release> => {
     const lead = mate?.half === 'upright' ? mate.project : p, italic = !mate ? undefined : mate.half === 'italic' ? mate.project : p
     const ofMate = () => { const block = mate && releaseProblem(mate.project); return block && adding(block, { half: mate.half }) }
-    const why = releaseProblem(p) ?? ofMate() ?? (italic && pairProblem(lead, italic))
+    const before = async () => earlierOf(await manifestOf(p.id).catch(() => null)), why = releaseProblem(p) ?? ofMate() ?? (italic && pairProblem(lead, italic))
+    if (why) {
+      const earlier = await before(), block = earlier ? adding(why, { earlier }) : why
+      throw new HttpError(409, sayBlock(block, sayPlace), block)
+    }
     try {
-      if (why) throw new HttpError(409, sayBlock(why, sayPlace))
       return (await replaceBuild(store.dir(p.id), (outDir, write) => fill(p, lead, italic, mate, outDir, write, signal), (run) => store.under(p.id, run), leaveOf(p.id, signal))).release
     } catch (e) {
       if (signal.aborted && e === signal.reason) throw e
-      const earlier = earlierOf(await manifestOf(p.id).catch(() => null))
+      const earlier = await before()
       if (e instanceof HttpError) throw e.saying(withEarlier(e.message, earlier))
       console.error(e)
       throw new HttpError(500, `El release no se terminó: ${causeOf(e, store.root, p.id)}${intact(earlier)}`, codeFor(e, store.root, p.id))
