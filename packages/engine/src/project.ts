@@ -152,7 +152,9 @@ const mistyped = (axes: Project['axes'], at: Record<string, number>) => axes.som
 /** Another master at the point where this one stands, which no typeface can have. One that is mistyped stands nowhere, and is refused for that. */
 export const masterThere = (p: Project, m: Master) => p.masters.find((o) => o !== m && !mistyped(p.axes, o.location) && sameAt(p.axes, o.location, m.location))
 
-const placed = (xs: unknown): boolean => Array.isArray(xs) && xs.every((x) => x?.location && typeof x.location === 'object')
+export const placed = (xs: unknown): boolean => Array.isArray(xs) && xs.every((x) => x?.location && typeof x.location === 'object')
+/** Whether there are places of masters to read: what nobody has checked yet may have none. */
+export const hasPlaces = (p: Project) => Array.isArray(p.axes) && p.axes.every(Boolean) && placed(p.masters)
 /**
  * The typeface with the places of its masters and instances whole: an axis that one leaves out is written, at its default, so that a default moved later moves nobody.
  * Every way in for a typeface calls it (see AGENTS.md). It only adds, and with nothing to add it gives back the same object.
@@ -160,7 +162,7 @@ const placed = (xs: unknown): boolean => Array.isArray(xs) && xs.every((x) => x?
  * It also reads what nobody has checked yet: what has no places in it stays as it came.
  */
 export const wholePlaces = (p: Project): Project => {
-  if (!Array.isArray(p.axes) || !p.axes.every(Boolean) || !placed(p.masters)) return p
+  if (!hasPlaces(p)) return p
   const fill = <T extends Master | Instance>(xs: T[], unsure?: (x: T) => unknown): T[] => {
     const all = xs.map((x) => {
       const left = p.axes.filter((a) => x.location[a.tag] === undefined)
@@ -425,14 +427,15 @@ export const styleName = (name: string, italic: boolean) => (!italic || /\bitali
 
 /** Full production IR: every master, kerning per master over a shared pair set. `drawn`: the masters, when somebody already drew them. */
 export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
-  const built = p.masters.map((m, i) => ({ m, glyphs: drawn?.[i] ?? buildMaster(p, m) }))
+  // `at`: where it stands, with every axis said. Its order, its weight and the place the compiler gets are all read from here
+  const built = p.masters.map((m, i) => ({ m, at: { ...m.location, ...placeAt(p.axes, m.location) }, glyphs: drawn?.[i] ?? buildMaster(p, m) }))
   const kerns = built.map(({ m, glyphs }) => kernFor(p, glyphs, m.params))
   const keys = new Set(sortPairs(kerns.flat()).map((k) => `${k.left} ${k.right}`))
   const defs = defsOf(p), names = new Set(defs.map((d) => d.name)), has = (n: string) => names.has(n)
   const groupMembers = kernGroups(defs)
   const dm = defaultMaster(p), home = paramsOf(p, dm)
   const lib = libraryOf(p.library), leans = (q: Params) => !lib?.upright && q.slant > 0
-  const sortedMasters = [...built].sort((a, b) => a.m.location[p.axes[0]?.tag ?? 'wght'] - b.m.location[p.axes[0]?.tag ?? 'wght'])
+  const sortedMasters = [...built].sort((a, b) => a.at[p.axes[0]?.tag ?? 'wght'] - b.at[p.axes[0]?.tag ?? 'wght'])
   const vertical = lib?.line ? lib.line((built.find((b) => b.m.id === dm.id) ?? built[0]).glyphs) : { ascender: home.ascender, descender: home.descender }
   return {
     family: p.meta.family,
@@ -451,15 +454,15 @@ export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
     features: [lib?.features?.(resolve(dm.params), has) ?? '', figureFea(defs), p.extra?.length ? ownFea([...names]) : '', p.features.extra].filter(Boolean).join('\n') || undefined,
     axes: isStatic(p) ? [] : p.axes,
     instances: p.instances.map((i) => ({ name: styleName(i.name, leans(knobsAt(p, i.location))), location: placeAt(p.axes, i.location) })),
-    masters: sortedMasters.map(({ m, glyphs }) => {
+    masters: sortedMasters.map(({ m, at, glyphs }) => {
       const idx = built.findIndex((b) => b.m.id === m.id)
       const kmap = new Map(kerns[idx].map((k) => [`${k.left} ${k.right}`, k.value]))
       const inst = p.instances.find((i) => sameAt(p.axes, i.location, m.location))
       return {
         name: m.name,
         style: styleName(inst?.name ?? m.name, leans(m.params)),
-        weightClass: Math.round(inst?.weightClass ?? m.location.wght ?? 400),
-        location: m.location,
+        weightClass: Math.round(inst?.weightClass ?? at.wght ?? 400),
+        location: p.axes.length ? placeAt(p.axes, at) : at,
         italic: leans(m.params),
         glyphs: Object.fromEntries(glyphs.map((g) => [g.name, glyphToIR(g)])),
         kerning: [...keys].map((key) => {

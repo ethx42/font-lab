@@ -1993,6 +1993,13 @@
     "es": "Esta cursiva se exportó sola. El error «ital_axis» de Font Bakery significa que falta su redonda: los programas enlazan las dos para que funcione su botón de cursiva. El error desaparece al exportarla junto a su redonda. Hasta entonces, la exportación no está lista.",
     "note": "ital_axis is the id of a Font Bakery check"
   },
+  "server:release.ts:ce56889d": {
+    "id": "export.blocked.placeUnknown.error",
+    "decision": "change",
+    "en": "You can’t export yet. {reason}",
+    "es": "Todavía no puedes exportar. {reason}",
+    "note": "{reason}: the refusal of the engine, whole and in the language of the reader, chosen by its code (engine.draw.refused.masterPosition, positionUnknownAxis or positionTaken; today {unplaced}, in English). It needs a code first: it is one more case of the codes of a blocked release (B003)."
+  },
   "server:release.ts:df316e17": {
     "id": "export.blocked.lettersMissing.error",
     "decision": "change",

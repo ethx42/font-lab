@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missingChars, owedChars, defsOf, type FontIR, type Project } from '@lab/engine'
+import { casePartners, isEmptyDrawing, isItalic, isStatic, masterParams, missingChars, owedChars, placesProblem, sameAt, defsOf, type FontIR, type Project } from '@lab/engine'
 import { alone, inBuild, readBuilt, replaceBuild, settleBuild, unlessBegun, type Leave } from './builds'
 import { findArial } from './config'
 import { changed, writeJson, writeWhole } from './disk'
@@ -53,6 +53,9 @@ export const foldCase = (p: Project, ir: FontIR): FontIR => {
 }
 
 const releaseProblem = (p: Project): string | null => {
+  // first: a place nobody knows would reach the compiler as the default, or stop it with no word
+  const unplaced = placesProblem(p)
+  if (unplaced) return `Release bloqueado: ${unplaced}`
   const owed = owedChars(p), empty = p.blank ? [] : defsOf(p).filter((d) => isEmptyDrawing(p, d.name)).map((d) => d.name)
   if (!p.blank && owed.length) return `Release bloqueado: faltan ${owed.length} letras por dibujar (${owed.slice(0, 30).join(' ')}${owed.length > 30 ? '…' : ''})`
   if (empty.length) return `Release bloqueado: ${empty.length === 1 ? 'esta letra tiene' : 'estas letras tienen'} el dibujo vacío: ${empty.slice(0, 30).join(' ')}. Dibújalas o quita su dibujo.`
@@ -111,27 +114,26 @@ ${faces}
 `
 }
 
-const placeOf = (location: Record<string, number>) => JSON.stringify(Object.entries(location).sort(([a], [b]) => (a < b ? -1 : 1)))
 /**
  * Without a variable font, masters of one weight (a plain cut and its stencil) would answer to the same name, and only the last would load:
- * the ones after the first go by a family of their own. Told by where they stand (`placeOf`): two masters may share a display name.
+ * the ones after the first go by a family of their own. One for each master, in their order: two may share a display name, or a place.
  */
-export const cutFamilies = (ir: FontIR): Map<string, string> => {
+export const cutFamilies = (ir: FontIR): string[] => {
   const first = new Map<string, string>()
-  return new Map(ir.masters.map(({ location, weightClass, italic, style }) => {
+  return ir.masters.map(({ weightClass, italic, style }) => {
     const key = `${weightClass} ${!!italic}`, plain = first.get(key)
     if (plain === undefined) first.set(key, style)
-    return [placeOf(location), plain === undefined || ir.axes?.length ? ir.family : `${ir.family} ${style.replace(plain, '').trim() || style}`]
-  }))
+    return plain === undefined || ir.axes?.length ? ir.family : `${ir.family} ${style.replace(plain, '').trim() || style}`
+  })
 }
 
 const facesCss = ({ ir, files }: Face, rel: (f: ReleaseFile) => string) => {
   const families = cutFamilies(ir)
   const variable = files.find((f) => f.kind === 'variable-woff2')
   const wght = ir.axes?.find((a) => a.tag === 'wght')
-  const statics = ir.masters.flatMap((m) => {
+  const statics = ir.masters.flatMap((m, i) => {
     const f = files.find((x) => x.kind === 'woff2' && x.name === `web/${psSlug(ir.family)}-${psSlug(m.style)}.woff2`)
-    return f ? [{ f, weight: m.weightClass, style: m.italic ? 'italic' : 'normal', family: families.get(placeOf(m.location)) }] : []
+    return f ? [{ f, weight: m.weightClass, style: m.italic ? 'italic' : 'normal', family: families[i] }] : []
   })
   const face = (src: string, weight: string, style = 'normal', indent = '', family = ir.family) =>
     [`@font-face {`, `  font-family: ${cssStr(family)};`, ...src.split('\n').map((l) => `  ${l}`), `  font-weight: ${weight};`, `  font-style: ${style};`, `  font-display: swap;`, `}`].map((l) => indent + l).join('\n')
@@ -154,9 +156,9 @@ export const specimenHtml = (p: Project, ir: FontIR, italic?: Project, italicIr 
   // a canvas in progress shows its own letters, never a sample half in the fallback font
   const have = new Set(chars), sample = (text: string) => (!p.blank || [...text].every((c) => c === ' ' || have.has(c)) ? text : esc(chars.slice(0, 60).join('')))
   // without an axis only the masters have a file: the weights in between would show a neighbour's
-  const cuts = (q: Project) => (!ir.axes?.length ? q.instances.filter((i) => q.masters.some((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag]))) : q.instances)
+  const cuts = (q: Project) => (!ir.axes?.length ? q.instances.filter((i) => q.masters.some((m) => sameAt(q.axes, m.location, i.location))) : q.instances)
   /** The family of a cut that shares its weight with another; most need none. */
-  const own = (q: Project, i: Project['instances'][number]) => { const at = q.masters.find((m) => q.axes.every((a) => m.location[a.tag] === i.location[a.tag])); const family = (at && cutFamilies(q === italic ? italicIr : ir).get(placeOf(at.location))) ?? ir.family; return family === ir.family ? '' : `;font-family:${esc(cssStr(family))}` }
+  const own = (q: Project, i: Project['instances'][number]) => { const x = q === italic ? italicIr : ir, family = cutFamilies(x)[x.masters.findIndex((m) => sameAt(q.axes, m.location, i.location))] ?? ir.family; return family === ir.family ? '' : `;font-family:${esc(cssStr(family))}` }
   const rows = (q: Project, style = '') => cuts(q).map((i) => `<div class="row"><span class="tag">${esc(i.name)} ${Number(i.weightClass)}</span><p style="font-weight:${Number(i.weightClass)}${style}${own(q, i)}">${sample('Hamburgefonstiv — Diseño tipográfico')}</p></div>`).join('\n')
   const waterfall = rows(p), slanted = italic ? `\n<section><div class="tag">Cursiva</div>${rows(italic, ';font-style:italic')}</section>` : ''
   // weight picker in CSS only (radios + :has): /files serves this page with script-src 'none'
@@ -299,8 +301,8 @@ export const createReleaser = (store: Store, worker: Worker) => {
   const build = async (p: Project, mate: { project: Project; half: Half } | undefined, { signal }: Job): Promise<Release> => {
     const lead = mate?.half === 'upright' ? mate.project : p, italic = !mate ? undefined : mate.half === 'italic' ? mate.project : p
     const why = releaseProblem(p) ?? (mate && releaseProblem(mate.project)?.replace('Release bloqueado:', `Release bloqueado por la ${mate.half === 'italic' ? 'cursiva' : 'redonda'}:`)) ?? (italic && pairProblem(lead, italic))
-    if (why) throw new HttpError(409, why)
     try {
+      if (why) throw new HttpError(409, why)
       return (await replaceBuild(store.dir(p.id), (outDir, write) => fill(p, lead, italic, mate, outDir, write, signal), (run) => store.under(p.id, run), leaveOf(p.id, signal))).release
     } catch (e) {
       if (signal.aborted && e === signal.reason) throw e
