@@ -5774,7 +5774,7 @@
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 440,
+      "line": 442,
       "col": 112,
       "code": "Intl.ListFormat('es')"
     },
@@ -5884,7 +5884,7 @@
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 392,
+      "line": 394,
       "how": "finds the main font of the family by the style in its file name",
       "rows": 20
     },

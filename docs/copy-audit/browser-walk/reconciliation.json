@@ -6030,7 +6030,7 @@
   {
    "key": "server:release.ts:398f6118",
    "text": "release produced no static TTF",
-   "at": "apps/server/src/release.ts:393",
+   "at": "apps/server/src/release.ts:395",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -6039,7 +6039,7 @@
   {
    "key": "server:release.ts:eb6d9d66",
    "text": "no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
-   "at": "apps/server/src/release.ts:440",
+   "at": "apps/server/src/release.ts:442",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -6048,7 +6048,7 @@
   {
    "key": "server:release.ts:dc45f934",
    "text": "El QA no se terminó: {cause}",
-   "at": "apps/server/src/release.ts:442",
+   "at": "apps/server/src/release.ts:444",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -6057,7 +6057,7 @@
   {
    "key": "server:release.ts:316aa5d5",
    "text": "El QA se terminó, pero su resultado no se guardó: {cause}",
-   "at": "apps/server/src/release.ts:471",
+   "at": "apps/server/src/release.ts:473",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "error",
@@ -6066,7 +6066,7 @@
   {
    "key": "server:release.ts:d2d9acc1",
    "text": "[font-lab] release of {id}: {e}",
-   "at": "apps/server/src/release.ts:479",
+   "at": "apps/server/src/release.ts:481",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "log",
@@ -34926,7 +34926,7 @@
   {
    "key": "server:release.ts:8fb28f88",
    "text": " ({format})",
-   "at": "apps/server/src/release.ts:440",
+   "at": "apps/server/src/release.ts:442",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",
@@ -34938,7 +34938,7 @@
   {
    "key": "server:release.ts:c5a87f32",
    "text": "{0} más",
-   "at": "apps/server/src/release.ts:440",
+   "at": "apps/server/src/release.ts:442",
    "package": "server",
    "surface": "Release build and specimen page",
    "kind": "export",

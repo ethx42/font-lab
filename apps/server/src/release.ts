@@ -378,6 +378,8 @@ export const createReleaser = (store: Store, worker: Worker, bus?: Bus, problemO
     const irOf = async (q: Project) => foldCase(q, await drawRelease(releasable(q), signal))
     const make = async (q: Project, ir: FontIR, sibling?: FontIR) => {
       const { files } = await worker.request<{ files: WorkerFile[] }>('build_release', { ir, sibling, outDir, subsets: true }, undefined, signal, true).catch(async (e) => {
+        // stopped meanwhile: `e` says whether its process ended
+        if (signal.aborted) throw e
         const broken = await orStop(signal, brokenBy(e, 'build_release', q, problemOf))
         throw broken ? new Stopped({ code: 'features-broken', data: { ...broken, ...(mate && q.id !== p.id && { half: mate.half }) } }) : e
       })
