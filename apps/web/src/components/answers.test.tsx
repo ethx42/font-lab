@@ -1,25 +1,30 @@
 /// <reference types="bun" />
 import { afterEach, expect, test } from 'bun:test'
+import { newProject } from '@lab/engine'
 import { newComposition } from '@lab/lettering'
 import { act, createElement, useState } from 'react'
-import { api } from '../lib/api'
+import { api, ApiError } from '../lib/api'
 import { checkAgent } from '../lib/actions'
-import { readBroken, useBroken } from '../lib/damaged'
+import { brokenType, readBroken, useBroken } from '../lib/damaged'
+import { repair } from '../lib/repair'
 import { fieldOf, onScreen, type Fake } from '../lib/dom.fixture'
-import { useLettering } from '../lib/lettering'
+import { catchUpLettering, loadLettering, onLetteringEvent, rejectLetteringProposal, useLettering } from '../lib/lettering'
+import { rejectProposal } from '../lib/actions'
+import { markOf } from '../lib/mark'
+import { catchUp, syncProjects } from '../lib/persistence'
 import { useStore } from '../lib/store'
 import Release from '../modes/Release'
 import { AgentPanel } from './AgentPanel'
 import { Encargos } from './Encargos'
-import { loadTrash, useTrash } from './Trash'
+import { loadTrash, restore, Trash, useTrash } from './Trash'
 
-const real = { ...api }, was = useStore.getState()
-afterEach(() => { Object.assign(api, real); useStore.setState(was, true); useBroken.setState({ types: [] }); useTrash.setState({ entries: [] }) })
+const real = { ...api, lettering: { ...api.lettering } }, was = useStore.getState(), piece = useLettering.getState()
+afterEach(() => { Object.assign(api, real, { lettering: { ...real.lettering } }); useStore.setState(was, true); useLettering.setState(piece, true); useBroken.setState({ types: [] }); useTrash.setState({ entries: [] }) })
 
 /** A call of the lab answered by hand, in any order. */
 const byHand = <T,>() => {
   const calls: { args: unknown[]; answer: (v: T) => Promise<void>; fail: () => Promise<void> }[] = []
-  const call = (...args: unknown[]) => new Promise<T>((done, no) => calls.push({ args, answer: (v) => act(async () => done(v)), fail: () => act(async () => no(new Error('no'))) }))
+  const call = (...args: unknown[]) => new Promise<T>((done, no) => calls.push({ args, answer: (v) => act(async () => done(v)), fail: () => act(async () => no(new ApiError(400, null, 'no'))) }))
   return { calls, call }
 }
 const button = (screen: Fake, name: string) => screen.all('BUTTON').find((b) => b.textContent === name)!
@@ -58,7 +63,7 @@ test('a list asked for before a letter was dropped does not bring it back', asyn
   })
 })
 
-test('a letter dropped while a newer list was read, which may be from before, is asked about again', async () => {
+test('a letter dropped while a newer list was read, which may be from before, stays dropped', async () => {
   const { lists, marks } = letters()
   await onScreen(owed(), async (screen) => {
     await lists[0].answer([row('a')])
@@ -82,7 +87,7 @@ test('a letter dropped just before the source of the letters changes leaves the 
     await lists[1].answer([row('z')])
     await marks[0].answer([row('a', 'descartado')])
     expect(told(screen)).toEqual(['z pedido'])
-    expect(lists.slice(2).map((l) => l.args)).toEqual([['organic']])
+    expect(lists.map((l) => l.args)).toEqual([['liquid'], ['organic']])
   })
 })
 
@@ -168,4 +173,224 @@ test('an older list of the trash brings back nothing', async () => {
   await calls[5].fail()
   await calls[4].answer([gone('otra')])
   expect([bin(), await Promise.all(again)]).toEqual([['otra'], [true, false]])
+})
+
+/** Deletes «rota», which is not the open typeface, from its dialog. The lists of the trash and of what is broken are answered by hand. */
+const deleting = async (run: (lists: Record<'trash' | 'broken', ReturnType<typeof byHand<unknown>>['calls']>) => Promise<void>) => {
+  const trash = byHand<unknown>(), shuts = byHand<unknown>(), projects = [{ id: was.project.id, family: 'x' }]
+  Object.assign(api, { trash: trash.call, brokenProjects: shuts.call, listProjects: async () => projects, projectUses: async () => [], deleteProject: async () => gone('rota') })
+  useStore.setState({ projects })
+  void loadTrash()
+  void readBroken().catch(() => null)
+  useTrash.setState({ asking: { id: 'rota', family: 'rota' } })
+  try {
+    await onScreen(createElement(Trash), async (screen) => { await press(screen, 'Eliminar «rota»'); await run({ trash: trash.calls, broken: shuts.calls }) })
+  } finally { useTrash.setState({ asking: null }) }
+}
+
+test('a typeface deleted here is not listed as broken by a list from before', () => deleting(async ({ trash, broken: shuts }) => {
+  await trash[1].answer([gone('rota')])
+  await shuts[1].fail()
+  await shuts[0].answer([shut('rota'), shut('otra')])
+  expect(broken()).toEqual(['otra'])
+}))
+
+test('a full list of the trash from before a delete is kept, with what was deleted', () => deleting(async ({ trash, broken: shuts }) => {
+  await shuts[1].answer([])
+  await trash[1].fail()
+  await trash[0].answer([gone('una'), gone('otra')])
+  expect(bin()).toEqual(['rota', 'una', 'otra'])
+}))
+
+test('one brought back from the trash is not put there again by a list from before', async () => {
+  const { calls, call } = byHand<unknown>()
+  Object.assign(api, { trash: call, untrash: async () => newProject('una', 'una'), listProjects: async () => [{ id: was.project.id, family: 'x' }] })
+  useTrash.setState({ entries: [gone('una'), gone('otra')] })
+  const older = loadTrash(), back = restore(gone('una'), false)
+  await act(async () => {})
+  await calls[1].fail()
+  await calls[0].answer([gone('una'), gone('otra')])
+  await Promise.all([older, back])
+  expect(bin()).toEqual(['otra'])
+})
+
+test('a letter dropped stays dropped when the list read meanwhile is from before, and no other can be read', async () => {
+  const { lists, marks } = letters()
+  await onScreen(owed(), async (screen) => {
+    await lists[0].answer([row('a'), row('b')])
+    await press(screen, 'a')
+    await act(async () => useLettering.setState((s) => ({ serverRev: s.serverRev + 1 })))
+    await lists[1].answer([row('a'), row('b')])
+    await marks[0].answer([row('a', 'descartado'), row('b')])
+    await lists[2]?.fail()
+    expect(told(screen)).toEqual(['a descartado', 'b pedido'])
+  })
+})
+
+test('a list asked for after a letter was dropped, and read before it was, does not bring it back', async () => {
+  const { lists, marks } = letters()
+  await onScreen(owed(), async (screen) => {
+    await lists[0].answer([row('a'), row('b')])
+    await press(screen, 'a')
+    await act(async () => useLettering.setState((s) => ({ serverRev: s.serverRev + 1 })))
+    await marks[0].answer([row('a', 'descartado'), row('b')])
+    await lists[1].answer([row('a'), row('b')])
+    expect(told(screen)).toEqual(['a descartado', 'b pedido'])
+  })
+})
+
+test('two letters dropped in a row stay dropped though the lab did the second one first', async () => {
+  for (const order of [[0, 1], [1, 0]]) {
+    const { lists, marks } = letters(), answers = [[row('a', 'descartado'), row('b', 'descartado')], [row('a'), row('b', 'descartado')]]
+    await onScreen(owed(), async (screen) => {
+      await lists[0].answer([row('a'), row('b')])
+      await press(screen, 'a')
+      await press(screen, 'b')
+      for (const i of order) await marks[i].answer(answers[i])
+      expect(told(screen)).toEqual(['a descartado', 'b descartado'])
+    })
+  }
+})
+
+/** The piece `rotulo` is open as the lab has it at revision 1, and the lab goes on to 2. Lists are answered by hand. */
+const onTable = () => {
+  const lists = byHand<unknown>(), offers = byHand<unknown>()
+  const [one, two] = [1, 2].map((rev) => ({ ...newComposition('rotulo', `x${rev}`), rev, updatedAt: `t${rev}` }))
+  Object.assign(api, { lettering: { ...api.lettering, list: lists.call, proposals: offers.call, get: async () => two, history: async () => [{ rev: 1, updatedAt: 't1' }, { rev: 2, updatedAt: 't2' }], revision: async () => one } })
+  useStore.setState({ server: 'online', readOnly: false })
+  useLettering.setState({ projectId: 'p', list: [], proposals: [], comp: one, saved: one, serverRev: 1, serverMark: markOf(one), dirty: false, saving: false, conflict: null, gestureStart: null })
+  return { lists: lists.calls, offers: offers.calls, one, two, row: (rev: number) => [{ name: 'rotulo', rev }] }
+}
+const L = useLettering.getState
+
+test('the open piece meets the later one of the lab though another list was asked for meanwhile, in either order', async () => {
+  for (const order of [[0, 1], [1, 0]]) {
+    const { lists, row, two } = onTable(), met = catchUpLettering()
+    onLetteringEvent('lettering:updated', { projectId: 'p', name: 'otra', rev: 5 })
+    for (const i of order) await lists[i].answer(row(2))
+    await met
+    expect([L().serverRev, L().comp?.text, L().list.length]).toEqual([2, two.text, 1])
+  }
+})
+
+test('work on screen is never replaced by it', async () => {
+  const { lists, row, one } = onTable(), met = catchUpLettering()
+  onLetteringEvent('lettering:updated', { projectId: 'p', name: 'otra', rev: 5 })
+  const mine = { ...one, text: 'mío' }
+  useLettering.setState({ comp: mine, dirty: true })
+  for (const i of [1, 0]) await lists[i].answer(row(2))
+  await met
+  expect([L().comp, L().dirty, L().serverRev]).toEqual([mine, true, 1])
+})
+
+test('an older list of pieces, or of what is proposed for them, serves when the newer question got no answer', async () => {
+  const { lists, offers, row } = onTable(), both = [catchUpLettering(), catchUpLettering()]
+  await lists[1].fail()
+  await offers[1].fail()
+  await lists[0].answer(row(1))
+  await offers[0].answer([{ id: 'q' }])
+  await Promise.all(both)
+  expect([L().list.length, L().proposals.map((p) => p.id)]).toEqual([1, ['q']])
+})
+
+test('a load of the pieces does not replace a list asked for after it, and one of another typeface lands nowhere', async () => {
+  const { lists, offers } = onTable(), load = loadLettering('p'), met = catchUpLettering()
+  await lists[1].answer([{ name: 'rotulo', rev: 1 }, { name: 'nueva', rev: 1 }])
+  await offers[1].answer([{ id: 'q' }])
+  await lists[0].answer([{ name: 'rotulo', rev: 1 }])
+  await offers[0].answer([])
+  await Promise.all([load, met])
+  expect([L().list.map((x) => x.name), L().proposals.map((p) => p.id), L().loading]).toEqual([['rotulo', 'nueva'], ['q'], false])
+  const late = catchUpLettering()
+  useLettering.setState({ projectId: 'q', list: [], proposals: [] })
+  await lists[2].answer([{ name: 'rotulo', rev: 1 }])
+  await late
+  expect(L().list).toEqual([])
+})
+
+test('a proposal for a piece that was rejected here is not offered again by a list from before', async () => {
+  const { offers } = onTable()
+  Object.assign(api.lettering, { reject: async () => ({}) })
+  onLetteringEvent('lettering:proposal', { projectId: 'p', author: 'designer' })
+  useLettering.setState({ proposals: [{ id: 'q' }, { id: 'r' }] as never })
+  const done = rejectLetteringProposal('q')
+  await act(async () => {})
+  await offers[1].fail()
+  await offers[0].answer([{ id: 'q' }, { id: 'r' }])
+  await done
+  expect(L().proposals.map((p) => p.id)).toEqual(['r'])
+})
+
+/** The open typeface, whose proposals are answered by hand. */
+const proposed = () => {
+  const { calls, call } = byHand<unknown>(), project = { ...newProject('demo', 'Demo'), rev: 1 }, offer = (id: string) => ({ id, status: 'pending', title: id, patch: {} })
+  Object.assign(api, { proposals: call, reject: async () => ({}), getProject: async () => project, work: async () => null, listProjects: async () => [{ id: 'demo', family: 'Demo' }] })
+  useStore.setState({ server: 'online', readOnly: false, project, saved: project, serverRev: 1, serverMark: markOf(project), dirty: false, projects: [{ id: 'demo', family: 'Demo' }], proposals: [] })
+  return { calls, offer, shown: () => useStore.getState().proposals.map((p) => `${p.id} ${p.status}`) }
+}
+
+test('an older list of proposals takes none away, nor offers again one resolved here', async () => {
+  const { calls, offer, shown } = proposed(), both = [catchUp(), catchUp()]
+  await calls[1].answer([offer('one'), offer('two')])
+  await calls[0].answer([offer('one')])
+  await Promise.all(both)
+  expect(shown()).toEqual(['two pending', 'one pending'])
+  const late = catchUp()
+  await rejectProposal('one')
+  await calls[2].answer([offer('one'), offer('two')])
+  await late
+  expect(shown()).toEqual(['two pending', 'one rejected'])
+})
+
+test('a typeface deleted here is not listed again by a list from before', async () => {
+  const lists = byHand<unknown>(), all = [{ id: was.project.id, family: 'x' }, { id: 'rota', family: 'rota' }]
+  Object.assign(api, { listProjects: lists.call, trash: async () => [gone('rota')], brokenProjects: async () => [], projectUses: async () => [], deleteProject: async () => gone('rota') })
+  useStore.setState({ projects: all })
+  const older = syncProjects()
+  useTrash.setState({ asking: { id: 'rota', family: 'rota' } })
+  try {
+    await onScreen(createElement(Trash), async (screen) => {
+      await press(screen, 'Eliminar «rota»')
+      await lists.calls[1].fail()
+      await lists.calls[0].answer(all)
+      await older
+    })
+  } finally { useTrash.setState({ asking: null }) }
+  expect(useStore.getState().projects.map((p) => p.id)).toEqual([was.project.id])
+})
+
+test('one deleted and brought back here is listed, though a list from between the two comes after', async () => {
+  const lists = byHand<unknown>(), home = { id: was.project.id, family: 'x' }
+  Object.assign(api, { listProjects: lists.call, trash: async () => [], brokenProjects: async () => [], projectUses: async () => [], deleteProject: async () => gone('rota'), untrash: async () => newProject('rota', 'rota') })
+  useStore.setState({ projects: [home, { id: 'rota', family: 'rota' }] })
+  const older = syncProjects(), listed = () => useStore.getState().projects.map((p) => p.id)
+  useTrash.setState({ asking: { id: 'rota', family: 'rota' } })
+  try {
+    await onScreen(createElement(Trash), async (screen) => {
+      await press(screen, 'Eliminar «rota»')
+      expect(listed()).toEqual([home.id])
+      const back = restore(gone('rota'), false)
+      await act(async () => {})
+      await lists.calls[2].fail()
+      await back
+      await lists.calls[1].answer([home])
+      await lists.calls[0].answer([home, { id: 'rota', family: 'rota' }])
+      await older
+    })
+  } finally { useTrash.setState({ asking: null }) }
+  expect(listed()).toEqual([home.id, 'rota'])
+})
+
+test('one recovered here is not broken again by a list from before, and one that came out of the trash broken stays so', async () => {
+  const { calls, call } = byHand<unknown>(), home = { id: was.project.id, family: 'x' }
+  Object.assign(api, { brokenProjects: call, listProjects: async () => [home], trash: async () => [], repair: async () => ({ from: 1 }), untrash: async () => shut('otra') })
+  useStore.setState({ projects: [home] })
+  useBroken.setState({ types: [shut('rota')] as never })
+  const older = readBroken(), done = repair(brokenType(shut('rota') as never), 1, () => false), back = restore(gone('otra'), false)
+  await act(async () => {})
+  for (const c of calls.slice(1)) await c.fail()
+  await Promise.all([done, back])
+  await calls[0].answer([shut('rota')])
+  await older
+  expect([calls.length, broken()]).toEqual([3, ['otra']])
 })

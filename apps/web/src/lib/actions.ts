@@ -1,6 +1,6 @@
 import { ApiError, api, isReplaced, type AgentStatus } from './api'
 import { acceptRefused, useStore, threeTries } from './store'
-import { expect, look, sanitize, saveNow } from './persistence'
+import { expect, look, proposalsInOrder, sanitize, saveNow } from './persistence'
 import { normalizeProposal } from './proposals'
 import { inOrder } from './turns'
 import { askWork, jobOf, mark, NAMED, pageOf, seenOf, setPage, taken, unasked, type Work } from './work'
@@ -69,12 +69,12 @@ export const copyText = async (text: string, what: string, of: string | null = u
 
 export type AgentMode = 'propose' | 'auto'
 
-const statusOrder = inOrder()
+const statusInOrder = inOrder<AgentStatus>()
 let status: AgentStatus | null = null
 /** How the lab's agents are, as far as is known by then; null when it did not say. */
 export const checkAgent = async () => {
-  const take = statusOrder(), st = await api.agentStatus().catch(() => null)
-  if (take(!!st)) useStore.setState({ agentAvailable: !!(status = st)?.available })
+  const turn = statusInOrder.ask(), st = await api.agentStatus().catch(() => null)
+  if (st ? turn.take(st) : !turn.late()) useStore.setState({ agentAvailable: !!(status = st)?.available })
   return status
 }
 
@@ -104,7 +104,7 @@ export const stopAgent = async () => {
 
 const resolveLocal = (id: string, status: string) => {
   const s = useStore.getState()
-  useStore.setState({ proposals: s.proposals.map((p) => (p.id === id ? { ...p, status } : p)), previewProposal: s.previewProposal === id ? null : s.previewProposal })
+  useStore.setState({ proposals: proposalsInOrder.did((all) => all.map((p) => (p.id === id ? { ...p, status } : p)))(s.proposals), previewProposal: s.previewProposal === id ? null : s.previewProposal })
 }
 
 /** Accepts over the typeface on screen. If the lab has another, that one is met first: when it had only gone on from here it is asked once more; when it is another, or it cannot be met, nothing is accepted (null) and why is on screen. Nothing else is announced from here, and nothing at all of a typeface that is no longer open. */

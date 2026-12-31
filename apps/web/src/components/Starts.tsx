@@ -3,6 +3,7 @@ import { STARTS, type Start } from '@lab/lettering'
 import { api } from '../lib/api'
 import { fontAt } from '../lib/engine'
 import { switchProject } from '../lib/lettering'
+import { enlist } from '../lib/persistence'
 import { useStore } from '../lib/store'
 import { setTool } from '../lib/drawing'
 import { FontDefs, TextLine } from './EngineText'
@@ -46,7 +47,7 @@ const Gallery = () => {
     setState({ busy: true })
     try {
       const { id } = await api.createProject(name, start.id, purpose.trim() ? { purpose: purpose.trim() } : undefined)
-      useStore.setState((s) => ({ projects: [...s.projects.filter((p) => p.id !== id), { id, family: name }] }))
+      enlist({ id, family: name })
       await switchProject(id)
       if (useStore.getState().project.id === id) {
         // an empty canvas has nothing to test: straight to the first letter, pen in hand

@@ -3,11 +3,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { create } from 'zustand'
 import { api, ApiError, type TrashEntry, type Use } from '../lib/api'
 import { leavePiece, switchProject } from '../lib/lettering'
-import { forget, isGone, keep, openAnother, settle, syncProjects } from '../lib/persistence'
+import { delist, enlist, forget, isGone, keep, openAnother, settle, syncProjects } from '../lib/persistence'
 import { mateOf, titleOf } from '../lib/pair'
 import { useStore } from '../lib/store'
 import { inOrder } from '../lib/turns'
-import { aboutOf, askAgain, askRepair, brokenType, foreign, isBroken, loadBroken, SHUT, useBroken, wayOf } from '../lib/damaged'
+import { aboutOf, askAgain, askRepair, brokenType, foreign, isBroken, known, loadBroken, SHUT, useBroken, wayOf } from '../lib/damaged'
 import { BrokenList } from './Broken'
 
 /** `both`: asked from the line of a family with its two halves. */
@@ -15,14 +15,26 @@ type Family = { id: string; family: string; both?: boolean }
 export const useTrash = create<{ entries: TrashEntry[]; asking: Family | null; open: boolean }>()(() => ({ entries: [], asking: null, open: false }))
 export const askDelete = (asking: Family) => useTrash.setState({ asking })
 export const openTrash = () => (useTrash.setState({ open: true }), void loadTrash())
-const order = inOrder()
+const order = inOrder<TrashEntry[]>()
 let listed: TrashEntry[]
-// what was deleted or erased from here is newer than any list asked for before it
-useTrash.subscribe((s, was) => void (s.entries !== was.entries && s.entries !== listed && order()()))
+const but = (all: TrashEntry[], these: TrashEntry[]) => all.filter((e) => !these.some((t) => t.entry === e.entry))
+const show = (entries: TrashEntry[]) => useTrash.setState({ entries: (listed = entries) })
+/** Put in the trash or taken out of it from here, once the lab has done it. */
+export const inTrash = (change: (all: TrashEntry[]) => TrashEntry[]) => show(order.did(change)(useTrash.getState().entries))
+// what is erased leaves the store by hand
+useTrash.subscribe(({ entries }, { entries: were }) => {
+  if (entries === were || entries === listed) return
+  const went = but(were, entries)
+  order.did((all) => but(all, went))
+})
 /** False when the list could not be read: it stays as it was. */
 export const loadTrash = () => {
-  const take = order()
-  return api.trash().then((entries) => (take() && useTrash.setState({ entries: (listed = entries) }), true), () => false)
+  const { take } = order.ask()
+  return api.trash().then((answer) => {
+    const entries = take(answer)
+    if (entries) show(entries)
+    return true
+  }, () => false)
 }
 
 const { toast } = useStore.getState(), why = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -34,11 +46,14 @@ export const restore = async (gone: TrashEntry, reopen: boolean) => {
   try {
     const { id, trouble } = await api.untrash(entry)
     keep(id)
+    inTrash((all) => but(all, [gone]))
     if (trouble) {
+      known(id, { ...gone, id, trouble })
       await Promise.all([loadBroken(), loadTrash()])
       useStore.getState().settle(`trash:${entry}`)
       return toast({ about: aboutOf({ project: id }), text: `«${family}» salió de la papelera, pero no se puede abrir.`, tone: 'error', action: askAgain({ ...gone, id, trouble }) })
     }
+    enlist({ ...gone, id })
     await Promise.all([syncProjects(), loadTrash()])
     if (reopen) await switchProject(id)
     const here = useStore.getState().project.id === id
@@ -61,10 +76,10 @@ const remove = async ({ id, family }: Family) => {
   try {
     const gone = await api.deleteProject(id)
     dropReferences(id)
-    if (here) await openAnother(id)
-    const [, , read] = await Promise.all([syncProjects(), loadBroken(), loadTrash()])
-    // the list could not be read: what is known is that it went in
-    if (!read) useTrash.setState((s) => (s.entries.some((e) => e.entry === gone.entry) ? s : { entries: [gone, ...s.entries] }))
+    inTrash((all) => [gone, ...but(all, [gone])])
+    known(id)
+    await (here ? openAnother(id) : delist(id))
+    await Promise.all([syncProjects(), loadBroken(), loadTrash()])
     toast({ about: `trash:${gone.entry}`, text: `«${family}» está en la papelera.`, ...(!foreign(gone.trouble) && { action: { label: 'Deshacer', can: () => useTrash.getState().entries.some((e) => e.entry === gone.entry), run: () => void restore(gone, here) } }) })
   } catch (e) {
     keep(id)

@@ -3,6 +3,7 @@ import type { Composition, Fitness, FitnessCheck, FitnessShape as Shape } from '
 import type { FitnessReply } from '../lib/fitness.worker'
 import { api } from '../lib/api'
 import { openTypeface, useLettering } from '../lib/lettering'
+import { enlist } from '../lib/persistence'
 import { useStore } from '../lib/store'
 import { useBlobUrl } from '../lib/hooks'
 
@@ -45,7 +46,7 @@ const Promote = ({ comp, owed, onDone }: { comp: Composition; owed: number; onDo
     setState({ busy: true })
     try {
       const { id } = await api.fromPiece(family.trim(), comp)
-      useStore.setState((st) => ({ projects: [...st.projects, { id, family: family.trim() }] }))
+      enlist({ id, family: family.trim() })
       onDone()
       await openTypeface(id)
     } catch (x) {

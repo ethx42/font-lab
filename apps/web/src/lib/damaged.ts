@@ -28,11 +28,13 @@ export const brokenPieces = (project: string, list: LetteringSummary[]): Broken[
 /** What a message says of one: whether it can be opened, and whatever is found of that later. */
 export const aboutOf = ({ project, piece }: Pick<Broken, 'project' | 'piece'>) => `damaged:${piece ? JSON.stringify([project, piece]) : project}` as const
 
-const order = inOrder()
+const typesInOrder = inOrder<Shut[]>()
+/** One that was put in the trash, or opens again; or that came out of it and does not open. */
+export const known = (id: string, shut?: Shut) => useBroken.setState((s) => ({ types: typesInOrder.did((all) => [...all.filter((t) => t.id !== id), ...(shut ? [shut] : [])])(s.types) }))
 /** Read again, and what is known by then. One that fails leaves what was known. */
 export const readBroken = async () => {
-  const take = order(), types = (await api.brokenProjects()).filter(isShut)
-  if (take()) useBroken.setState({ types })
+  const { take } = typesInOrder.ask(), types = take((await api.brokenProjects()).filter(isShut))
+  if (types) useBroken.setState({ types })
   return useBroken.getState().types
 }
 export const loadBroken = () => readBroken().catch(() => null)

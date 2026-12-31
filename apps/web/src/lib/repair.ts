@@ -1,8 +1,8 @@
 import type { Composition } from '@lab/lettering'
 import { api, ApiError, type Trouble } from './api'
-import { aboutOf, askAgain, brokenType, isBroken, loadBroken, readBroken, useBroken, type Broken } from './damaged'
+import { aboutOf, askAgain, brokenType, isBroken, known, loadBroken, readBroken, useBroken, type Broken } from './damaged'
 import { inLab, later, type Had } from './later'
-import { adoptSaved, catchUpLettering, choosePiece, keepOnTable, recovery, switchProject, useLettering } from './lettering'
+import { adoptSaved, catchUpLettering, choosePiece, keepOnTable, recovery, refreshList, switchProject, useLettering } from './lettering'
 import { markOf } from './mark'
 import { expect, isGone, look, readUrl, saveNow, syncProjects } from './persistence'
 import { ls, useStore } from './store'
@@ -58,7 +58,8 @@ const bring = async (broken: Broken, wanted: Wanted, had: Shown | null, heard: (
     if (!now || (await later(broken, had, now))) stay(broken, had)
   }
   heard()
-  await Promise.all([syncProjects(), loadBroken()])
+  const [, read] = await Promise.all([syncProjects(), loadBroken()])
+  if (!read) known(project)
   if (!onScreen(broken)) return void (wanted() && (await open(broken)))
   const met = await look(project, { reason: '409' })
   if (met === 'send') return saveNow()
@@ -120,8 +121,8 @@ export const repair = async (broken: Broken, rev: number, wanted: Wanted = () =>
 
 /** The piece's list, after a save that failed: it is what tells that its file broke. */
 const relist = async () => {
-  const { projectId, list: was } = L.getState(), list = projectId && (await api.lettering.list(projectId).catch(() => null))
-  if (list && L.getState().list === was) L.setState({ list })
+  const { projectId } = L.getState()
+  if (projectId) await refreshList(projectId)
 }
 
 /** What cannot be opened is looked for when the lab answers, and when it does not take a save. One that was to open, and gave its place to another, is said. */
