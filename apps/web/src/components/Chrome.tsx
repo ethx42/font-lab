@@ -200,7 +200,15 @@ export const Toasts = () => {
     <div
       ref={row} className="toasts" aria-live="polite" tabIndex={-1}
       // by moving, not by being where a message comes up
-      onPointerMove={() => shown && setPointed(true)} onPointerLeave={() => setPointed(false)}
+      onPointerMove={() => shown && setPointed(true)}
+      onPointerLeave={(e) => {
+        setPointed(false)
+        // it may have taken the focus off the keyboard's button with a press that it let go outside
+        if (!e.currentTarget.querySelector(':focus-visible')) setFocused(false)
+      }}
+      // a click of the pointer ends the use of the keyboard, though the focus is still here; that of a key or a screen reader counts no clicks.
+      // at the click and on its way up: before that, another message could come up and the click be lost
+      onClick={(e) => e.detail > 0 && setFocused(false)}
       // a click leaves the focus on what it pressed: that is not the keyboard
       onFocus={(e) => e.target !== e.currentTarget && e.target.matches(':focus-visible') && setFocused(true)}
       onBlur={(e) => e.currentTarget.contains(e.relatedTarget) || setFocused(false)}
