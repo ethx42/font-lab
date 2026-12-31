@@ -253,3 +253,9 @@ test('only a key is skipped under `about`: a sentence there is a text', async ()
   const { rows, problems } = await extracted(body, {})
   expect([rows.map((r) => r.text), problems]).toEqual([['Settings for your project'], []])
 })
+
+test('a key with its document after its thing is a key too', async () => {
+  const body = 'const settle = (about: string) => about\nexport const say = (what: string, id: string) => [{ about: `copy:${what}:${id}` }, settle(`breed:apply:${id}`), settle(`breed:propose:${JSON.stringify([id, what])}`)]\n'
+  const { rows, problems } = await extracted(body, {})
+  expect([rows.map((r) => r.text), problems]).toEqual([[], []])
+})

@@ -3,7 +3,7 @@ import { newProject } from '@lab/engine'
 import { newComposition } from '@lab/lettering'
 import { act, createElement } from 'react'
 import { Encargos } from '../components/Encargos'
-import { acceptProposal, rejectProposal } from './actions'
+import { acceptProposal, copyText, rejectProposal } from './actions'
 import { api, ApiError } from './api'
 import { disk } from './copies'
 import { Fake, onScreen } from './dom.fixture'
@@ -83,6 +83,22 @@ test('leaving a piece does not take away what was said of one by the same name i
     expect(await leavePiece()).toBe(true)
     expect(S().toasts).toEqual([])
   } finally { useLettering.setState(was, true) }
+})
+
+test('a copy in one typeface does not take away the copy that failed in another', async () => {
+  const had = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  let fails = true
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { if (fails) throw new Error('no') } } })
+  const copy = (id: string) => (useStore.setState({ project: { ...open, id } }), copyText('x', 'CSS'))
+  const tones = () => S().toasts.map((t) => t.tone)
+  try {
+    await copy('a')
+    fails = false
+    await copy('b')
+    expect(tones()).toEqual(['error', undefined])
+    await copy('a')
+    expect(tones()).not.toContain('error')
+  } finally { had ? Object.defineProperty(navigator, 'clipboard', had) : Reflect.deleteProperty(navigator, 'clipboard') }
 })
 
 /** A browser's storage of sketches that refuses while `fails` says so. */

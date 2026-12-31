@@ -347,6 +347,47 @@ describe('Criadero session', () => {
     await saveCriadero()
     expect(said().map((t) => t.tone)).toEqual([undefined])
   })
+
+  /** Two documents of each kind: two typefaces, or a piece of the same name in each of two typefaces. */
+  const DOCUMENTS = [
+    ['the typeface', 'fuente', (id: string) => seed(useStore, { project: newProject(id, id) })],
+    ['a piece', 'lettering', (id: string) => seed(useLettering, { projectId: id, comp: liquid({ name: 'gota' }) })],
+  ] as const
+  const tones = () => said().map((t) => t.tone)
+
+  for (const [what, host, open] of DOCUMENTS) {
+    test(`${what}: an apply in another does not take away what was said of one that failed here`, () => {
+      let fails = true
+      seed(useStore, { toasts: [] })
+      bred(numbers('aplica', { host, apply: () => { if (fails) throw new Error('no'); return { undo: () => true, can: () => true } } }))
+      open('uno')
+      applyCriadero()
+      expect(tones()).toEqual(['error'])
+      fails = false
+      open('dos')
+      applyCriadero()
+      expect(tones()).toEqual(['error', undefined])
+      open('uno')
+      applyCriadero()
+      expect(tones()).not.toContain('error')
+    })
+
+    test(`${what}: a proposal of another does not take away what was said of one that failed here, though another was open by then`, async () => {
+      let fails = true
+      seed(useStore, { toasts: [] })
+      // the other one is opened while the proposal is on its way: what failed is still the one it was asked of
+      bred(numbers('propone', { host, propose: async () => { if (fails) { open('dos'); throw new Error('no') } return { id: `p${tones().length}` } } }))
+      open('uno')
+      await saveCriadero()
+      expect(tones()).toEqual(['error'])
+      fails = false
+      await saveCriadero()
+      expect(tones()).toEqual(['error', undefined])
+      open('uno')
+      await saveCriadero()
+      expect(tones()).not.toContain('error')
+    })
+  }
 })
 
 afterEach(noRefusal)
