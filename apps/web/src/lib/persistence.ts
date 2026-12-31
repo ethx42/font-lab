@@ -9,7 +9,7 @@ import { useStore, closeGesture, letGo, threeTries, ls, hour, newSnapshot, snaps
 import { normalizeProposal } from './proposals'
 import { wayBack } from './way-back'
 import { always } from './messages'
-import { askWork } from './work'
+import { askWork, forgetWork } from './work'
 
 const S = useStore
 
@@ -618,7 +618,7 @@ export const startEvents = () =>
         return void applyRemote(String(data.id ?? data.projectId), Number(data.rev), String(data.author ?? ''), typeof data.mark === 'string' ? { mark: data.mark, from: typeof data.from === 'string' ? data.from : null } : undefined)
       }
       if (type === 'work:changed') return void (pid === s.project.id && askWork(pid))
-      if (type.startsWith('project:')) return void (forgetFont(pid), syncProjects())
+      if (type.startsWith('project:')) return void (type === 'project:deleted' && forgetWork(pid), forgetFont(pid), syncProjects())
       if (type.startsWith('proposal') || type === 'agent:proposal') return void loadProposals(s.project.id)
       if (type.startsWith('agent:')) {
         if (pid && pid !== s.project.id) return

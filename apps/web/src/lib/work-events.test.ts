@@ -52,3 +52,15 @@ test('and with the event of the delete it forgets what it knew of the work of th
   const { lab, page } = useWork.getState()
   expect(['y' in lab, 'y' in page]).toEqual([false, false])
 })
+
+test('also when another was born with that name before the list was read, so that it never left it', async () => {
+  const close = startEvents(), projects = [{ id: 'y', family: 'Y' }]
+  await Bun.sleep(0)
+  globalThis.fetch = (async () => Response.json(projects)) as never
+  useStore.setState({ projects })
+  useWork.setState({ page: { y: { release: { mine: { key: 'k', how: 'error', says: 'roto' } } } } })
+  line!.on.get('project:deleted')?.({ data: JSON.stringify({ id: 'y' }) })
+  await Bun.sleep(5)
+  close()
+  expect(['y' in useWork.getState().page, useStore.getState().projects.map((p) => p.id)]).toEqual([false, ['y']])
+})
