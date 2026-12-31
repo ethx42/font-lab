@@ -6776,6 +6776,13 @@
     "es": "Reintentar",
     "note": "New wording, waiting for the owner."
   },
+  "web:components/Trash.tsx:10a29621": {
+    "id": "app.trash.reason.accessibleName",
+    "decision": "change",
+    "en": "{action} “{family}”",
+    "es": "{action} «{family}»",
+    "note": "Accessible name; it starts with the words in view. Placeholders: {action} = app.broken.reason.action; {family} = the name. New wording, waiting for the owner."
+  },
   "web:lib/actions.ts:01f561ac": {
     "id": "app.job.export",
     "decision": "remove",
@@ -13701,11 +13708,11 @@
     "es": "{count, plural, one {La revisión {list} es más nueva, pero está dañada.} other {Las revisiones {list} son más nuevas, pero están dañadas.}}",
     "note": "Part of one message. Placeholders: {count} = passed.length; {list} = the revisions, joined for the language. New wording, waiting for the owner."
   },
-  "web:components/Repair.tsx:894a5b0a": {
+  "web:components/Repair.tsx:5f703635": {
     "id": "app.recover.back.description",
     "decision": "change",
-    "en": "Go back to revision {rev}{when, select, none {} other {, from {when}}}. Anything saved after it will be missing.",
-    "es": "Vuelve a la revisión {rev}{when, select, none {} other {, del {when}}}. Si guardaste algo después, no estará.",
+    "en": "Go back to revision {rev}{when, select, none {} other {, from {when}}}. Anything saved after it will not be in the recovered one.",
+    "es": "Vuelve a la revisión {rev}{when, select, none {} other {, del {when}}}. Si guardaste algo después, no estará en la recuperada.",
     "note": "Placeholders: {rev}; {when} = day(at), none without a date. New wording, waiting for the owner."
   },
   "web:components/Repair.tsx:59360df0": {
@@ -13813,11 +13820,11 @@
     "es": "Recuperar la revisión {rev}",
     "note": "Placeholders: {rev} = picked. New wording, waiting for the owner."
   },
-  "web:components/Repair.tsx:619713d4": {
+  "web:components/Repair.tsx:0d3e4af0": {
     "id": "app.broken.again.action",
     "decision": "keep",
     "en": "Check again",
-    "es": "Volver a mirar",
+    "es": "Comprobar otra vez",
     "note": "New wording, waiting for the owner."
   },
   "web:components/Repair.tsx:3a09e4bc": {

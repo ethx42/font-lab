@@ -38,8 +38,8 @@
    "data:signature": 1
   },
   "unexplained": 4,
-  "rows": 3479,
-  "seen": 2812,
+  "rows": 3480,
+  "seen": 2813,
   "unseenBy": {
    "agent-only-path": 171,
    "needs-external-failure": 146,
@@ -3153,8 +3153,8 @@
    "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
-   "key": "web:components/Repair.tsx:894a5b0a",
-   "text": "Vuelve a la revisión {rev}{when}. Si guardaste algo después, no estará.",
+   "key": "web:components/Repair.tsx:5f703635",
+   "text": "Vuelve a la revisión {rev}{when}. Si guardaste algo después, no estará en la recuperada.",
    "at": "apps/web/src/components/Repair.tsx:15",
    "package": "web",
    "surface": "Recovery dialog",
@@ -3279,8 +3279,8 @@
    "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
-   "key": "web:components/Repair.tsx:619713d4",
-   "text": "Volver a mirar",
+   "key": "web:components/Repair.tsx:0d3e4af0",
+   "text": "Comprobar otra vez",
    "at": "apps/web/src/components/Repair.tsx:63",
    "package": "web",
    "surface": "Recovery dialog",
@@ -3344,7 +3344,7 @@
   {
    "key": "web:components/Trash.tsx:90f00b66",
    "text": "Ninguna tipografía se puede abrir",
-   "at": "apps/web/src/components/Trash.tsx:219",
+   "at": "apps/web/src/components/Trash.tsx:220",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -3353,7 +3353,7 @@
   {
    "key": "web:components/Trash.tsx:23bebb94",
    "text": "No se pudo comprobar qué tipografías hay",
-   "at": "apps/web/src/components/Trash.tsx:219",
+   "at": "apps/web/src/components/Trash.tsx:220",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -3470,7 +3470,7 @@
   {
    "key": "web:lib/api.ts:61ff81c3~1",
    "text": "POST",
-   "at": "apps/web/src/lib/api.ts:219",
+   "at": "apps/web/src/lib/api.ts:221",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -3479,7 +3479,7 @@
   {
    "key": "web:lib/api.ts:dddd6b04",
    "text": "Render falló ({status})",
-   "at": "apps/web/src/lib/api.ts:225",
+   "at": "apps/web/src/lib/api.ts:227",
    "package": "web",
    "surface": "Server request errors",
    "kind": "error",
@@ -3488,7 +3488,7 @@
   {
    "key": "web:lib/api.ts:10a62654",
    "text": "fontlab-events {BASE}",
-   "at": "apps/web/src/lib/api.ts:316",
+   "at": "apps/web/src/lib/api.ts:318",
    "package": "web",
    "surface": "Server request errors",
    "kind": "other",
@@ -4118,7 +4118,7 @@
   {
    "key": "web:lib/repair.ts:a2e8156a",
    "text": "El laboratorio no respondió. Comprueba que sigue en marcha y vuelve a intentarlo.",
-   "at": "apps/web/src/lib/repair.ts:47",
+   "at": "apps/web/src/lib/repair.ts:99",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -4127,7 +4127,7 @@
   {
    "key": "web:lib/repair.ts:085ac549",
    "text": "«{label}» sigue sin poderse abrir.",
-   "at": "apps/web/src/lib/repair.ts:58",
+   "at": "apps/web/src/lib/repair.ts:110",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -4136,7 +4136,7 @@
   {
    "key": "web:lib/repair.ts:93365198",
    "text": "«{label}» ya se puede abrir.",
-   "at": "apps/web/src/lib/repair.ts:67",
+   "at": "apps/web/src/lib/repair.ts:120",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -4145,7 +4145,7 @@
   {
    "key": "web:lib/repair.ts:227ba592",
    "text": "«{label}» ya no está en el laboratorio.",
-   "at": "apps/web/src/lib/repair.ts:67",
+   "at": "apps/web/src/lib/repair.ts:120",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -4154,7 +4154,7 @@
   {
    "key": "web:lib/repair.ts:f4471c10",
    "text": "«{label}» está de vuelta, como en su revisión {from}.{0}",
-   "at": "apps/web/src/lib/repair.ts:82",
+   "at": "apps/web/src/lib/repair.ts:134",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -4163,7 +4163,7 @@
   {
    "key": "web:lib/repair.ts:5fabf10e",
    "text": " El archivo dañado sigue en su carpeta: «{kept}».",
-   "at": "apps/web/src/lib/repair.ts:82",
+   "at": "apps/web/src/lib/repair.ts:134",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -4172,7 +4172,7 @@
   {
    "key": "web:lib/repair.ts:76656505",
    "text": "«{label}» no se puede abrir, así que se abrió otra tipografía.",
-   "at": "apps/web/src/lib/repair.ts:104",
+   "at": "apps/web/src/lib/repair.ts:155",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -21854,9 +21854,20 @@
    ]
   },
   {
+   "key": "web:components/Trash.tsx:10a29621",
+   "text": "{wayOf} «{titleOf}»",
+   "at": "apps/web/src/components/Trash.tsx:199",
+   "package": "web",
+   "surface": "Trash dialog",
+   "kind": "aria-label",
+   "seen": [
+    "review"
+   ]
+  },
+  {
    "key": "web:components/Trash.tsx:78d7c1e2",
    "text": "Recuperar «{titleOf}»",
-   "at": "apps/web/src/components/Trash.tsx:199",
+   "at": "apps/web/src/components/Trash.tsx:200",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "aria-label",
@@ -21867,7 +21878,7 @@
   {
    "key": "web:components/Trash.tsx:fd8fe561",
    "text": "Recuperar",
-   "at": "apps/web/src/components/Trash.tsx:199",
+   "at": "apps/web/src/components/Trash.tsx:200",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21882,7 +21893,7 @@
   {
    "key": "web:components/Trash.tsx:24de869e",
    "text": "Eliminar «{titleOf}» para siempre…",
-   "at": "apps/web/src/components/Trash.tsx:200",
+   "at": "apps/web/src/components/Trash.tsx:201",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "aria-label",
@@ -21897,7 +21908,7 @@
   {
    "key": "web:components/Trash.tsx:c2623866",
    "text": "Eliminar para siempre…",
-   "at": "apps/web/src/components/Trash.tsx:200",
+   "at": "apps/web/src/components/Trash.tsx:201",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21910,7 +21921,7 @@
   {
    "key": "web:components/Trash.tsx:19c6c292",
    "text": "No hay nada en la papelera.",
-   "at": "apps/web/src/components/Trash.tsx:203",
+   "at": "apps/web/src/components/Trash.tsx:204",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21922,7 +21933,7 @@
   {
    "key": "web:components/Trash.tsx:a4c57758",
    "text": "Vaciar papelera…",
-   "at": "apps/web/src/components/Trash.tsx:205",
+   "at": "apps/web/src/components/Trash.tsx:206",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21935,7 +21946,7 @@
   {
    "key": "web:components/Trash.tsx:aaa1db70",
    "text": "No hay ninguna tipografía",
-   "at": "apps/web/src/components/Trash.tsx:219",
+   "at": "apps/web/src/components/Trash.tsx:220",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21946,7 +21957,7 @@
   {
    "key": "web:components/Trash.tsx:adec7b4f",
    "text": "Reintentar",
-   "at": "apps/web/src/components/Trash.tsx:222",
+   "at": "apps/web/src/components/Trash.tsx:223",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21961,7 +21972,7 @@
   {
    "key": "web:components/Trash.tsx:8d87a767",
    "text": "Nueva tipografía…",
-   "at": "apps/web/src/components/Trash.tsx:223",
+   "at": "apps/web/src/components/Trash.tsx:224",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21976,7 +21987,7 @@
   {
    "key": "web:components/Trash.tsx:b659d687",
    "text": "Papelera ({trashed})",
-   "at": "apps/web/src/components/Trash.tsx:224",
+   "at": "apps/web/src/components/Trash.tsx:225",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -22222,7 +22233,7 @@
   {
    "key": "web:lib/api.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/web/src/lib/api.ts:236",
+   "at": "apps/web/src/lib/api.ts:238",
    "package": "web",
    "surface": "Server request errors",
    "kind": "other",
@@ -25507,7 +25518,7 @@
   {
    "key": "web:lib/repair.ts:bf763df7",
    "text": "Abrir",
-   "at": "apps/web/src/lib/repair.ts:55",
+   "at": "apps/web/src/lib/repair.ts:107",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",

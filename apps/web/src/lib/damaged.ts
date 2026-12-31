@@ -5,8 +5,8 @@ import { switchProject } from './lettering'
 import { titleOf } from './pair'
 import { useStore } from './store'
 
-/** A typeface that is there and cannot be opened, or a `piece` of it. */
-export type Broken = { project: string; piece?: string; label: string; trouble: Trouble }
+/** A typeface that is there and cannot be opened, or a `piece` of it. `trashed`: it is in the trash, and stays there. */
+export type Broken = { project: string; piece?: string; label: string; trouble: Trouble; trashed?: boolean }
 type Shut = ProjectSummary & { trouble: Trouble }
 const isShut = (p: ProjectSummary): p is Shut => !!p.trouble
 

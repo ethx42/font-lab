@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Recover, Trouble } from '../lib/api'
 import { useBroken, type Broken } from '../lib/damaged'
 import { useLettering } from '../lib/lettering'
-import { lookAgain, repair, type Next } from '../lib/repair'
+import { lookAgain, repair, shown, since, type Next } from '../lib/repair'
 import { useStore } from '../lib/store'
 import { day, Sheet } from './Trash'
 
@@ -12,7 +12,7 @@ const list = new Intl.ListFormat('es')
 /** Where it goes back to. When its files do not tell, nothing is chosen beforehand. */
 export const Ways = ({ recover: { rev, at, choices, passed }, picked, pick }: { recover: Recover; picked?: number; pick: (rev: number) => void }) => <>
   {passed && <p>{passed.length === 1 ? `La revisión ${passed[0]} es más nueva, pero está dañada.` : `Las revisiones ${list.format(passed.map(String))} son más nuevas, pero están dañadas.`}</p>}
-  {!choices ? <p>Vuelve a la revisión {rev}{when(at)}. Si guardaste algo después, no estará.</p> : <>
+  {!choices ? <p>Vuelve a la revisión {rev}{when(at)}. Si guardaste algo después, no estará en la recuperada.</p> : <>
     <p id="ways">Elige la revisión a la que vuelve. Las demás no se borran.</p>
     <div role="radiogroup" aria-labelledby="ways" className="ways">{choices.map((c) => (
       <label key={c.rev}>
@@ -27,7 +27,7 @@ const first = ({ recover }: Trouble) => (recover?.choices ? undefined : recover?
 
 const Ask = ({ broken }: { broken: Broken }) => {
   const { piece, project } = broken, readOnly = useStore((s) => s.readOnly)
-  const [trouble, setTrouble] = useState(broken.trouble), [picked, pick] = useState(first(trouble)), [busy, setBusy] = useState(false), [error, setError] = useState('')
+  const [trouble, setTrouble] = useState(broken.trouble), [picked, pick] = useState(first(trouble)), [busy, setBusy] = useState(false), [error, setError] = useState(''), [was] = useState(() => shown(broken))
   const later = (s: { dirty: boolean; serverRev: number }) => s.dirty || s.serverRev > (picked ?? Infinity), onType = useStore((s) => s.project.id === project && later(s)), onPiece = useLettering((s) => s.projectId === project && s.comp?.name === piece && later(s))
   const { recover, why, kind } = trouble, open = useRef(true)
   useEffect(() => { open.current = true; return () => { open.current = false } }, [])
@@ -58,9 +58,9 @@ const Ask = ({ broken }: { broken: Broken }) => {
           <span className="grow" />
           <button type="button" className="btn" autoFocus disabled={busy} onClick={close}>{recover ? 'Ahora no' : 'Entendido'}</button>
           {recover
-            ? <button type="button" className="btn primary" disabled={busy || readOnly || picked === undefined} title={readOnly ? 'Solo lectura — demo pública' : undefined} onClick={() => void run(close, () => repair({ ...broken, trouble }, picked!, () => open.current))}>{picked === undefined ? 'Recuperar' : `Recuperar la revisión ${picked}`}</button>
-            // only a newer lab opens that one
-            : kind !== 'newer' && <button type="button" className="btn primary" disabled={busy} onClick={() => void run(close, () => lookAgain({ ...broken, trouble }, () => open.current))}>Volver a mirar</button>}
+            ? <button type="button" className="btn primary" disabled={busy || readOnly || picked === undefined} title={readOnly ? 'Solo lectura — demo pública' : undefined} onClick={() => void run(close, () => repair({ ...broken, trouble }, picked!, () => open.current, since(broken, was)))}>{picked === undefined ? 'Recuperar' : `Recuperar la revisión ${picked}`}</button>
+            // only a newer lab opens that one, and what is in the trash is looked at there
+            : kind !== 'newer' && !broken.trashed && <button type="button" className="btn primary" disabled={busy} onClick={() => void run(close, () => lookAgain({ ...broken, trouble }, () => open.current, { had: since(broken, was) }))}>Comprobar otra vez</button>}
         </div>
       </>}
     </Sheet>

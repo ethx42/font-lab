@@ -117,7 +117,7 @@ export type QaResult = { rev?: number; companion?: Companion; /** what an italic
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
 export type ReleaseResult = { rev?: number; at?: string; files: ReleaseFile[]; css: string; specimenUrl?: string; /** characters left out of the files, on an empty canvas */ missing?: string[]; companion?: Companion }
 export type AgentStatus = { available: boolean; provider?: string; model?: string; reason?: string; roles: { id: string; label: string; tools: string[] }[] }
-export type HistoryEntry = { rev: number; author?: string; message?: string; at?: string; updatedAt?: string }
+export type HistoryEntry = { rev: number; author?: string; message?: string; at?: string; updatedAt?: string; /** the revision it brought back */ recovers?: number }
 
 export type RawProposal = Record<string, unknown> & { id: string }
 
@@ -213,6 +213,8 @@ export const api = {
     get: (id: string, name: string, signal?: AbortSignal) => req<Composition>(`/api/projects/${encodeURIComponent(id)}/lettering/${encodeURIComponent(name)}`, { signal }),
     /** checked by rev and by `basedOn`, the mark of the piece these edits were made on (null: there was none): 409 → ApiError whose body carries the current rev */
     put: (id: string, comp: Composition, message: string, attempt?: number, basedOn?: string | null) => req<Composition>(letteringPath(id, comp.name), { method: 'PUT', json: { composition: comp, author: 'designer', message, basedOn }, attempt }),
+    history: (id: string, name: string) => req<HistoryEntry[]>(`${letteringPath(id, name)}/history`),
+    revision: async (id: string, name: string, rev: number) => (await req<{ composition: Composition }>(`${letteringPath(id, name)}/history/${rev}`)).composition,
     repair: (id: string, name: string, digest: string, rev: number) => req<Repaired>(`${letteringPath(id, name)}/repair`, { method: 'POST', json: { digest, rev } }),
     render: (id: string, body: { composition: Composition; format: 'svg' | 'png' | 'pdf'; width?: number }, signal?: AbortSignal) => {
       const path = `/api/projects/${encodeURIComponent(id)}/lettering/render`

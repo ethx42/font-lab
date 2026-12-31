@@ -6,7 +6,7 @@ import { leavePiece, switchProject } from '../lib/lettering'
 import { forget, keep, openAnother, settle, syncProjects } from '../lib/persistence'
 import { mateOf, titleOf } from '../lib/pair'
 import { useStore } from '../lib/store'
-import { askAgain, brokenType, foreign, loadBroken, SHUT, useBroken } from '../lib/damaged'
+import { askAgain, askRepair, brokenType, foreign, loadBroken, SHUT, useBroken, wayOf } from '../lib/damaged'
 import { BrokenList } from './Broken'
 
 /** `both`: asked from the line of a family with its two halves. */
@@ -196,7 +196,8 @@ const Bin = () => {
               <li key={e.entry}>
                 <span className="grow" title={titleOf(e)}>{titleOf(e)} {e.trouble && <span className="shut">{SHUT} </span>}<span className="muted code">{e.id}</span></span>
                 <span className="muted">{day(e.deletedAt)}</span>
-                <button type="button" className="btn sm" disabled={busy !== null} aria-label={`Recuperar «${titleOf(e)}»`} onClick={() => (setBusy(e.entry), void restore(e, false).finally(() => setBusy(null)))}>Recuperar</button>
+                {e.trouble && foreign(e.trouble) ? <button type="button" className="btn sm" aria-label={`${wayOf(e.trouble)} «${titleOf(e)}»`} onClick={() => askRepair({ project: e.id, label: titleOf(e), trouble: e.trouble!, trashed: true })}>{wayOf(e.trouble)}</button>
+                  : <button type="button" className="btn sm" disabled={busy !== null} aria-label={`Recuperar «${titleOf(e)}»`} onClick={() => (setBusy(e.entry), void restore(e, false).finally(() => setBusy(null)))}>Recuperar</button>}
                 <button type="button" className="btn sm ghost" disabled={busy !== null} aria-label={`Eliminar «${titleOf(e)}» para siempre…`} onClick={() => setGone([e])}>Eliminar para siempre…</button>
                 {e.trouble && <p className="muted">{e.trouble.why}</p>}
               </li>

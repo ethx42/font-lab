@@ -18,13 +18,13 @@ import { EmptyLab, Trash, askDelete, openTrash, restore, useTrash } from '../com
 import { Lettering } from '../modes/Lettering'
 import { api } from './api'
 import { disk, windowId } from './copies'
-import { askRepair, brokenPieces, brokenType, loadBroken, useBroken } from './damaged'
+import { askRepair, brokenPieces, brokenType, loadBroken, useBroken, type Broken } from './damaged'
 import { fieldOf, onScreen, type Fake } from './dom.fixture'
 import { listenWith } from './events.fixture'
-import { loadLettering, saveByHand, useLettering } from './lettering'
+import { catchUpLettering, loadLettering, resolveLetteringConflict, saveByHand, startLetteringAutosave, useLettering } from './lettering'
 import { markOf } from './mark'
-import { boot, resolveConflict, saveNow, startEvents } from './persistence'
-import { lookAgain, repair, startBroken } from './repair'
+import { boot, catchUp, resolveConflict, saveNow, startEvents } from './persistence'
+import { lookAgain, repair, shown, since, startBroken } from './repair'
 import { begin, reset } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
 
@@ -56,6 +56,10 @@ const button = (screen: Fake, text: string) => { const found = screen.all('BUTTO
 /** What is under way, however long this machine takes. */
 const until = async (done: () => boolean) => { for (let i = 0; !done(); i++) { if (i > 300) throw new Error(`never came: ${done}`); await act(async () => { await new Promise((r) => setTimeout(r, 10)) }) } }
 
+let out = 0
+/** Every request is answered, and whoever waited for them has gone on. */
+const idle = async () => { for (let quiet = 0; quiet < 5; quiet = out ? 0 : quiet + 1) await new Promise((r) => setImmediate(r)) }
+
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'fontlab-web-repair-'))
   lab = createLab({ root })
@@ -63,7 +67,7 @@ beforeEach(async () => {
   posts = []
   hangUp = listenWith(class { close() {} addEventListener() {} })
   Object.assign(globalThis, { history: globalThis.history ?? { replaceState: () => {} }, location: { hash: '#p=sx' } })
-  globalThis.fetch = ((url: string, init: RequestInit = {}) => { const path = url.replace(/^https?:\/\/[^/]+/, ''); if (init.method === 'POST') posts.push(path); return app.request(path, init) }) as never
+  globalThis.fetch = ((url: string, init: RequestInit = {}) => { const path = url.replace(/^https?:\/\/[^/]+/, ''); if (init.method === 'POST') posts.push(path); out++; return Promise.resolve(app.request(path, init)).finally(() => { out-- }) }) as never
   Object.assign(disk, { put: async () => {}, get: async () => undefined, all: async () => [], drop: async () => {}, write: async () => {}, read: async (keys: string[]) => keys.map(() => undefined), alive: async () => new Set([windowId]) })
   await call('POST', '/api/projects', { family: 'X', id: 'sx' })
   reset(S, { dirty: false, conflict: null, toasts: [], saving: false, gestureStart: null, saveError: null, unsaved: null, snapshots: [], readOnly: false, startsOpen: false })
@@ -71,6 +75,8 @@ beforeEach(async () => {
   await boot()
 })
 afterEach(async () => {
+  // a list on its way would look for a typeface to open once this lab is gone
+  await idle()
   globalThis.fetch = realFetch
   Object.assign(disk, realDisk)
   reset(L, { projectId: null, comp: null, saved: null, list: [], dirty: false, saving: false, conflict: null, failure: null, retrying: false, error: null, serverRev: 0, serverMark: null, gestureStart: null, composeWith: null })
@@ -130,7 +136,7 @@ test('one from a newer lab, or not understood, is told and never asked to be rec
     await onScreen(createElement(Repair), async (screen) => {
       expect(screen.textContent).toContain(trouble.why)
       expect(screen.all('BUTTON').some((b) => b.textContent.startsWith('Recuperar'))).toBe(false)
-      expect(screen.all('BUTTON').some((b) => b.textContent === 'Volver a mirar')).toBe(trouble.kind !== 'newer')
+      expect(screen.all('BUTTON').some((b) => b.textContent === 'Comprobar otra vez')).toBe(trouble.kind !== 'newer')
     })
     expect([posts, await readFile(file, 'utf8')]).toEqual([[], text])
   }
@@ -361,7 +367,252 @@ test('what is on screen, saved at a revision the lab lost, is not replaced by an
   expect([L.getState().comp?.text, L.getState().conflict?.text, L.getState().dirty]).toEqual(['dos', 'uno', true])
 })
 
-test('a piece somebody else saves while it is recovered is not covered by the one that was here', async () => {
+/** On screen, `dos`, whose save the lab lost: it can only go back to `uno`. The same for a typeface and a piece. */
+const lost = {
+  type: async () => {
+    await named('sx', 'uno')
+    await named('sx', 'dos')
+    await boot()
+    await lateRev((r) => at('sx', 'history', `${r}.json`), at('sx', 'project.json'), 2)
+    return asked('sx')
+  },
+  piece: async () => {
+    await piece('pz', 'uno')
+    await piece('pz', 'dos')
+    await loadLettering('sx')
+    await lateRev((r) => at('sx', 'lettering', 'history', 'pz', `${r}.json`), pieceAt('pz'), 2)
+    return askPiece('pz')
+  },
+}
+type Kind = keyof typeof lost
+const KINDS = ['type', 'piece'] as const
+/** On screen, and what the band offers. */
+const choice = (kind: Kind) => (kind === 'type' ? [st().project.meta.designer, st().conflict?.remote.meta.designer, st().dirty] : [L.getState().comp?.text, L.getState().conflict?.text, L.getState().dirty])
+const REPAIR = /\/repair$/, DOC = /\/api\/projects\/sx(\/lettering\/pz)?$/
+/** Every request passes here, in its order. */
+const through = (pass: (path: string, init: RequestInit | undefined, go: () => Promise<Response>) => Promise<Response>) => {
+  const ours = globalThis.fetch
+  globalThis.fetch = ((url: string, init?: RequestInit) => pass(url.replace(/^https?:\/\/[^/]+/, ''), init, () => ours(url, init) as Promise<Response>)) as never
+}
+const never = () => { throw new TypeError('Failed to fetch') }
+const elsewhere = ({ project, piece, trouble }: Broken) => call('POST', `/api/projects/${project}${piece ? `/lettering/${piece}` : ''}/repair`, { digest: trouble.digest, rev: 1 })
+
+for (const kind of KINDS) {
+  test(`${kind}: the answer of the recovery is lost, and what was on screen is a choice all the same`, async () => {
+    const it = await lost[kind]()
+    through(async (path, _, go) => { const answer = await go(); return REPAIR.test(path) ? never() : answer })
+    expect(await repair(it, 1)).toBeNull()
+    expect(choice(kind)).toEqual(['dos', 'uno', true])
+  })
+
+  test(`${kind}: recovered already by another window, what was on screen is a choice all the same`, async () => {
+    const it = await lost[kind]()
+    await elsewhere(it)
+    expect(await repair(it, 1)).toBeNull()
+    expect(choice(kind)).toEqual(['dos', 'uno', true])
+  })
+
+  test(`${kind}: put right by hand with an older copy, what was on screen is a choice all the same`, async () => {
+    const it = await lost[kind](), save = JSON.parse(await readFile(kind === 'type' ? at('sx', 'history', '1.json') : at('sx', 'lettering', 'history', 'pz', '1.json'), 'utf8'))
+    await writeFile(kind === 'type' ? at('sx', 'project.json') : pieceAt('pz'), JSON.stringify(save.project ?? save.composition))
+    expect(await lookAgain(it)).toBeNull()
+    expect(choice(kind)).toEqual(['dos', 'uno', true])
+  })
+
+  test(`${kind}: recovered, but it cannot be read: what was on screen stays as work not saved, and its save asks`, async () => {
+    const it = await lost[kind]()
+    let failed = 0, after = 0
+    through((path, init, go) => { if (failed) after++; return (!init?.method || init.method === 'GET') && DOC.test(path) && !failed++ ? never() : go() })
+    await repair(it, 1)
+    // for a piece, nothing else is asked for: it could take its place
+    if (kind === 'piece') expect(after).toBe(0)
+    expect([failed > 0, choice(kind)[0], choice(kind)[2]]).toEqual([true, 'dos', true])
+    await (kind === 'type' ? saveNow() : saveByHand())
+    expect(choice(kind)).toEqual(['dos', 'uno', true])
+  })
+
+  test(`${kind}: its history cannot be read: that is not taken for a yes, and it is a choice`, async () => {
+    const it = await lost[kind]()
+    through((path, _, go) => (/\/history(\/\d+)?$/.test(path) ? never() : go()))
+    await repair(it, 1)
+    expect(choice(kind)).toEqual(['dos', 'uno', true])
+  })
+
+  test(`${kind}: no answer, and the lab still at it: what is on screen counts as not saved, so what comes later is a choice`, async () => {
+    const it = await lost[kind]()
+    through((path, _, go) => (REPAIR.test(path) ? never() : go()))
+    expect((await repair(it, 1))?.trouble.digest).toBe(it.trouble.digest)
+    expect([choice(kind)[0], choice(kind)[2]]).toEqual(['dos', true])
+    await elsewhere(it)
+    await (kind === 'type' ? saveNow() : saveByHand())
+    expect(choice(kind)).toEqual(['dos', 'uno', true])
+  })
+
+  test(`${kind}: gone back to an earlier one that was chosen, though the later is whole, it is a choice`, async () => {
+    const it = await lost[kind](), folder = kind === 'type' ? at('sx', 'history') : at('sx', 'lettering', 'history', 'pz')
+    // the lab has the later one again, and went on from the earlier
+    const whole = kind === 'type' ? { rev: 2, author: 'designer', message: 'dos', project: st().project } : { rev: 2, author: 'designer', message: 'dos', composition: L.getState().comp }
+    await elsewhere(it)
+    await writeFile(join(folder, '2.json'), JSON.stringify(whole))
+    await lookAgain(it)
+    expect(choice(kind)).toEqual(['dos', 'uno', true])
+  })
+
+  test(`${kind}: by hand, whatever the history says: the same work asks nothing, an older one asks, and so does one that went on by itself`, async () => {
+    const it = await lost[kind](), folder = kind === 'type' ? at('sx', 'history') : at('sx', 'lettering', 'history', 'pz'), file = kind === 'type' ? at('sx', 'project.json') : pieceAt('pz')
+    const here = kind === 'type' ? st().project : L.getState().comp!, doc = (save: any) => save.project ?? save.composition, uno = JSON.parse(await readFile(join(folder, '1.json'), 'utf8'))
+    await writeFile(file, JSON.stringify({ ...here, updatedAt: '2020-01-01T00:00:00.000Z' }))
+    await lookAgain(it)
+    expect(choice(kind)).toEqual(['dos', undefined, false])
+    // its save is whole, and the lab is before it
+    await writeFile(join(folder, '2.json'), JSON.stringify({ ...uno, rev: 2, ...(kind === 'type' ? { project: here } : { composition: here }) }))
+    await writeFile(file, JSON.stringify(doc(uno)))
+    await lookAgain(it)
+    expect(choice(kind)).toEqual(['dos', 'uno', true])
+    await (kind === 'type' ? resolveConflict('theirs') : act(async () => resolveLetteringConflict('theirs')))
+  })
+
+  test(`${kind}: put right by hand, and saved by others up to a later number: it did not go on from what was on screen`, async () => {
+    const it = await lost[kind](), folder = kind === 'type' ? at('sx', 'history') : at('sx', 'lettering', 'history', 'pz'), save = JSON.parse(await readFile(join(folder, '1.json'), 'utf8'))
+    await writeFile(kind === 'type' ? at('sx', 'project.json') : pieceAt('pz'), JSON.stringify(save.project ?? save.composition))
+    for (const text of ['otra', 'y otra']) await (kind === 'type' ? named('sx', text) : piece('pz', text))
+    await lookAgain(it)
+    expect(choice(kind)).toEqual(['dos', 'y otra', true])
+  })
+
+  test(`${kind}: the lab went on from what was on screen: it is taken, and nothing is asked`, async () => {
+    const it = await lost[kind]()
+    await elsewhere(it)
+    await (kind === 'type' ? boot() : catchUpLettering())
+    await (kind === 'type' ? named('sx', 'tres') : piece('pz', 'tres'))
+    expect(await lookAgain(it)).toBeNull()
+    expect(choice(kind)).toEqual(['tres', undefined, false])
+  })
+}
+
+test('the lab tells of the recovery of a piece before it answers it: what was on screen is back, with its steps, and is a choice', async () => {
+  const it = await lost.piece(), before = L.getState()
+  through(async (path, _, go) => {
+    const answer = await go()
+    if (REPAIR.test(path)) { await catchUpLettering(); expect(L.getState().comp?.text).toBe('uno') }
+    return answer
+  })
+  await repair(it, 1)
+  const { serverRev, serverMark, past, saved } = L.getState()
+  expect([choice('piece'), serverRev, serverMark, past, saved]).toEqual([['dos', 'uno', true], before.serverRev, before.serverMark, before.past, before.saved])
+  await act(async () => { resolveLetteringConflict('mine') })
+  await until(() => !L.getState().dirty)
+  expect((await call('GET', '/api/projects/sx/lettering/pz')).text).toBe('dos')
+})
+
+for (const press of ['Recuperar la revisión 1', 'Comprobar otra vez']) test(`another window recovers the piece while the dialog is open: «${press}» still asks about what was on screen`, async () => {
+  const it = await lost.piece()
+  askRepair(press.startsWith('Rec') ? it : { ...it, trouble: { ...it.trouble, recover: undefined } })
+  await onScreen(createElement(Repair), async (screen) => {
+    await act(async () => { await elsewhere(it); await catchUpLettering() })
+    expect(L.getState().comp?.text).toBe('uno')
+    await button(screen, press).click()
+    await until(() => !!L.getState().conflict)
+  })
+  expect(choice('piece')).toEqual(['dos', 'uno', true])
+})
+
+test('the piece that is a choice is copied in this browser, and what is half typed in it stays in hand', async () => {
+  const stop = (Object.assign(globalThis, { window: { addEventListener() {}, removeEventListener() {} } }), startLetteringAutosave()), kept: string[] = [], { put } = disk
+  disk.put = (async (key: string) => void kept.push(key)) as never
+  try {
+    const it = await lost.piece()
+    await repair(it, 1)
+    await until(() => kept.some((k) => k.includes('pz')))
+    L.getState().hold()
+    expect([choice('piece'), !!L.getState().gestureStart]).toEqual([['dos', 'uno', true], true])
+  } finally { stop(); disk.put = put; Reflect.deleteProperty(globalThis, 'window') }
+})
+
+test('a number half typed when the recovery comes stays in hand, and the piece is a choice', async () => {
+  const it = await lost.piece()
+  L.getState().hold()
+  await repair(it, 1)
+  const { gestureStart, comp } = L.getState()
+  expect([choice('piece'), !!gestureStart && gestureStart === comp]).toEqual([['dos', 'uno', true], true])
+})
+
+test('the lab tells of the recovery of a typeface while the page reads it: it is a choice, not a snapshot', async () => {
+  const it = await lost.type()
+  let told = false
+  through(async (path, _, go) => {
+    if (DOC.test(path) && !told) { told = true; await catchUp() }
+    return go()
+  })
+  await repair(it, 1)
+  expect([told, choice('type'), st().snapshots.length]).toEqual([true, ['dos', 'uno', true], 0])
+})
+
+// both need `adoptSaved` to wait for the answer of a recovery that is out, as a typeface does; until then, the orders below count the undo steps of a piece edited over the one that came
+test.todo('the recovery of the open piece is not said to be of «designer» when the lab tells of it before it answers', () => {})
+test.todo('the open piece is not replaced while its recovery is out: what the designer does meanwhile goes on from what was on screen', () => {})
+
+for (const saved of [false, true]) test(`what the designer does over the piece that came stays${saved ? ', saved' : ' in hand'}`, async () => {
+  const it = await lost.piece()
+  through(async (path, _, go) => {
+    const answer = await go()
+    if (REPAIR.test(path)) { await catchUpLettering(); L.getState().edit('Texto', (c) => ({ ...c, text: 'sigo' })); if (saved) await saveByHand() }
+    return answer
+  })
+  await repair(it, 1)
+  expect([L.getState().comp?.text, L.getState().conflict, L.getState().past.map((e) => e.comp?.text)]).toEqual(['sigo', null, ['dos', 'uno']])
+})
+
+/** The same numbers for the same seed. */
+const dice = (seed: number) => <T>(...of: T[]): T => { seed = (seed * 48271) % 2147483647; return of[seed % of.length] }
+for (const kind of KINDS) for (let seed = 1; seed <= 40; seed++) test(`${kind}, order ${seed}: what was on screen stays there, or is a choice, or is a snapshot with its notice`, async () => {
+  const it = await lost[kind](), asked = shown(it), roll = dice(seed * 7919), how = roll('answered', 'lost', 'elsewhere', 'by hand'), done: string[] = [how], news: { event: string; data: unknown }[] = [], heard: Record<string, (e: { data: string }) => void> = {}
+  hangUp()
+  hangUp = listenWith(class { close() {} addEventListener(type: string, on: never) { heard[type] = on } })
+  const stop = startEvents(), off = lab.bus.subscribe((e) => news.push(e)), agent = async () => {
+    const doc = await call('GET', `/api/projects/sx${kind === 'type' ? '' : '/lettering/pz'}`)
+    if (doc.error) return
+    await call('PUT', `/api/projects/sx${kind === 'type' ? '' : '/lettering/pz'}`, { ...(kind === 'type' ? { project: { ...doc, meta: { ...doc.meta, designer: 'agente' } } } : { composition: { ...doc, text: 'agente' } }), author: 'agent:x', message: 'agente' })
+  }
+  let calm = false, over = false
+  const screenSays = () => choice(kind)[0], tell = () => news.splice(0).forEach(({ event, data }) => heard[event]?.({ data: JSON.stringify(data) }))
+  const between = async () => {
+    const what = calm ? '' : roll('', '', '', '', 'tell', 'tell', 'agent', 'edit')
+    if (what) done.push(what)
+    if (what === 'tell') tell()
+    if (what === 'agent') await agent()
+    if (what === 'edit') { over ||= screenSays() !== 'dos'; if (kind === 'type') edit(done.length); else L.getState().edit('Semilla', (c) => ({ ...c, seed: done.length })) }
+  }
+  through(async (path, init, go) => {
+    out++
+    try {
+      await between()
+      // the list of typefaces is read again by the clock, which would go on after its test
+      const read = (!init?.method || init.method === 'GET') && !calm && path !== '/api/projects' && roll(false, false, false, true)
+      if (read) done.push(`no ${path}`), never()
+      const answer = await go()
+      await between()
+      return REPAIR.test(path) && how === 'lost' ? never() : answer
+    } finally { out-- }
+  })
+  try {
+    if (how === 'elsewhere') await elsewhere(it)
+    if (how === 'by hand') {
+      const save = JSON.parse(await readFile(kind === 'type' ? at('sx', 'history', '1.json') : at('sx', 'lettering', 'history', 'pz', '1.json'), 'utf8'))
+      await writeFile(kind === 'type' ? at('sx', 'project.json') : pieceAt('pz'), JSON.stringify(save.project ?? save.composition))
+    }
+    await between()
+    await (how === 'by hand' ? lookAgain(it, undefined, { had: since(it, asked) }) : repair(it, 1, undefined, since(it, asked)))
+    calm = true
+    for (let i = 0; i < 3; i++) { tell(); await idle(); await (kind === 'type' ? saveNow() : saveByHand()); await idle() }
+  } finally { stop(); off() }
+  const there = await call('GET', `/api/projects/sx${kind === 'type' ? '' : '/lettering/pz'}`), kept = kind === 'type' ? st().snapshots.some((s) => s.project.meta.designer === 'dos') && says().some((t) => t.includes('instantáneas')) : over && L.getState().past.some((e) => e.comp?.text === 'dos')
+  expect([done, screenSays() === 'dos' || kept]).toEqual([done, true])
+  // on screen without the lab having it, it is a choice; and nobody chose yet
+  expect([done, screenSays() !== 'dos' || !!choice(kind)[1] || !!there.error, (there.meta?.designer ?? there.text) !== 'dos']).toEqual([done, true, true])
+})
+
+test('a piece somebody else saves while it is recovered: theirs is in the lab, and the one that was here is only here, so it is a choice', async () => {
   await piece('pz', 'uno')
   await piece('pz', 'dos')
   await loadLettering('sx')
@@ -377,7 +628,8 @@ test('a piece somebody else saves while it is recovered is not covered by the on
     return read
   }) as never
   try { await repair(it, 1) } finally { api.lettering.get = get }
-  expect([L.getState().comp?.text, L.getState().conflict]).toEqual(['de otro', null])
+  expect(choice('piece')).toEqual(['dos', 'de otro', true])
+  expect((await call('GET', '/api/projects/sx/lettering/pz')).text).toBe('de otro')
 })
 
 test('the echo of the recovery is not told as somebody else saving', async () => {
@@ -443,7 +695,13 @@ test('one of a newer lab goes to the trash with the truth: this lab cannot bring
     await act(async () => { useTrash.setState({ asking: null }); openTrash() })
     await until(() => screen.textContent.includes(trouble.why))
     expect(screen.textContent).toContain('Nueva (no se puede abrir)')
+    expect(screen.all('BUTTON').some((b) => b.textContent === 'Recuperar')).toBe(false)
+    await button(screen, 'Por qué…').click()
   })
+  expect(useBroken.getState().asking?.trouble.why).toBe(trouble.why)
+  // one the lab does not understand is not looked for among those that are not in the trash
+  useBroken.setState((b) => ({ asking: { ...b.asking!, trouble: { ...trouble, kind: 'unclear' } } }))
+  await onScreen(createElement(Repair), async (screen) => { expect(screen.all('BUTTON').map((b) => b.textContent)).toEqual(['Cerrar', 'Entendido']) })
 })
 
 test('an empty page that could not ask says so, and asks again', async () => {

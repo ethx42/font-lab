@@ -84,7 +84,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3479 rows: 2812 seen, 667 not seen, 0 of them without a reason.
+3480 rows: 2813 seen, 667 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -102,7 +102,7 @@ Data rules:
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 1972 | 1798 | 174 | 0 |
+| web | 1973 | 1799 | 174 | 0 |
 | engine | 715 | 522 | 193 | 0 |
 | lettering | 424 | 332 | 92 | 0 |
 | server | 336 | 139 | 197 | 0 |
@@ -132,7 +132,7 @@ Data rules:
 | Starting points | 74 | 53 | 21 | 0 |
 | Release mode | 65 | 65 | 0 | 0 |
 | Complete alphabet | 64 | 34 | 30 | 0 |
-| Trash dialog | 60 | 54 | 6 | 0 |
+| Trash dialog | 61 | 55 | 6 | 0 |
 | Top bar and project menu | 58 | 58 | 0 | 0 |
 | HTTP API | 55 | 19 | 36 | 0 |
 | Release review list | 53 | 51 | 2 | 0 |
@@ -221,7 +221,7 @@ Data rules:
 | request failed | apps/web/src/lib/api.ts:63 |
 | GET | apps/web/src/lib/api.ts:71 |
 | POST | apps/web/src/lib/api.ts:186 |
-| POST | apps/web/src/lib/api.ts:219 |
+| POST | apps/web/src/lib/api.ts:221 |
 | [font-lab] no copy kept: | apps/web/src/lib/copies.ts:50 |
 | [font-lab] paste | apps/web/src/lib/drawing.ts:340 |
 | [font-lab] glyph {name} failed to build | apps/web/src/lib/engine.ts:149 |
@@ -301,7 +301,7 @@ Data rules:
 | , del {day} | apps/web/src/components/Repair.tsx:9 |
 | La revisión {passed} es más nueva, pero está dañada. | apps/web/src/components/Repair.tsx:14 |
 | Las revisiones {list} son más nuevas, pero están dañadas. | apps/web/src/components/Repair.tsx:14 |
-| Vuelve a la revisión {rev}{when}. Si guardaste algo después, no estará. | apps/web/src/components/Repair.tsx:15 |
+| Vuelve a la revisión {rev}{when}. Si guardaste algo después, no estará en la recuperada. | apps/web/src/components/Repair.tsx:15 |
 | Elige la revisión a la que vuelve. Las demás no se borran. | apps/web/src/components/Repair.tsx:16 |
 | : «{message}» | apps/web/src/components/Repair.tsx:20 |
 | Seguro que se guardó. | apps/web/src/components/Repair.tsx:20 |
@@ -315,23 +315,23 @@ Data rules:
 | Ahora no | apps/web/src/components/Repair.tsx:59 |
 | Entendido | apps/web/src/components/Repair.tsx:59 |
 | Recuperar la revisión {picked} | apps/web/src/components/Repair.tsx:61 |
-| Volver a mirar | apps/web/src/components/Repair.tsx:63 |
+| Comprobar otra vez | apps/web/src/components/Repair.tsx:63 |
 | «{family}» salió de la papelera, pero no se puede abrir. | apps/web/src/components/Trash.tsx:30 |
 | «{family}» sigue en la papelera. {why} | apps/web/src/components/Trash.tsx:41 |
 | pasa a la papelera con su historial, sus propuestas y sus piezas. No podrás recuperarla hasta que el laboratorio pueda abrirla. | apps/web/src/components/Trash.tsx:126 |
-| Ninguna tipografía se puede abrir | apps/web/src/components/Trash.tsx:219 |
-| No se pudo comprobar qué tipografías hay | apps/web/src/components/Trash.tsx:219 |
+| Ninguna tipografía se puede abrir | apps/web/src/components/Trash.tsx:220 |
+| No se pudo comprobar qué tipografías hay | apps/web/src/components/Trash.tsx:220 |
 | (no se puede abrir) | apps/web/src/lib/damaged.ts:14 |
 | Por qué… | apps/web/src/lib/damaged.ts:16 |
 | Su cursiva no se puede abrir… | apps/web/src/lib/pair.ts:29 |
 | Su redonda no se puede abrir… | apps/web/src/lib/pair.ts:29 |
-| El laboratorio no respondió. Comprueba que sigue en marcha y vuelve a intentarlo. | apps/web/src/lib/repair.ts:47 |
-| «{label}» sigue sin poderse abrir. | apps/web/src/lib/repair.ts:58 |
-| «{label}» ya se puede abrir. | apps/web/src/lib/repair.ts:67 |
-| «{label}» ya no está en el laboratorio. | apps/web/src/lib/repair.ts:67 |
-| «{label}» está de vuelta, como en su revisión {from}.{0} | apps/web/src/lib/repair.ts:82 |
-|  El archivo dañado sigue en su carpeta: «{kept}». | apps/web/src/lib/repair.ts:82 |
-| «{label}» no se puede abrir, así que se abrió otra tipografía. | apps/web/src/lib/repair.ts:104 |
+| El laboratorio no respondió. Comprueba que sigue en marcha y vuelve a intentarlo. | apps/web/src/lib/repair.ts:99 |
+| «{label}» sigue sin poderse abrir. | apps/web/src/lib/repair.ts:110 |
+| «{label}» ya se puede abrir. | apps/web/src/lib/repair.ts:120 |
+| «{label}» ya no está en el laboratorio. | apps/web/src/lib/repair.ts:120 |
+| «{label}» está de vuelta, como en su revisión {from}.{0} | apps/web/src/lib/repair.ts:134 |
+|  El archivo dañado sigue en su carpeta: «{kept}». | apps/web/src/lib/repair.ts:134 |
+| «{label}» no se puede abrir, así que se abrió otra tipografía. | apps/web/src/lib/repair.ts:155 |
 | No se pueden abrir | apps/web/src/modes/Lettering.tsx:141 |
 | {why} Lo que tienes en pantalla sigue aquí. | apps/web/src/modes/Lettering.tsx:376 |
 | Otro laboratorio abierto sobre esta misma carpeta está recuperando un archivo de esta tipografía. Espera a que termine y vuelve a mirarlo. | apps/server/src/builds.ts:143 |
@@ -684,7 +684,7 @@ Data rules:
 | --- | --- |
 | ink | apps/web/src/components/LetteringInspector.tsx:180 |
 | qa | apps/web/src/lib/actions.ts:40 |
-| fontlab-events {BASE} | apps/web/src/lib/api.ts:316 |
+| fontlab-events {BASE} | apps/web/src/lib/api.ts:318 |
 | multi | apps/web/src/modes/Tester.tsx:85 |
 | left | apps/web/src/modes/glyph/Canvas.tsx:303 |
 | right | apps/web/src/modes/glyph/Canvas.tsx:303 |
@@ -1093,7 +1093,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Render falló ({status}) | apps/web/src/lib/api.ts:225 |
+| Render falló ({status}) | apps/web/src/lib/api.ts:227 |
 
 #### not-reached: name of a downloaded copy, built when the browser saves the file; the walk does not record file names of downloads (1)
 
