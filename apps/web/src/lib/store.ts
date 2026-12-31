@@ -5,6 +5,7 @@ import { KERN, clampTo, refusal } from './limits'
 import { download, keepSnapshot } from './copies'
 import { type Basis, markOf } from './mark'
 import { still } from './play'
+import { after, always, type About } from './messages'
 import type { Proposal } from './proposals'
 import { NO_STEPS, goneTo, lookedAt, viewsAfter, type ViewSteps } from './view'
 import type { ProjectSummary } from './api'
@@ -49,15 +50,15 @@ export const newSnapshot = (project: Project, what: { kind: SnapshotKind } | { l
   ...('kind' in what ? { kind: what.kind, label: snapshotName({ kind: what.kind, at, label: '' }) } : what),
 })
 export type PreviewState = { status: 'idle' | 'compiling' | 'ready' | 'error' | 'offline'; ms?: number; bytes?: number; family?: string; key?: string; error?: string; at?: number }
-export type Toast = { id: number; text: string; /** only the latest of these stays up */ latest?: true; /** a notice that must be read, such as where work went: it waits its turn */ keep?: true; tone?: 'info' | 'agent' | 'error'; action?: { label: string; /** `false`, and nothing else, says it did nothing: the message stays */ run: () => unknown; /** whether it can still do it: without it, the message stays and its button goes */ can?: () => boolean } }
+export type Toast = { id: number; text: string; /** the thing whose state it tells: the next one about it takes this one away */ about?: About; /** it must be read, such as where work went: it goes only once it was on show, and one with a button waits until the button can do its work */ keep?: true; tone?: 'info' | 'agent' | 'error'; action?: { label: string; /** `false`, and nothing else, says it did nothing: the message stays */ run: () => unknown; /** whether it can still do it. False is for good, unless the message is `keep`: then it is «not now». `always` says that nothing can end it */ can: () => boolean } }
 type Entry = { project: Project; label: string }
 
 /** The words of each kind of document a proposal is accepted on, with their demonstrative: the sentences take them as they are, so another gender needs no other sentence. */
 const KINDS = { typeface: 'esta tipografía', piece: 'esta pieza' }
 /** A proposal was not accepted because the lab has another document in the place of the one seen. `unread`: that one did not get here, and nothing is claimed of the screen. `changed`: it is on screen. Neither says when the other one got there, nor that it differs. */
-export const acceptRefused = (kind: keyof typeof KINDS, why: 'unread' | 'changed') => {
+export const acceptRefused = (kind: keyof typeof KINDS, why: 'unread' | 'changed', id: string) => {
   const of = KINDS[kind]
-  useStore.getState().toast({ text: why === 'unread' ? `No se pudo aceptar: el laboratorio tiene otra versión de ${of} y no se pudo traer aquí. Vuelve a intentarlo.` : `No se pudo aceptar: el laboratorio tenía otra versión de ${of}. Ya está en pantalla: mírala y vuelve a aceptar.`, tone: 'error' })
+  useStore.getState().toast({ about: `proposal:${id}`, text: why === 'unread' ? `No se pudo aceptar: el laboratorio tiene otra versión de ${of} y no se pudo traer aquí. Vuelve a intentarlo.` : `No se pudo aceptar: el laboratorio tenía otra versión de ${of}. Ya está en pantalla: mírala y vuelve a aceptar.`, tone: 'error' })
 }
 
 export type Conflict = { remote: Project; author?: string; reason: '409' | 'remote' }
@@ -197,6 +198,8 @@ export type State = {
   stepGlyph: (dir: 1 | -1, names: string[]) => void
   toast: (t: Omit<Toast, 'id'>) => void
   dismissToast: (id: number) => void
+  /** It went well, and what is on the page already says so: what was said of it before goes. */
+  settle: (about: About) => void
   takeSnapshot: (label?: string) => Snapshot
 }
 
@@ -350,16 +353,17 @@ export const useStore = create<State>()((set, get) => ({
     if (n) set({ glyph: n })
   },
   toast: (t) => {
-    const id = ++toastId
-    set({ toasts: [...get().toasts.filter((x) => !(t.latest && x.latest)), { ...t, id }] })
+    const mine = { ...t, id: ++toastId }
+    set({ toasts: [...after(get().toasts, mine), mine] })
   },
+  settle: (about) => { if (get().toasts.some((t) => t.about === about)) set({ toasts: get().toasts.filter((t) => t.about !== about) }) },
   dismissToast: (id) => { if (get().toasts.some((t) => t.id === id)) set({ toasts: get().toasts.filter((t) => t.id !== id) }) },
   takeSnapshot: (label) => {
     const s = get()
     const snap = newSnapshot(s.project, label === undefined ? { kind: 'taken' } : { label })
     const snapshots = [snap, ...s.snapshots].slice(0, 20)
     set({ snapshots })
-    void keepSnapshot(s.project.id, snap).then((ok) => ok || get().toast({ text: 'La instantánea dura lo que esta ventana: este navegador no pudo guardarla.', tone: 'error', action: { label: 'Descargar copia', run: () => download(snap.project) } }))
+    void keepSnapshot(s.project.id, snap).then((ok) => ok || get().toast({ text: 'La instantánea dura lo que esta ventana: este navegador no pudo guardarla.', tone: 'error', action: { label: 'Descargar copia', can: always, run: () => download(snap.project) } }))
     return snap
   },
 }))

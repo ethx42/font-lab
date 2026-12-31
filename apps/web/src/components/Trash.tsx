@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { create } from 'zustand'
 import { api, ApiError, type TrashEntry, type Use } from '../lib/api'
 import { leavePiece, switchProject } from '../lib/lettering'
-import { forget, keep, openAnother, settle, syncProjects } from '../lib/persistence'
+import { forget, isGone, keep, openAnother, settle, syncProjects } from '../lib/persistence'
 import { mateOf, titleOf } from '../lib/pair'
 import { useStore } from '../lib/store'
 
@@ -12,7 +12,8 @@ type Family = { id: string; family: string; both?: boolean }
 export const useTrash = create<{ entries: TrashEntry[]; asking: Family | null; open: boolean }>()(() => ({ entries: [], asking: null, open: false }))
 export const askDelete = (asking: Family) => useTrash.setState({ asking })
 export const openTrash = () => (useTrash.setState({ open: true }), void loadTrash())
-export const loadTrash = () => api.trash().then((entries) => useTrash.setState({ entries }), () => {})
+/** False when the list could not be read: it stays as it was. */
+export const loadTrash = () => api.trash().then((entries) => (useTrash.setState({ entries }), true), () => false)
 
 const { toast } = useStore.getState(), why = (e: unknown) => (e instanceof Error ? e.message : String(e))
 /** A 409 already says in plain Spanish what is in the way. */
@@ -27,11 +28,11 @@ export const restore = async (gone: TrashEntry, reopen: boolean) => {
     if (reopen) await switchProject(id)
     const here = useStore.getState().project.id === id
     if (here) useTrash.setState({ open: false })
-    toast({ text: id === gone.id ? `«${family}» está de vuelta.` : `«${family}» está de vuelta como ${id}, porque otra tipografía usa ${gone.id}.`, ...(!here && { action: { label: 'Abrir', run: () => void switchProject(id) } }) })
+    toast({ about: `trash:${entry}`, text: id === gone.id ? `«${family}» está de vuelta.` : `«${family}» está de vuelta como ${id}, porque otra tipografía usa ${gone.id}.`, ...(!here && { action: { label: 'Abrir', can: () => useStore.getState().project.id !== id && !isGone(id), run: () => void switchProject(id) } }) })
   } catch (e) {
     void loadTrash()
-    if (e instanceof ApiError && e.status === 404) return toast({ text: `«${family}» ya no está en la papelera.` })
-    toast({ text: failure(`No se pudo recuperar «${family}»`, e), tone: 'error' })
+    if (e instanceof ApiError && e.status === 404) return toast({ about: `trash:${entry}`, text: `«${family}» ya no está en la papelera.` })
+    toast({ about: `trash:${entry}`, text: failure(`No se pudo recuperar «${family}»`, e), tone: 'error' })
   }
 }
 
@@ -45,8 +46,10 @@ const remove = async ({ id, family }: Family) => {
     const gone = await api.deleteProject(id)
     dropReferences(id)
     if (here) await openAnother(id)
-    await Promise.all([syncProjects(), loadTrash()])
-    toast({ text: `«${family}» está en la papelera.`, action: { label: 'Deshacer', run: () => void restore(gone, here) } })
+    const [, read] = await Promise.all([syncProjects(), loadTrash()])
+    // the list could not be read: what is known is that it went in
+    if (!read) useTrash.setState((s) => (s.entries.some((e) => e.entry === gone.entry) ? s : { entries: [gone, ...s.entries] }))
+    toast({ about: `trash:${gone.entry}`, text: `«${family}» está en la papelera.`, action: { label: 'Deshacer', can: () => useTrash.getState().entries.some((e) => e.entry === gone.entry), run: () => void restore(gone, here) } })
   } catch (e) {
     keep(id)
     // someone else deleted it first
@@ -148,6 +151,7 @@ const Erase = ({ gone, onDone }: { gone: TrashEntry[]; onDone: () => void }) => 
       try {
         await api.erase(e.entry).catch((x) => { if (!(x instanceof ApiError && x.status === 404)) throw x })
         useTrash.setState((s) => ({ entries: s.entries.filter((x) => x.entry !== e.entry) }))
+        useStore.getState().settle(`trash:${e.entry}`)
       } catch (x) {
         failed.push(failure(`No se pudo eliminar «${titleOf(e)}»`, x))
       }

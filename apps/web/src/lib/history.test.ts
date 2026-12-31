@@ -87,7 +87,7 @@ test('in Composición they say the step of the piece', () =>
 
 test('a way back offered by another message is told once', () => {
   S().setParam('xHeight', 560)
-  S().toast({ text: 'Cambio hecho.', action: { label: 'Deshacer', run: () => void S().undo() } })
+  S().toast({ text: 'Cambio hecho.', action: { label: 'Deshacer', can: () => true, run: () => void S().undo() } })
   S().toasts[0].action!.run()
   expect([said(), S().past.length]).toEqual([['Cambio hecho.'], 0])
 })
