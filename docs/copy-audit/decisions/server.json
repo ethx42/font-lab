@@ -149,13 +149,6 @@
     "es": "Explora las posibilidades alrededor de la dirección actual. Genera variantes, compáralas a ojo con el máster actual y con el brief, y propón con propose_params la dirección o las dos direcciones más fuertes, explicando qué mostró la hoja de contacto.",
     "note": "the results of generate_variations are called variants, as in the interface. agent-facing: English only under the current rule"
   },
-  "server:agent.ts:844363a8": {
-    "id": "agent.run.autoOff.error",
-    "decision": "change",
-    "en": "Applying changes without asking is turned off in this lab. Choose “Propose”, or start the server with FONTLAB_ALLOW_AUTO=1 to allow it.",
-    "es": "En este laboratorio no se pueden aplicar cambios sin preguntar. Elige «Proponer» o, para permitirlo, arranca el servidor con FONTLAB_ALLOW_AUTO=1.",
-    "note": "“Propose” is the label of agent.applyMode.propose.label; for the API the mode is propose"
-  },
   "server:agent.ts:84bf5676": {
     "id": "server.tool.result.error",
     "decision": "keep",

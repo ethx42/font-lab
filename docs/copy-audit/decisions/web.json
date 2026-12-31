@@ -419,13 +419,6 @@
     "es": "DeepSeek",
     "note": "brand name, not translated"
   },
-  "web:components/AgentPanel.tsx:2c0cfe33": {
-    "id": "agent.applyMode.auto.hint",
-    "decision": "change",
-    "en": "Changes are applied and saved at once, each as a new revision. New drawings still wait for you.",
-    "es": "Los cambios se aplican y se guardan al momento, cada uno como una revisión nueva. Los dibujos nuevos siguen esperando tu decisión.",
-    "note": "the consequence must be text in view, not only a tooltip"
-  },
   "web:components/AgentPanel.tsx:30df73e8": {
     "id": "agent.goal.placeholder",
     "decision": "change",
@@ -950,6 +943,27 @@
     "en": "MISTRAL_API_KEY",
     "es": "MISTRAL_API_KEY",
     "note": "name of an environment variable: code, not translated"
+  },
+  "web:components/AgentPanel.tsx:b7b23f9e": {
+    "id": "agent.applyMode.auto.hint",
+    "decision": "change",
+    "en": "Changes are applied and saved at once, each as a new revision. New drawings still wait for you.",
+    "es": "Los cambios se aplican y se guardan al momento, cada uno como una revisión nueva. Los dibujos nuevos siguen esperando tu decisión.",
+    "note": "the consequence must be text in view, not only a tooltip. Shown in view when the mode is chosen, and as the title of the button"
+  },
+  "web:components/AgentPanel.tsx:c2246d60": {
+    "id": "agent.applyMode.auto.unknown.hint",
+    "decision": "change",
+    "en": "Changes are applied at once if this lab allows it. If it doesn’t, they wait for you as proposals.",
+    "es": "Los cambios se aplican al momento si este laboratorio lo permite. Si no, quedan como propuestas que esperan tu decisión.",
+    "note": "Before the lab has said whether it allows it. New wording, not seen by the reviewers."
+  },
+  "web:components/AgentPanel.tsx:c98e3cd5": {
+    "id": "agent.applyMode.auto.off.hint",
+    "decision": "change",
+    "en": "This lab doesn’t let an agent apply changes: they will wait for you as proposals. To allow it, start the lab with FONTLAB_ALLOW_AUTO=1.",
+    "es": "Este laboratorio no deja que un agente aplique cambios: quedarán como propuestas que esperan tu decisión. Para permitirlo, arranca el laboratorio con FONTLAB_ALLOW_AUTO=1.",
+    "note": "In view when the mode is chosen, and as the title of the button. It is no error: the agent runs and proposes. New wording, not seen by the reviewers."
   },
   "web:components/Chrome.tsx:027261a0": {
     "id": "app.shortcuts.nudge.label",
@@ -6839,6 +6853,48 @@
     "es": "{action, select, checks {En esta demostración pública no se pueden comprobar los archivos.} export {En esta demostración pública no se puede exportar.} agent {En esta demostración pública no se pueden usar agentes.} accept {En esta demostración pública no se pueden aceptar propuestas.} other {En esta demostración pública no se pueden rechazar propuestas.}}",
     "note": "Part of one message. L551. The words for {what} become the keys of the select. Placeholders: {action} = checks, export, agent, accept, reject."
   },
+  "web:lib/actions.ts:176005f7": {
+    "id": "app.job.stop.late.status",
+    "decision": "change",
+    "en": "{work, select, checks {The file checks finished before they could be stopped. This is their result.} other {The export finished before it could be stopped. These are its files.}}",
+    "es": "{work, select, checks {Las comprobaciones terminaron antes de poder detenerlas. Este es su resultado.} other {La exportación terminó antes de poder detenerla. Estos son sus archivos.}}",
+    "note": "Part of one message. {work} = checks, export. Over the result of the one that finished. New wording, not seen by the reviewers."
+  },
+  "web:lib/actions.ts:63205d73": {
+    "id": "app.job.stop.late.status",
+    "decision": "change",
+    "en": "{work, select, checks {The file checks finished before they could be stopped. This is their result.} other {The export finished before it could be stopped. These are its files.}}",
+    "es": "{work, select, checks {Las comprobaciones terminaron antes de poder detenerlas. Este es su resultado.} other {La exportación terminó antes de poder detenerla. Estos son sus archivos.}}",
+    "note": "Part of one message. {work} = checks, export. Over the result of the one that finished. New wording, not seen by the reviewers."
+  },
+  "web:lib/actions.ts:80bdb838": {
+    "id": "app.job.stop.unsent.status",
+    "decision": "change",
+    "en": "{work, select, checks {The file checks were stopped before they started. You can run them again whenever you like.} other {The export was stopped before it started. You can run it again whenever you like.}}",
+    "es": "{work, select, checks {Las comprobaciones se detuvieron antes de empezar. Puedes repetirlas cuando quieras.} other {La exportación se detuvo antes de empezar. Puedes repetirla cuando quieras.}}",
+    "note": "Part of one message. {work} = checks, export. The lab had not been asked yet: once it has, its own answer is shown. New wording, not seen by the reviewers."
+  },
+  "web:lib/actions.ts:c51e951f": {
+    "id": "app.job.stop.unsent.status",
+    "decision": "change",
+    "en": "{work, select, checks {The file checks were stopped before they started. You can run them again whenever you like.} other {The export was stopped before it started. You can run it again whenever you like.}}",
+    "es": "{work, select, checks {Las comprobaciones se detuvieron antes de empezar. Puedes repetirlas cuando quieras.} other {La exportación se detuvo antes de empezar. Puedes repetirla cuando quieras.}}",
+    "note": "Part of one message. {work} = checks, export. The lab had not been asked yet: once it has, its own answer is shown. New wording, not seen by the reviewers."
+  },
+  "web:lib/actions.ts:8f4aceea": {
+    "id": "app.job.stop.failed.error",
+    "decision": "change",
+    "en": "{work, select, checks {We can’t tell whether the lab got the order to stop the file checks. Try again.} other {We can’t tell whether the lab got the order to stop the export. Try again.}}",
+    "es": "{work, select, checks {No se pudo confirmar que el laboratorio recibiera la orden de detener las comprobaciones. Vuelve a intentarlo.} other {No se pudo confirmar que el laboratorio recibiera la orden de detener la exportación. Vuelve a intentarlo.}}",
+    "note": "{work} = checks, export; it replaces today’s {NAMED}. The work goes on and its button is back. New wording, not seen by the reviewers."
+  },
+  "web:lib/actions.ts:ffd77054": {
+    "id": "app.job.lost.error",
+    "decision": "change",
+    "en": "{work, select, checks {The connection to the lab was lost, and we don’t know how the file checks ended. Make sure <code>bun run dev</code> is still running and try again.} other {The connection to the lab was lost, and we don’t know how the export ended. Make sure <code>bun run dev</code> is still running and try again.}}",
+    "es": "{work, select, checks {Se perdió la conexión con el laboratorio y no se sabe cómo terminaron las comprobaciones. Comprueba que <code>bun run dev</code> sigue en marcha y vuelve a intentarlo.} other {Se perdió la conexión con el laboratorio y no se sabe cómo terminó la exportación. Comprueba que <code>bun run dev</code> sigue en marcha y vuelve a intentarlo.}}",
+    "note": "{work} = checks, export; it replaces today’s {NAMED}. Nobody answered, or a proxy did. New wording, not seen by the reviewers."
+  },
   "web:lib/api.ts:0d0ec447": {
     "id": "app.log.request",
     "decision": "remove",
@@ -10722,13 +10778,6 @@
     "es": "En orden",
     "note": "State of one result of the file checks, shown alone. With a number the whole message is another, export.fileChecks.status.<state>.count, never a number put before this label: {count, number} OK / {count, number} en orden. The code of the tool, PASS, stays in the detail. Not the scale of the design checks: these files are already made, so nothing here blocks the export."
   },
-  "web:modes/Release.tsx:0a0b408b": {
-    "id": "export.fileChecks.running.status",
-    "decision": "change",
-    "en": "Preparing and checking the files. It can take a few minutes…",
-    "es": "Preparando y comprobando los archivos. Puede tardar unos minutos…",
-    "note": "It exports first if needed. «Unos segundos» was too little. New wording, not seen by the reviewers."
-  },
   "web:modes/Release.tsx:0c3a5e08": {
     "id": "export.fonts.revision.status",
     "decision": "change",
@@ -10805,13 +10854,6 @@
     "en": "Nothing to fix and nothing worth a look.",
     "es": "Nada que arreglar ni que revisar.",
     "note": "Under one group of Font Bakery with no results to show. New wording, not seen by the reviewers."
-  },
-  "web:modes/Release.tsx:2c34c63b": {
-    "id": "export.fileChecks.summary",
-    "decision": "change",
-    "en": "{files, plural, one {# file} other {# files}} · {fails, plural, =0 {Font Bakery found nothing to fix} one {Font Bakery found # problem to fix} other {Font Bakery found # problems to fix}}{broken, plural, =0 {} one { · # check couldn’t run} other { · # checks couldn’t run}}",
-    "es": "{files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró nada que arreglar} one {Font Bakery encontró # problema que arreglar} other {Font Bakery encontró # problemas que arreglar}}{broken, plural, =0 {} one { · # comprobación no se pudo hacer} other { · # comprobaciones no se pudieron hacer}}",
-    "note": "Part of one message. {files} is today’s {length}: files looked at by OTS. {fails}: results FAIL and FATAL. {broken}: results ERROR, where the check itself broke; new, because today the code counts them as errors of the font."
   },
   "web:modes/Release.tsx:2c5af0d7": {
     "id": "export.missingCharacters.notice",
@@ -10995,13 +11037,6 @@
     "es": "Comprobaciones de los archivos",
     "note": "Heading of the card. Noun, plural."
   },
-  "web:modes/Release.tsx:7f2f6a15": {
-    "id": "export.fileChecks.status.error",
-    "decision": "change",
-    "en": "Not checked",
-    "es": "Sin comprobar",
-    "note": "State of one result of the file checks, shown alone. With a number the whole message is another, export.fileChecks.status.<state>.count, never a number put before this label: {count, number} not checked / {count, number} sin comprobar. The code of the tool, ERROR, stays in the detail. Not the scale of the design checks: these files are already made, so nothing here blocks the export. The check itself broke, so it says nothing about the font. New wording, not seen by the reviewers."
-  },
   "web:modes/Release.tsx:82fba57d": {
     "id": "export.offline.notice",
     "decision": "change",
@@ -11170,6 +11205,118 @@
     "en": "Only the upright is exported. If you create its italic, both go in the same package.",
     "es": "Se exporta solo la redonda. Si creas su cursiva, las dos irán en el mismo paquete.",
     "note": "New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:08c2f6a6": {
+    "id": "app.job.stop.running.label",
+    "decision": "keep",
+    "en": "Stopping…",
+    "es": "Deteniendo…",
+    "note": "Label of the stop button from the press until the work is over. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:40278ec9": {
+    "id": "export.fileChecks.stop.action",
+    "decision": "change",
+    "en": "Stop the file checks",
+    "es": "Detener las comprobaciones",
+    "note": "Verb. Beside the button that runs them, only while they run. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:16dc04a4": {
+    "id": "export.fonts.stop.action",
+    "decision": "change",
+    "en": "Stop the export",
+    "es": "Detener la exportación",
+    "note": "Verb. Beside the button that exports, only while it runs. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:2d4b08a2": {
+    "id": "export.fileChecks.earlier.none",
+    "decision": "keep",
+    "en": "This page has no earlier result.",
+    "es": "Esta página no tiene ningún resultado anterior.",
+    "note": "After file checks that failed or were stopped. It speaks of the page, since after a reload the lab may have one. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:312be8fe": {
+    "id": "export.fileChecks.earlier.title",
+    "decision": "change",
+    "en": "Result of the earlier file checks: revision {revision}, {when, time}",
+    "es": "Resultado de las comprobaciones anteriores: revisión {revision}, {when, time}",
+    "note": "Summary of a folded block, after file checks that failed or were stopped. {revision} is today’s {rev}, {when} today’s {ago}. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:703e8daa": {
+    "id": "export.fileChecks.earlier.elsewhere",
+    "decision": "change",
+    "en": "The last file checks that finished are of revision {revision}, and this page doesn’t have their result.",
+    "es": "Las últimas comprobaciones que terminaron son de la revisión {revision}, y esta página no tiene su resultado.",
+    "note": "{revision} is today’s {rev}, told by the lab: another tab ran them, or the page was reloaded. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:96dbfa72": {
+    "id": "export.fileChecks.incomplete.notice",
+    "decision": "change",
+    "en": "<b>Some checks couldn’t run.</b> We don’t know whether the font passes these: {checks, list}",
+    "es": "<b>No se pudieron hacer todas las comprobaciones.</b> De estas no se sabe si la fuente pasa: {checks, list}",
+    "note": "Part of one message. {checks} is today’s {unable}: names from the tools, never translated. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:3bac6872": {
+    "id": "export.fileChecks.incomplete.notice",
+    "decision": "change",
+    "en": "<b>Some checks couldn’t run.</b> We don’t know whether the font passes these: {checks, list}",
+    "es": "<b>No se pudieron hacer todas las comprobaciones.</b> De estas no se sabe si la fuente pasa: {checks, list}",
+    "note": "Part of one message. {checks} is today’s {unable}: names from the tools, never translated. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:4962b435": {
+    "id": "export.fileChecks.fix.notChecked",
+    "decision": "change",
+    "en": "This check couldn’t run, so it says nothing about the font. Check the files again.",
+    "es": "Esta comprobación no se pudo hacer, así que no dice nada de la fuente. Vuelve a comprobar los archivos.",
+    "note": "In the place of the advice, for a result ERROR. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:7631a34b": {
+    "id": "export.fileChecks.summary",
+    "decision": "change",
+    "en": "{files, plural, one {# file} other {# files}} · {fails, plural, =0 {Font Bakery found nothing to fix} one {Font Bakery found # problem to fix} other {Font Bakery found # problems to fix}}{broken, plural, =0 {} one { · # check couldn’t run} other { · # checks couldn’t run}}",
+    "es": "{files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró nada que arreglar} one {Font Bakery encontró # problema que arreglar} other {Font Bakery encontró # problemas que arreglar}}{broken, plural, =0 {} one { · # comprobación no se pudo hacer} other { · # comprobaciones no se pudieron hacer}}",
+    "note": "Part of one message. {files} is today’s {length}: files looked at by OTS. {fails}: results FAIL and FATAL. {broken}: results ERROR, where the check itself broke; new, because today the code counts them as errors of the font."
+  },
+  "web:modes/Release.tsx:f299733e": {
+    "id": "export.fileChecks.summary",
+    "decision": "change",
+    "en": "{files, plural, one {# file} other {# files}} · {fails, plural, =0 {Font Bakery found nothing to fix} one {Font Bakery found # problem to fix} other {Font Bakery found # problems to fix}}{broken, plural, =0 {} one { · # check couldn’t run} other { · # checks couldn’t run}}",
+    "es": "{files, plural, one {# archivo} other {# archivos}} · {fails, plural, =0 {Font Bakery no encontró nada que arreglar} one {Font Bakery encontró # problema que arreglar} other {Font Bakery encontró # problemas que arreglar}}{broken, plural, =0 {} one { · # comprobación no se pudo hacer} other { · # comprobaciones no se pudieron hacer}}",
+    "note": "Part of one message. {files} is today’s {length}: files looked at by OTS. {fails}: results FAIL and FATAL. {broken}: results ERROR, where the check itself broke; new, because today the code counts them as errors of the font."
+  },
+  "web:modes/Release.tsx:7e3b1440": {
+    "id": "export.fonts.earlier.notice",
+    "decision": "change",
+    "en": "These files are from the earlier export (revision {revision}).",
+    "es": "Estos archivos son de la exportación anterior (revisión {revision}).",
+    "note": "Over the list of files, after an export that failed or was stopped. {revision} is today’s {rev}. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:a34f9dc0": {
+    "id": "export.fileChecks.running.status",
+    "decision": "keep",
+    "en": "Preparing and checking the files. It can take a few minutes…",
+    "es": "Preparando y comprobando los archivos. Puede tardar unos minutos…",
+    "note": "It exports first if needed. «Unos segundos» was too little. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:b769866a": {
+    "id": "export.fileChecks.status.error",
+    "decision": "keep",
+    "en": "Not checked",
+    "es": "Sin comprobar",
+    "note": "State of one result of the file checks, shown alone. With a number the whole message is another, export.fileChecks.status.<state>.count, never a number put before this label: {count, number} not checked / {count, number} sin comprobar. The code of the tool, ERROR, stays in the detail. Not the scale of the design checks: these files are already made, so nothing here blocks the export. The check itself broke, so it says nothing about the font. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:b769866a~1": {
+    "id": "export.fileChecks.status.error",
+    "decision": "keep",
+    "en": "Not checked",
+    "es": "Sin comprobar",
+    "note": "State of one result of the file checks, shown alone. With a number the whole message is another, export.fileChecks.status.<state>.count, never a number put before this label: {count, number} not checked / {count, number} sin comprobar. The code of the tool, ERROR, stays in the detail. Not the scale of the design checks: these files are already made, so nothing here blocks the export. The check itself broke, so it says nothing about the font. New wording, not seen by the reviewers."
+  },
+  "web:modes/Release.tsx:c6a8fdc6": {
+    "id": "export.fileChecks.notReady.again",
+    "decision": "change",
+    "en": "Check the files again.",
+    "es": "Vuelve a comprobar los archivos.",
+    "note": "In the place of export.fileChecks.notReady.next when nothing failed and some checks could not run. New wording, not seen by the reviewers."
   },
   "web:modes/Rhythm.tsx:141781db": {
     "id": "spacing.readout.empty",
