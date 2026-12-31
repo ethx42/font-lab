@@ -502,15 +502,14 @@ describe('in its last steps the answer is what really happened', () => {
 })
 
 test('whoever waited for a QA that was stopped hears which is the last that finished', async () => {
-  const { here, go, wait } = gate(), { ask, stop } = over(compiler((cmd) => (cmd === 'build_release' ? wait() : undefined)))
+  const here = Promise.withResolvers<void>()
+  // it works until the stop reaches it
+  const { ask, stop } = over({ request: (_cmd: string, _p: unknown, _ms: unknown, signal: AbortSignal) => new Promise((_, no) => { signal.addEventListener('abort', () => no(signal.reason), { once: true }); here.resolve() }) })
   await lab.store.create('Antigua', 'antigua', oneWeight)
   await Bun.write(at('antigua', 'build', 'qa.json'), JSON.stringify({ rev: 7, mark: 'm7', ots: [], fontbakery: [] }))
   const run = ask('antigua/qa', 'a1')
-  await here
-  const stopping = stop('antigua/qa', 'a1')
-  await Bun.sleep(50)
-  go()
-  expect((await stopping).body.stopped).toBe(true)
+  await here.promise
+  expect((await stop('antigua/qa', 'a1')).body.stopped).toBe(true)
   expect((await run).body).toMatchObject({ stopped: true, kept: { rev: 7, mark: 'm7' } })
 }, 30_000)
 

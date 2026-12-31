@@ -161,7 +161,7 @@
  "web:components/AddGlyph.tsx:2950d503": "unreachable: the field keeps only the last character typed (`.slice(-1)` in its onChange), so there is never more than one: candidate for removal",
  "web:components/AgentPanel.tsx:6b1fb898": "not-reached: needs a restore proposal whose revision cannot be read; the ones tried were read",
  "web:components/AgentPanel.tsx:b7b23f9e": "not-reached: written after the last walk; shown when «Autónomo» is chosen in a lab that allows it",
- "web:components/AgentPanel.tsx:c98e3cd5": "not-reached: written after the last walk; shown when «Autónomo» is chosen in a lab that does not allow it, and the walk starts its labs with FONTLAB_ALLOW_AUTO=1",
+ "web:components/AgentPanel.tsx:39c2a848": "not-reached: written after the last walk; shown when «Autónomo» is chosen in a lab that does not allow it, and the walk starts its labs with FONTLAB_ALLOW_AUTO=1",
  "web:components/AgentPanel.tsx:c2246d60": "not-reached: written after the last walk; the title of «Autónomo» until the lab says whether it allows it",
  "web:components/Chrome.tsx:a179ced8": "needs-data: several letters the server refuses, in one change",
  "web:components/Chrome.tsx:e61be869": "needs-data: an error waiting behind the message on show; written after the walk, which has not been recorded again",
@@ -186,7 +186,7 @@
  "web:components/Review.tsx:e9ce9720": "needs-data: a typeface born from a piece that still owes letters",
  "web:components/Trash.tsx:bb2d7405": "needs-data: recovering from the trash a typeface whose identifier another typeface has taken since it was deleted",
  "web:lib/actions.ts:d3c58341": "not-reached: inner name, never printed; not copy",
- "web:lib/actions.ts:ffd77054": "needs-external-failure: the lab goes away while a QA or a release runs",
+ "web:lib/actions.ts:6e5524ee": "needs-external-failure: the lab goes away while a QA or a release runs",
  "web:lib/actions.ts:80bdb838": "not-reached: written after the last walk; needs a QA stopped while the typeface is being saved",
  "web:lib/actions.ts:c51e951f": "not-reached: written after the last walk; needs a release stopped while the typeface is being saved",
  "web:lib/actions.ts:176005f7": "not-reached: written after the last walk; needs a QA stopped in its last moment",
@@ -358,7 +358,8 @@
  "web:modes/Release.tsx:16dc04a4": "not-reached: written after the last walk; needs a release that runs",
  "web:modes/Release.tsx:312be8fe": "not-reached: written after the last walk; needs a QA stopped after one that finished",
  "web:modes/Release.tsx:2d4b08a2": "not-reached: written after the last walk; needs a QA stopped with none before",
- "web:modes/Release.tsx:779da3eb": "not-reached: written after the last walk; needs a release stopped after one that finished",
+ "web:modes/Release.tsx:44356876": "not-reached: written after the last walk; needs a release stopped after one that finished",
+ "web:modes/Release.tsx:5a303a46": "needs-data: two files that the sanitizer refuses",
  "web:modes/Release.tsx:a34f9dc0": "not-reached: written after the last walk; needs a QA that runs",
  "web:modes/Release.tsx:703e8daa": "needs-external-failure: a QA that fails after one that another tab asked for"
 }

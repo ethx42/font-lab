@@ -122,7 +122,7 @@ const McpHelp = ({ reason, detail }: { reason: 'offline' | 'nokey'; detail?: str
 /** What «Autónomo» does in this lab. */
 const autoHint = (allowed?: boolean) =>
   allowed ? 'Aplica los cambios directamente, cada uno como una revisión nueva. Los dibujos de letras siguen siendo propuestas.'
-  : allowed === false ? 'Este laboratorio no deja que un agente aplique cambios: dejará propuestas para que las revises. Para permitirlo, arranca el laboratorio con FONTLAB_ALLOW_AUTO=1.'
+  : allowed === false ? 'En este laboratorio los agentes no aplican cambios: dejan propuestas para que las revises. Para permitirlo, arranca el laboratorio con FONTLAB_ALLOW_AUTO=1.'
   : 'Aplica los cambios directamente si este laboratorio lo permite. Si no, deja propuestas.'
 
 export const AgentPanel = () => {

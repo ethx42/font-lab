@@ -77,14 +77,16 @@ test('a check that could not be made is listed, and is neither a pass nor a faul
   const ots = read({ ots: [{ file: 'a.ttf', pass: false, unable: true }], unable: ['OTS: a.ttf'] })
   expect([ots.includes('class="sev error">Sin comprobar'), ots.includes('1 Falla'), ots.includes('sin fallos'), ots.includes('No está listo para publicar.'), ots.includes('OTS: a.ttf')]).toEqual([true, false, false, true, true])
   const fb = read({ fontbakery: [group({ PASS: 9, ERROR: 1, FAIL: 1 }, [broken, { ...broken, id: 'license', status: 'FAIL' }])], unable: ['Font Bakery: kern_table'] })
+  const two = read({ ots: [{ file: 'a.ttf', pass: false }, { file: 'b.ttf', pass: false }], fontbakery: [group({ FAIL: 2 })] })
+  expect([two.includes('2 Fallan'), two.includes('2 archivos · 2 fallos de Font Bakery')]).toEqual([true, true])
   // what a group left before it broke is not the font's
   const half = read({ ots: [{ file: 'a.ttf', pass: false }], fontbakery: [{ ...group({ FAIL: 2 }, [{ ...broken, status: 'FAIL' }]), error: 'exit 1' }], unable: ['Font Bakery: static'] })
-  expect([half.includes('1 Falla'), half.includes('fallos de Font Bakery'), half.includes('Kern'), half.includes('exit 1')]).toEqual([true, false, false, true])
-  expect([fb.includes('1 fallos de Font Bakery'), fb.includes('1 sin comprobar'), fb.includes('Font Bakery: kern_table'), fb.includes('no dice nada de la fuente')]).toEqual([true, true, true, true])
+  expect([half.includes('1 Falla'), half.includes('de Font Bakery'), half.includes('Kern'), half.includes('exit 1')]).toEqual([true, false, false, true])
+  expect([fb.includes('1 archivo · 1 fallo de Font Bakery ·'), fb.includes('1 sin comprobar'), fb.includes('Font Bakery: kern_table'), fb.includes('no dice nada de la fuente')]).toEqual([true, true, true, true])
 })
 
 test('the files of the release before one that did not finish are told as that', () => {
   const files = { rev: 2, files: [{ name: 'a.ttf', kind: 'ttf', bytes: 1, url: '/a' }], css: '' }
-  expect(page({ release: { status: 'done', rev: 2, result: files } })).not.toContain('que esta página conoce')
-  expect(page({ release: { status: 'stopped', says: 'x', rev: 2, result: files } })).toContain('Estos son los archivos del último release que esta página conoce (rev 2).')
+  expect(page({ release: { status: 'done', rev: 2, result: files } })).not.toContain('release anterior')
+  expect(page({ release: { status: 'stopped', says: 'x', rev: 2, result: files } })).toContain('Archivos del release anterior (rev 2):')
 })

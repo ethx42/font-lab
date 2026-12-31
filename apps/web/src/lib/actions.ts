@@ -20,6 +20,8 @@ export type Job<T> = {
   at?: number
   ms?: number
   rev?: number
+  /** when the last one asked for ended without a result */
+  ended?: number
   /** the last QA that finished, as the lab has it after one that did not */
   kept?: { rev: number; mark: string }
 }
@@ -43,7 +45,7 @@ const NAMED = { qa: 'el QA', release: 'el release' }
 /** Why it did not finish. An error that is not the lab's own (nobody answered, or a proxy did) does not say whether it did. */
 const whyNot = (k: Work, sent: boolean | undefined, e: unknown) =>
   !sent || (e instanceof ApiError && typeof (e.body as { error?: unknown } | null)?.error === 'string') ? (e as Error).message
-  : `Se perdió la conexión con el laboratorio y no se sabe cómo terminó ${NAMED[k]}. Comprueba que \`bun run dev\` sigue en marcha y vuelve a intentarlo.`
+  : `Se perdió la conexión con el laboratorio y no se sabe cómo terminó ${NAMED[k]}. Comprueba que «bun run dev» sigue en marcha y vuelve a intentarlo.`
 
 const run = async <K extends Work>(k: K, ask: (project: string, key: string) => Promise<Results[K] | Stopped>) => {
   if (readOnlyBlocked(NAMED[k])) return
@@ -51,28 +53,30 @@ const run = async <K extends Work>(k: K, ask: (project: string, key: string) => 
   if (jobOf(k, project).status === 'running') return
   // `randomUUID` is only there over https or on this computer
   const key = crypto.getRandomValues(new Uint32Array(4)).join('-')
-  put(k, project, { status: 'running', key, sent: false, stopping: false, says: undefined, kept: undefined })
+  put(k, project, { status: 'running', key, sent: false, stopping: false, says: undefined, kept: undefined, ended: undefined })
   try {
     await saveNow()
-    if (jobOf(k, project).stopping) return put(k, project, { status: 'stopped', says: k === 'qa' ? 'El QA se detuvo antes de empezar. Puedes repetirlo cuando quieras.' : 'El release se detuvo antes de empezar. Puedes repetirlo cuando quieras.' })
+    if (jobOf(k, project).stopping) return put(k, project, { status: 'stopped', ended: Date.now(), says: k === 'qa' ? 'El QA se detuvo antes de empezar. Puedes repetirlo cuando quieras.' : 'El release se detuvo antes de empezar. Puedes repetirlo cuando quieras.' })
     put(k, project, { sent: true })
     const answer = await ask(project, key)
     if ('stopped' in answer) {
-      put(k, project, { status: 'stopped', says: answer.message, kept: answer.kept })
+      put(k, project, { status: 'stopped', ended: Date.now(), says: answer.message, kept: answer.kept })
       return showRelease(k, project, answer.release)
     }
     const late = jobOf(k, project).stopping ? (k === 'qa' ? 'El QA terminó antes de poder detenerlo. Este es su resultado.' : 'El release terminó antes de poder detenerlo. Estos son sus archivos.') : undefined
     put(k, project, { status: 'done', says: late, result: answer, at: Date.now(), ms: Math.round(performance.now() - t0), rev: answer.rev } as Partial<Job<Results[K]>>)
   } catch (e) {
-    put(k, project, { status: 'error', says: whyNot(k, jobOf(k, project).sent, e), kept: e instanceof ApiError ? (e.body as Job<never> | null)?.kept : undefined })
+    put(k, project, { status: 'error', ended: Date.now(), says: whyNot(k, jobOf(k, project).sent, e), kept: e instanceof ApiError ? (e.body as Job<never> | null)?.kept : undefined })
   }
 }
 /** The release there is after a stop, which the lab tells: a QA may have made one, and a page just opened knows of none. */
 const showRelease = (k: Work, project: string, result?: ReleaseResult) => {
   if (k === 'release') return put(k, project, { result, rev: result?.rev })
-  const { status, result: shown } = jobOf('release', project)
-  // why the last one asked for did not finish stays
-  if (result && status !== 'running' && shown?.at !== result.at) put('release', project, { ...(status !== 'error' && status !== 'stopped' && { status: 'done', says: undefined }), result, rev: result.rev })
+  const { status, ended, result: shown } = jobOf('release', project)
+  if (!result || status === 'running' || shown?.at === result.at) return
+  // why the last one asked for did not finish stays, unless this one was made after it
+  const earlier = !!ended && Date.parse(result.at ?? '') < ended
+  put('release', project, { ...(!earlier && { status: 'done', says: undefined }), result, rev: result.rev })
 }
 
 /** The job as this project sees it. */

@@ -118,13 +118,13 @@ const Verdict = ({ result, qaRole }: { result: QaResult; qaRole?: string }) => {
   const pair = usePair(), { ots, fontbakery, unable = [], note } = result
   const failed = ots.filter((o) => !o.pass && !o.unable), unread = ots.some((o) => o.unable)
   const fails = fontbakery.reduce((n, g) => (g.error ? n : n + (g.counts?.FAIL ?? 0) + (g.counts?.FATAL ?? 0)), 0)
-  const font = fails ? `${fails} fallos de Font Bakery` : unable.length ? '' : 'sin fallos de Font Bakery', undone = unable.length ? `${unable.length} sin comprobar` : ''
+  const font = fails ? `${fails} ${fails === 1 ? 'fallo' : 'fallos'} de Font Bakery` : unable.length ? '' : 'sin fallos de Font Bakery', undone = unable.length ? `${unable.length} sin comprobar` : ''
   return (
     <>
       <div className="check">
-        <span className={`sev ${failed.length ? 'fail' : unread ? 'error' : 'pass'}`}>{failed.length ? `${failed.length} Falla` : unread ? 'Sin comprobar' : 'Pasa'}</span>
+        <span className={`sev ${failed.length ? 'fail' : unread ? 'error' : 'pass'}`}>{failed.length ? `${failed.length} ${failed.length === 1 ? 'Falla' : 'Fallan'}` : unread ? 'Sin comprobar' : 'Pasa'}</span>
         <strong>OTS</strong>
-        <span className="muted">{[`${ots.length} archivos`, font, undone].filter(Boolean).join(' · ')}</span>
+        <span className="muted">{[`${ots.length} ${ots.length === 1 ? 'archivo' : 'archivos'}`, font, undone].filter(Boolean).join(' · ')}</span>
       </div>
       {(fails > 0 || failed.length > 0 || unable.length > 0) && <p style={{ margin: '4px 0 0' }}><b>No está listo para publicar.</b> {note ?? (fails || failed.length ? 'Resuelve los fallos y repite el QA.' : 'Repite el QA.')}</p>}
       {unable.length > 0 && <p style={{ margin: '4px 0 0' }}><b>No se pudieron hacer todas las comprobaciones.</b> De estas no se sabe si la fuente pasa: {unable.join(' · ')}</p>}
@@ -211,7 +211,7 @@ export default function Release() {
               {rel.status === 'running' && <Skeleton rows={5} />}
               {rel.result && rel.status !== 'running' && (
                 <>
-                  {rel.status !== 'done' && <p className="muted" style={{ margin: '0 0 8px' }}>Estos son los archivos del último release que esta página conoce (rev {rel.result.rev ?? rel.rev}).</p>}
+                  {rel.status !== 'done' && <p className="muted" style={{ margin: '0 0 8px' }}>Archivos del release anterior (rev {rel.result.rev ?? rel.rev}):</p>}
                   <table className="files">
                     <tbody>
                       {rel.result.files.map((f) => (
