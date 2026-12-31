@@ -3579,11 +3579,11 @@
     "es": "{why} Sigue en la papelera.",
     "note": "{why}: the sentence of the list. Wording given by the coordinator of the work, not yet seen by the owner."
   },
-  "server:trash.ts:035bbb43": {
+  "server:trash.ts:ea1c7e32": {
     "id": "server.error.trash.placeTaken",
     "decision": "keep",
-    "en": "Another typeface has the place of “{family}”, “{id}”, and to come back under another name this lab would have to understand its whole file: “{fields}” does not fit. Move the other one to the Trash and try again. “{family}” is still in the Trash.",
-    "es": "Otra tipografía ocupa el sitio de «{family}», «{id}», y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «{fields}». Manda la otra a la papelera y vuelve a intentarlo. «{family}» sigue en la papelera.",
+    "en": "The place of “{family}”, “{id}”, is taken, and to come back under another name this lab would have to understand its whole file: “{fields}” does not fit. Move the one that takes it to the Trash, or remove its folder if it is empty, and try again. “{family}” is still in the Trash.",
+    "es": "El sitio de «{family}», «{id}», está ocupado, y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «{fields}». Manda a la papelera la que lo ocupa, o quita su carpeta si está vacía, y vuelve a intentarlo. «{family}» sigue en la papelera.",
     "note": "{fields}: the part of the file that does not fit. New wording, not yet seen by the owner."
   },
   "server:trash.ts:69f0bd63": {

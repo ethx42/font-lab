@@ -687,7 +687,7 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | {why} Sigue en la papelera. | apps/server/src/trash.ts:126 |
-| Otra tipografía ocupa el sitio de «{family}», «{id}», y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «{fields… | apps/server/src/trash.ts:138 |
+| El sitio de «{family}», «{id}», está ocupado, y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «{fields}». Mand… | apps/server/src/trash.ts:138 |
 | El archivo de «{family}» dice que es «{inside}», y para devolverla a su sitio, «{id}», este laboratorio tendría que entenderlo todo: no le encaja «{fields}». Pr… | apps/server/src/trash.ts:139 |
 | «{file}», dentro de la carpeta de proyectos | packages/lettering/src/saves.ts:17 |
 | Repón una copia de seguridad de {place}. | packages/lettering/src/saves.ts:17 |
@@ -856,14 +856,14 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | agent:claude | apps/server/src/app.ts:28 |
-| agent:claude-code | apps/server/src/app.ts:311 |
+| agent:claude-code | apps/server/src/app.ts:314 |
 
 #### not-reached: the name of a missing file inside a 404 a person only sees by opening an old link to a file (2)
 
 | Text | Source |
 | --- | --- |
-| file | apps/server/src/app.ts:340 |
-| file | apps/server/src/app.ts:346 |
+| file | apps/server/src/app.ts:343 |
+| file | apps/server/src/app.ts:349 |
 
 #### needs-external-failure: a second lab on the same folder, or a release cut short; written after the walk, which has not been recorded again (2)
 

@@ -4347,7 +4347,7 @@
   {
    "key": "server:app.ts:fd334feb",
    "text": "agent:claude-code",
-   "at": "apps/server/src/app.ts:311",
+   "at": "apps/server/src/app.ts:314",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -4356,7 +4356,7 @@
   {
    "key": "server:app.ts:971c419d",
    "text": "file",
-   "at": "apps/server/src/app.ts:340",
+   "at": "apps/server/src/app.ts:343",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4365,7 +4365,7 @@
   {
    "key": "server:app.ts:971c419d~1",
    "text": "file",
-   "at": "apps/server/src/app.ts:346",
+   "at": "apps/server/src/app.ts:349",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -5695,8 +5695,8 @@
    "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
   },
   {
-   "key": "server:trash.ts:035bbb43",
-   "text": "Otra tipografía ocupa el sitio de «{family}», «{id}», y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «{fields}». Manda la otra a la papelera y vuelve a intentarlo. «{family}» sigue en la papelera.",
+   "key": "server:trash.ts:ea1c7e32",
+   "text": "El sitio de «{family}», «{id}», está ocupado, y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «{fields}». Manda a la papelera la que lo ocupa, o quita su carpeta si está vacía, y vuelve a intentarlo. «{family}» sigue en la papelera.",
    "at": "apps/server/src/trash.ts:138",
    "package": "server",
    "surface": "Trash API",
@@ -32985,7 +32985,7 @@
   {
    "key": "server:app.ts:838f4f8a",
    "text": "projectId is required",
-   "at": "apps/server/src/app.ts:310",
+   "at": "apps/server/src/app.ts:313",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",

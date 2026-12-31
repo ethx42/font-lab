@@ -337,7 +337,7 @@
  "server:store.ts:c6c8aa5a": "needs-external-failure: a disk that is full, read-only or closed to the lab; written after the walk, which has not been recorded again",
  "server:store.ts:2531c822": "needs-external-failure: a disk that is full, read-only or closed to the lab; written after the walk, which has not been recorded again",
  "server:trash.ts:36441ec6": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
- "server:trash.ts:035bbb43": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
+ "server:trash.ts:ea1c7e32": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
  "server:trash.ts:69f0bd63": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
  "lettering:saves.ts:3af9df3f": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",
  "lettering:saves.ts:23f508ef": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again",

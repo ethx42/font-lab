@@ -647,7 +647,7 @@ test('one that opened comes back as it was, byte for byte, with all it holds, wh
   const { entry } = (await call('DELETE', '/api/projects/coja')).body, kept = await all(join('_papelera', entry))
   await squat('coja', 'Otra')
   const r = await call('POST', `/api/trash/${entry}/restore`)
-  expect([r.status, r.body.error]).toEqual([409, 'Otra tipografía ocupa el sitio de «Coja», «coja», y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «kerning». Manda la otra a la papelera y vuelve a intentarlo. «Coja» sigue en la papelera.'])
+  expect([r.status, r.body.error]).toEqual([409, 'El sitio de «Coja», «coja», está ocupado, y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «kerning». Manda a la papelera la que lo ocupa, o quita su carpeta si está vacía, y vuelve a intentarlo. «Coja» sigue en la papelera.'])
   expect(await all(join('_papelera', entry))).toEqual(kept)
   // the way out that it gives
   await call('DELETE', '/api/projects/coja')

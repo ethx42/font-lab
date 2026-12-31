@@ -135,7 +135,7 @@ export const trashOf = (root: string, under: <T>(what: string, run: Promise<T>) 
       const raw = await readJson(join(from, 'project.json')), inside: string = raw.id
       if ((id !== e.id || id !== inside) && !(told === id && inside === id)) {
         const seen = examine(raw)
-        if ('why' in seen) throw new HttpError(409, id !== e.id ? `Otra tipografía ocupa el sitio de «${e.family}», «${e.id}», y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «${seen.fields[0]}». Manda la otra a la papelera y vuelve a intentarlo. «${e.family}» sigue en la papelera.`
+        if ('why' in seen) throw new HttpError(409, id !== e.id ? `El sitio de «${e.family}», «${e.id}», está ocupado, y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «${seen.fields[0]}». Manda a la papelera la que lo ocupa, o quita su carpeta si está vacía, y vuelve a intentarlo. «${e.family}» sigue en la papelera.`
           : `El archivo de «${e.family}» dice que es «${inside}», y para devolverla a su sitio, «${e.id}», este laboratorio tendría que entenderlo todo: no le encaja «${seen.fields[0]}». Prueba a actualizar el laboratorio. «${e.family}» sigue en la papelera.`, { reason: seen.why })
         await aside(() => relabel(from, [e.id, inside], id))
       }

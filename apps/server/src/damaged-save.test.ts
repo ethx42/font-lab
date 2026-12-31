@@ -24,6 +24,7 @@ type Kind = typeof TYPEFACE
 const ASKS: [string, Kind, () => ReturnType<typeof call>][] = [
   ['the revision', TYPEFACE, () => call('GET', '/api/projects/x/history/1')],
   ['the restore', TYPEFACE, () => call('POST', '/api/projects/x/restore', { rev: 1 })],
+  ['a proposal of the restore', TYPEFACE, () => call('POST', '/api/projects/x/proposals', { author: 'agent:t', title: 't', rationale: 'r', patch: { restore: 1 } })],
   ['the restore tool', TYPEFACE, () => tool('restore', { rev: 1, rationale: 'r' })],
   ['the image of a proposal', TYPEFACE, () => call('GET', `/api/projects/x/render.png?text=n&proposal=${back}`)],
   ['the image tool', TYPEFACE, () => tool('render_specimen', { proposalId: back, text: 'n' })],
@@ -163,8 +164,16 @@ test('one that the history lists and is not there, or is a folder, says so; one 
 })
 
 test('one that is well is given and used', async () => {
-  for (const [who, kind, ask] of ASKS) expect([who, (await spoiled(kind, async () => {}, ask)).status]).toEqual([who, 200])
+  for (const [who, kind, ask] of ASKS) expect([who, (await spoiled(kind, async () => {}, ask)).status]).toEqual([who, who === 'a proposal of the restore' ? 201 : 200])
 }, 60_000)
+
+test('one whose file is gone is told as the history lists it, however its line is written', async () => {
+  const index = TYPEFACE.file('index.jsonl'), was = await readFile(index, 'utf8')
+  await writeFile(index, was.split('\n').map((l) => l.replace('{"rev":1,', '{ "rev": 1,')).join('\n'))
+  const r = await spoiled(TYPEFACE, (path) => rm(path), () => call('GET', '/api/projects/x/history/1'))
+  await writeFile(index, was)
+  expect([r.status, r.body.data?.kind]).toEqual([404, 'lost'])
+})
 
 test('the rest of the history is listed, with the line of the spoiled one or without it', async () => {
   const lineless = (kind: Kind) => async () => writeFile(kind.file('index.jsonl'), (await readFile(kind.file('index.jsonl'), 'utf8')).split('\n').filter((l) => !l.startsWith('{"rev":1,')).join('\n'))

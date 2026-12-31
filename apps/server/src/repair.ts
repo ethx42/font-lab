@@ -308,7 +308,7 @@ export const openSave = async <T>(doc: Stored<T>, rev: number, { use, changing, 
   })
   if (save === undefined) {
     const lines = await readText(join(doc.folder, 'index.jsonl')).catch(() => undefined)
-    if (lines?.split('\n').some((line) => line.startsWith(`{"rev":${rev},`))) throw await refused({ kind: 'lost' })
+    if (lines?.split('\n').some((line) => { try { return JSON.parse(line).rev === rev } catch { return false } })) throw await refused({ kind: 'lost' })
     return
   }
   const content = use ? doc.saved(save) : doc.read(doc.inside(save))
