@@ -38,6 +38,13 @@ test('a weight that a typeface with no such axis writes in its places is still t
   expect(projectToIR(q).masters.map((m) => [m.location, m.weightClass])).toEqual([300, 400, 800].map((w, GROW) => [{ GROW }, w]))
 })
 
+test('the masters go to the compiler in the order of the first axis, whichever it is, and one with no weight said anywhere is a Regular', () => {
+  const [a, b, c] = x.masters as [Project['masters'][number], Project['masters'][number], Project['masters'][number]]
+  const q = { ...x, axes: [grow, ...x.axes], masters: [{ ...a, location: { GROW: 100, wght: 300 } }, { ...b, location: { GROW: 0, wght: 800 } }], instances: [] }
+  expect(projectToIR(q).masters.map((m) => m.location.GROW)).toEqual([0, 100])
+  expect(projectToIR({ ...q, axes: [grow], masters: [{ ...c, location: { GROW: 0 } }] }).masters[0]!.weightClass).toBe(400)
+})
+
 test('a typeface with no axes keeps the place of each master as written: completed by none, all would stand at one', () => {
   const still = { ...x, axes: [] }
   expect(projectToIR(still).masters.map((m) => m.location)).toEqual([{ wght: 300 }, { wght: 400 }, { wght: 800 }])
@@ -188,6 +195,12 @@ test('the places alone are asked about in the words of the door, and nothing els
     expect([placesProblem(q), placesProblem(alone)]).toEqual(Array(2).fill(projectProblem(alone)))
     expect(placesProblem(q)).toContain(`"${who}" has no place on the axis`)
   }
+})
+
+test('of two places nobody knows, the one named is the one that the door names: a master before an instance', () => {
+  const q = moved(moved(corners(), 'regular12', { wght: 400, opzs: 12 }), 'Bold', { wgth: 700 }), why = engine.placesProblem(q)
+  expect(why).toStartWith('master "regular12"')
+  expect(why).toBe(projectProblem(q))
 })
 
 test('the question of the places reads what nobody has checked: with no places to read it has nothing to say', () => {

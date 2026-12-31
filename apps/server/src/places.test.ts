@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test'
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { newProject, projectProblem, wholePlaces, type Project } from '@lab/engine'
+import { newProject, outerLibrary, projectProblem, registerLibrary, wholePlaces, type Project } from '@lab/engine'
 import { startOf } from '@lab/lettering/src/starts'
 import { createApp } from './app'
 import { checkProject } from './gate'
@@ -345,7 +345,7 @@ test('a QA that has to make the release first is refused the same way', async ()
   refusedWith(await released('revisada', works, 'qa'), `Release bloqueado: ${await doorSays('revisada')}`)
 })
 
-test('a refusal leaves the release there was as it was, byte for byte', async () => {
+test('a refusal leaves the release there was as it was, byte for byte, and says so', async () => {
   await lab.store.create('antes', 'antes', () => corners('antes'))
   expect((await released('antes', works)).status).toBe(200)
   const build = join(root, 'antes', 'build')
@@ -353,8 +353,28 @@ test('a refusal leaves the release there was as it was, byte for byte', async ()
   const before = await bytes()
   expect(Object.keys(before)).toContain(join(build, 'release.json'))
   await edit(file('antes'), set('regular12', { wght: 400, opzs: 12 }))
-  refusedWith(await released('antes', works), `Release bloqueado: ${await doorSays('antes')}`)
+  refusedWith(await released('antes', works), `Release bloqueado: ${await doorSays('antes')}. El release anterior (rev 0) sigue intacto.`)
   expect(await bytes()).toEqual(before)
+}, 60_000)
+
+test('whatever stops a release before it begins says that the one there was is intact', async () => {
+  await lab.store.create('vaciada', 'vaciada', () => corners('vaciada'))
+  expect((await released('vaciada', works)).status).toBe(200)
+  await edit(file('vaciada'), (p) => { p.blank.kept = [] })
+  refusedWith(await released('vaciada', works), 'Release bloqueado: el lienzo está vacío. Dibuja al menos una letra. El release anterior (rev 0) sigue intacto.')
+}, 60_000)
+
+test('a place nobody knows is said before the letters that are owed: until it is mended, none can be saved', async () => {
+  const whole = outerLibrary('menguante')!
+  await lab.store.create('debe', 'debe', () => startOf('menguante')!.make('debe', 'Debe'))
+  registerLibrary('menguante', { ...whole, glyphs: () => whole.glyphs().filter((g) => g.unicode !== 0xf1) })
+  try {
+    refusedWith(await released('debe', works), 'Release bloqueado: faltan 1 letras por dibujar (ñ)')
+    await edit(file('debe'), (p) => { p.masters[0].location = { wgth: 300 } })
+    refusedWith(await released('debe', works), `Release bloqueado: ${await doorSays('debe')}`)
+  } finally {
+    registerLibrary('menguante', whole)
+  }
 }, 60_000)
 
 /** The id of the italic made of `id`, a typeface with four corners. */

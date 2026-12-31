@@ -121,6 +121,15 @@ test('a cut whose master leaves an axis out wears in the specimen the family fon
   expect(rows).toEqual(faces)
 })
 
+test('two masters at one place, with a file each, have a family each', () => {
+  // no instance stands there, so each is named after itself; one of them also names a tag that is no axis
+  const w = whole(), plain = w.masters.find((m) => m.location.wght === 400 && m.location.STEN === 0)!
+  const other = { ...plain, id: 'otro', name: 'Otro', location: { ...plain.location, GONE: 5 } }
+  const p = { ...w, masters: [plain, other], instances: w.instances.filter((i) => i.name === 'Black') }, ir = still(p)
+  expect(ir.masters.map((m) => m.location)).toEqual([{ wght: 400, STEN: 0 }, { wght: 400, STEN: 0 }])
+  expect(declared(fontsCss(ir, filesOf(ir), noFallback))).toEqual({ [plain.name.replace(/ /g, '')]: 'P', Otro: 'P Otro' })
+})
+
 test('one place written two ways is one family', () => {
   const p = whole(), ir = still(p)
   // the font says every axis; the document leaves some out
