@@ -1,4 +1,5 @@
 import { expect, spyOn, test } from 'bun:test'
+import { join } from 'node:path'
 import { disk } from '../../server/src/disk'
 import { startLab, startMcp } from './mcp.fixture'
 
@@ -23,6 +24,18 @@ test('an agent, and its program, are told what happened and whether the same cal
     await lab.stop()
     await lab.remove()
   }
+}, 60_000)
+
+test('a release that is blocked gives its reason as data beside the same words, and no advice to call again', async () => {
+  const lab = await startLab(), mcp = await startMcp(lab.url)
+  try {
+    const file = Bun.file(join(lab.root, 'demo', 'project.json'))
+    await Bun.write(file, JSON.stringify({ ...(await file.json()), blank: { kept: [] } }))
+    const error = 'Release bloqueado: el lienzo está vacío. Dibuja al menos una letra.'
+    for (const tool of ['build_release', 'run_qa']) expect(await mcp.call(tool)).toEqual({ isError: true, images: 0, text: `[project demo] ${error}`, failure: { error, code: 'canvas-empty', data: {} } })
+    // a refusal without a code is as it was
+    expect(await mcp.call('set_kerning', { project: 'nadie', pairs: { 'n o': -5 }, rationale: 'x' })).not.toHaveProperty('failure')
+  } finally { await mcp.stop(); await lab.stop(); await lab.remove() }
 }, 60_000)
 
 test('a drawing that fails says why too, beside the list and the ones that were made', async () => {

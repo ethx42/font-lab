@@ -395,6 +395,26 @@ test('nor an italic when a master of its upright has none', async () => {
   refusedWith(await released(italic, choke), `Release bloqueado por la redonda: ${await doorSays('dupla')}`)
 })
 
+test('what stops a release is said as data too: the place, the half, the glyphs, and the release there was', async () => {
+  const body = async (id: string, work = 'release') => (await call('POST', `/api/projects/${id}/${work}`, {})).body, data = { kind: 'master', id: 'regular12', name: expect.any(String), axis: { tag: 'opsz', name: 'Size' }, stray: 'opzs' }
+  await lab.store.create('dato', 'dato', () => corners('dato'))
+  expect((await released('dato', works)).status).toBe(200)
+  await edit(file('dato'), set('regular12', { wght: 400, opzs: 12 }))
+  const said = { error: expect.stringContaining('sigue intacto'), code: 'place-unknown-axis', data: { ...data, earlier: { rev: 0 } } }
+  expect([await body('dato'), await body('dato', 'qa')]).toEqual([said, said])
+  const italic = await paired('datos')
+  await edit(file(italic), set('regular12', { wght: 400, opzs: 12 }))
+  expect(await body('datos')).toEqual({ error: expect.any(String), code: 'place-unknown-axis', data: { ...data, half: 'italic' } })
+  const both = await paired('datas')
+  expect((await released('datas', works)).status).toBe(200)
+  await edit(file(both), set('regular12', { wght: 400, opzs: 12 }))
+  expect(await body('datas')).toEqual({ error: expect.stringContaining('sigue intacto'), code: 'place-unknown-axis', data: { ...data, half: 'italic', earlier: { rev: 0 } } })
+  await lab.store.create('hueca', 'hueca', () => corners('hueca'))
+  expect((await released('hueca', works)).status).toBe(200)
+  await edit(file('hueca'), (p) => { p.blank.kept = [] })
+  expect(await body('hueca')).toEqual({ error: expect.any(String), code: 'canvas-empty', data: { earlier: { rev: 0 } } })
+}, 60_000)
+
 // what is not a place that nobody knows goes on as before
 
 /** What the compiler was given to build, of a release of `id` that stops there. */

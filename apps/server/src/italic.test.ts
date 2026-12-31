@@ -74,6 +74,20 @@ test('only an upright of the letter engine has an italic to derive', async () =>
   expect((await call('POST', '/api/projects/nadie/italic', {})).status).toBe(404)
 })
 
+test('a release stopped by the other half says which half, as data and in words', async () => {
+  const id = (await mate('romana'))!, p: Project = (await call('GET', `/api/projects/${id}`)).body
+  const empty = { kind: 'outline' as const, masters: Object.fromEntries(p.masters.map((m) => [m.id, { d: '', adv: 500 }])) }
+  const put = await call('PUT', `/api/projects/${id}`, { project: { ...p, glyphEdits: { ...p.glyphEdits, n: { drawing: empty } } } })
+  expect(put.status).toBe(200)
+  try {
+    const r = await call('POST', '/api/projects/romana/release', {})
+    expect([r.status, r.body]).toEqual([409, { error: 'Release bloqueado por la cursiva: esta letra tiene el dibujo vacío: n. Dibújalas o quita su dibujo.', code: 'drawings-empty', data: { half: 'italic', glyphs: ['n'] } }])
+  } finally {
+    // the tests after this one release the pair
+    await call('POST', `/api/projects/${id}/restore`, { rev: p.rev })
+  }
+})
+
 test('either half releases the whole family, and QA finds nothing to fail', async () => {
   const italic = (await mate('romana'))!, r: Release = (await call('POST', `/api/projects/${italic}/release`, {})).body, names = r.files.map((f) => f.name)
   expect(names).toEqual(expect.arrayContaining(['static/Romana-Regular.ttf', 'static/Romana-Italic.ttf', 'static/Romana-BoldItalic.ttf', 'variable/Romana[wght].ttf', 'variable/Romana-Italic[wght].ttf', 'fonts.css']))
@@ -117,7 +131,7 @@ test('halves whose files would share a name do not go out', async () => {
   const id = (await mate('romana'))!, p: Project = (await call('GET', `/api/projects/${id}`)).body
   await call('PUT', `/api/projects/${id}`, { project: { ...p, masters: p.masters.map((m, i) => (i ? m : { ...m, params: { ...m.params, slant: 0 } })) } })
   const r = await call('POST', '/api/projects/romana/release', {})
-  expect([r.status, r.body.error]).toEqual([409, expect.stringContaining('cursiva')])
+  expect([r.status, r.body.error, r.body.code, r.body.data]).toEqual([409, expect.stringContaining('cursiva'), 'italic-upright', { earlier: { rev: expect.any(Number) } }])
   await call('POST', `/api/projects/${id}/restore`, { rev: p.rev })
 })
 
