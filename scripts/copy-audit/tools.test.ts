@@ -134,3 +134,8 @@ test('a reworded or moved row says what changed in it', async () => {
   const before = await extracted(say('Se perdió la conexión.'), { [key]: d }), after = await extracted('', { [key.replace('sample.ts', 'far.ts')]: d }, { [FAR]: say('Se perdió la conexión.') })
   expect(lines(report(changes(before, after), 'main'), 'Texts reworded or moved to another file')[0][5]).toBe(`place: was ${FILE}`)
 })
+
+test('any text of the file of the blocked releases is an error, told to people and agents', async () => {
+  const { rows } = await extracted(BODY, web, { 'packages/lettering/src/blocked.ts': "export const said = () => 'el lienzo no tiene nada todavía.'\n" })
+  expect(rows.filter((r) => r.file.endsWith('blocked.ts')).map((r) => [r.text, r.kind, r.audience])).toEqual([['el lienzo no tiene nada todavía.', 'error', 'both']])
+})
