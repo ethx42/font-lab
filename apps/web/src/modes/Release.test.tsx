@@ -73,7 +73,7 @@ test('a check that could not be made is listed, and is neither a pass nor a faul
   const group = (counts: object, issues: object[] = []) => ({ group: 'static', counts, issues }), broken = { id: 'kern_table', status: 'ERROR', title: 'Kern', messages: [] }
   const read = (result: object) => page({ qa: { status: 'done', rev: 3, result: { ...passed, ...result } } })
   const ots = read({ ots: [{ file: 'a.ttf', pass: false, unable: true }], unable: ['OTS: a.ttf'] })
-  expect([PASS.test(ots), ots.includes('1 Falla'), ots.includes('sin fallos'), ots.includes('No está listo para publicar.'), ots.includes('OTS: a.ttf')]).toEqual([false, false, false, true, true])
+  expect([ots.includes('class="sev error">Sin comprobar'), ots.includes('1 Falla'), ots.includes('sin fallos'), ots.includes('No está listo para publicar.'), ots.includes('OTS: a.ttf')]).toEqual([true, false, false, true, true])
   const fb = read({ fontbakery: [group({ PASS: 9, ERROR: 1, FAIL: 1 }, [broken, { ...broken, id: 'license', status: 'FAIL' }])], unable: ['Font Bakery: kern_table'] })
   // what a group left before it broke is not the font's
   const half = read({ ots: [{ file: 'a.ttf', pass: false }], fontbakery: [{ ...group({ FAIL: 2 }, [{ ...broken, status: 'FAIL' }]), error: 'exit 1' }], unable: ['Font Bakery: static'] })
