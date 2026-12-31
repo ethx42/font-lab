@@ -18,7 +18,7 @@ test('«Autónomo» says in view what it does in this lab, asked again each time
     const says = () => all.all('P').filter((p) => p.attributes.role === 'status').map((p) => p.textContent)
     await act(async () => {})
     expect(says()).toEqual([])
-    for (const [allowed, text] of [[false, /^Este laboratorio no deja.*dejará propuestas.*FONTLAB_ALLOW_AUTO=1\.$/], [true, /^Aplica los cambios directamente, .*siguen siendo propuestas\.$/], [undefined, /si este laboratorio lo permite\. Si no, deja propuestas\.$/]] as const) {
+    for (const [allowed, text] of [[false, /^En este laboratorio los agentes no aplican cambios: dejan propuestas.*FONTLAB_ALLOW_AUTO=1\.$/], [true, /^Aplica los cambios directamente, .*siguen siendo propuestas\.$/], [undefined, /si este laboratorio lo permite\. Si no, deja propuestas\.$/]] as const) {
       auto = allowed
       await press('Proponer')
       await press('Autónomo')

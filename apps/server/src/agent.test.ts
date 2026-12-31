@@ -101,17 +101,19 @@ test('agent run without a key is a clear 503', async () => {
   await expect(agents.start({ projectId: 'demo', goal: 'x' })).rejects.toMatchObject({ status: 503 })
 })
 
-test('without the opt-in of the server (FONTLAB_ALLOW_AUTO) a run asked for in auto mode proposes, the model is told so, and the status says it before', async () => {
+test('without the opt-in of the server (FONTLAB_ALLOW_AUTO) a run asked for in auto mode proposes, the model is told so, and the status says it before; with it, the change is applied', async () => {
   for (const [allowAuto, mode] of [[false, 'propose'], [true, 'auto']] as const) {
-    const told = Promise.withResolvers<string>()
-    const model = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: async (r) => { told.resolve(((await r.json()) as { messages: { content: string }[] }).messages[1]!.content); return Response.json({ choices: [{ message: { role: 'assistant', content: 'Listo.' }, finish_reason: 'stop' }] }) } })
+    const told: string[] = [], call = { id: 'c', type: 'function', function: { name: 'set_brief', arguments: JSON.stringify({ brief: { purpose: `con ${mode}` }, title: 'Un propósito', rationale: 'Porque sí' }) } }
+    const model = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: async (r) => { told.push(((await r.json()) as { messages: { content: string }[] }).messages[1]!.content); return Response.json({ choices: [told.length === 1 ? { message: { role: 'assistant', content: '', tool_calls: [call] }, finish_reason: 'tool_calls' } : { message: { role: 'assistant', content: 'Listo.' }, finish_reason: 'stop' }] }) } })
     try {
-      const agents = createAgents(lab, { provider: async () => ({ name: 'openai-compatible', api: 'chat', model: 'x', apiKey: 'test-key', baseUrl: `http://127.0.0.1:${model.port}`, vision: false }) as never, allowAuto })
+      const agents = createAgents({ ...lab, allowAuto }, { provider: async () => ({ name: 'openai-compatible', api: 'chat', model: 'x', apiKey: 'test-key', baseUrl: `http://127.0.0.1:${model.port}`, vision: false }) as never })
+      const { rev } = await lab.store.get('demo'), open = (await lab.store.proposals('demo')).filter((x) => x.status === 'open').length
       expect((await agents.status()).auto).toBe(allowAuto)
-      expect((await agents.start({ projectId: 'demo', goal: 'x', mode: 'auto' })).mode).toBe(mode)
-      expect(await told.promise).toContain(`Mode: ${mode} (`)
-      // it asks the model for more until it ends
-      while (agents.list().some((r) => r.status === 'running')) await Bun.sleep(5)
+      const run = await agents.start({ projectId: 'demo', goal: 'x', mode: 'auto', role: 'art-director' })
+      while (agents.get(run.id).status === 'running') await Bun.sleep(5)
+      const now = await lab.store.get('demo')
+      expect([run.mode, agents.get(run.id).status, now.rev - rev, now.brief?.purpose === `con ${mode}`, (await lab.store.proposals('demo')).filter((x) => x.status === 'open').length - open]).toEqual([mode, 'done', allowAuto ? 1 : 0, allowAuto, allowAuto ? 0 : 1])
+      expect(told[0]).toContain(`Mode: ${mode} (`)
     } finally { await model.stop(true) }
   }
 })

@@ -2,12 +2,12 @@
  "totals": {
   "rendered": 18256,
   "renderedBy": {
-   "inventory": 7562,
+   "inventory": 7561,
    "data:glyph-name": 6420,
    "data:punctuation": 1547,
-   "fragments": 699,
+   "fragments": 698,
    "data:quantity": 452,
-   "composition": 434,
+   "composition": 436,
    "data:character": 266,
    "data:project-names": 163,
    "data:project-ids": 118,
@@ -38,11 +38,11 @@
    "data:signature": 1
   },
   "unexplained": 3,
-  "rows": 3455,
-  "seen": 2802,
+  "rows": 3459,
+  "seen": 2805,
   "unseenBy": {
    "agent-only-path": 171,
-   "needs-data": 127,
+   "needs-data": 128,
    "needs-external-failure": 119,
    "not-reached": 87,
    "log-only": 80,
@@ -1742,10 +1742,6 @@
    "state": "palette"
   },
   {
-   "text": "archivos ·",
-   "state": "palette-commands"
-  },
-  {
    "text": "aring å U+00E5",
    "state": "palette"
   },
@@ -2936,8 +2932,8 @@
    "reason": "not-reached: written after the last walk; shown when «Autónomo» is chosen in a lab that allows it"
   },
   {
-   "key": "web:components/AgentPanel.tsx:c98e3cd5",
-   "text": "Este laboratorio no deja que un agente aplique cambios: dejará propuestas para que las revises. Para permitirlo, arranca el laboratorio con FONTLAB_ALLOW_AUTO=1.",
+   "key": "web:components/AgentPanel.tsx:39c2a848",
+   "text": "En este laboratorio los agentes no aplican cambios: dejan propuestas para que las revises. Para permitirlo, arranca el laboratorio con FONTLAB_ALLOW_AUTO=1.",
    "at": "apps/web/src/components/AgentPanel.tsx:125",
    "package": "web",
    "surface": "Agent panel",
@@ -3161,9 +3157,9 @@
    "reason": "needs-data: recovering from the trash a typeface whose identifier another typeface has taken since it was deleted"
   },
   {
-   "key": "web:lib/actions.ts:ffd77054",
-   "text": "Se perdió la conexión con el laboratorio y no se sabe cómo terminó {NAMED}. Comprueba que `bun run dev` sigue en marcha y vuelve a intentarlo.",
-   "at": "apps/web/src/lib/actions.ts:46",
+   "key": "web:lib/actions.ts:6e5524ee",
+   "text": "Se perdió la conexión con el laboratorio y no se sabe cómo terminó {NAMED}. Comprueba que «bun run dev» sigue en marcha y vuelve a intentarlo.",
+   "at": "apps/web/src/lib/actions.ts:48",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "label",
@@ -3172,7 +3168,7 @@
   {
    "key": "web:lib/actions.ts:80bdb838",
    "text": "El QA se detuvo antes de empezar. Puedes repetirlo cuando quieras.",
-   "at": "apps/web/src/lib/actions.ts:57",
+   "at": "apps/web/src/lib/actions.ts:59",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "label",
@@ -3181,7 +3177,7 @@
   {
    "key": "web:lib/actions.ts:c51e951f",
    "text": "El release se detuvo antes de empezar. Puedes repetirlo cuando quieras.",
-   "at": "apps/web/src/lib/actions.ts:57",
+   "at": "apps/web/src/lib/actions.ts:59",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "label",
@@ -3190,7 +3186,7 @@
   {
    "key": "web:lib/actions.ts:176005f7",
    "text": "El QA terminó antes de poder detenerlo. Este es su resultado.",
-   "at": "apps/web/src/lib/actions.ts:64",
+   "at": "apps/web/src/lib/actions.ts:66",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "label",
@@ -3199,7 +3195,7 @@
   {
    "key": "web:lib/actions.ts:63205d73",
    "text": "El release terminó antes de poder detenerlo. Estos son sus archivos.",
-   "at": "apps/web/src/lib/actions.ts:64",
+   "at": "apps/web/src/lib/actions.ts:66",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "label",
@@ -3208,7 +3204,7 @@
   {
    "key": "web:lib/actions.ts:d3c58341",
    "text": "qa",
-   "at": "apps/web/src/lib/actions.ts:84",
+   "at": "apps/web/src/lib/actions.ts:88",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "other",
@@ -3217,7 +3213,7 @@
   {
    "key": "web:lib/actions.ts:8f4aceea",
    "text": "No se pudo confirmar que el laboratorio recibiera la orden de detener {NAMED}. Vuelve a intentarlo.",
-   "at": "apps/web/src/lib/actions.ts:100",
+   "at": "apps/web/src/lib/actions.ts:104",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "label",
@@ -4169,6 +4165,15 @@
    "reason": "needs-external-failure: a QA with a check that breaks"
   },
   {
+   "key": "web:modes/Release.tsx:5a303a46",
+   "text": "Fallan",
+   "at": "apps/web/src/modes/Release.tsx:125",
+   "package": "web",
+   "surface": "Release mode",
+   "kind": "label",
+   "reason": "needs-data: two files that the sanitizer refuses"
+  },
+  {
    "key": "web:modes/Release.tsx:b769866a~1",
    "text": "Sin comprobar",
    "at": "apps/web/src/modes/Release.tsx:125",
@@ -4241,8 +4246,8 @@
    "reason": "not-reached: written after the last walk; needs a QA that runs"
   },
   {
-   "key": "web:modes/Release.tsx:779da3eb",
-   "text": "Estos son los archivos del último release que esta página conoce (rev {rev}).",
+   "key": "web:modes/Release.tsx:44356876",
+   "text": "Archivos del release anterior (rev {rev}):",
    "at": "apps/web/src/modes/Release.tsx:214",
    "package": "web",
    "surface": "Release mode",
@@ -4369,7 +4374,7 @@
   {
    "key": "server:agent.ts:19cb3463",
    "text": "Tool {name} is not available to the {role} role.",
-   "at": "apps/server/src/agent.ts:177",
+   "at": "apps/server/src/agent.ts:176",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",
@@ -4378,7 +4383,7 @@
   {
    "key": "server:agent.ts:bfa5d2ba",
    "text": "Look first: call render_specimen (or generate_variations) and study the image before proposing shape, spacing or kerning changes.",
-   "at": "apps/server/src/agent.ts:178",
+   "at": "apps/server/src/agent.ts:177",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",
@@ -4387,7 +4392,7 @@
   {
    "key": "server:agent.ts:196460b9",
    "text": "The model declined ({category}).",
-   "at": "apps/server/src/agent.ts:235",
+   "at": "apps/server/src/agent.ts:234",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",
@@ -4396,7 +4401,7 @@
   {
    "key": "server:agent.ts:9f00fad9",
    "text": "policy",
-   "at": "apps/server/src/agent.ts:235",
+   "at": "apps/server/src/agent.ts:234",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",
@@ -4405,7 +4410,7 @@
   {
    "key": "server:agent.ts:c58e2723",
    "text": "Tool input truncated at max_tokens.",
-   "at": "apps/server/src/agent.ts:239",
+   "at": "apps/server/src/agent.ts:238",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",
@@ -4414,7 +4419,7 @@
   {
    "key": "server:agent.ts:65a3d1ce",
    "text": "Stopped after {MAX_TURNS} turns.",
-   "at": "apps/server/src/agent.ts:246",
+   "at": "apps/server/src/agent.ts:245",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",
@@ -4423,7 +4428,7 @@
   {
    "key": "server:agent.ts:f4f04dc9",
    "text": "{name} API returned no message",
-   "at": "apps/server/src/agent.ts:260",
+   "at": "apps/server/src/agent.ts:259",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",
@@ -4432,7 +4437,7 @@
   {
    "key": "server:agent.ts:ecff8e87",
    "text": "The model declined (content_filter).",
-   "at": "apps/server/src/agent.ts:271",
+   "at": "apps/server/src/agent.ts:270",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",
@@ -4441,7 +4446,7 @@
   {
    "key": "server:agent.ts:19c78fa4",
    "text": "Tool input truncated at the output token limit.",
-   "at": "apps/server/src/agent.ts:273",
+   "at": "apps/server/src/agent.ts:272",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",
@@ -4450,7 +4455,7 @@
   {
    "key": "server:agent.ts:65a3d1ce~1",
    "text": "Stopped after {MAX_TURNS} turns.",
-   "at": "apps/server/src/agent.ts:292",
+   "at": "apps/server/src/agent.ts:291",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",
@@ -4459,7 +4464,7 @@
   {
    "key": "server:agent.ts:0b694109",
    "text": "{error} Everything else works, and any MCP harness (Claude Code, Codex, Cursor, opencode…) can drive the lab without a key.",
-   "at": "apps/server/src/agent.ts:297",
+   "at": "apps/server/src/agent.ts:296",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",
@@ -4468,7 +4473,7 @@
   {
    "key": "server:agent.ts:236ad09f",
    "text": "projectId and goal are required",
-   "at": "apps/server/src/agent.ts:298",
+   "at": "apps/server/src/agent.ts:297",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",
@@ -4477,7 +4482,7 @@
   {
    "key": "server:agent.ts:4d029ea7",
    "text": "Anthropic API {status}: {message}",
-   "at": "apps/server/src/agent.ts:319",
+   "at": "apps/server/src/agent.ts:318",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",
@@ -21779,7 +21784,7 @@
   {
    "key": "web:lib/actions.ts:31e70db1",
    "text": "Solo lectura — demo pública: {what} no está disponible.",
-   "at": "apps/web/src/lib/actions.ts:38",
+   "at": "apps/web/src/lib/actions.ts:40",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21790,7 +21795,7 @@
   {
    "key": "web:lib/actions.ts:e0d09039",
    "text": "el QA",
-   "at": "apps/web/src/lib/actions.ts:42",
+   "at": "apps/web/src/lib/actions.ts:44",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "label",
@@ -21801,7 +21806,7 @@
   {
    "key": "web:lib/actions.ts:16dcc370",
    "text": "el release",
-   "at": "apps/web/src/lib/actions.ts:42",
+   "at": "apps/web/src/lib/actions.ts:44",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "label",
@@ -21812,7 +21817,7 @@
   {
    "key": "web:lib/actions.ts:01f561ac",
    "text": "release",
-   "at": "apps/web/src/lib/actions.ts:85",
+   "at": "apps/web/src/lib/actions.ts:89",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "other",
@@ -21827,7 +21832,7 @@
   {
    "key": "web:lib/actions.ts:9e7fd798",
    "text": "{what} copiado al portapapeles.",
-   "at": "apps/web/src/lib/actions.ts:107",
+   "at": "apps/web/src/lib/actions.ts:111",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21840,7 +21845,7 @@
   {
    "key": "web:lib/actions.ts:1a789818",
    "text": "No se pudo copiar {what}.",
-   "at": "apps/web/src/lib/actions.ts:109",
+   "at": "apps/web/src/lib/actions.ts:113",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21851,7 +21856,7 @@
   {
    "key": "web:lib/actions.ts:c53c624c",
    "text": "el agente",
-   "at": "apps/web/src/lib/actions.ts:130",
+   "at": "apps/web/src/lib/actions.ts:134",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21866,7 +21871,7 @@
   {
    "key": "web:lib/actions.ts:14dab2d5",
    "text": "El servidor no está en marcha: arranca `bun run dev` para usar agentes.",
-   "at": "apps/web/src/lib/actions.ts:132",
+   "at": "apps/web/src/lib/actions.ts:136",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "error",
@@ -21877,7 +21882,7 @@
   {
    "key": "web:lib/actions.ts:d28a4068",
    "text": "aceptar propuestas",
-   "at": "apps/web/src/lib/actions.ts:184",
+   "at": "apps/web/src/lib/actions.ts:188",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21888,7 +21893,7 @@
   {
    "key": "web:lib/actions.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/actions.ts:189",
+   "at": "apps/web/src/lib/actions.ts:193",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -21899,7 +21904,7 @@
   {
    "key": "web:lib/actions.ts:02e770e5",
    "text": "propuesta",
-   "at": "apps/web/src/lib/actions.ts:189",
+   "at": "apps/web/src/lib/actions.ts:193",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -21914,7 +21919,7 @@
   {
    "key": "web:lib/actions.ts:c5ef2861",
    "text": "No se pudo aceptar: {message}",
-   "at": "apps/web/src/lib/actions.ts:191",
+   "at": "apps/web/src/lib/actions.ts:195",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21926,7 +21931,7 @@
   {
    "key": "web:lib/actions.ts:a2c2a654",
    "text": "rechazar propuestas",
-   "at": "apps/web/src/lib/actions.ts:198",
+   "at": "apps/web/src/lib/actions.ts:202",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21937,7 +21942,7 @@
   {
    "key": "web:lib/actions.ts:62fbb321",
    "text": "No se pudo rechazar: {message}",
-   "at": "apps/web/src/lib/actions.ts:203",
+   "at": "apps/web/src/lib/actions.ts:207",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -28766,8 +28771,34 @@
    ]
   },
   {
-   "key": "web:modes/Release.tsx:18323390",
-   "text": "{fails} fallos de Font Bakery",
+   "key": "web:modes/Release.tsx:a554191b",
+   "text": "{fails} {0} de Font Bakery",
+   "at": "apps/web/src/modes/Release.tsx:121",
+   "package": "web",
+   "surface": "Release mode",
+   "kind": "check",
+   "seen": [
+    "palette-commands",
+    "release-build",
+    "release-refused",
+    "release-results"
+   ]
+  },
+  {
+   "key": "web:modes/Release.tsx:5f730a2d",
+   "text": "fallo",
+   "at": "apps/web/src/modes/Release.tsx:121",
+   "package": "web",
+   "surface": "Release mode",
+   "kind": "check",
+   "seen": [
+    "release-refused",
+    "release-results"
+   ]
+  },
+  {
+   "key": "web:modes/Release.tsx:2bd11dfb",
+   "text": "fallos",
    "at": "apps/web/src/modes/Release.tsx:121",
    "package": "web",
    "surface": "Release mode",
@@ -28793,13 +28824,14 @@
    ]
   },
   {
-   "key": "web:modes/Release.tsx:de3ecbe9",
-   "text": "{length} Falla",
+   "key": "web:modes/Release.tsx:8ad80c1b~1",
+   "text": "Falla",
    "at": "apps/web/src/modes/Release.tsx:125",
    "package": "web",
    "surface": "Release mode",
    "kind": "label",
    "seen": [
+    "lettering-editions",
     "release-refused",
     "release-results"
    ]
@@ -28834,8 +28866,19 @@
    ]
   },
   {
-   "key": "web:modes/Release.tsx:f299733e",
-   "text": "{length} archivos",
+   "key": "web:modes/Release.tsx:12695755",
+   "text": "archivo",
+   "at": "apps/web/src/modes/Release.tsx:127",
+   "package": "web",
+   "surface": "Release mode",
+   "kind": "label",
+   "seen": [
+    "release-results"
+   ]
+  },
+  {
+   "key": "web:modes/Release.tsx:6b94e5c2",
+   "text": "archivos",
    "at": "apps/web/src/modes/Release.tsx:127",
    "package": "web",
    "surface": "Release mode",
@@ -32797,7 +32840,7 @@
   {
    "key": "web:styles.css:60ecbc7f",
    "text": "›",
-   "at": "apps/web/src/styles.css:847",
+   "at": "apps/web/src/styles.css:848",
    "package": "web",
    "surface": "Generated by CSS",
    "kind": "other",
@@ -32812,7 +32855,7 @@
   {
    "key": "web:styles.css:60ecbc7f~1",
    "text": "›",
-   "at": "apps/web/src/styles.css:859",
+   "at": "apps/web/src/styles.css:860",
    "package": "web",
    "surface": "Generated by CSS",
    "kind": "other",
@@ -32917,7 +32960,7 @@
   {
    "key": "server:agent.ts:b919e835",
    "text": "agent:{role}",
-   "at": "apps/server/src/agent.ts:181",
+   "at": "apps/server/src/agent.ts:180",
    "package": "server",
    "surface": "In-app agent",
    "kind": "other",
@@ -32929,7 +32972,7 @@
   {
    "key": "server:agent.ts:c539ba9d",
    "text": "agent run \"{id}\" not found",
-   "at": "apps/server/src/agent.ts:326",
+   "at": "apps/server/src/agent.ts:325",
    "package": "server",
    "surface": "In-app agent",
    "kind": "error",

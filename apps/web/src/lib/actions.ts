@@ -16,7 +16,7 @@ const NAMED = { qa: 'el QA', release: 'el release' }
 /** Why it did not finish. An error that is not the lab's own (nobody answered, or a proxy did) does not say whether it did. */
 const whyNot = (k: Work, sent: boolean | undefined, e: unknown) =>
   !sent || (e instanceof ApiError && typeof (e.body as { error?: unknown } | null)?.error === 'string') ? (e as Error).message
-  : `Se perdió la conexión con el laboratorio y no se sabe cómo terminó ${NAMED[k]}. Comprueba que \`bun run dev\` sigue en marcha y vuelve a intentarlo.`
+  : `Se perdió la conexión con el laboratorio y no se sabe cómo terminó ${NAMED[k]}. Comprueba que «bun run dev» sigue en marcha y vuelve a intentarlo.`
 
 /** Asks for it and waits. How it ended is for the lab to say, as of any other: this page only speaks for itself when the lab knows nothing of it. */
 const run = async (k: Work) => {
