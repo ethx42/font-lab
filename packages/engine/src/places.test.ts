@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import * as engine from './index'
-import { newProject, placeAt, probesOf, projectProblem, projectToIR, sameAt, sayPlace, wholePlaces, type Project } from './index'
+import { newProject, placeAt, placesProblem, probesOf, projectProblem, projectToIR, sameAt, sayPlace, wholePlaces, type PlaceNote, type Project } from './index'
 
 const x = newProject('x', 'X'), grow = { tag: 'GROW', name: 'Grow', min: 0, default: 0, max: 100 }
 /** Two axes, a master at each end of the second, and one instance that names only the weight. */
@@ -141,6 +141,23 @@ test('the refusal of a place that is not whole names who it is, the axis, and wh
   expect(why('Bold', { wght: 700, opzs: 12 })).toBe(`instance "Bold" ${none}, and it names opzs, which is no axis of this typeface`)
   expect(why('regular72', { wght: 400 })).toBe(`master "regular72" ${none}, and at the default it would stand where master "regular12" does`)
   expect([why('regular12', { wght: 400 }), why('Bold', { wght: 700, opsz: 12, GONE: 5 })]).toEqual([`master "regular12" ${none}`, null])
+})
+
+test('the data of a place that is not whole says what the file has: a name that was never written is not made up', () => {
+  // as of a file edited by hand: the door takes no such project, and a release reads it as it is
+  const nameless = (q: Project) => { const drop = <T extends { name: string }>({ name: _, ...rest }: T) => rest; return { ...q, axes: q.axes.map(drop), masters: q.masters.map(drop), instances: q.instances.map(drop) } as unknown as Project }
+  const said = (id: string, location: Record<string, number>) => placesProblem(nameless(moved(corners(), id, location)))
+  const axis = { tag: 'opsz' }
+  const stray: PlaceNote = { code: 'place-unknown-axis', data: { kind: 'master', id: 'regular12', axis, stray: 'opzs' } }
+  expect(said('regular12', { wght: 400, opzs: 12 })).toEqual(stray)
+  expect(sayPlace(stray)).toBe('master "regular12" has no place on the axis opsz, and it names opzs, which is no axis of this typeface')
+  const taken: PlaceNote = { code: 'place-taken', data: { kind: 'master', id: 'regular72', axis, other: { id: 'regular12' } } }
+  expect(said('regular72', { wght: 400 })).toEqual(taken)
+  // an instance has no id: with no name, its kind and the axis are all there is to say of it
+  const instance: PlaceNote = { code: 'place-missing', data: { kind: 'instance', axis } }
+  const short = nameless(corners())
+  short.instances[0]!.location = { wght: 300 }
+  expect(placesProblem(short)).toEqual(instance)
 })
 
 /** Each master in the order given and in the other one: what is said of two must not depend on which comes first. */

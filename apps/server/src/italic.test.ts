@@ -27,6 +27,12 @@ beforeAll(async () => {
 })
 afterAll(async () => { await lab.stop(); await rm(root, { recursive: true, force: true }) })
 
+/** What a blocked release of `id` has to say of the release there is when it is asked: its number, or nothing when none went out. */
+const before = async (id: string) => {
+  const rev: number | undefined = await Bun.file(join(root, id, 'build', 'release.json')).json().then((m) => m.rev, () => undefined)
+  return rev === undefined ? { data: {}, intact: '' } : { data: { earlier: { rev } }, intact: ` El release anterior (rev ${rev}) sigue intacto.` }
+}
+
 test('the italic is a new project tied to its upright, which stays as it was', async () => {
   const before = await call('GET', '/api/projects/romana'), history = await lab.store.history('romana')
   const { status, body } = await call('POST', '/api/projects/romana/italic', {})
@@ -131,8 +137,9 @@ test('halves whose files would share a name do not go out', async () => {
   const id = (await mate('romana'))!, p: Project = (await call('GET', `/api/projects/${id}`)).body
   try {
     await call('PUT', `/api/projects/${id}`, { project: { ...p, masters: p.masters.map((m, i) => (i ? m : { ...m, params: { ...m.params, slant: 0 } })) } })
-    const r = await call('POST', '/api/projects/romana/release', {})
-    expect([r.status, r.body.error, r.body.code, r.body.data]).toEqual([409, expect.stringContaining('cursiva'), 'italic-upright', { earlier: { rev: expect.any(Number) } }])
+    const was = await before('romana'), r = await call('POST', '/api/projects/romana/release', {})
+    const sentence = 'Release bloqueado: la cursiva tiene algún master sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus masters.'
+    expect([r.status, r.body]).toEqual([409, { error: sentence + was.intact, code: 'italic-upright', data: was.data }])
   } finally {
     await call('POST', `/api/projects/${id}/restore`, { rev: p.rev })
   }
@@ -143,9 +150,9 @@ test('an upright with a slanted master does not go out with its italic', async (
   try {
     const put = await call('PUT', '/api/projects/romana', { project: { ...p, masters: p.masters.map((m, i) => (i ? m : { ...m, params: { ...m.params, slant: 8 } })) } })
     expect(put.status).toBe(200)
-    const r = await call('POST', '/api/projects/romana/release', {})
-    const sentence = /^Release bloqueado: la redonda tiene algún master inclinado, y sus archivos se llamarían como los de la cursiva\. Ponlos rectos\. El release anterior \(rev \d+\) sigue intacto\.$/
-    expect([r.status, r.body]).toEqual([409, { error: expect.stringMatching(sentence), code: 'upright-slanted', data: { earlier: { rev: expect.any(Number) } } }])
+    const was = await before('romana'), r = await call('POST', '/api/projects/romana/release', {})
+    const sentence = 'Release bloqueado: la redonda tiene algún master inclinado, y sus archivos se llamarían como los de la cursiva. Ponlos rectos.'
+    expect([r.status, r.body]).toEqual([409, { error: sentence + was.intact, code: 'upright-slanted', data: was.data }])
   } finally {
     await call('POST', '/api/projects/romana/restore', { rev: p.rev })
   }

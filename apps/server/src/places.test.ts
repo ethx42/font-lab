@@ -415,6 +415,15 @@ test('what stops a release is said as data too: the place, the half, the glyphs,
   expect(await body('hueca')).toEqual({ error: expect.any(String), code: 'canvas-empty', data: { earlier: { rev: 0 } } })
 }, 60_000)
 
+test('a file with no name on a master or an axis is answered with no name in the data, and by the id and the tag', async () => {
+  await byHand('anonimo', (p) => { delete p.masters.find((m: any) => m.id === 'regular12').name; delete p.axes.find((a: any) => a.tag === 'opsz').name; set('regular12', { wght: 400, opzs: 12 })(p) })
+  const r = await call('POST', '/api/projects/anonimo/release', {})
+  expect([r.status, r.body]).toEqual([409, {
+    error: 'Release bloqueado: master "regular12" has no place on the axis opsz, and it names opzs, which is no axis of this typeface',
+    code: 'place-unknown-axis', data: { kind: 'master', id: 'regular12', axis: { tag: 'opsz' }, stray: 'opzs' },
+  }])
+})
+
 test('the letters a release owes are said as characters, with the release there was when there was one', async () => {
   const whole = outerLibrary('menguante')!, short = { ...whole, glyphs: () => whole.glyphs().filter((g) => g.unicode !== 0xf1 && g.unicode !== 0xe9) }
   await lab.store.create('merma', 'merma', () => startOf('menguante')!.make('merma', 'Merma'))
