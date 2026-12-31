@@ -553,8 +553,8 @@ Data rules:
 | No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo. | apps/server/src/errors.ts:114 |
 | El QA no se terminó: {cause} | apps/server/src/release.ts:386 |
 | El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:411 |
-| {message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:165 |
-| No se guardó. | apps/server/src/store.ts:165 |
+| {message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:167 |
+| No se guardó. | apps/server/src/store.ts:167 |
 | Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:172 |
 
 #### agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for (16)
@@ -678,7 +678,7 @@ Data rules:
 | with: a project id | apps/server/src/app.ts:193 |
 | trash entry "{entry}" | apps/server/src/app.ts:213 |
 | basedOn: {z} | apps/server/src/mark.ts:13 |
-| invalid project id "{base}" | apps/server/src/store.ts:185 |
+| invalid project id "{base}" | apps/server/src/store.ts:187 |
 | trash entry "{entry}" | apps/server/src/trash.ts:124 |
 | trash entry "{entry}" | apps/server/src/trash.ts:155 |
 | no control characters | packages/lettering/src/liquid/style.ts:12 |
@@ -1435,37 +1435,37 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| invalid project id "{id}" | apps/server/src/store.ts:189 |
+| invalid project id "{id}" | apps/server/src/store.ts:191 |
 
 #### agent-only-path: POST /pair with the same family twice; the dashboard offers only other families (1)
 
 | Text | Source |
 | --- | --- |
-| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:222 |
+| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:224 |
 
 #### agent-only-path: POST /pair with two uprights or two italics; the dashboard offers only the right half (1)
 
 | Text | Source |
 | --- | --- |
-| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:224 |
+| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:226 |
 
 #### agent-only-path: kept inside the server: the auto mode of the agents catches it (1)
 
 | Text | Source |
 | --- | --- |
-| changes what is drawn | apps/server/src/store.ts:357 |
+| changes what is drawn | apps/server/src/store.ts:359 |
 
 #### not-reached: needs a proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:368 |
+| proposal already {status} | apps/server/src/store.ts:370 |
 
 #### needs-external-failure: rejecting a proposal that was applied when the lab stopped before noting it (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:384 |
+| proposal already {status} | apps/server/src/store.ts:386 |
 
 #### needs-external-failure: a folder another program holds open (Windows) (1)
 

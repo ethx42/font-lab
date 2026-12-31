@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import * as fs from 'node:fs/promises'
 import { cp, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { newProject, type Project } from '@lab/engine'
 import { newComposition } from '@lab/lettering'
 import { createAgents } from './agent'
@@ -427,7 +427,7 @@ test('leftovers that another program holds make nobody wait: neither whoever era
     // the first leftover does not answer until both are done: whoever waited for it would never end
     await lab.store.erase(entry)
     await lab.store.create('Otra pronto', 'otra-pronto')
-    expect(tries).toEqual(tries.slice(0, 1))
+    expect(tries).toHaveLength(1)
     gate.resolve()
     expect(await lab.store.settled(10_000)).toEqual([])
     // each asked before and after going one by one, and not again
@@ -461,8 +461,9 @@ test('one put back by hand while it goes is erased too, without waiting for what
   const going = async () => (await readdir(at('_papelera'))).filter((f) => f.startsWith(entry))
   await cp(at('_papelera', entry), at('copia-devuelta'), { recursive: true })
   const gate = Promise.withResolvers<void>()
+  const again = Promise.withResolvers<void>()
   let held = true, over = 0
-  disk.rm = (async (path: string, how: object) => { if (held && String(path).endsWith(`${entry}.borrando`)) { resolve(); await gate.promise; await mkdir(path, { recursive: true }).catch(taken); throw Object.assign(new Error('held'), { code: 'EBUSY' }) } return real(path, how) }) as typeof disk.rm
+  disk.rm = (async (path: string, how: object) => { if (held && String(path).endsWith(`${entry}.borrando`)) { resolve(); await gate.promise; await mkdir(path, { recursive: true }).catch(taken); throw Object.assign(new Error('held'), { code: 'EBUSY' }) } if (String(path).endsWith(`${entry}.2.borrando`)) again.resolve(); return real(path, how) }) as typeof disk.rm
   Object.defineProperty(process, 'platform', { ...was, value: 'win32' })
   const told = { status: 500, message: expect.stringContaining('parte de sus archivos sigue en el disco') }
   try {
@@ -472,6 +473,7 @@ test('one put back by hand while it goes is erased too, without waiting for what
     const second = lab.store.erase(entry).then(end, end)
     await lab.store.create('Entre tanto', 'entre-tanto')
     expect(over).toBe(0)
+    await again.promise
     expect((await lab.store.trashed()).some((e) => e.entry === entry)).toBe(false)
     gate.resolve()
     expect(await first).toMatchObject(told)
@@ -498,6 +500,7 @@ describe('a folder that another program holds for a moment', () => {
     'erased': async (id: string) => { await lab.store.create('Sujeta', id); const { entry } = await lab.store.remove(id); return { from: at('_papelera', entry), run: () => lab.store.erase(entry), there: () => existsSync(at('_papelera', entry)) } },
     'restored': async (id: string) => { await lab.store.create('Sujeta', id); const { entry } = await lab.store.remove(id); return { from: at('_papelera', entry), run: () => lab.store.recover(entry), there: () => existsSync(at('_papelera', entry)) } },
   }
+  const job = (id: string, how: keyof typeof jobs) => jobs[how](id)
   for (const [name, job] of Object.entries(jobs)) {
     test(`keeps only who asked waiting while it is ${name}`, async () => {
       const n = name.length, { from, run, there } = await job(`sujeta-${n}`), first = Promise.withResolvers<void>(), made = Promise.withResolvers<void>()
@@ -526,17 +529,61 @@ describe('a folder that another program holds for a moment', () => {
 
   test('what is written while it waits to be deleted goes with it', async () => {
     await lab.store.create('Escrita', 'escrita')
-    const first = Promise.withResolvers<void>(), saved = Promise.withResolvers<void>()
-    await moving(at('escrita'), async (i) => { if (i === 1) { first.resolve(); throw refusal() } await saved.promise }, async () => {
+    const first = Promise.withResolvers<void>()
+    let saved = false
+    await moving(at('escrita'), async () => { first.resolve(); if (!saved) throw refusal() }, async () => {
       const gone = lab.store.remove('escrita')
-      try {
-        await first.promise
-        // its turn comes when that try is over
-        await lab.store.create('Tras ella', 'tras-ella')
-        expect((await piece('escrita', 'tarde', 'escrita')).status).toBe(200)
-      } finally { saved.resolve() }
+      await first.promise
+      // nothing is written in the middle of a try, and between two of them it is
+      while (!saved) {
+        const { status } = await piece('escrita', 'tarde', 'escrita')
+        expect([200, 404]).toContain(status)
+        saved = status === 200
+      }
       expect(existsSync(at('_papelera', (await gone).entry, 'lettering', 'tarde.json'))).toBe(true)
     })
+  }, 20_000)
+
+  test('a restore that waits is not overtaken by an erase that came later', async () => {
+    const { from, run } = await job('espera', 'restored'), entry = basename(from), first = Promise.withResolvers<void>()
+    let asked = false
+    await moving(from, async () => { first.resolve(); if (!asked) throw refusal() }, async () => {
+      const back = run()
+      await first.promise
+      const gone = lab.store.erase(entry).then(() => 'erased', (e) => e.status)
+      await lab.store.create('Entre medias', 'entre-medias')
+      asked = true
+      await back
+      expect([await gone, existsSync(at('espera', 'project.json'))]).toEqual([404, true])
+    })
+  }, 20_000)
+
+  test('a delete that waits deletes once, and not what has the id later', async () => {
+    const { from, run } = await job('doble', 'sent to the trash'), first = Promise.withResolvers<void>()
+    let asked = false
+    await moving(from, async () => { first.resolve(); if (!asked) throw refusal() }, async () => {
+      const one = lab.store.remove('doble')
+      await first.promise
+      const two = run().then(() => 'deleted', (e) => e.status)
+      await lab.store.create('Otra mas', 'otra-mas')
+      asked = true
+      const back = lab.store.recover(((await one) as { entry: string }).entry)
+      expect([await two, (await back).id]).toEqual([404, 'doble'])
+      await lab.store.settled(5000)
+      expect(existsSync(at('doble', 'project.json'))).toBe(true)
+    })
+  }, 20_000)
+
+  test('a delete is told after six tries also when somebody is always writing in it', async () => {
+    await lab.store.create('Ocupada', 'ocupada')
+    let writing = true
+    const writer = (async () => { while (writing) { await lab.store.using('ocupada', () => Bun.sleep(30)).catch(() => {}); await Bun.sleep(5) } })()
+    try {
+      const tries = await moving(at('ocupada'), async () => { throw refusal() }, async () => {
+        expect(await lab.store.remove('ocupada').then(() => 'done', (e) => e.status)).toBe(409)
+      })
+      expect(tries).toBe(6)
+    } finally { writing = false; await writer }
   }, 20_000)
 
   test('one that comes back under another id is written once, and again only if the id is taken meanwhile', async () => {

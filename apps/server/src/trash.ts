@@ -36,7 +36,7 @@ class Held extends Error { constructor(readonly why: NodeJS.ErrnoException) { su
 export type Move = (from: string, to: string) => Promise<void>
 /**
  * Windows refuses to move a folder while an antivirus or an indexer looks into it: `step` is done again a little later, up to six times in 3 s, or until `signal`.
- * The wait is out here so that a step with locks gives them back before it: nobody else waits for what another program holds. So each time it looks at everything again.
+ * The wait is out here so that a step gives back its locks before it. Others may work meanwhile, so each step looks at everything again, and whoever must keep its place in a queue takes that one around all of this.
  */
 export const insist = async <T>(step: (move: Move) => Promise<T>, signal?: AbortSignal): Promise<T> => {
   for (let i = 0; ; i++) {
