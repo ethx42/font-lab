@@ -62,8 +62,13 @@ worker.main()
 }
 const numberOf = async (name: string) => {
   const file = join(dir, `${name}.pid`)
-  for (let i = 0; i < 1500 && !existsSync(file); i++) await Bun.sleep(20)
-  return Number(readFileSync(file, 'utf8'))
+  // a file just made is empty, and `Number('')` is 0: a signal to 0 goes to everybody who runs these tests
+  for (let i = 0; i < 1500; i++) {
+    const pid = existsSync(file) ? Number(readFileSync(file, 'utf8')) : 0
+    if (pid > 1) return pid
+    await Bun.sleep(20)
+  }
+  throw new Error(`no number in ${name}.pid after 30 s`)
 }
 /** A process that has ended and waits to be collected is over too. */
 const over = (pid: number) => {
@@ -274,7 +279,7 @@ describe('ended as on Windows, where one is ended by the number it said and the 
 
 test('it says who it is before what takes long to import', async () => {
   await mkdir(join(dir, 'slow/fontTools'), { recursive: true })
-  await Bun.write(join(dir, 'slow/fontTools/__init__.py'), `import os, time\nopen(${JSON.stringify(join(dir, 'worker.pid'))}, 'w').write(str(os.getpid()))\ntime.sleep(100)\n`)
+  await Bun.write(join(dir, 'slow/fontTools/__init__.py'), `import os, time\nwith open(${JSON.stringify(join(dir, 'worker.part'))}, 'w') as f:\n    f.write(str(os.getpid()))\nos.replace(${JSON.stringify(join(dir, 'worker.part'))}, ${JSON.stringify(join(dir, 'worker.pid'))})\ntime.sleep(100)\n`)
   const p = start(['uv', 'run', '--quiet', 'python', '-u', '-c', `import runpy, sys\nsys.path.insert(0, ${JSON.stringify(join(dir, 'slow'))})\nrunpy.run_module('fontlab.worker', run_name='__main__', alter_sys=True)`])
   const pid = await numberOf('worker'), first = p.stdout.getReader().read().then(({ value }) => new TextDecoder().decode(value))
   const said = await Promise.race([first, Bun.sleep(3_000).then(() => 'nothing')])
