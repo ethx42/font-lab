@@ -1,3 +1,4 @@
+import { attempt } from './attempt'
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { create } from 'zustand'
 import type { Project } from '@lab/engine'
@@ -741,14 +742,27 @@ export const startLetteringAutosave = () => {
     if (prev.comp && s.comp?.name !== prev.comp.name && s.projectId === prev.projectId && s.projectId && useStore.getState().readOnly && online()) void findLeft(s.projectId)
     if (s.comp !== prev.comp && (s.dirty || s.gestureStart)) {
       clearTimeout(copy)
-      copy = setTimeout(() => void backUpPiece(), 400)
+      copy = setTimeout(() => (copy = undefined, void backUpPiece()), 400)
     }
     const gestureEnded = !!prev.gestureStart && !s.gestureStart
     if ((s.comp === prev.comp && !gestureEnded) || !s.dirty || s.gestureStart || s.conflict) return
     clearTimeout(t)
-    t = setTimeout(() => resave(), 900)
+    t = setTimeout(() => (t = undefined, resave()), 900)
   })
-  return () => (stop(), clearTimeout(t), clearTimeout(copy), ends.forEach((e) => window.removeEventListener(e, close)))
+  // what could not go while there was no lab to take it goes once there is, whether or not a view is there to ask for it. A piece of no typeface has nowhere to go
+  const takes = (s: { server: string; readOnly: boolean }) => s.server === 'online' && !s.readOnly
+  const back = useStore.subscribe((s, was) => { if (takes(s) && !takes(was) && L.getState().projectId !== 'local') resave() })
+  return () => {
+    attempt(close)
+    stop()
+    back()
+    ends.forEach((e) => window.removeEventListener(e, close))
+    const owed = t !== undefined || copy !== undefined
+    clearTimeout(t)
+    clearTimeout(copy)
+    clearTimeout(retry)
+    if (owed) guardPiece()
+  }
 }
 
 /** The piece on the table is not the one this proposal was made on: accepting replaces what changed since, too. */

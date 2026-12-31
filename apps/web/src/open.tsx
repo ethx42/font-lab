@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { App } from './App'
+import { startPage } from './lib/page'
 
-/** The page as it is drawn, and the way back from what was begun for it. */
-export const openPage = () => ({ stop: () => {}, page: <StrictMode><App /></StrictMode> })
+/** Begins what lives as long as the tab, and gives what is drawn, which may break. */
+export const openPage = () => ({ stop: startPage(), page: <StrictMode><App /></StrictMode> })

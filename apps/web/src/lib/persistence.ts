@@ -4,6 +4,7 @@ import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPendin
 import { type Basis, asking, fromLab, markOf, marked, ofThisBrowser } from './mark'
 import { letterReason, refusal, wrongLetters } from './limits'
 import { backUpPiece, catchUpLettering, forgetFailure, forgetFont, forgetFontsBut, guardPiece, keepPlaceholderPiece, onLetteringEvent, switchProject } from './lettering'
+import { attempt } from './attempt'
 import { useStore, closeGesture, letGo, threeTries, ls, hour, newSnapshot, snapshotName, type Conflict, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 import { wayBack } from './way-back'
@@ -688,17 +689,19 @@ export const startPersistence = () => {
     if (s.tester !== prev.tester || s.mode !== prev.mode || s.location !== prev.location || s.glyph !== prev.glyph || s.project.id !== prev.project.id) writeUrl()
   })
   return () => {
+    // still heard: what was in hand is an edit now, and is saved with the rest
+    attempt(letGo)
     stop()
     stopListening()
     ended = true
-    // what was waiting for its moment is done now, not dropped: a page also goes when it breaks as it draws an edit, and that edit is work
-    if (backup !== undefined) (clearTimeout(backup), void backUp())
-    if (saveTimer !== undefined) (clearTimeout(saveTimer), saveTimer = undefined, void saveNow())
-    if (urlTimer !== undefined) (clearTimeout(urlTimer), putUrl())
     document.removeEventListener('visibilitychange', hidden)
     window.removeEventListener('beforeunload', leaving)
     window.removeEventListener('hashchange', followUrl)
     ends.forEach((e) => window.removeEventListener(e, closeGesture))
+    // what was waiting for its moment is done now, not dropped: a page also goes when it breaks as it draws an edit, and that edit is work
+    if (backup !== undefined) (clearTimeout(backup), void backUp())
+    if (saveTimer !== undefined) (clearTimeout(saveTimer), saveTimer = undefined, void saveNow())
+    if (urlTimer !== undefined) (clearTimeout(urlTimer), attempt(putUrl))
   }
 }
 
