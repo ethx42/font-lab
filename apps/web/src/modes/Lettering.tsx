@@ -6,7 +6,7 @@ import { api } from '../lib/api'
 import { inField } from '../lib/nav'
 import { useBlobUrl } from '../lib/hooks'
 import {
-  acceptLetteringProposal, acceptNoteId, choosePiece, createComposition, discardLeft, recoverLeft, download, loadLettering, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, typing, useSeat, whose, useFullRender, useLacking, useLettering, useStageRender, type HeavyState,
+  acceptLetteringProposal, acceptNoteId, choosePiece, createComposition, discardLeft, recoverLeft, download, loadLettering, rejectLetteringProposal, missingChars, missingMarks, freeName, RESERVED, leavePiece, openTypeface, renderKey, renderLocal, resolveLetteringConflict, sourceFor, lackSays, typing, useSeat, whose, useFullRender, useInMemory, useLacking, useLettering, useStageRender, type HeavyState,
 } from '../lib/lettering'
 import { DraftField, taking, type Reading } from '../components/DraftField'
 import { KeepKeyboard, Seat } from '../components/Seat'
@@ -358,10 +358,13 @@ export const AcceptNote = ({ id }: { id: string }) => <span id={id}>Al aceptar s
 /** Work on a piece that a window left unsaved: it waits here for an answer. The open piece's first, one at a time. */
 const LeftFlag = () => {
   const left = useLettering((s) => s.left.find((x) => x.project === s.projectId && x.comp.name === s.comp?.name) ?? s.left[0])
+  const inMemory = useInMemory(left)
   if (!left) return null
   return (
     <div className="proposal-flag" role="status">
-      <span className="grow">«{left.comp.name}» tiene cambios que no llegaron a guardarse ({hour(left.at)}). Hay una copia en este navegador.</span>
+      {inMemory
+        ? <span className="grow">«{left.comp.name}» tiene cambios que no llegaron a guardarse ({hour(left.at)}). Este navegador no pudo guardar una copia: si cierras o recargas la página, se pierden.</span>
+        : <span className="grow">«{left.comp.name}» tiene cambios que no llegaron a guardarse ({hour(left.at)}). Hay una copia en este navegador.</span>}
       <button className="btn sm" onClick={() => void discardLeft(left)}>Descartar</button>
       <button className="btn sm primary" onClick={() => void recoverLeft(left)}>Recuperar</button>
     </div>

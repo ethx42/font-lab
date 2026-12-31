@@ -2049,6 +2049,39 @@ test('a refused save leaves the window on the number of what is saved', async ()
   expect([st().dirty, st().serverRev]).toEqual([true, st().saved.rev!])
 })
 
+test('the offer says where the work is: in this browser, or only in this window until the browser takes it', () => withPiece(async (leave) => {
+  const { put } = disk
+  const IN_BROWSER = 'Hay una copia en este navegador.', IN_MEMORY = 'Este navegador no pudo guardar una copia: si cierras o recargas la página, se pierden.'
+  const flag = (screen: { all: (tag: string) => Fake[] }) => screen.all('DIV').filter((n) => n.attributes.class === 'proposal-flag' && n.textContent.includes('no llegaron a guardarse')).map((n) => n.textContent.replace(/\(.*?\)/, '()'))
+  const offer = (where: string) => [`«logo» tiene cambios que no llegaron a guardarse (). ${where}DescartarRecuperar`]
+  full()
+  type('solo aquí')
+  seed(S, { server: 'offline', mode: 'lettering' })
+  await loadLettering('b')
+  await Bun.sleep(5)
+  seed(S, { server: 'online' })
+  await loadLettering('a')
+  await onScreen(createElement(Lettering), async (screen) => {
+    expect([offers(), flag(screen)]).toEqual([['a/logo: solo aquí'], offer(IN_MEMORY)])
+    disk.put = put
+    // the same offer, not looked for again
+    const { left } = lt()
+    await act(async () => { leave(); await Bun.sleep(5) })
+    expect([lt().left === left, copies().length, flag(screen)]).toEqual([true, 1, offer(IN_BROWSER)])
+  })
+}))
+
+test('the offer of what a window that is gone left says that the browser has it', () => withPiece(async () => {
+  die()
+  held.set('pieza/a/logo/muerta', { at: 1, comp: { ...piece, text: 'perdida' } })
+  await loadLettering('a')
+  seed(S, { mode: 'lettering' })
+  await onScreen(createElement(Lettering), async (screen) => {
+    const said = screen.all('SPAN').map((n) => n.textContent).filter((t) => t.includes('no llegaron a guardarse'))
+    expect([said.length, said[0]?.endsWith('). Hay una copia en este navegador.')]).toEqual([1, true])
+  })
+}))
+
 /** A lab that sends marks: each document it gives says which one it is. */
 const [A, B, C] = ['a', 'b', 'c'].map((x) => x.repeat(32))
 test('after a save of a piece in a lab that sends marks, what it holds can be seeded, also under a band', () => withPiece(async () => {

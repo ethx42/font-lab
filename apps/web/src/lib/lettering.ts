@@ -1,10 +1,10 @@
 import { attempt } from './attempt'
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react'
 import { create } from 'zustand'
 import type { Project } from '@lab/engine'
 import { ACCEPT_OUTDATED, compose, FINISHES, fontSource, isMaterial, newComposition, parseComposition, renderSvg, speciesOf, type Composition, type LetterSource, type PlacedLetter, type Scene, shownChars } from '@lab/lettering'
 import { api, ApiError, isAbort, isReplaced, isTroubled, letteringPath, logApi, outcomeOf, type LetteringProposal, type LetteringSummary } from './api'
-import { canKeep, dropPiece, heldPieces, holdPiece, isAside, keepPiece, leftPieces, ownPiece, takeHeld, windowId, type LeftPiece } from './copies'
+import { canKeep, dropPiece, heldPieces, holdPiece, isAside, keepPiece, leftPieces, onHeld, ownPiece, takeHeld, windowId, type LeftPiece } from './copies'
 import { useBroken } from './damaged'
 import { later } from './later'
 import { type Basis, asking, markOf, marked } from './mark'
@@ -197,6 +197,8 @@ const setAside = ({ projectId, comp, copied, dirty, serverRev, serverMark }: LSt
 }
 const letGo = (c: LeftPiece) => dropPiece(c.project, c.comp.name, c.window)
 const inMemory = (c: LeftPiece) => heldPieces().some((x) => sameCopy(x, c))
+/** Whether closing the page loses it, until the browser takes it. */
+export const useInMemory = (c?: LeftPiece) => { const now = () => !!c && inMemory(c); return useSyncExternalStore(onHeld, now, now) }
 /** The work of a copy is on the table: it goes once the table has its own, or if it was in no safer place. */
 const tabled = async (c: LeftPiece) => { if ((await backUpPiece()) || inMemory(c)) await letGo(c) }
 /** The copy that a piece became as it left: a save of it that was on its way makes it safe. */

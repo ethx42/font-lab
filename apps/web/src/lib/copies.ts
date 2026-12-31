@@ -98,18 +98,21 @@ export type PendingPiece = { at: number; comp: Composition; mark?: string | null
 export type LeftPiece = PendingPiece & { project: string; window: string }
 export const keepPiece = (project: string, comp: Composition, mark: Basis) => did(disk.put(`pieza/${project}/${comp.name}/${windowId}`, { at: Date.now(), comp, ...(mark && { mark }) } satisfies PendingPiece))
 export const dropPiece = (project: string, name: string, of = windowId) => {
-  held = held.filter((c) => c.project !== project || c.comp.name !== name || c.window !== of)
+  hold(held.filter((c) => c.project !== project || c.comp.name !== name || c.window !== of))
   return disk.drop(`pieza/${project}/${name}/${of}`).catch(() => {})
 }
 
 /** Copies whose place is this window's memory, until the browser takes them: work that left the table with none. Each is its own (`<window>:<n>`): another piece of its name never takes its place. */
 let held: LeftPiece[] = [], asides = 0
 export const heldPieces = () => held
+const hearing = new Set<() => void>()
+const hold = (next: LeftPiece[]) => { held = next; hearing.forEach((f) => f()) }
+export const onHeld = (f: () => void) => { hearing.add(f); return () => void hearing.delete(f) }
 /** One that is its own, here or taken by the browser since. */
 export const isAside = (c: LeftPiece) => c.window.includes(':')
 export const holdPiece = (project: string, { at, comp, mark }: PendingPiece): LeftPiece => {
   const c = { at, comp, ...(mark && { mark }), project, window: `${windowId}:${++asides}` }
-  held = [...held, c]
+  hold([...held, c])
   return c
 }
 const taking = new Map<LeftPiece, Promise<unknown>>()
@@ -120,7 +123,7 @@ const take = async (c: LeftPiece) => {
   if (!(await did(disk.put(`pieza/${project}/${name}/${window}`, copy)))) return
   // let go meanwhile: its copy goes too
   if (!held.includes(c)) return dropPiece(project, name, window)
-  held = held.filter((x) => x !== c)
+  hold(held.filter((x) => x !== c))
 }
 /** What this window left unsaved of a piece. */
 export const ownPiece = async (project: string, name: string) => ((await disk.get(`pieza/${project}/${name}/${windowId}`).catch(() => null)) ?? null) as PendingPiece | null

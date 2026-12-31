@@ -1,12 +1,12 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 47622,
-    "text": 3908,
-    "rows": 3865,
+    "literals": 47755,
+    "text": 3911,
+    "rows": 3866,
     "skipped": {
       "comparison-operand": 1919,
-      "css-class": 1001,
+      "css-class": 1002,
       "css-value": 165,
       "dom-attribute": 242,
       "dom-event-name": 124,
@@ -35,20 +35,20 @@
       "storage-key": 51,
       "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 25561,
+      "test-file": 25690,
       "type-position": 1132,
       "url/path": 219
     }
   },
   "inventory": {
-    "rows": 3865,
+    "rows": 3866,
     "byPackage": {
       "engine": 715,
       "lettering": 434,
       "mcp": 59,
       "pipeline": 29,
       "server": 623,
-      "web": 2005
+      "web": 2006
     },
     "byKind": {
       "agent-prompt": 26,
@@ -67,14 +67,14 @@
       "hint": 238,
       "history-message": 216,
       "judge-sentence": 84,
-      "label": 871,
+      "label": 873,
       "log": 85,
       "option": 34,
       "other": 42,
       "placeholder": 14,
       "sample-text": 105,
       "shortcut": 60,
-      "status": 64,
+      "status": 63,
       "toast": 92,
       "tooltip": 170,
       "warning": 6
@@ -82,11 +82,11 @@
     "byAudience": {
       "agent": 339,
       "both": 1417,
-      "person": 2109
+      "person": 2110
     },
     "byLanguage": {
       "en": 850,
-      "es": 2701,
+      "es": 2702,
       "mixed": 8,
       "neutral": 306
     },
@@ -94,16 +94,16 @@
     "logicReads": 245,
     "plural": 105,
     "fragment": 543,
-    "withVariables": 1129
+    "withVariables": 1130
   },
   "packages": {
     "web": {
-      "literals": 19727,
-      "text": 2055,
-      "rows": 2005,
+      "literals": 19860,
+      "text": 2058,
+      "rows": 2006,
       "skipped": {
         "comparison-operand": 835,
-        "css-class": 1001,
+        "css-class": 1002,
         "css-value": 137,
         "dom-attribute": 242,
         "dom-event-name": 79,
@@ -122,7 +122,7 @@
         "storage-key": 41,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 11194,
+        "test-file": 11323,
         "type-position": 364,
         "url/path": 52
       },
@@ -1378,11 +1378,11 @@
           }
         },
         "apps/web/src/lib/safety.test.ts": {
-          "literals": 1140,
+          "literals": 1163,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1140
+            "test-file": 1163
           }
         },
         "apps/web/src/lib/saves.fixture.ts": {
@@ -1529,6 +1529,14 @@
           "rows": 0,
           "skipped": {}
         },
+        "apps/web/src/lib/unsaved.test.ts": {
+          "literals": 106,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 106
+          }
+        },
         "apps/web/src/lib/variations.test.ts": {
           "literals": 26,
           "text": 0,
@@ -1668,12 +1676,12 @@
           }
         },
         "apps/web/src/modes/Lettering.tsx": {
-          "literals": 329,
-          "text": 79,
-          "rows": 74,
+          "literals": 333,
+          "text": 82,
+          "rows": 75,
           "skipped": {
             "comparison-operand": 35,
-            "css-class": 53,
+            "css-class": 54,
             "css-value": 4,
             "dom-attribute": 11,
             "dom-event-name": 2,
@@ -5430,7 +5438,7 @@
     {
       "rule": "css-class",
       "reason": "class names",
-      "count": 1001,
+      "count": 1002,
       "samples": [
         "stage-pad",
         "skel",
@@ -5696,7 +5704,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 25561,
+      "count": 25690,
       "samples": [
         "node:fs",
         "{line}",
@@ -5749,7 +5757,7 @@
     },
     {
       "file": "apps/web/src/lib/copies.ts",
-      "line": 137,
+      "line": 140,
       "col": 185,
       "code": "toLocaleString('sv')"
     },
