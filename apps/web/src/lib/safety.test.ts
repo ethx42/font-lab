@@ -6,7 +6,7 @@ import { disk, windowId } from './copies'
 import { markOf, marked } from './mark'
 import { newComposition, type Composition } from '@lab/lettering'
 import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
-import { backToSaved, backUp, boot, catchUp, followUrl, goOffline, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
+import { backToSaved, backUp, boot, catchUp, followUrl, goOffline, openAnother, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
 import { listenWith } from './events.fixture'
 import { begin, flat, noRefusal, reset, seed } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
@@ -447,6 +447,15 @@ test('a reconnection asked for after the page went opens its line, and the next 
   expect(lines()).toBe(1)
   go()
   expect(lines()).toBe(0)
+}))
+
+test('a stopped page that loses its typeface, and fails to open the next, boots again and opens no line', () => inPage(async ({ lines, searches }) => {
+  const get = api.getProject, list = spyOn(api, 'listProjects')
+  startPersistence()()
+  api.getProject = (async () => { api.getProject = get; throw new ApiError(404, null, 'gone') }) as typeof get
+  await openAnother('a')
+  await Bun.sleep(5)
+  expect([list.mock.calls.length, st().server, lines(), searches()]).toEqual([1, 'online', 0, 0])
 }))
 
 /** A page whose timers are held by hand: `due` are the waits of the page's own still to come, its address, its copy and its save; `written`, the times the address was. */
