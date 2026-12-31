@@ -380,7 +380,17 @@ const refresh = <K extends 'list' | 'proposals'>(key: K, order: Order<LState[K]>
   if (now) L.setState({ [key]: now } as Pick<LState, K>)
   return now || turn.late() ? L.getState()[key] : null
 }
-export const refreshList = refresh('list', listInOrder, (id) => api.lettering.list(id))
+const readList = refresh('list', listInOrder, (id) => api.lettering.list(id))
+/** The project whose open piece could not be told from its list after a time with no events: the next list read tells. */
+let behind: string | null = null
+export const refreshList = async (projectId: string, meets = false) => {
+  const list = await readList(projectId)
+  if (!list) return void (meets && (behind = projectId))
+  if (!meets && behind !== projectId) return
+  behind = null
+  const saved = list.find((x) => x.name === L.getState().comp?.name)
+  if (saved) await adoptSaved(saved.name, saved.rev)
+}
 export const refreshProposals = refresh('proposals', proposalsInOrder, (id) => api.lettering.proposals(id))
 /** One that was accepted or rejected here. */
 const resolved = (pid: string) => L.setState((s) => ({ proposals: proposalsInOrder.did((all) => all.filter((p) => p.id !== pid))(s.proposals) }))
@@ -909,8 +919,7 @@ export const catchUpLettering = async () => {
   // edits that ran out of retries while the server was away
   resave()
   void refreshProposals(projectId)
-  const saved = (await refreshList(projectId))?.find((x) => x.name === L.getState().comp?.name)
-  if (saved) await adoptSaved(saved.name, saved.rev)
+  await refreshList(projectId, true)
 }
 
 // ---- local render (fast path) -----------------------------------------------------------------

@@ -6,9 +6,10 @@ import { act, createElement, useState } from 'react'
 import { api, ApiError } from '../lib/api'
 import { checkAgent } from '../lib/actions'
 import { brokenType, readBroken, useBroken } from '../lib/damaged'
-import { repair } from '../lib/repair'
+import { repair, startBroken } from '../lib/repair'
+import { letteringKind } from '../lib/criadero-lettering'
 import { fieldOf, onScreen, type Fake } from '../lib/dom.fixture'
-import { catchUpLettering, loadLettering, onLetteringEvent, rejectLetteringProposal, useLettering } from '../lib/lettering'
+import { catchUpLettering, loadLettering, onLetteringEvent, rejectLetteringProposal, saveLettering, useLettering, whose } from '../lib/lettering'
 import { rejectProposal } from '../lib/actions'
 import { markOf } from '../lib/mark'
 import { catchUp, syncProjects } from '../lib/persistence'
@@ -16,7 +17,7 @@ import { useStore } from '../lib/store'
 import Release from '../modes/Release'
 import { AgentPanel } from './AgentPanel'
 import { Encargos } from './Encargos'
-import { loadTrash, restore, Trash, useTrash } from './Trash'
+import { inTrash, loadTrash, restore, Trash, useTrash } from './Trash'
 
 const real = { ...api, lettering: { ...api.lettering } }, was = useStore.getState(), piece = useLettering.getState()
 afterEach(() => { Object.assign(api, real, { lettering: { ...real.lettering } }); useStore.setState(was, true); useLettering.setState(piece, true); useBroken.setState({ types: [] }); useTrash.setState({ entries: [] }) })
@@ -164,7 +165,7 @@ test('an older list of the trash brings back nothing', async () => {
   await calls[0].answer([gone('una'), gone('otra')])
   expect([bin(), await Promise.all(both)]).toEqual([['una'], [true, true]])
   // one erased here while the list was on its way, and the list read after it did not come
-  const late = [loadTrash(), (useTrash.setState({ entries: [] }), loadTrash())]
+  const late = [loadTrash(), (inTrash(() => []), loadTrash())]
   await calls[3].fail()
   await calls[2].answer([gone('una')])
   expect([bin(), await Promise.all(late)]).toEqual([[], [true, false]])
@@ -393,4 +394,70 @@ test('one recovered here is not broken again by a list from before, and one that
   await calls[0].answer([shut('rota')])
   await older
   expect([calls.length, broken()]).toEqual([3, ['otra']])
+})
+
+test('one erased here stays erased, though a list that lacked it already was in and one from before comes last', async () => {
+  const { calls, call } = byHand<unknown>(), erased = byHand<unknown>()
+  Object.assign(api, { trash: call, trashUses: async () => [], erase: erased.call })
+  useTrash.setState({ open: true, entries: [gone('una')] })
+  void loadTrash()
+  void loadTrash()
+  try {
+    await onScreen(createElement(Trash), async (screen) => {
+      await press(screen, 'Eliminar para siempre…')
+      await press(screen, 'Eliminar «una» para siempre')
+      await calls[0].answer([])
+      await erased.calls[0].answer({})
+      await calls[2].fail()
+      await calls[1].answer([gone('una'), gone('otra')])
+      expect(bin()).toEqual(['otra'])
+    })
+  } finally { useTrash.setState({ open: false }) }
+})
+
+test('the list read after a save that failed, which tells what broke, is not undone by one from before', async () => {
+  const { lists } = onTable(), trouble = { kind: 'unreadable', why: 'x' }, stop = startBroken()
+  try {
+    onLetteringEvent('lettering:updated', { projectId: 'p', name: 'otra', rev: 5 })
+    useLettering.setState({ dirty: true, failure: { why: 'x', attempt: 1, of: whose(L()) } })
+    await lists[1].answer([{ name: 'rotulo', trouble }])
+    await lists[0].answer([{ name: 'rotulo', rev: 1 }])
+    expect(L().list).toEqual([{ name: 'rotulo', trouble }] as never)
+  } finally { stop() }
+})
+
+test('a piece saved under another name does not take from the list what a later one brought', async () => {
+  const { lists, two } = onTable(), mine = newComposition('rotulo', 'mío'), sent: string[] = []
+  Object.assign(api.lettering, { put: async (_: string, comp: { name: string }) => { sent.push(comp.name); if (comp.name === 'rotulo') throw new ApiError(409, null, 'rev'); return { ...comp, rev: 1 } }, get: async () => two })
+  useLettering.setState({ comp: mine, saved: null, serverRev: 0, serverMark: null, dirty: true })
+  const saving = saveLettering()
+  await act(async () => {})
+  onLetteringEvent('lettering:updated', { projectId: 'p', name: 'otra', rev: 5 })
+  await lists[1].answer([{ name: 'rotulo', rev: 2 }, { name: 'nueva', rev: 1 }])
+  await lists[0].answer([{ name: 'rotulo', rev: 2 }])
+  await saving
+  expect([sent, L().list.map((x) => x.name)]).toEqual([['rotulo', 'rotulo-2'], ['rotulo', 'nueva']])
+})
+
+test('what the Criadero proposes does not take from the list what was proposed after it', async () => {
+  const { offers } = onTable(), comp = { ...newComposition('rotulo', 'nasqa', { source: { kind: 'liquid' } }), rev: 1 }, kind = letteringKind(comp)
+  if (typeof kind === 'string') throw new Error(kind)
+  Object.assign(api.lettering, { propose: async () => ({ text: '', data: { proposalId: 'q' } }) })
+  useLettering.setState({ comp, saved: comp })
+  const made = kind.propose(kind.root, [{ generation: 0, picks: [0], level: 'media' }])
+  await act(async () => {})
+  onLetteringEvent('lettering:proposal', { projectId: 'p', author: 'designer' })
+  await offers[1].answer([{ id: 'q' }, { id: 'r' }])
+  await offers[0].answer([{ id: 'q' }])
+  expect([(await made).show?.can(), L().proposals.map((p) => p.id)]).toEqual([true, ['q', 'r']])
+})
+
+test('the open piece meets the later one of the lab with the next list there is, when the one that was to tell did not come', async () => {
+  const { lists, row, two } = onTable(), met = catchUpLettering()
+  onLetteringEvent('lettering:updated', { projectId: 'p', name: 'otra', rev: 5 })
+  await lists[0].fail()
+  await met
+  expect(L().serverRev).toBe(1)
+  await lists[1].answer(row(2))
+  expect([L().serverRev, L().comp?.text]).toEqual([2, two.text])
 })

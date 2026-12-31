@@ -16,23 +16,15 @@ export const useTrash = create<{ entries: TrashEntry[]; asking: Family | null; o
 export const askDelete = (asking: Family) => useTrash.setState({ asking })
 export const openTrash = () => (useTrash.setState({ open: true }), void loadTrash())
 const order = inOrder<TrashEntry[]>()
-let listed: TrashEntry[]
 const but = (all: TrashEntry[], these: TrashEntry[]) => all.filter((e) => !these.some((t) => t.entry === e.entry))
-const show = (entries: TrashEntry[]) => useTrash.setState({ entries: (listed = entries) })
-/** Put in the trash or taken out of it from here, once the lab has done it. */
-export const inTrash = (change: (all: TrashEntry[]) => TrashEntry[]) => show(order.did(change)(useTrash.getState().entries))
-// what is erased leaves the store by hand
-useTrash.subscribe(({ entries }, { entries: were }) => {
-  if (entries === were || entries === listed) return
-  const went = but(were, entries)
-  order.did((all) => but(all, went))
-})
+/** Put in the trash, taken out of it or erased from here, once the lab has done it. */
+export const inTrash = (change: (all: TrashEntry[]) => TrashEntry[]) => useTrash.setState((s) => ({ entries: order.did(change)(s.entries) }))
 /** False when the list could not be read: it stays as it was. */
 export const loadTrash = () => {
   const { take } = order.ask()
   return api.trash().then((answer) => {
     const entries = take(answer)
-    if (entries) show(entries)
+    if (entries) useTrash.setState({ entries })
     return true
   }, () => false)
 }
@@ -185,7 +177,7 @@ const Erase = ({ gone, onDone }: { gone: TrashEntry[]; onDone: () => void }) => 
     for (const e of gone) {
       try {
         await api.erase(e.entry).catch((x) => { if (!(x instanceof ApiError && x.status === 404)) throw x })
-        useTrash.setState((s) => ({ entries: s.entries.filter((x) => x.entry !== e.entry) }))
+        inTrash((all) => but(all, [e]))
         useStore.getState().settle(`trash:${e.entry}`)
       } catch (x) {
         failed.push(failure(`No se pudo eliminar «${titleOf(e)}»`, x))
