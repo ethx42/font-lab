@@ -45,6 +45,17 @@ export const useJob = <K extends Work>(k: K) => {
 const heard = ({ last, running }: Told<unknown>, mine?: Mine) =>
   !!mine && !!last && (last.key === mine.key || (last.at !== mine.seen && (mine.begun || !!mine.how) && !running.some((r) => r.key === mine.key)))
 
+/** The lab has been asked for that one, and has told how things are since. */
+export const begun = (k: Work, id: string, mine: Mine) => {
+  const lab = useWork.getState().lab[id], now = { ...mine, begun: true }
+  if (pageOf(k, id).mine) setPage(k, id, { mine: lab && !lab.lost && heard(lab[k], now) ? undefined : now })
+}
+/** The order to stop that one may not have reached the lab: the button is given back, unless it has ended. By its own name, since the lab may be telling nothing at the moment. */
+export const unasked = (k: Work, id: string, key: string) => {
+  if (pageOf(k, id).stop?.key !== key || useWork.getState().lab[id]?.[k].last?.key === key) return
+  setPage(k, id, { stop: { key, says: `No se pudo confirmar que el laboratorio recibiera la orden de detener ${NAMED[k]}. Vuelve a intentarlo.` } })
+}
+
 // answers may come in another order than they were asked for
 let turns = 0
 const applied: Record<string, number> = {}

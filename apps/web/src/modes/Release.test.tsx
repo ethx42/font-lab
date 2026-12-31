@@ -1,8 +1,10 @@
 /// <reference types="bun" />
 import { afterEach, expect, test } from 'bun:test'
 import { newProject } from '@lab/engine'
-import { createElement } from 'react'
+import { act, createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { api } from '../lib/api'
+import { onScreen, withActive } from '../lib/dom.fixture'
 import { useWork } from '../lib/work'
 import { useStore } from '../lib/store'
 import Release from './Release'
@@ -88,4 +90,21 @@ test('the files of the release before one that did not finish are told as that',
   const files = { rev: 2, files: [{ name: 'a.ttf', kind: 'ttf', bytes: 1, url: '/a' }], css: '' }
   expect(page({ release: { result: files } })).not.toContain('release anterior')
   expect(page({ release: { ...ended('stopped'), result: files } })).toContain('Archivos del release anterior (rev 2):')
+})
+
+test('on opening, for another typeface, and when the lab comes back, it asks for the work there is, and shows it', async () => {
+  const real = { ...api }, asked: string[] = []
+  Object.assign(api, { agentStatus: async () => ({ available: false, roles: [] }), trash: async () => [], work: async (id: string) => (asked.push(id), { qa: { running: [{ key: 'k', at: NOON }] }, release: { running: [] } }) })
+  try {
+    useStore.setState({ server: 'offline', readOnly: false, project: newProject('demo', 'Demo'), projects: [{ id: 'demo', family: 'Demo' }] })
+    await withActive((is) => (is({}), onScreen(createElement(Release), async (all) => {
+      await act(async () => {})
+      expect(asked).toEqual([])
+      await act(async () => useStore.setState({ server: 'online' }))
+      expect(asked).toEqual(['demo'])
+      expect(all.all('BUTTON').some((b) => b.textContent.trim() === 'Detener el QA')).toBe(true)
+      await act(async () => useStore.setState({ project: newProject('otra', 'Otra') }))
+      expect(asked).toEqual(['demo', 'otra'])
+    })))
+  } finally { Object.assign(api, real) }
 })

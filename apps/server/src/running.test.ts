@@ -89,6 +89,15 @@ test('what is told is of one moment: a QA that ends while the files are being re
   } finally { disk.read = read }
 }, 30_000)
 
+test('a typeface that is not there has no work to tell of once it is born, however it was asked for', async () => {
+  const { post, told } = over()
+  for (const body of [{}, { wait: false }]) for (const work of ['release', 'qa']) expect((await post(`fantasma/${work}`, body)).status).toBe(404)
+  await lab.store.create('Fantasma', 'fantasma', oneWeight)
+  expect((await told('fantasma')).body).toEqual({ release: { running: [] }, qa: { running: [] } })
+  // and a body that is nothing asks for the same as none
+  expect((await post('fantasma/release', null as never)).status).toBe(200)
+}, 30_000)
+
 test('a typeface born with the name of one that was deleted has no work behind it, and one that is not there is not told', async () => {
   const { post, told } = over()
   await lab.store.create('Efímera', 'efimera', oneWeight)

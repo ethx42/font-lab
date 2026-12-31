@@ -146,7 +146,7 @@ Data rules:
 | Breeding room proposal, organic lettering | 37 | 28 | 9 | 0 |
 | Release build and specimen page | 36 | 17 | 19 | 0 |
 | Variations mode | 35 | 34 | 1 | 0 |
-| Dashboard logic | 33 | 21 | 12 | 0 |
+| Dashboard logic | 34 | 21 | 13 | 0 |
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
 | Add glyph dialog | 30 | 29 | 1 | 0 |
 | Projects and history | 30 | 20 | 10 | 0 |
@@ -173,10 +173,10 @@ Data rules:
 | Rhythm mode | 19 | 15 | 4 | 0 |
 | Breeding room proposal, typefaces | 17 | 17 | 0 | 0 |
 | Letter fields | 16 | 15 | 1 | 0 |
-| Release and QA jobs | 16 | 12 | 4 | 0 |
 | Breeding room proposal, liquid lettering | 15 | 11 | 4 | 0 |
 | Lettering finishes | 15 | 15 | 0 | 0 |
 | New typeface dialog | 15 | 15 | 0 | 0 |
+| Release and QA jobs | 15 | 12 | 3 | 0 |
 | Osario library | 13 | 4 | 9 | 0 |
 | SVG safety check | 13 | 0 | 13 | 0 |
 | Lettering species | 12 | 11 | 1 | 0 |
@@ -642,7 +642,7 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | ink | apps/web/src/components/LetteringInspector.tsx:180 |
-| qa | apps/web/src/lib/actions.ts:39 |
+| qa | apps/web/src/lib/actions.ts:38 |
 | fontlab-events {BASE} | apps/web/src/lib/api.ts:303 |
 | multi | apps/web/src/modes/Tester.tsx:85 |
 | left | apps/web/src/modes/glyph/Canvas.tsx:303 |
@@ -703,7 +703,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| key: the Idempotency-Key that the {work} was asked with | apps/server/src/app.ts:267 |
+| key: the Idempotency-Key that the {work} was asked with | apps/server/src/app.ts:266 |
 | Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:217 |
 | Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:218 |
 | La orden de detenerlo llegó tarde: el release se terminó. | apps/server/src/release.ts:222 |
@@ -862,14 +862,14 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | agent:claude | apps/server/src/app.ts:28 |
-| agent:claude-code | apps/server/src/app.ts:324 |
+| agent:claude-code | apps/server/src/app.ts:323 |
 
 #### not-reached: the name of a missing file inside a 404 a person only sees by opening an old link to a file (2)
 
 | Text | Source |
 | --- | --- |
-| file | apps/server/src/app.ts:353 |
-| file | apps/server/src/app.ts:359 |
+| file | apps/server/src/app.ts:352 |
+| file | apps/server/src/app.ts:358 |
 
 #### needs-external-failure: a second lab on the same folder, or a release cut short; written after the walk, which has not been recorded again (2)
 
@@ -1084,12 +1084,6 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | El release se detuvo antes de empezar. Puedes repetirlo cuando quieras. | apps/web/src/lib/actions.ts:27 |
-
-#### needs-external-failure: the lab does not answer a stop (1)
-
-| Text | Source |
-| --- | --- |
-| No se pudo confirmar que el laboratorio recibiera la orden de detener {NAMED}. Vuelve a intentarlo. | apps/web/src/lib/actions.ts:47 |
 
 #### needs-data: a new piece refused by mark until its tries run out: its name, and each one it takes next, held by a piece file with no `rev` (1)
 
@@ -1378,6 +1372,12 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | Se perdió la conexión con el laboratorio y no se sabe cómo terminó {NAMED}. Comprueba que «bun run dev» sigue en marcha y vuelve a intentarlo. | apps/web/src/lib/work.ts:25 |
+
+#### needs-external-failure: the lab does not answer a stop (1)
+
+| Text | Source |
+| --- | --- |
+| No se pudo confirmar que el laboratorio recibiera la orden de detener {NAMED}. Vuelve a intentarlo. | apps/web/src/lib/work.ts:56 |
 
 #### unreachable: the wording for a kind of litter without `apply`; both have it (criadero-fuente.ts:143, criadero-lettering.ts:136): candidate for removal (1)
 

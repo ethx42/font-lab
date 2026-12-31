@@ -254,8 +254,7 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   for (const work of ['release', 'qa'] as const) {
     /** Body: {wait?}. With `wait: false` it answers once the work has begun, 202, and `/work` tells how it goes: a browser has few lines with the lab, and this takes minutes. */
     app.post(`/api/projects/:id/${work}`, async (c) => {
-      const { wait } = await body<{ wait?: unknown }>(c), id = c.req.param('id'), key = c.req.header('idempotency-key')
-      if (wait === false) await store.get(id)
+      const wait = (await body<{ wait?: unknown } | null>(c))?.wait, { id } = await store.get(c.req.param('id')), key = c.req.header('idempotency-key')
       const done = lab.releaser[work](id, key)
       if (wait !== false) return c.json(await done.catch((e) => { if (e instanceof HttpError && e.extra.stopped) return { message: e.message, ...e.extra }; throw e }))
       done.catch((e) => { if (!(e instanceof HttpError)) console.error(e) })

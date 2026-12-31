@@ -191,7 +191,7 @@
  "web:lib/actions.ts:c51e951f": "not-reached: written after the last walk; needs a release stopped while the typeface is being saved",
  "web:lib/work.ts:176005f7": "not-reached: written after the last walk; needs a QA stopped in its last moment",
  "web:lib/work.ts:63205d73": "not-reached: written after the last walk; needs a release stopped in its last moment",
- "web:lib/actions.ts:8f4aceea": "needs-external-failure: the lab does not answer a stop",
+ "web:lib/work.ts:8f4aceea": "needs-external-failure: the lab does not answer a stop",
  "web:lib/api.ts:10a62654": "not-reached: inner name, never printed; not copy",
  "web:lib/api.ts:a70cb72a": "needs-data: a new piece refused by mark until its tries run out: its name, and each one it takes next, held by a piece file with no `rev`",
  "web:lib/api.ts:dddd6b04": "needs-external-failure: the render of a release image fails",

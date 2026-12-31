@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 44649,
+    "literals": 44699,
     "text": 3843,
     "rows": 3800,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 22961,
+      "test-file": 23011,
       "type-position": 1094,
       "url/path": 215
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 17145,
+      "literals": 17187,
       "text": 2005,
       "rows": 1955,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 8932,
+        "test-file": 8974,
         "type-position": 337,
         "url/path": 48
       },
@@ -648,9 +648,9 @@
           }
         },
         "apps/web/src/lib/actions.ts": {
-          "literals": 55,
-          "text": 16,
-          "rows": 16,
+          "literals": 54,
+          "text": 15,
+          "rows": 15,
           "skipped": {
             "comparison-operand": 10,
             "identifier": 2,
@@ -1341,11 +1341,11 @@
           }
         },
         "apps/web/src/lib/stop-work.test.ts": {
-          "literals": 235,
+          "literals": 260,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 235
+            "test-file": 260
           }
         },
         "apps/web/src/lib/store.ts": {
@@ -1436,9 +1436,9 @@
           "skipped": {}
         },
         "apps/web/src/lib/work.ts": {
-          "literals": 25,
-          "text": 5,
-          "rows": 5,
+          "literals": 26,
+          "text": 6,
+          "rows": 6,
           "skipped": {
             "comparison-operand": 2,
             "import-specifier": 3,
@@ -1550,11 +1550,11 @@
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
-          "literals": 84,
+          "literals": 101,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 84
+            "test-file": 101
           }
         },
         "apps/web/src/modes/Release.tsx": {
@@ -1771,7 +1771,7 @@
       }
     },
     "server": {
-      "literals": 11765,
+      "literals": 11773,
       "text": 611,
       "rows": 618,
       "skipped": {
@@ -1796,7 +1796,7 @@
         "storage-key": 10,
         "string-operation": 29,
         "svg-path-data": 4,
-        "test-file": 9503,
+        "test-file": 9511,
         "type-position": 113,
         "url/path": 155
       },
@@ -2515,11 +2515,11 @@
           }
         },
         "apps/server/src/running.test.ts": {
-          "literals": 125,
+          "literals": 133,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 125
+            "test-file": 133
           }
         },
         "apps/server/src/server.test.ts": {
@@ -5509,7 +5509,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 22961,
+      "count": 23011,
       "samples": [
         "node:fs",
         "{line}",

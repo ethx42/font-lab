@@ -3177,20 +3177,11 @@
   {
    "key": "web:lib/actions.ts:d3c58341",
    "text": "qa",
-   "at": "apps/web/src/lib/actions.ts:39",
+   "at": "apps/web/src/lib/actions.ts:38",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "other",
    "reason": "not-reached: inner name, never printed; not copy"
-  },
-  {
-   "key": "web:lib/actions.ts:8f4aceea",
-   "text": "No se pudo confirmar que el laboratorio recibiera la orden de detener {NAMED}. Vuelve a intentarlo.",
-   "at": "apps/web/src/lib/actions.ts:47",
-   "package": "web",
-   "surface": "Release and QA jobs",
-   "kind": "label",
-   "reason": "needs-external-failure: the lab does not answer a stop"
   },
   {
    "key": "web:lib/api.ts:79a7e84a",
@@ -4003,6 +3994,15 @@
    "reason": "needs-external-failure: the lab goes away while a QA or a release runs"
   },
   {
+   "key": "web:lib/work.ts:8f4aceea",
+   "text": "No se pudo confirmar que el laboratorio recibiera la orden de detener {NAMED}. Vuelve a intentarlo.",
+   "at": "apps/web/src/lib/work.ts:56",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "label",
+   "reason": "needs-external-failure: the lab does not answer a stop"
+  },
+  {
    "key": "web:modes/Criadero.tsx:64344ea8",
    "text": "No se pudo criar esta camada: {error}",
    "at": "apps/web/src/modes/Criadero.tsx:236",
@@ -4608,7 +4608,7 @@
   {
    "key": "server:app.ts:9f0c95d1",
    "text": "key: the Idempotency-Key that the {work} was asked with",
-   "at": "apps/server/src/app.ts:267",
+   "at": "apps/server/src/app.ts:266",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4617,7 +4617,7 @@
   {
    "key": "server:app.ts:fd334feb",
    "text": "agent:claude-code",
-   "at": "apps/server/src/app.ts:324",
+   "at": "apps/server/src/app.ts:323",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -4626,7 +4626,7 @@
   {
    "key": "server:app.ts:971c419d",
    "text": "file",
-   "at": "apps/server/src/app.ts:353",
+   "at": "apps/server/src/app.ts:352",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4635,7 +4635,7 @@
   {
    "key": "server:app.ts:971c419d~1",
    "text": "file",
-   "at": "apps/server/src/app.ts:359",
+   "at": "apps/server/src/app.ts:358",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -21822,7 +21822,7 @@
   {
    "key": "web:lib/actions.ts:01f561ac",
    "text": "release",
-   "at": "apps/web/src/lib/actions.ts:40",
+   "at": "apps/web/src/lib/actions.ts:39",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "other",
@@ -21837,7 +21837,7 @@
   {
    "key": "web:lib/actions.ts:9e7fd798",
    "text": "{what} copiado al portapapeles.",
-   "at": "apps/web/src/lib/actions.ts:61",
+   "at": "apps/web/src/lib/actions.ts:56",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21850,7 +21850,7 @@
   {
    "key": "web:lib/actions.ts:1a789818",
    "text": "No se pudo copiar {what}.",
-   "at": "apps/web/src/lib/actions.ts:63",
+   "at": "apps/web/src/lib/actions.ts:58",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21861,7 +21861,7 @@
   {
    "key": "web:lib/actions.ts:c53c624c",
    "text": "el agente",
-   "at": "apps/web/src/lib/actions.ts:84",
+   "at": "apps/web/src/lib/actions.ts:79",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21876,7 +21876,7 @@
   {
    "key": "web:lib/actions.ts:14dab2d5",
    "text": "El servidor no está en marcha: arranca `bun run dev` para usar agentes.",
-   "at": "apps/web/src/lib/actions.ts:86",
+   "at": "apps/web/src/lib/actions.ts:81",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "error",
@@ -21887,7 +21887,7 @@
   {
    "key": "web:lib/actions.ts:d28a4068",
    "text": "aceptar propuestas",
-   "at": "apps/web/src/lib/actions.ts:138",
+   "at": "apps/web/src/lib/actions.ts:133",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21898,7 +21898,7 @@
   {
    "key": "web:lib/actions.ts:18a9c324",
    "text": "Aceptar: {title}",
-   "at": "apps/web/src/lib/actions.ts:143",
+   "at": "apps/web/src/lib/actions.ts:138",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -21909,7 +21909,7 @@
   {
    "key": "web:lib/actions.ts:02e770e5",
    "text": "propuesta",
-   "at": "apps/web/src/lib/actions.ts:143",
+   "at": "apps/web/src/lib/actions.ts:138",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "history-message",
@@ -21924,7 +21924,7 @@
   {
    "key": "web:lib/actions.ts:c5ef2861",
    "text": "No se pudo aceptar: {message}",
-   "at": "apps/web/src/lib/actions.ts:145",
+   "at": "apps/web/src/lib/actions.ts:140",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21936,7 +21936,7 @@
   {
    "key": "web:lib/actions.ts:a2c2a654",
    "text": "rechazar propuestas",
-   "at": "apps/web/src/lib/actions.ts:152",
+   "at": "apps/web/src/lib/actions.ts:147",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -21947,7 +21947,7 @@
   {
    "key": "web:lib/actions.ts:62fbb321",
    "text": "No se pudo rechazar: {message}",
-   "at": "apps/web/src/lib/actions.ts:157",
+   "at": "apps/web/src/lib/actions.ts:152",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -33164,7 +33164,7 @@
   {
    "key": "server:app.ts:9b2b03a9",
    "text": "locations",
-   "at": "apps/server/src/app.ts:282",
+   "at": "apps/server/src/app.ts:281",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -33175,7 +33175,7 @@
   {
    "key": "server:app.ts:fd7b034e",
    "text": "params",
-   "at": "apps/server/src/app.ts:288",
+   "at": "apps/server/src/app.ts:287",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -33186,7 +33186,7 @@
   {
    "key": "server:app.ts:838f4f8a",
    "text": "projectId is required",
-   "at": "apps/server/src/app.ts:323",
+   "at": "apps/server/src/app.ts:322",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",

@@ -2,7 +2,7 @@ import { ApiError, api, isReplaced } from './api'
 import { acceptRefused, useStore, threeTries } from './store'
 import { expect, look, sanitize, saveNow } from './persistence'
 import { normalizeProposal } from './proposals'
-import { askWork, jobOf, NAMED, pageOf, setPage, useWork, type Work } from './work'
+import { askWork, begun, jobOf, NAMED, pageOf, setPage, unasked, useWork, type Work } from './work'
 
 /** True (and tells the visitor) when the server is a read-only public demo. */
 export const readOnlyBlocked = (what: string) => {
@@ -32,20 +32,15 @@ const run = async (k: Work) => {
     if (!sent || (e instanceof ApiError && typeof (e.body as { error?: unknown } | null)?.error === 'string')) return never('error', (e as Error).message)
   }
   await askWork(project)
-  // unless it has ended already
-  if (pageOf(k, project).mine) setPage(k, project, { mine: { ...mine, begun: true } })
-  if (pageOf(k, project).stop && jobOf(k, project).key === key) await order(k, project, key)
+  begun(k, project, mine)
+  if (pageOf(k, project).stop?.key === key && pageOf(k, project).mine) await order(k, project, key)
 }
 export const runQa = () => run('qa')
 export const runRelease = () => run('release')
 
 /** The lab has the order to stop that one, or this page says that it may not. */
 const order = async (k: Work, project: string, key: string) => {
-  try {
-    await api.stopWork(k, project, key)
-  } catch {
-    if (jobOf(k, project).key === key) setPage(k, project, { stop: { key, says: `No se pudo confirmar que el laboratorio recibiera la orden de detener ${NAMED[k]}. Vuelve a intentarlo.` } })
-  }
+  await api.stopWork(k, project, key).catch(() => unasked(k, project, key))
 }
 /** Asks the lab to stop the one that runs, whoever asked for it. How it ended is told as of any other. One that has not begun yet is stopped as soon as it does. */
 export const stopWork = async (k: Work) => {

@@ -6881,7 +6881,7 @@
     "es": "{work, select, checks {Las comprobaciones se detuvieron antes de empezar. Puedes repetirlas cuando quieras.} other {La exportación se detuvo antes de empezar. Puedes repetirla cuando quieras.}}",
     "note": "Part of one message. {work} = checks, export. The lab had not been asked yet: once it has, its own answer is shown. New wording, not seen by the reviewers."
   },
-  "web:lib/actions.ts:8f4aceea": {
+  "web:lib/work.ts:8f4aceea": {
     "id": "app.job.stop.failed.error",
     "decision": "change",
     "en": "{work, select, checks {We can’t tell whether the lab got the order to stop the file checks. Try again.} other {We can’t tell whether the lab got the order to stop the export. Try again.}}",

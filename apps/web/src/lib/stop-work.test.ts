@@ -223,6 +223,43 @@ test('an answer that says nothing of the work, as one from something else on tha
   }
 })
 
+test('an order to stop that did not reach the lab gives the button back, even if the lab told nothing at that moment', async () => {
+  // the lab does not answer how things are, and then the order is lost
+  const key = await begun('qa', runQa), was = lab.x, stopping = stopWork('qa'), stop = await next()
+  lab.x = undefined
+  await askWork('x')
+  stop.lose()
+  await stopping
+  lab.x = was
+  await askWork('x')
+  expect(job('qa')).toMatchObject({ status: 'running', key, stopping: false, says: expect.stringContaining('No se pudo confirmar') })
+  over('qa', key, { how: 'done' }, checked(1))
+  await askWork('x')
+  // pressed before it began, and nothing is told once it has: the order is sent all the same
+  const going = runQa(), work = await next()
+  await stopWork('qa')
+  const alive = lab.x
+  lab.x = undefined
+  work.answer({ begun: true }, 202)
+  const late = await next()
+  expect([late.path, late.key]).toEqual(['/api/projects/x/qa/stop', work.key])
+  late.lose()
+  await going
+  lab.x = alive
+  starts('qa', work.key)
+  await askWork('x')
+  expect(job('qa')).toMatchObject({ status: 'running', stopping: false })
+})
+
+test('it ended, and another after it, before the page could ask: the last is what there is, and no line was lost', async () => {
+  const going = runQa(), work = await next()
+  over('qa', work.key, { how: 'done' }, checked(1))
+  over('qa', 'other', { how: 'done' }, checked(2))
+  work.answer({ begun: true }, 202)
+  await going
+  expect(job('qa')).toMatchObject({ status: 'done', says: undefined, result: { rev: 2 } })
+})
+
 test('with one of an agent at work too, the one shown and stopped is the one asked for here, and then the other', async () => {
   const key = await begun('release', runRelease)
   starts('release', 'theirs')
