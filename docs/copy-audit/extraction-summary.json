@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 43414,
+    "literals": 43439,
     "text": 3814,
     "rows": 3772,
     "skipped": {
@@ -10,7 +10,7 @@
       "css-value": 160,
       "dom-attribute": 222,
       "dom-event-name": 125,
-      "dom-selector": 138,
+      "dom-selector": 139,
       "env-variable": 9,
       "glyph-data": 2233,
       "html-attribute": 12,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 21865,
+      "test-file": 21889,
       "type-position": 1071,
       "url/path": 213
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 16608,
+      "literals": 16633,
       "text": 1978,
       "rows": 1929,
       "skipped": {
@@ -107,7 +107,7 @@
         "css-value": 132,
         "dom-attribute": 222,
         "dom-event-name": 81,
-        "dom-selector": 29,
+        "dom-selector": 30,
         "html-attribute": 12,
         "http-header": 33,
         "identifier": 273,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 8479,
+        "test-file": 8503,
         "type-position": 330,
         "url/path": 47
       },
@@ -202,7 +202,7 @@
           }
         },
         "apps/web/src/components/Chrome.tsx": {
-          "literals": 282,
+          "literals": 283,
           "text": 112,
           "rows": 112,
           "skipped": {
@@ -211,7 +211,7 @@
             "css-value": 3,
             "dom-attribute": 7,
             "dom-event-name": 2,
-            "dom-selector": 1,
+            "dom-selector": 2,
             "import-specifier": 12,
             "jsx-whitespace": 62,
             "literal-union": 2,
@@ -349,11 +349,11 @@
           }
         },
         "apps/web/src/components/Foot.test.tsx": {
-          "literals": 365,
+          "literals": 389,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 365
+            "test-file": 389
           }
         },
         "apps/web/src/components/FormStrip.tsx": {
@@ -5220,7 +5220,7 @@
     {
       "rule": "dom-selector",
       "reason": "a selector, tag or namespace for the DOM",
-      "count": 138,
+      "count": 139,
       "samples": [
         "glyph-search",
         ":focus-visible",
@@ -5436,7 +5436,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 21865,
+      "count": 21889,
       "samples": [
         "node:fs",
         "{line}",
