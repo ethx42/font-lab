@@ -150,7 +150,11 @@ const Erase = ({ gone, onDone }: { gone: TrashEntry[]; onDone: () => void }) => 
   const one = gone.length === 1 ? gone[0] : null, [uses, setUses] = useState<Use[] | 'unknown' | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), open = useRef(true)
   useEffect(() => { open.current = true; return () => { open.current = false } }, [])
   // one id may have been deleted twice: its pieces are told once
-  useEffect(() => void Promise.all([...new Map(gone.map((e) => [e.id, e.entry])).values()].map(api.trashUses)).then((all) => setUses(all.flat()), () => setUses('unknown')), [gone])
+  useEffect(() => {
+    let on = true
+    void Promise.all([...new Map(gone.map((e) => [e.id, e.entry])).values()].map(api.trashUses)).then((all) => on && setUses(all.flat()), () => on && setUses('unknown'))
+    return () => { on = false }
+  }, [gone])
   const run = async () => {
     setBusy(true)
     setError('')
@@ -217,9 +221,10 @@ const Bin = () => {
 
 /** No typeface that opens: recover one, begin one, or bring one back. */
 export const EmptyLab = () => {
-  const trashed = useTrash((s) => s.entries.length), broken = useBroken((s) => s.types), projects = useStore((s) => s.projects), [known, setKnown] = useState<boolean | null>(null)
-  const ask = () => { setKnown((k) => k || null); void loadTrash(); void loadBroken().then((all) => setKnown(!!all)) }
-  useEffect(ask, [projects])
+  const trashed = useTrash((s) => s.entries.length), broken = useBroken((s) => s.types), projects = useStore((s) => s.projects), [known, setKnown] = useState<boolean | null>(null), asked = useRef(0)
+  // the last question wins, and none once this is gone
+  const ask = () => { const mine = ++asked.current; setKnown((k) => k || null); void loadTrash(); void loadBroken().then((all) => mine === asked.current && setKnown(!!all)) }
+  useEffect(() => { ask(); return () => { asked.current++ } }, [projects])
   return (
     <main className="empty-lab">
       <h1>{broken.length ? 'Ninguna tipografía se puede abrir' : known ? 'No hay ninguna tipografía' : known === false ? 'No se pudo comprobar qué tipografías hay' : <span className="skel" style={{ width: 180, height: 14, display: 'inline-block' }} />}</h1>

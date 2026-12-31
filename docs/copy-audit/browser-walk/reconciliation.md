@@ -321,8 +321,8 @@ Data rules:
 | «{family}» salió de la papelera, pero no se puede abrir. | apps/web/src/components/Trash.tsx:32 |
 | «{family}» sigue en la papelera. {why} | apps/web/src/components/Trash.tsx:43 |
 | pasa a la papelera con su historial, sus propuestas y sus piezas. No podrás recuperarla hasta que el laboratorio pueda abrirla. | apps/web/src/components/Trash.tsx:130 |
-| Ninguna tipografía se puede abrir | apps/web/src/components/Trash.tsx:225 |
-| No se pudo comprobar qué tipografías hay | apps/web/src/components/Trash.tsx:225 |
+| Ninguna tipografía se puede abrir | apps/web/src/components/Trash.tsx:230 |
+| No se pudo comprobar qué tipografías hay | apps/web/src/components/Trash.tsx:230 |
 | (no se puede abrir) | apps/web/src/lib/damaged.ts:14 |
 | Por qué… | apps/web/src/lib/damaged.ts:16 |
 | El pie de esta pieza usa “{id}”, que no se puede abrir. En el menú de tipografías pone por qué. | apps/web/src/lib/lettering.ts:962 |
