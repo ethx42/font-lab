@@ -38,12 +38,12 @@
    "unexplained": 1
   },
   "unexplained": 1,
-  "rows": 3435,
-  "seen": 2805,
+  "rows": 3476,
+  "seen": 2811,
   "unseenBy": {
    "agent-only-path": 171,
+   "needs-external-failure": 144,
    "needs-data": 127,
-   "needs-external-failure": 109,
    "log-only": 80,
    "not-reached": 73,
    "export-only": 26,
@@ -2869,7 +2869,7 @@
   {
    "key": "web:App.tsx:333a3085",
    "text": "sin título",
-   "at": "apps/web/src/App.tsx:92",
+   "at": "apps/web/src/App.tsx:94",
    "package": "web",
    "surface": "App shell",
    "kind": "status",
@@ -2894,9 +2894,18 @@
    "reason": "not-reached: needs a restore proposal whose revision cannot be read; the ones tried were read"
   },
   {
+   "key": "web:components/Broken.tsx:c8627398",
+   "text": "No se pueden abrir",
+   "at": "apps/web/src/components/Broken.tsx:5",
+   "package": "web",
+   "surface": "What cannot be opened",
+   "kind": "aria-label",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "web:components/Chrome.tsx:a179ced8",
    "text": "esas {length} letras",
-   "at": "apps/web/src/components/Chrome.tsx:49",
+   "at": "apps/web/src/components/Chrome.tsx:52",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -2905,7 +2914,7 @@
   {
    "key": "web:components/Chrome.tsx:e61be869",
    "text": "Errores sin leer: {errors}",
-   "at": "apps/web/src/components/Chrome.tsx:169",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -2914,7 +2923,7 @@
   {
    "key": "web:components/Chrome.tsx:e61be869~1",
    "text": "Errores sin leer: {errors}",
-   "at": "apps/web/src/components/Chrome.tsx:169",
+   "at": "apps/web/src/components/Chrome.tsx:172",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "aria-label",
@@ -2923,7 +2932,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3cc45e89",
    "text": "para publicarlas juntas",
-   "at": "apps/web/src/components/CommandPalette.tsx:85",
+   "at": "apps/web/src/components/CommandPalette.tsx:87",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -3049,7 +3058,7 @@
   {
    "key": "web:components/Italic.tsx:1c095020",
    "text": "Tu retoque queda en pausa, porque el contorno cambia",
-   "at": "apps/web/src/components/Italic.tsx:40",
+   "at": "apps/web/src/components/Italic.tsx:41",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "label",
@@ -3074,6 +3083,168 @@
    "reason": "not-reached: inner name, never printed; not copy"
   },
   {
+   "key": "web:components/Repair.tsx:bf45671a",
+   "text": ", del {day}",
+   "at": "apps/web/src/components/Repair.tsx:9",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "label",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:cdd32113",
+   "text": "La revisión {passed} es más nueva, pero está dañada.",
+   "at": "apps/web/src/components/Repair.tsx:14",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "description",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:1a3a0846",
+   "text": "Las revisiones {list} son más nuevas, pero están dañadas.",
+   "at": "apps/web/src/components/Repair.tsx:14",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "description",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:894a5b0a",
+   "text": "Vuelve a la revisión {rev}{when}. Si guardaste algo después, no estará.",
+   "at": "apps/web/src/components/Repair.tsx:15",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "description",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:59360df0",
+   "text": "Elige la revisión a la que vuelve. Las demás no se borran.",
+   "at": "apps/web/src/components/Repair.tsx:16",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "description",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:919ffb90",
+   "text": ": «{message}»",
+   "at": "apps/web/src/components/Repair.tsx:20",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "label",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:2173109f",
+   "text": "Seguro que se guardó.",
+   "at": "apps/web/src/components/Repair.tsx:20",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "label",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:7195083c",
+   "text": "Puede que no llegara a guardarse.",
+   "at": "apps/web/src/components/Repair.tsx:20",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "label",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:f6394057",
+   "text": "Recuperar pieza",
+   "at": "apps/web/src/components/Repair.tsx:48",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "tooltip",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:2fcfa738",
+   "text": "Recuperar tipografía",
+   "at": "apps/web/src/components/Repair.tsx:48",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "tooltip",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:ec30b5ee",
+   "text": "No se puede abrir la pieza",
+   "at": "apps/web/src/components/Repair.tsx:48",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "tooltip",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:c8630c90",
+   "text": "No se puede abrir la tipografía",
+   "at": "apps/web/src/components/Repair.tsx:48",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "tooltip",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:252cb041",
+   "text": "El archivo dañado no se borra: queda en su carpeta, con otro nombre.",
+   "at": "apps/web/src/components/Repair.tsx:53",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "hint",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:7939e486",
+   "text": "Lo que tienes en pantalla sin guardar no se pierde: si no encaja con lo recuperado, eliges con cuál te quedas.",
+   "at": "apps/web/src/components/Repair.tsx:54",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "description",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:b0e21748",
+   "text": "Ahora no",
+   "at": "apps/web/src/components/Repair.tsx:59",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "button",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:ee24e6fe",
+   "text": "Entendido",
+   "at": "apps/web/src/components/Repair.tsx:59",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "button",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:8e734f7a",
+   "text": "Recuperar la revisión {picked}",
+   "at": "apps/web/src/components/Repair.tsx:61",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "button",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Repair.tsx:619713d4",
+   "text": "Volver a mirar",
+   "at": "apps/web/src/components/Repair.tsx:63",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "button",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "web:components/Review.tsx:e9ce9720",
    "text": "Hasta que esté el juego completo no se puede generar el release.",
    "at": "apps/web/src/components/Review.tsx:21",
@@ -3092,13 +3263,40 @@
    "reason": "needs-data: a font with no notice of any kind; every sample and fixture has at least one"
   },
   {
-   "key": "web:components/Trash.tsx:bb2d7405",
-   "text": "«{family}» está de vuelta como {id}, porque otra tipografía usa {id2}.",
+   "key": "web:components/Trash.tsx:2c54d1aa",
+   "text": "«{family}» salió de la papelera, pero no se puede abrir.",
    "at": "apps/web/src/components/Trash.tsx:30",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Trash.tsx:bb2d7405",
+   "text": "«{family}» está de vuelta como {id}, porque otra tipografía usa {id2}.",
+   "at": "apps/web/src/components/Trash.tsx:36",
+   "package": "web",
+   "surface": "Trash dialog",
+   "kind": "toast",
    "reason": "needs-data: recovering from the trash a typeface whose identifier another typeface has taken since it was deleted"
+  },
+  {
+   "key": "web:components/Trash.tsx:8c3febfd",
+   "text": "«{family}» sigue en la papelera. {why}",
+   "at": "apps/web/src/components/Trash.tsx:41",
+   "package": "web",
+   "surface": "Trash dialog",
+   "kind": "toast",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:components/Trash.tsx:90f00b66",
+   "text": "Ninguna tipografía se puede abrir",
+   "at": "apps/web/src/components/Trash.tsx:218",
+   "package": "web",
+   "surface": "Trash dialog",
+   "kind": "heading",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "web:lib/actions.ts:d3c58341",
@@ -3202,7 +3400,7 @@
   {
    "key": "web:lib/api.ts:61ff81c3",
    "text": "POST",
-   "at": "apps/web/src/lib/api.ts:170",
+   "at": "apps/web/src/lib/api.ts:186",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -3211,7 +3409,7 @@
   {
    "key": "web:lib/api.ts:61ff81c3~1",
    "text": "POST",
-   "at": "apps/web/src/lib/api.ts:202",
+   "at": "apps/web/src/lib/api.ts:219",
    "package": "web",
    "surface": "Server request errors",
    "kind": "log",
@@ -3220,7 +3418,7 @@
   {
    "key": "web:lib/api.ts:dddd6b04",
    "text": "Render falló ({status})",
-   "at": "apps/web/src/lib/api.ts:208",
+   "at": "apps/web/src/lib/api.ts:225",
    "package": "web",
    "surface": "Server request errors",
    "kind": "error",
@@ -3229,7 +3427,7 @@
   {
    "key": "web:lib/api.ts:10a62654",
    "text": "fontlab-events {BASE}",
-   "at": "apps/web/src/lib/api.ts:299",
+   "at": "apps/web/src/lib/api.ts:316",
    "package": "web",
    "surface": "Server request errors",
    "kind": "other",
@@ -3342,6 +3540,24 @@
    "surface": "Breeding room, lettering",
    "kind": "error",
    "reason": "needs-external-failure: the worker that paints the litter stops without a message"
+  },
+  {
+   "key": "web:lib/damaged.ts:317511e8",
+   "text": "(no se puede abrir)",
+   "at": "apps/web/src/lib/damaged.ts:14",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "label",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:lib/damaged.ts:d62c690a",
+   "text": "Por qué…",
+   "at": "apps/web/src/lib/damaged.ts:16",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "label",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "web:lib/drawing.ts:90e282c7~1",
@@ -3668,6 +3884,24 @@
    "reason": "needs-data: a glyph of its own whose name or character is already taken; the dialog checks both before"
   },
   {
+   "key": "web:lib/pair.ts:4be76b41",
+   "text": "Su cursiva no se puede abrir…",
+   "at": "apps/web/src/lib/pair.ts:29",
+   "package": "web",
+   "surface": "Project menu, italic",
+   "kind": "label",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:lib/pair.ts:251111ec",
+   "text": "Su redonda no se puede abrir…",
+   "at": "apps/web/src/lib/pair.ts:29",
+   "package": "web",
+   "surface": "Project menu, italic",
+   "kind": "label",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "web:lib/persistence.ts:a92e940e",
    "text": "Abrir proyecto",
    "at": "apps/web/src/lib/persistence.ts:58",
@@ -3821,6 +4055,69 @@
    "reason": "needs-data: a proposal that changes which letters an empty canvas keeps"
   },
   {
+   "key": "web:lib/repair.ts:a2e8156a",
+   "text": "El laboratorio no respondió. Comprueba que sigue en marcha y vuelve a intentarlo.",
+   "at": "apps/web/src/lib/repair.ts:27",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "label",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:lib/repair.ts:085ac549",
+   "text": "«{label}» sigue sin poderse abrir.",
+   "at": "apps/web/src/lib/repair.ts:35",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "label",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:lib/repair.ts:93365198",
+   "text": "«{label}» ya se puede abrir.",
+   "at": "apps/web/src/lib/repair.ts:44",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "toast",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:lib/repair.ts:227ba592",
+   "text": "«{label}» ya no está en el laboratorio.",
+   "at": "apps/web/src/lib/repair.ts:44",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "toast",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:lib/repair.ts:f4471c10",
+   "text": "«{label}» está de vuelta, como en su revisión {from}.{0}",
+   "at": "apps/web/src/lib/repair.ts:57",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "toast",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:lib/repair.ts:5fabf10e",
+   "text": " El archivo dañado sigue en su carpeta: «{kept}».",
+   "at": "apps/web/src/lib/repair.ts:57",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "toast",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "web:lib/repair.ts:76656505",
+   "text": "«{label}» no se puede abrir, así que se abrió otra tipografía.",
+   "at": "apps/web/src/lib/repair.ts:79",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "toast",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "web:lib/store.ts:4196aac2",
    "text": "Lo que tenías aquí, {hour}",
    "at": "apps/web/src/lib/store.ts:46",
@@ -3931,7 +4228,7 @@
   {
    "key": "web:modes/Lettering.tsx:ef87a3cc",
    "text": "Sin servidor: la composición se renderiza aquí y se guarda en este navegador.",
-   "at": "apps/web/src/modes/Lettering.tsx:70",
+   "at": "apps/web/src/modes/Lettering.tsx:73",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "hint",
@@ -3940,7 +4237,7 @@
   {
    "key": "web:modes/Lettering.tsx:d7f5c316",
    "text": "Escribe al menos una letra. Si sales, queda «{now}».",
-   "at": "apps/web/src/modes/Lettering.tsx:86",
+   "at": "apps/web/src/modes/Lettering.tsx:90",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "error",
@@ -3949,16 +4246,25 @@
   {
    "key": "web:modes/Lettering.tsx:6269d5be",
    "text": "Fuente aún no cargada",
-   "at": "apps/web/src/modes/Lettering.tsx:113",
+   "at": "apps/web/src/modes/Lettering.tsx:122",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "error",
    "reason": "not-reached: needs an export without a server of a piece made from a font that has not loaded yet"
   },
   {
+   "key": "web:modes/Lettering.tsx:c8627398",
+   "text": "No se pueden abrir",
+   "at": "apps/web/src/modes/Lettering.tsx:141",
+   "package": "web",
+   "surface": "Lettering mode",
+   "kind": "label",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "web:modes/Lettering.tsx:41e9b256",
    "text": "{from} (no está en el laboratorio)",
-   "at": "apps/web/src/modes/Lettering.tsx:153",
+   "at": "apps/web/src/modes/Lettering.tsx:164",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "option",
@@ -3967,7 +4273,7 @@
   {
    "key": "web:modes/Lettering.tsx:475b385f",
    "text": "Al aceptar se reemplaza la pieza entera, también lo que cambiaste después de esta propuesta.",
-   "at": "apps/web/src/modes/Lettering.tsx:344",
+   "at": "apps/web/src/modes/Lettering.tsx:355",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "hint",
@@ -3976,7 +4282,7 @@
   {
    "key": "web:modes/Lettering.tsx:c74ae823",
    "text": "«{name}» tiene cambios que no llegaron a guardarse ({hour}). Hay una copia en este navegador.",
-   "at": "apps/web/src/modes/Lettering.tsx:352",
+   "at": "apps/web/src/modes/Lettering.tsx:363",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "status",
@@ -3985,16 +4291,25 @@
   {
    "key": "web:modes/Lettering.tsx:63a77c77",
    "text": "Descartar",
-   "at": "apps/web/src/modes/Lettering.tsx:353",
+   "at": "apps/web/src/modes/Lettering.tsx:364",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
    "reason": "needs-data: the offer of unsaved changes kept in this browser for a piece, shown in Composición after a window closed or moved on before they were saved"
   },
   {
+   "key": "web:modes/Lettering.tsx:1d51d9a4",
+   "text": "{why} Lo que tienes en pantalla sigue aquí.",
+   "at": "apps/web/src/modes/Lettering.tsx:376",
+   "package": "web",
+   "surface": "Lettering mode",
+   "kind": "error",
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "web:modes/Lettering.tsx:333a3085",
    "text": "sin título",
-   "at": "apps/web/src/modes/Lettering.tsx:388",
+   "at": "apps/web/src/modes/Lettering.tsx:412",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "status",
@@ -4421,7 +4736,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:builds.ts:a8be9285",
@@ -4619,7 +4934,7 @@
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:errors.ts:f8eecf8e",
@@ -4628,7 +4943,7 @@
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:errors.ts:8a0b5657",
@@ -4808,7 +5123,7 @@
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:history.ts:908fd235",
@@ -5222,7 +5537,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:ab3e8203",
@@ -5231,7 +5546,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:a6e36efe",
@@ -5240,7 +5555,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:15df0e7c",
@@ -5249,7 +5564,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:5fd01e7e",
@@ -5258,7 +5573,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:1e861089",
@@ -5267,7 +5582,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:540ab77f",
@@ -5276,7 +5591,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:be6b84ea",
@@ -5285,7 +5600,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:ed90be71",
@@ -5294,7 +5609,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:ac458b3d",
@@ -5303,7 +5618,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:5cf0f8ed",
@@ -5312,7 +5627,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:1e55a727",
@@ -5321,7 +5636,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:bfcf7751",
@@ -5330,7 +5645,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:72585906",
@@ -5339,7 +5654,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:5f28e28b",
@@ -5348,7 +5663,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:20c4c63f",
@@ -5357,7 +5672,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:d6825f04",
@@ -5366,7 +5681,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:bdcc1d32",
@@ -5375,7 +5690,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:9d1fac26",
@@ -5384,7 +5699,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:75f52906",
@@ -5393,7 +5708,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:273683aa",
@@ -5402,7 +5717,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:2feaa81f",
@@ -5411,7 +5726,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:431a52c0",
@@ -5420,7 +5735,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:e211611e",
@@ -5438,7 +5753,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:83e818dc",
@@ -5447,7 +5762,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:158d13a2",
@@ -5456,7 +5771,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:7d36b70b",
@@ -5465,7 +5780,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:e22e9ed4",
@@ -5474,7 +5789,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:1d9ff8c0",
@@ -5483,7 +5798,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:67f608ed",
@@ -5492,7 +5807,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:10bdb5dd",
@@ -5501,7 +5816,7 @@
    "package": "server",
    "surface": "Drawing processes",
    "kind": "history-message",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:repair.ts:721e5e9e",
@@ -5708,7 +6023,7 @@
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
-   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
+   "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:trash.ts:fa98c1fc",
@@ -8556,7 +8871,7 @@
   {
    "key": "web:App.tsx:86967b63",
    "text": "Lienzo",
-   "at": "apps/web/src/App.tsx:87",
+   "at": "apps/web/src/App.tsx:89",
    "package": "web",
    "surface": "App shell",
    "kind": "aria-label",
@@ -8571,7 +8886,7 @@
   {
    "key": "web:App.tsx:8dd61888",
    "text": "Vista previa de la propuesta: {title}",
-   "at": "apps/web/src/App.tsx:92",
+   "at": "apps/web/src/App.tsx:94",
    "package": "web",
    "surface": "App shell",
    "kind": "status",
@@ -8586,7 +8901,7 @@
   {
    "key": "web:App.tsx:54ff41ec",
    "text": "Salir (esc)",
-   "at": "apps/web/src/App.tsx:93",
+   "at": "apps/web/src/App.tsx:95",
    "package": "web",
    "surface": "App shell",
    "kind": "button",
@@ -8601,7 +8916,7 @@
   {
    "key": "web:App.tsx:65f1c87d",
    "text": "Solo lectura — demo pública",
-   "at": "apps/web/src/App.tsx:94",
+   "at": "apps/web/src/App.tsx:96",
    "package": "web",
    "surface": "App shell",
    "kind": "tooltip",
@@ -8612,7 +8927,7 @@
   {
    "key": "web:App.tsx:8f9f7399",
    "text": "Aceptar",
-   "at": "apps/web/src/App.tsx:94",
+   "at": "apps/web/src/App.tsx:96",
    "package": "web",
    "surface": "App shell",
    "kind": "button",
@@ -8627,7 +8942,7 @@
   {
    "key": "web:App.tsx:36c79141",
    "text": "Conectando con el laboratorio",
-   "at": "apps/web/src/App.tsx:123",
+   "at": "apps/web/src/App.tsx:125",
    "package": "web",
    "surface": "App shell",
    "kind": "aria-label",
@@ -8642,7 +8957,7 @@
   {
    "key": "web:App.tsx:d230084e",
    "text": "Conectando con el laboratorio…",
-   "at": "apps/web/src/App.tsx:126",
+   "at": "apps/web/src/App.tsx:128",
    "package": "web",
    "surface": "App shell",
    "kind": "status",
@@ -10402,9 +10717,24 @@
    ]
   },
   {
+   "key": "web:components/Broken.tsx:0561d99f",
+   "text": "{wayOf} «{label}»",
+   "at": "apps/web/src/components/Broken.tsx:8",
+   "package": "web",
+   "surface": "What cannot be opened",
+   "kind": "aria-label",
+   "seen": [
+    "add-glyph",
+    "agents-running",
+    "bin",
+    "blank-canvas",
+    "boot-offline"
+   ]
+  },
+  {
    "key": "web:components/Chrome.tsx:55880771",
    "text": "Conectando",
-   "at": "apps/web/src/components/Chrome.tsx:15",
+   "at": "apps/web/src/components/Chrome.tsx:16",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10417,7 +10747,7 @@
   {
    "key": "web:components/Chrome.tsx:37d76c7f",
    "text": "Usar la del servidor",
-   "at": "apps/web/src/components/Chrome.tsx:33",
+   "at": "apps/web/src/components/Chrome.tsx:35",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10429,7 +10759,7 @@
   {
    "key": "web:components/Chrome.tsx:fd3c9984",
    "text": "Mantener la mía",
-   "at": "apps/web/src/components/Chrome.tsx:34",
+   "at": "apps/web/src/components/Chrome.tsx:36",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10441,7 +10771,7 @@
   {
    "key": "web:components/Chrome.tsx:781f47f7",
    "text": "Sin guardar.",
-   "at": "apps/web/src/components/Chrome.tsx:43",
+   "at": "apps/web/src/components/Chrome.tsx:45",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "error",
@@ -10452,7 +10782,7 @@
   {
    "key": "web:components/Chrome.tsx:d289a068",
    "text": "No se guarda.",
-   "at": "apps/web/src/components/Chrome.tsx:43",
+   "at": "apps/web/src/components/Chrome.tsx:45",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "error",
@@ -10465,9 +10795,20 @@
    ]
   },
   {
+   "key": "web:components/Chrome.tsx:00dcb57e",
+   "text": "{why} Tus cambios siguen aquí.",
+   "at": "apps/web/src/components/Chrome.tsx:45",
+   "package": "web",
+   "surface": "Banners, status bar and shortcuts help",
+   "kind": "error",
+   "seen": [
+    "save-refused-500"
+   ]
+  },
+  {
    "key": "web:components/Chrome.tsx:f074829c",
    "text": "Hay una copia en este navegador.",
-   "at": "apps/web/src/components/Chrome.tsx:44",
+   "at": "apps/web/src/components/Chrome.tsx:46",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "error",
@@ -10482,7 +10823,7 @@
   {
    "key": "web:components/Chrome.tsx:2f80419b",
    "text": "Este navegador tampoco pudo guardar una copia.",
-   "at": "apps/web/src/components/Chrome.tsx:44",
+   "at": "apps/web/src/components/Chrome.tsx:46",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "error",
@@ -10493,7 +10834,7 @@
   {
    "key": "web:components/Chrome.tsx:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/components/Chrome.tsx:46",
+   "at": "apps/web/src/components/Chrome.tsx:48",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10507,7 +10848,7 @@
   {
    "key": "web:components/Chrome.tsx:adec7b4f",
    "text": "Reintentar",
-   "at": "apps/web/src/components/Chrome.tsx:47",
+   "at": "apps/web/src/components/Chrome.tsx:49",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10522,7 +10863,7 @@
   {
    "key": "web:components/Chrome.tsx:a0a36f6c",
    "text": "Se puede deshacer",
-   "at": "apps/web/src/components/Chrome.tsx:48",
+   "at": "apps/web/src/components/Chrome.tsx:51",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -10537,7 +10878,7 @@
   {
    "key": "web:components/Chrome.tsx:07a27532",
    "text": "Volver a lo último guardado",
-   "at": "apps/web/src/components/Chrome.tsx:48",
+   "at": "apps/web/src/components/Chrome.tsx:51",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10552,7 +10893,7 @@
   {
    "key": "web:components/Chrome.tsx:88d966bb",
    "text": "El resto de tus cambios se guarda",
-   "at": "apps/web/src/components/Chrome.tsx:49",
+   "at": "apps/web/src/components/Chrome.tsx:52",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -10563,7 +10904,7 @@
   {
    "key": "web:components/Chrome.tsx:8cb2228d",
    "text": "Deshacer solo {0}",
-   "at": "apps/web/src/components/Chrome.tsx:49",
+   "at": "apps/web/src/components/Chrome.tsx:52",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10574,22 +10915,18 @@
   {
    "key": "web:components/Chrome.tsx:d518c968",
    "text": "«{letters}»",
-   "at": "apps/web/src/components/Chrome.tsx:49",
+   "at": "apps/web/src/components/Chrome.tsx:52",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
    "seen": [
-    "add-glyph",
-    "agents-running",
-    "bin",
-    "boot-offline",
-    "conflict"
+    "save-refused-letter"
    ]
   },
   {
    "key": "web:components/Chrome.tsx:b2775ed4",
    "text": "Sin servidor en :4317. Trabajas con el motor local; los cambios se guardan en este navegador. Fuente real, QA, release y agentes necesitan el servidor (",
-   "at": "apps/web/src/components/Chrome.tsx:57",
+   "at": "apps/web/src/components/Chrome.tsx:60",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10603,7 +10940,7 @@
   {
    "key": "web:components/Chrome.tsx:5829bc74",
    "text": "bun run dev",
-   "at": "apps/web/src/components/Chrome.tsx:57",
+   "at": "apps/web/src/components/Chrome.tsx:60",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10617,7 +10954,7 @@
   {
    "key": "web:components/Chrome.tsx:d4191940",
    "text": ").",
-   "at": "apps/web/src/components/Chrome.tsx:57",
+   "at": "apps/web/src/components/Chrome.tsx:60",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10632,7 +10969,7 @@
   {
    "key": "web:components/Chrome.tsx:adec7b4f~1",
    "text": "Reintentar",
-   "at": "apps/web/src/components/Chrome.tsx:59",
+   "at": "apps/web/src/components/Chrome.tsx:62",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -10647,7 +10984,7 @@
   {
    "key": "web:components/Chrome.tsx:5358e511",
    "text": "1–7 modos · {MOD}K comandos · / buscar glifo · Instantánea para comparar A/B",
-   "at": "apps/web/src/components/Chrome.tsx:79",
+   "at": "apps/web/src/components/Chrome.tsx:82",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10662,7 +10999,7 @@
   {
    "key": "web:components/Chrome.tsx:5caf4f2d",
    "text": "Clic selecciona · doble clic o ↵ abre en Glifo · [ ] anterior/siguiente",
-   "at": "apps/web/src/components/Chrome.tsx:80",
+   "at": "apps/web/src/components/Chrome.tsx:83",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10677,7 +11014,7 @@
   {
    "key": "web:components/Chrome.tsx:c12f16a0",
    "text": "V mover · P pluma · B trazo · doble clic en un punto: esquina o curva · ⇧ recto · ⌥ rompe el tirador · Espacio+arrastrar mueve el lienzo · {MOD}0 encajar",
-   "at": "apps/web/src/components/Chrome.tsx:81",
+   "at": "apps/web/src/components/Chrome.tsx:84",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10692,7 +11029,7 @@
   {
    "key": "web:components/Chrome.tsx:26e378b5",
    "text": "Clic en márgenes o en el hueco entre pares · ←/→ ±1 · ⇧ ±10 · Tab siguiente objetivo · ⌥←/→ glifo",
-   "at": "apps/web/src/components/Chrome.tsx:82",
+   "at": "apps/web/src/components/Chrome.tsx:85",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10707,7 +11044,7 @@
   {
    "key": "web:components/Chrome.tsx:bc826198",
    "text": "Clic elige (hasta 2) · ↵ aplica · R nueva tirada · I interpola · B cruza · C Criadero",
-   "at": "apps/web/src/components/Chrome.tsx:83",
+   "at": "apps/web/src/components/Chrome.tsx:86",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10722,7 +11059,7 @@
   {
    "key": "web:components/Chrome.tsx:c30fb42c",
    "text": "QA ejecuta OTS + Font Bakery en el servidor · Release genera TTF/WOFF2 y CSS",
-   "at": "apps/web/src/components/Chrome.tsx:84",
+   "at": "apps/web/src/components/Chrome.tsx:87",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10737,7 +11074,7 @@
   {
    "key": "web:components/Chrome.tsx:faf4f6fe",
    "text": "Clic elige letra · arrastra mueve · R camada de variantes (con letra elegida: otra semilla) · ⇧R una semilla al azar · ←/→/↑/↓ ajustar (⇧ ×10) · [ ] letra · ⌫ restablecer · C Criadero · {MOD}Z deshacer",
-   "at": "apps/web/src/components/Chrome.tsx:85",
+   "at": "apps/web/src/components/Chrome.tsx:88",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10752,7 +11089,7 @@
   {
    "key": "web:components/Chrome.tsx:7dac8f0c",
    "text": "Clic o 1–9 elige · ⇧ añade un segundo padre (cruce) · doble clic o ↵ nueva camada · R otra tirada · − / + variación · Espacio amplía junto a su padre · ⌫ o {MOD}Z atrás · Esc salir",
-   "at": "apps/web/src/components/Chrome.tsx:86",
+   "at": "apps/web/src/components/Chrome.tsx:89",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -10767,7 +11104,7 @@
   {
    "key": "web:components/Chrome.tsx:63b7cd05",
    "text": "Guardado en este navegador",
-   "at": "apps/web/src/components/Chrome.tsx:90",
+   "at": "apps/web/src/components/Chrome.tsx:93",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10780,7 +11117,7 @@
   {
    "key": "web:components/Chrome.tsx:9b515510",
    "text": "{name} · rev {rev}",
-   "at": "apps/web/src/components/Chrome.tsx:90",
+   "at": "apps/web/src/components/Chrome.tsx:93",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10795,7 +11132,7 @@
   {
    "key": "web:components/Chrome.tsx:49bc43fa",
    "text": "Sin servidor: no se guarda",
-   "at": "apps/web/src/components/Chrome.tsx:90",
+   "at": "apps/web/src/components/Chrome.tsx:93",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10806,7 +11143,7 @@
   {
    "key": "web:components/Chrome.tsx:ebc06692",
    "text": "Cambios sin guardar",
-   "at": "apps/web/src/components/Chrome.tsx:90",
+   "at": "apps/web/src/components/Chrome.tsx:93",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10821,7 +11158,7 @@
   {
    "key": "web:components/Chrome.tsx:0a2890ec",
    "text": "Solo lectura · cambios sólo en este navegador",
-   "at": "apps/web/src/components/Chrome.tsx:90",
+   "at": "apps/web/src/components/Chrome.tsx:93",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10833,7 +11170,7 @@
   {
    "key": "web:components/Chrome.tsx:60d9d7ca",
    "text": "Solo lectura",
-   "at": "apps/web/src/components/Chrome.tsx:90",
+   "at": "apps/web/src/components/Chrome.tsx:93",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10846,7 +11183,7 @@
   {
    "key": "web:components/Chrome.tsx:d61b048b",
    "text": "Guardando…",
-   "at": "apps/web/src/components/Chrome.tsx:90",
+   "at": "apps/web/src/components/Chrome.tsx:93",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10861,7 +11198,7 @@
   {
    "key": "web:components/Chrome.tsx:ebc06692~1",
    "text": "Cambios sin guardar",
-   "at": "apps/web/src/components/Chrome.tsx:90",
+   "at": "apps/web/src/components/Chrome.tsx:93",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10876,7 +11213,7 @@
   {
    "key": "web:components/Chrome.tsx:9b515510~1",
    "text": "{name} · rev {rev}",
-   "at": "apps/web/src/components/Chrome.tsx:90",
+   "at": "apps/web/src/components/Chrome.tsx:93",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10891,7 +11228,7 @@
   {
    "key": "web:components/Chrome.tsx:63b7cd05~1",
    "text": "Guardado en este navegador",
-   "at": "apps/web/src/components/Chrome.tsx:91",
+   "at": "apps/web/src/components/Chrome.tsx:94",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10904,7 +11241,7 @@
   {
    "key": "web:components/Chrome.tsx:0a2890ec~1",
    "text": "Solo lectura · cambios sólo en este navegador",
-   "at": "apps/web/src/components/Chrome.tsx:92",
+   "at": "apps/web/src/components/Chrome.tsx:95",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10916,7 +11253,7 @@
   {
    "key": "web:components/Chrome.tsx:b3cf09ed",
    "text": "Solo lectura · rev {rev}",
-   "at": "apps/web/src/components/Chrome.tsx:92",
+   "at": "apps/web/src/components/Chrome.tsx:95",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10927,7 +11264,7 @@
   {
    "key": "web:components/Chrome.tsx:edecf91b",
    "text": "Error al guardar: {saveError}",
-   "at": "apps/web/src/components/Chrome.tsx:93",
+   "at": "apps/web/src/components/Chrome.tsx:96",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10942,7 +11279,7 @@
   {
    "key": "web:components/Chrome.tsx:d61b048b~1",
    "text": "Guardando…",
-   "at": "apps/web/src/components/Chrome.tsx:94",
+   "at": "apps/web/src/components/Chrome.tsx:97",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10957,7 +11294,7 @@
   {
    "key": "web:components/Chrome.tsx:ac46883f",
    "text": "Editando…",
-   "at": "apps/web/src/components/Chrome.tsx:95",
+   "at": "apps/web/src/components/Chrome.tsx:98",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10972,7 +11309,7 @@
   {
    "key": "web:components/Chrome.tsx:ebc06692~2",
    "text": "Cambios sin guardar",
-   "at": "apps/web/src/components/Chrome.tsx:96",
+   "at": "apps/web/src/components/Chrome.tsx:99",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -10987,7 +11324,7 @@
   {
    "key": "web:components/Chrome.tsx:ba0c5018",
    "text": "Guardado · rev {rev}",
-   "at": "apps/web/src/components/Chrome.tsx:97",
+   "at": "apps/web/src/components/Chrome.tsx:100",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "status",
@@ -11002,7 +11339,7 @@
   {
    "key": "web:components/Chrome.tsx:72af78ad",
    "text": "Guardar ahora ({MOD}S)",
-   "at": "apps/web/src/components/Chrome.tsx:106",
+   "at": "apps/web/src/components/Chrome.tsx:109",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -11017,7 +11354,7 @@
   {
    "key": "web:components/Chrome.tsx:a0b626d6",
    "text": "Guardar",
-   "at": "apps/web/src/components/Chrome.tsx:106",
+   "at": "apps/web/src/components/Chrome.tsx:109",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -11032,7 +11369,7 @@
   {
    "key": "web:components/Chrome.tsx:e9a28320",
    "text": "Recibiendo cambios en vivo (SSE)",
-   "at": "apps/web/src/components/Chrome.tsx:108",
+   "at": "apps/web/src/components/Chrome.tsx:111",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -11047,7 +11384,7 @@
   {
    "key": "web:components/Chrome.tsx:300f7b04",
    "text": "Sin canal de eventos",
-   "at": "apps/web/src/components/Chrome.tsx:108",
+   "at": "apps/web/src/components/Chrome.tsx:111",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -11062,7 +11399,7 @@
   {
    "key": "web:components/Chrome.tsx:7a981c2d",
    "text": "En vivo",
-   "at": "apps/web/src/components/Chrome.tsx:110",
+   "at": "apps/web/src/components/Chrome.tsx:113",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -11077,7 +11414,7 @@
   {
    "key": "web:components/Chrome.tsx:07728991",
    "text": "Servidor",
-   "at": "apps/web/src/components/Chrome.tsx:110",
+   "at": "apps/web/src/components/Chrome.tsx:113",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -11092,7 +11429,7 @@
   {
    "key": "web:components/Chrome.tsx:dc99d54d",
    "text": "Local",
-   "at": "apps/web/src/components/Chrome.tsx:110",
+   "at": "apps/web/src/components/Chrome.tsx:113",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "label",
@@ -11106,7 +11443,7 @@
   {
    "key": "web:components/Chrome.tsx:4b0816bb",
    "text": "Cerrar",
-   "at": "apps/web/src/components/Chrome.tsx:177",
+   "at": "apps/web/src/components/Chrome.tsx:180",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "aria-label",
@@ -11121,7 +11458,7 @@
   {
    "key": "web:components/Chrome.tsx:b1e454b5",
    "text": "Modos del lienzo",
-   "at": "apps/web/src/components/Chrome.tsx:237",
+   "at": "apps/web/src/components/Chrome.tsx:240",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "aria-label",
@@ -11136,7 +11473,7 @@
   {
    "key": "web:components/Chrome.tsx:17d3b44f",
    "text": "{label} ({key})",
-   "at": "apps/web/src/components/Chrome.tsx:239",
+   "at": "apps/web/src/components/Chrome.tsx:242",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -11151,7 +11488,7 @@
   {
    "key": "web:components/Chrome.tsx:61b1b969",
    "text": "Empezar una pieza de lettering con las letras de esta fuente",
-   "at": "apps/web/src/components/Chrome.tsx:247",
+   "at": "apps/web/src/components/Chrome.tsx:250",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "tooltip",
@@ -11166,7 +11503,7 @@
   {
    "key": "web:components/Chrome.tsx:7cc5f167",
    "text": "Componer con esta fuente",
-   "at": "apps/web/src/components/Chrome.tsx:247",
+   "at": "apps/web/src/components/Chrome.tsx:250",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "button",
@@ -11181,7 +11518,7 @@
   {
    "key": "web:components/Chrome.tsx:0dbd5a64",
    "text": "{MOD}K",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11192,7 +11529,7 @@
   {
    "key": "web:components/Chrome.tsx:691d0a4f",
    "text": "Paleta de comandos",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11207,7 +11544,7 @@
   {
    "key": "web:components/Chrome.tsx:925c4d00",
    "text": "Cambiar de modo",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11220,7 +11557,7 @@
   {
    "key": "web:components/Chrome.tsx:6fd646eb",
    "text": "Buscar glifo",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11235,7 +11572,7 @@
   {
    "key": "web:components/Chrome.tsx:ba1b69f8",
    "text": "Glifo anterior / siguiente",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11248,7 +11585,7 @@
   {
    "key": "web:components/Chrome.tsx:f9444e59",
    "text": "{MOD}Z  ⇧{MOD}Z",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11261,7 +11598,7 @@
   {
    "key": "web:components/Chrome.tsx:82d581c2",
    "text": "Deshacer / rehacer",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11274,7 +11611,7 @@
   {
    "key": "web:components/Chrome.tsx:17edaa09",
    "text": "{MOD}S",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11289,7 +11626,7 @@
   {
    "key": "web:components/Chrome.tsx:9e0b65c1",
    "text": "Guardar ahora",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11304,7 +11641,7 @@
   {
    "key": "web:components/Chrome.tsx:f2532e3d",
    "text": "{MOD}B",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11315,7 +11652,7 @@
   {
    "key": "web:components/Chrome.tsx:d32b03b5",
    "text": "Panel de glifos",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11330,7 +11667,7 @@
   {
    "key": "web:components/Chrome.tsx:ab412d30",
    "text": "{MOD}J",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11341,7 +11678,7 @@
   {
    "key": "web:components/Chrome.tsx:c7aec090",
    "text": "Panel de agentes",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11354,7 +11691,7 @@
   {
    "key": "web:components/Chrome.tsx:09c84fec",
    "text": "Esta ayuda",
-   "at": "apps/web/src/components/Chrome.tsx:256",
+   "at": "apps/web/src/components/Chrome.tsx:259",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11367,7 +11704,7 @@
   {
    "key": "web:components/Chrome.tsx:77ef9c4d",
    "text": "Espacio + arrastrar",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11380,7 +11717,7 @@
   {
    "key": "web:components/Chrome.tsx:491185e0",
    "text": "Mover el lienzo (Glifo)",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11393,7 +11730,7 @@
   {
    "key": "web:components/Chrome.tsx:90ff8e15",
    "text": "Espacio",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11406,7 +11743,7 @@
   {
    "key": "web:components/Chrome.tsx:cc3d8935",
    "text": "Vista rellena (Glifo)",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11419,7 +11756,7 @@
   {
    "key": "web:components/Chrome.tsx:f2222ed9",
    "text": "{MOD} + / −  /  {MOD}0",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11432,7 +11769,7 @@
   {
    "key": "web:components/Chrome.tsx:afe6b9bb",
    "text": "Zoom / encajar",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11445,7 +11782,7 @@
   {
    "key": "web:components/Chrome.tsx:44cf0a39",
    "text": "Ajustar ±1 / ±10 (Ritmo)",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11458,7 +11795,7 @@
   {
    "key": "web:components/Chrome.tsx:fe06eb64",
    "text": "Tab",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11471,7 +11808,7 @@
   {
    "key": "web:components/Chrome.tsx:7b604d55",
    "text": "Siguiente objetivo (Ritmo)",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11484,7 +11821,7 @@
   {
    "key": "web:components/Chrome.tsx:1585be19",
    "text": "Glifo anterior / siguiente (Ritmo)",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11497,7 +11834,7 @@
   {
    "key": "web:components/Chrome.tsx:2c0df7ac",
    "text": "R  I  B  ↵",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11510,7 +11847,7 @@
   {
    "key": "web:components/Chrome.tsx:3e9e6bb6",
    "text": "Variar · interpolar · cruzar · adoptar",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11523,7 +11860,7 @@
   {
    "key": "web:components/Chrome.tsx:32096c2e",
    "text": "C",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11538,7 +11875,7 @@
   {
    "key": "web:components/Chrome.tsx:4ffc5981",
    "text": "Criadero (Variaciones y Lettering): 1–9 elige, ⇧ cruza, ↵ nueva camada",
-   "at": "apps/web/src/components/Chrome.tsx:257",
+   "at": "apps/web/src/components/Chrome.tsx:260",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11551,7 +11888,7 @@
   {
    "key": "web:components/Chrome.tsx:08a13642",
    "text": "V  P  B  R  O",
-   "at": "apps/web/src/components/Chrome.tsx:260",
+   "at": "apps/web/src/components/Chrome.tsx:263",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11564,7 +11901,7 @@
   {
    "key": "web:components/Chrome.tsx:6af53be5",
    "text": "Mover · Pluma · Trazo · Rectángulo · Elipse",
-   "at": "apps/web/src/components/Chrome.tsx:260",
+   "at": "apps/web/src/components/Chrome.tsx:263",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11577,7 +11914,7 @@
   {
    "key": "web:components/Chrome.tsx:75d7a206",
    "text": "Esc  ↵",
-   "at": "apps/web/src/components/Chrome.tsx:260",
+   "at": "apps/web/src/components/Chrome.tsx:263",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11590,7 +11927,7 @@
   {
    "key": "web:components/Chrome.tsx:b85ce5ec",
    "text": "Terminar lo que dibujas",
-   "at": "apps/web/src/components/Chrome.tsx:260",
+   "at": "apps/web/src/components/Chrome.tsx:263",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11603,7 +11940,7 @@
   {
    "key": "web:components/Chrome.tsx:2301504a",
    "text": "⌫  {MOD}Z",
-   "at": "apps/web/src/components/Chrome.tsx:260",
+   "at": "apps/web/src/components/Chrome.tsx:263",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11616,7 +11953,7 @@
   {
    "key": "web:components/Chrome.tsx:cbba675b",
    "text": "Quitar el último punto de la pluma",
-   "at": "apps/web/src/components/Chrome.tsx:260",
+   "at": "apps/web/src/components/Chrome.tsx:263",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11629,7 +11966,7 @@
   {
    "key": "web:components/Chrome.tsx:027261a0",
    "text": "Mover puntos 1 / 10",
-   "at": "apps/web/src/components/Chrome.tsx:260",
+   "at": "apps/web/src/components/Chrome.tsx:263",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11642,7 +11979,7 @@
   {
    "key": "web:components/Chrome.tsx:094301a1",
    "text": "⇧ + clic",
-   "at": "apps/web/src/components/Chrome.tsx:261",
+   "at": "apps/web/src/components/Chrome.tsx:264",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11655,7 +11992,7 @@
   {
    "key": "web:components/Chrome.tsx:beb58136",
    "text": "Sumar puntos a los elegidos",
-   "at": "apps/web/src/components/Chrome.tsx:261",
+   "at": "apps/web/src/components/Chrome.tsx:264",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11668,7 +12005,7 @@
   {
    "key": "web:components/Chrome.tsx:d808a24a",
    "text": "{MOD}A",
-   "at": "apps/web/src/components/Chrome.tsx:261",
+   "at": "apps/web/src/components/Chrome.tsx:264",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11683,7 +12020,7 @@
   {
    "key": "web:components/Chrome.tsx:92e6271e",
    "text": "Elegir todos los puntos",
-   "at": "apps/web/src/components/Chrome.tsx:261",
+   "at": "apps/web/src/components/Chrome.tsx:264",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11696,7 +12033,7 @@
   {
    "key": "web:components/Chrome.tsx:f505c4ca",
    "text": "Doble clic",
-   "at": "apps/web/src/components/Chrome.tsx:261",
+   "at": "apps/web/src/components/Chrome.tsx:264",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11709,7 +12046,7 @@
   {
    "key": "web:components/Chrome.tsx:dc2b6963",
    "text": "Esquina o curva · contorno entero",
-   "at": "apps/web/src/components/Chrome.tsx:261",
+   "at": "apps/web/src/components/Chrome.tsx:264",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11722,7 +12059,7 @@
   {
    "key": "web:components/Chrome.tsx:40226057",
    "text": "⌥ + arrastrar",
-   "at": "apps/web/src/components/Chrome.tsx:261",
+   "at": "apps/web/src/components/Chrome.tsx:264",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11735,7 +12072,7 @@
   {
    "key": "web:components/Chrome.tsx:26fabc78",
    "text": "Mover un tirador sin el otro",
-   "at": "apps/web/src/components/Chrome.tsx:261",
+   "at": "apps/web/src/components/Chrome.tsx:264",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11748,7 +12085,7 @@
   {
    "key": "web:components/Chrome.tsx:29c2eec6",
    "text": "{MOD} + arrastrar",
-   "at": "apps/web/src/components/Chrome.tsx:262",
+   "at": "apps/web/src/components/Chrome.tsx:265",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11761,7 +12098,7 @@
   {
    "key": "web:components/Chrome.tsx:b281685b",
    "text": "Sin imán",
-   "at": "apps/web/src/components/Chrome.tsx:262",
+   "at": "apps/web/src/components/Chrome.tsx:265",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11774,7 +12111,7 @@
   {
    "key": "web:components/Chrome.tsx:3a13aef2",
    "text": "{MOD}C  {MOD}V",
-   "at": "apps/web/src/components/Chrome.tsx:262",
+   "at": "apps/web/src/components/Chrome.tsx:265",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11787,7 +12124,7 @@
   {
    "key": "web:components/Chrome.tsx:ca1e5e88",
    "text": "Copiar y pegar contornos (también SVG)",
-   "at": "apps/web/src/components/Chrome.tsx:262",
+   "at": "apps/web/src/components/Chrome.tsx:265",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11800,7 +12137,7 @@
   {
    "key": "web:components/Chrome.tsx:0a9b16b6",
    "text": "Borrar lo elegido en todos los pesos",
-   "at": "apps/web/src/components/Chrome.tsx:262",
+   "at": "apps/web/src/components/Chrome.tsx:265",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11813,7 +12150,7 @@
   {
    "key": "web:components/Chrome.tsx:fe06eb64~1",
    "text": "Tab",
-   "at": "apps/web/src/components/Chrome.tsx:262",
+   "at": "apps/web/src/components/Chrome.tsx:265",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11826,7 +12163,7 @@
   {
    "key": "web:components/Chrome.tsx:92249458",
    "text": "Punto siguiente",
-   "at": "apps/web/src/components/Chrome.tsx:262",
+   "at": "apps/web/src/components/Chrome.tsx:265",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "shortcut",
@@ -11839,7 +12176,7 @@
   {
    "key": "web:components/Chrome.tsx:e915670c",
    "text": "Atajos de teclado",
-   "at": "apps/web/src/components/Chrome.tsx:266",
+   "at": "apps/web/src/components/Chrome.tsx:269",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "aria-label",
@@ -11854,7 +12191,7 @@
   {
    "key": "web:components/Chrome.tsx:9239ee2c",
    "text": "General",
-   "at": "apps/web/src/components/Chrome.tsx:267",
+   "at": "apps/web/src/components/Chrome.tsx:270",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "heading",
@@ -11867,7 +12204,7 @@
   {
    "key": "web:components/Chrome.tsx:838e1f1b",
    "text": "Dibujar una letra (Glifo)",
-   "at": "apps/web/src/components/Chrome.tsx:269",
+   "at": "apps/web/src/components/Chrome.tsx:272",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "heading",
@@ -11880,7 +12217,7 @@
   {
    "key": "web:components/Chrome.tsx:86967b63",
    "text": "Lienzo",
-   "at": "apps/web/src/components/Chrome.tsx:271",
+   "at": "apps/web/src/components/Chrome.tsx:274",
    "package": "web",
    "surface": "Banners, status bar and shortcuts help",
    "kind": "heading",
@@ -11895,7 +12232,7 @@
   {
    "key": "web:components/CommandPalette.tsx:e38cbefd",
    "text": "Modos",
-   "at": "apps/web/src/components/CommandPalette.tsx:62",
+   "at": "apps/web/src/components/CommandPalette.tsx:64",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11910,7 +12247,7 @@
   {
    "key": "web:components/CommandPalette.tsx:10fe76c6",
    "text": "Ir a {label}",
-   "at": "apps/web/src/components/CommandPalette.tsx:62",
+   "at": "apps/web/src/components/CommandPalette.tsx:64",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11925,7 +12262,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:63",
+   "at": "apps/web/src/components/CommandPalette.tsx:65",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11940,7 +12277,7 @@
   {
    "key": "web:components/CommandPalette.tsx:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/components/CommandPalette.tsx:63",
+   "at": "apps/web/src/components/CommandPalette.tsx:65",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11955,7 +12292,7 @@
   {
    "key": "web:components/CommandPalette.tsx:822c0bb3",
    "text": "{MOD}Z",
-   "at": "apps/web/src/components/CommandPalette.tsx:63",
+   "at": "apps/web/src/components/CommandPalette.tsx:65",
    "package": "web",
    "surface": "Command palette",
    "kind": "shortcut",
@@ -11967,7 +12304,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94~1",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:64",
+   "at": "apps/web/src/components/CommandPalette.tsx:66",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11982,7 +12319,7 @@
   {
    "key": "web:components/CommandPalette.tsx:81f3af24",
    "text": "Rehacer",
-   "at": "apps/web/src/components/CommandPalette.tsx:64",
+   "at": "apps/web/src/components/CommandPalette.tsx:66",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -11997,7 +12334,7 @@
   {
    "key": "web:components/CommandPalette.tsx:5de0f710",
    "text": "⇧{MOD}Z",
-   "at": "apps/web/src/components/CommandPalette.tsx:64",
+   "at": "apps/web/src/components/CommandPalette.tsx:66",
    "package": "web",
    "surface": "Command palette",
    "kind": "shortcut",
@@ -12012,7 +12349,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94~2",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:65",
+   "at": "apps/web/src/components/CommandPalette.tsx:67",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12027,7 +12364,7 @@
   {
    "key": "web:components/CommandPalette.tsx:9e0b65c1",
    "text": "Guardar ahora",
-   "at": "apps/web/src/components/CommandPalette.tsx:65",
+   "at": "apps/web/src/components/CommandPalette.tsx:67",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12042,7 +12379,7 @@
   {
    "key": "web:components/CommandPalette.tsx:17edaa09",
    "text": "{MOD}S",
-   "at": "apps/web/src/components/CommandPalette.tsx:65",
+   "at": "apps/web/src/components/CommandPalette.tsx:67",
    "package": "web",
    "surface": "Command palette",
    "kind": "shortcut",
@@ -12057,7 +12394,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94~3",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:66",
+   "at": "apps/web/src/components/CommandPalette.tsx:68",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12072,7 +12409,7 @@
   {
    "key": "web:components/CommandPalette.tsx:bdb414c8",
    "text": "Tomar instantánea para comparar A/B",
-   "at": "apps/web/src/components/CommandPalette.tsx:66",
+   "at": "apps/web/src/components/CommandPalette.tsx:68",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12087,7 +12424,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94~4",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:67",
+   "at": "apps/web/src/components/CommandPalette.tsx:69",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12102,7 +12439,7 @@
   {
    "key": "web:components/CommandPalette.tsx:0f9bd742",
    "text": "Fijar ahora: comparar los avisos desde aquí",
-   "at": "apps/web/src/components/CommandPalette.tsx:67",
+   "at": "apps/web/src/components/CommandPalette.tsx:69",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12117,7 +12454,7 @@
   {
    "key": "web:components/CommandPalette.tsx:2e59564d",
    "text": "qué empeora y qué mejora a partir de este momento",
-   "at": "apps/web/src/components/CommandPalette.tsx:67",
+   "at": "apps/web/src/components/CommandPalette.tsx:69",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -12132,7 +12469,7 @@
   {
    "key": "web:components/CommandPalette.tsx:462d2dd3",
    "text": "Vista",
-   "at": "apps/web/src/components/CommandPalette.tsx:68",
+   "at": "apps/web/src/components/CommandPalette.tsx:70",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12147,7 +12484,7 @@
   {
    "key": "web:components/CommandPalette.tsx:9437ba2a",
    "text": "Tema claro",
-   "at": "apps/web/src/components/CommandPalette.tsx:68",
+   "at": "apps/web/src/components/CommandPalette.tsx:70",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12162,7 +12499,7 @@
   {
    "key": "web:components/CommandPalette.tsx:f0260635",
    "text": "Tema oscuro",
-   "at": "apps/web/src/components/CommandPalette.tsx:68",
+   "at": "apps/web/src/components/CommandPalette.tsx:70",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12174,7 +12511,7 @@
   {
    "key": "web:components/CommandPalette.tsx:462d2dd3~1",
    "text": "Vista",
-   "at": "apps/web/src/components/CommandPalette.tsx:69",
+   "at": "apps/web/src/components/CommandPalette.tsx:71",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12189,7 +12526,7 @@
   {
    "key": "web:components/CommandPalette.tsx:82e0d33a",
    "text": "Ocultar panel de glifos",
-   "at": "apps/web/src/components/CommandPalette.tsx:69",
+   "at": "apps/web/src/components/CommandPalette.tsx:71",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12204,7 +12541,7 @@
   {
    "key": "web:components/CommandPalette.tsx:600874cc",
    "text": "Mostrar panel de glifos",
-   "at": "apps/web/src/components/CommandPalette.tsx:69",
+   "at": "apps/web/src/components/CommandPalette.tsx:71",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12216,7 +12553,7 @@
   {
    "key": "web:components/CommandPalette.tsx:f2532e3d",
    "text": "{MOD}B",
-   "at": "apps/web/src/components/CommandPalette.tsx:69",
+   "at": "apps/web/src/components/CommandPalette.tsx:71",
    "package": "web",
    "surface": "Command palette",
    "kind": "shortcut",
@@ -12227,7 +12564,7 @@
   {
    "key": "web:components/CommandPalette.tsx:462d2dd3~2",
    "text": "Vista",
-   "at": "apps/web/src/components/CommandPalette.tsx:70",
+   "at": "apps/web/src/components/CommandPalette.tsx:72",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12242,7 +12579,7 @@
   {
    "key": "web:components/CommandPalette.tsx:938b77de",
    "text": "Ocultar agentes",
-   "at": "apps/web/src/components/CommandPalette.tsx:70",
+   "at": "apps/web/src/components/CommandPalette.tsx:72",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12257,7 +12594,7 @@
   {
    "key": "web:components/CommandPalette.tsx:c714f3ec",
    "text": "Mostrar agentes y propuestas",
-   "at": "apps/web/src/components/CommandPalette.tsx:70",
+   "at": "apps/web/src/components/CommandPalette.tsx:72",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12272,7 +12609,7 @@
   {
    "key": "web:components/CommandPalette.tsx:ab412d30",
    "text": "{MOD}J",
-   "at": "apps/web/src/components/CommandPalette.tsx:70",
+   "at": "apps/web/src/components/CommandPalette.tsx:72",
    "package": "web",
    "surface": "Command palette",
    "kind": "shortcut",
@@ -12283,7 +12620,7 @@
   {
    "key": "web:components/CommandPalette.tsx:462d2dd3~3",
    "text": "Vista",
-   "at": "apps/web/src/components/CommandPalette.tsx:71",
+   "at": "apps/web/src/components/CommandPalette.tsx:73",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12298,7 +12635,7 @@
   {
    "key": "web:components/CommandPalette.tsx:e915670c",
    "text": "Atajos de teclado",
-   "at": "apps/web/src/components/CommandPalette.tsx:71",
+   "at": "apps/web/src/components/CommandPalette.tsx:73",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12313,7 +12650,7 @@
   {
    "key": "web:components/CommandPalette.tsx:a1193c76",
    "text": "Compartir",
-   "at": "apps/web/src/components/CommandPalette.tsx:72",
+   "at": "apps/web/src/components/CommandPalette.tsx:74",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12328,7 +12665,7 @@
   {
    "key": "web:components/CommandPalette.tsx:e81e392c",
    "text": "Copiar enlace del estado del tester",
-   "at": "apps/web/src/components/CommandPalette.tsx:72",
+   "at": "apps/web/src/components/CommandPalette.tsx:74",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12343,7 +12680,7 @@
   {
    "key": "web:components/CommandPalette.tsx:4b0eaf1e",
    "text": "Enlace",
-   "at": "apps/web/src/components/CommandPalette.tsx:72",
+   "at": "apps/web/src/components/CommandPalette.tsx:74",
    "package": "web",
    "surface": "Command palette",
    "kind": "toast",
@@ -12358,7 +12695,7 @@
   {
    "key": "web:components/CommandPalette.tsx:f88f7779",
    "text": "Producción",
-   "at": "apps/web/src/components/CommandPalette.tsx:73",
+   "at": "apps/web/src/components/CommandPalette.tsx:75",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12373,7 +12710,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3636255e",
    "text": "Compilar fuente real ahora",
-   "at": "apps/web/src/components/CommandPalette.tsx:73",
+   "at": "apps/web/src/components/CommandPalette.tsx:75",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12388,7 +12725,7 @@
   {
    "key": "web:components/CommandPalette.tsx:f88f7779~1",
    "text": "Producción",
-   "at": "apps/web/src/components/CommandPalette.tsx:74",
+   "at": "apps/web/src/components/CommandPalette.tsx:76",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12403,7 +12740,7 @@
   {
    "key": "web:components/CommandPalette.tsx:7b50fb9c",
    "text": "Ejecutar QA (OTS + Font Bakery)",
-   "at": "apps/web/src/components/CommandPalette.tsx:74",
+   "at": "apps/web/src/components/CommandPalette.tsx:76",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12418,7 +12755,7 @@
   {
    "key": "web:components/CommandPalette.tsx:f88f7779~2",
    "text": "Producción",
-   "at": "apps/web/src/components/CommandPalette.tsx:75",
+   "at": "apps/web/src/components/CommandPalette.tsx:77",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12433,7 +12770,7 @@
   {
    "key": "web:components/CommandPalette.tsx:4542dbf9",
    "text": "Generar release (TTF, WOFF2, CSS)",
-   "at": "apps/web/src/components/CommandPalette.tsx:75",
+   "at": "apps/web/src/components/CommandPalette.tsx:77",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12448,7 +12785,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8e08a9ed",
    "text": "ADN",
-   "at": "apps/web/src/components/CommandPalette.tsx:76",
+   "at": "apps/web/src/components/CommandPalette.tsx:78",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12463,7 +12800,7 @@
   {
    "key": "web:components/CommandPalette.tsx:13876dc4",
    "text": "Editar todos los masters a la vez",
-   "at": "apps/web/src/components/CommandPalette.tsx:76",
+   "at": "apps/web/src/components/CommandPalette.tsx:78",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12478,7 +12815,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8e08a9ed~1",
    "text": "ADN",
-   "at": "apps/web/src/components/CommandPalette.tsx:77",
+   "at": "apps/web/src/components/CommandPalette.tsx:79",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12493,7 +12830,7 @@
   {
    "key": "web:components/CommandPalette.tsx:5f8e4ffd",
    "text": "Editar master {name}",
-   "at": "apps/web/src/components/CommandPalette.tsx:77",
+   "at": "apps/web/src/components/CommandPalette.tsx:79",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12508,7 +12845,7 @@
   {
    "key": "web:components/CommandPalette.tsx:9a7950ac",
    "text": "Instancias",
-   "at": "apps/web/src/components/CommandPalette.tsx:78",
+   "at": "apps/web/src/components/CommandPalette.tsx:80",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12523,7 +12860,7 @@
   {
    "key": "web:components/CommandPalette.tsx:ba2a1563",
    "text": "Ver instancia {name}",
-   "at": "apps/web/src/components/CommandPalette.tsx:78",
+   "at": "apps/web/src/components/CommandPalette.tsx:80",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12538,7 +12875,7 @@
   {
    "key": "web:components/CommandPalette.tsx:05a4c3bc",
    "text": "Piel",
-   "at": "apps/web/src/components/CommandPalette.tsx:79",
+   "at": "apps/web/src/components/CommandPalette.tsx:81",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12553,7 +12890,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3eadf448",
    "text": "Ajustar la piel {label}",
-   "at": "apps/web/src/components/CommandPalette.tsx:79",
+   "at": "apps/web/src/components/CommandPalette.tsx:81",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12566,7 +12903,7 @@
   {
    "key": "web:components/CommandPalette.tsx:51441dd6",
    "text": "Vestir con {label}…",
-   "at": "apps/web/src/components/CommandPalette.tsx:79",
+   "at": "apps/web/src/components/CommandPalette.tsx:81",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12581,7 +12918,7 @@
   {
    "key": "web:components/CommandPalette.tsx:54050205",
    "text": "una fuente por peso",
-   "at": "apps/web/src/components/CommandPalette.tsx:79",
+   "at": "apps/web/src/components/CommandPalette.tsx:81",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -12596,7 +12933,7 @@
   {
    "key": "web:components/CommandPalette.tsx:eaa7b059",
    "text": "con eje variable",
-   "at": "apps/web/src/components/CommandPalette.tsx:79",
+   "at": "apps/web/src/components/CommandPalette.tsx:81",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -12611,7 +12948,7 @@
   {
    "key": "web:components/CommandPalette.tsx:05a4c3bc~1",
    "text": "Piel",
-   "at": "apps/web/src/components/CommandPalette.tsx:80",
+   "at": "apps/web/src/components/CommandPalette.tsx:82",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12626,7 +12963,7 @@
   {
    "key": "web:components/CommandPalette.tsx:0dcd9cfb",
    "text": "Quitar la piel",
-   "at": "apps/web/src/components/CommandPalette.tsx:80",
+   "at": "apps/web/src/components/CommandPalette.tsx:82",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12641,7 +12978,7 @@
   {
    "key": "web:components/CommandPalette.tsx:c826fa4d",
    "text": "las letras quedan como las dibujaste",
-   "at": "apps/web/src/components/CommandPalette.tsx:80",
+   "at": "apps/web/src/components/CommandPalette.tsx:82",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -12654,7 +12991,7 @@
   {
    "key": "web:components/CommandPalette.tsx:05a4c3bc~2",
    "text": "Piel",
-   "at": "apps/web/src/components/CommandPalette.tsx:81",
+   "at": "apps/web/src/components/CommandPalette.tsx:83",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12669,7 +13006,7 @@
   {
    "key": "web:components/CommandPalette.tsx:22785f6c",
    "text": "Otra versión de la piel",
-   "at": "apps/web/src/components/CommandPalette.tsx:81",
+   "at": "apps/web/src/components/CommandPalette.tsx:83",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12680,7 +13017,7 @@
   {
    "key": "web:components/CommandPalette.tsx:b1af3fe6",
    "text": "otra tirada de lo que deja al azar",
-   "at": "apps/web/src/components/CommandPalette.tsx:81",
+   "at": "apps/web/src/components/CommandPalette.tsx:83",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -12691,7 +13028,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94~5",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:82",
+   "at": "apps/web/src/components/CommandPalette.tsx:84",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12706,7 +13043,7 @@
   {
    "key": "web:components/CommandPalette.tsx:31ecead7",
    "text": "Completar alfabeto…",
-   "at": "apps/web/src/components/CommandPalette.tsx:82",
+   "at": "apps/web/src/components/CommandPalette.tsx:84",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12721,7 +13058,7 @@
   {
    "key": "web:components/CommandPalette.tsx:d1da2510",
    "text": "a partir de las letras que dibujaste",
-   "at": "apps/web/src/components/CommandPalette.tsx:82",
+   "at": "apps/web/src/components/CommandPalette.tsx:84",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -12736,7 +13073,7 @@
   {
    "key": "web:components/CommandPalette.tsx:3beead94~6",
    "text": "Edición",
-   "at": "apps/web/src/components/CommandPalette.tsx:83",
+   "at": "apps/web/src/components/CommandPalette.tsx:85",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12751,7 +13088,7 @@
   {
    "key": "web:components/CommandPalette.tsx:4a734035",
    "text": "Añadir glifo…",
-   "at": "apps/web/src/components/CommandPalette.tsx:83",
+   "at": "apps/web/src/components/CommandPalette.tsx:85",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12766,7 +13103,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8541c187",
    "text": "Proyectos",
-   "at": "apps/web/src/components/CommandPalette.tsx:84",
+   "at": "apps/web/src/components/CommandPalette.tsx:86",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12781,7 +13118,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8d87a767",
    "text": "Nueva tipografía…",
-   "at": "apps/web/src/components/CommandPalette.tsx:84",
+   "at": "apps/web/src/components/CommandPalette.tsx:86",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12796,7 +13133,7 @@
   {
    "key": "web:components/CommandPalette.tsx:4d0f3791",
    "text": "elige de qué parte",
-   "at": "apps/web/src/components/CommandPalette.tsx:84",
+   "at": "apps/web/src/components/CommandPalette.tsx:86",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -12811,7 +13148,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8541c187~1",
    "text": "Proyectos",
-   "at": "apps/web/src/components/CommandPalette.tsx:85",
+   "at": "apps/web/src/components/CommandPalette.tsx:87",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12826,7 +13163,7 @@
   {
    "key": "web:components/CommandPalette.tsx:2f50f8c7",
    "text": "una tipografía nueva, unida a esta",
-   "at": "apps/web/src/components/CommandPalette.tsx:85",
+   "at": "apps/web/src/components/CommandPalette.tsx:87",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -12841,7 +13178,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8541c187~2",
    "text": "Proyectos",
-   "at": "apps/web/src/components/CommandPalette.tsx:86",
+   "at": "apps/web/src/components/CommandPalette.tsx:88",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12856,7 +13193,7 @@
   {
    "key": "web:components/CommandPalette.tsx:f18578a0",
    "text": "Eliminar tipografía…",
-   "at": "apps/web/src/components/CommandPalette.tsx:86",
+   "at": "apps/web/src/components/CommandPalette.tsx:88",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12871,7 +13208,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8541c187~3",
    "text": "Proyectos",
-   "at": "apps/web/src/components/CommandPalette.tsx:87",
+   "at": "apps/web/src/components/CommandPalette.tsx:89",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12886,7 +13223,7 @@
   {
    "key": "web:components/CommandPalette.tsx:6f69838d",
    "text": "Papelera…",
-   "at": "apps/web/src/components/CommandPalette.tsx:87",
+   "at": "apps/web/src/components/CommandPalette.tsx:89",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12901,7 +13238,7 @@
   {
    "key": "web:components/CommandPalette.tsx:6d0a8a60",
    "text": "recuperar una tipografía eliminada",
-   "at": "apps/web/src/components/CommandPalette.tsx:87",
+   "at": "apps/web/src/components/CommandPalette.tsx:89",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -12916,7 +13253,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8541c187~4",
    "text": "Proyectos",
-   "at": "apps/web/src/components/CommandPalette.tsx:88",
+   "at": "apps/web/src/components/CommandPalette.tsx:90",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12931,7 +13268,7 @@
   {
    "key": "web:components/CommandPalette.tsx:b64c0a89",
    "text": "Abrir {titleOf}",
-   "at": "apps/web/src/components/CommandPalette.tsx:88",
+   "at": "apps/web/src/components/CommandPalette.tsx:90",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12940,13 +13277,13 @@
     "bin",
     "delete-one",
     "delete-pair",
-    "exports"
+    "italic-create"
    ]
   },
   {
    "key": "web:components/CommandPalette.tsx:685f60b5",
    "text": "Glifos",
-   "at": "apps/web/src/components/CommandPalette.tsx:92",
+   "at": "apps/web/src/components/CommandPalette.tsx:94",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12961,7 +13298,7 @@
   {
    "key": "web:components/CommandPalette.tsx:0b00896e",
    "text": "U+{unicode}",
-   "at": "apps/web/src/components/CommandPalette.tsx:92",
+   "at": "apps/web/src/components/CommandPalette.tsx:94",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -12976,7 +13313,7 @@
   {
    "key": "web:components/CommandPalette.tsx:354b2dbb",
    "text": "Agente",
-   "at": "apps/web/src/components/CommandPalette.tsx:103",
+   "at": "apps/web/src/components/CommandPalette.tsx:105",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -12990,7 +13327,7 @@
   {
    "key": "web:components/CommandPalette.tsx:8a64ddc6",
    "text": "Pedir a un agente: «{q}»",
-   "at": "apps/web/src/components/CommandPalette.tsx:103",
+   "at": "apps/web/src/components/CommandPalette.tsx:105",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -13003,7 +13340,7 @@
   {
    "key": "web:components/CommandPalette.tsx:624ee397",
    "text": "Crea propuestas revisables",
-   "at": "apps/web/src/components/CommandPalette.tsx:103",
+   "at": "apps/web/src/components/CommandPalette.tsx:105",
    "package": "web",
    "surface": "Command palette",
    "kind": "description",
@@ -13016,7 +13353,7 @@
   {
    "key": "web:components/CommandPalette.tsx:691d0a4f",
    "text": "Paleta de comandos",
-   "at": "apps/web/src/components/CommandPalette.tsx:124",
+   "at": "apps/web/src/components/CommandPalette.tsx:126",
    "package": "web",
    "surface": "Command palette",
    "kind": "aria-label",
@@ -13031,7 +13368,7 @@
   {
    "key": "web:components/CommandPalette.tsx:0dbe37f5",
    "text": "Escribe un comando, un glifo o una petición para un agente…",
-   "at": "apps/web/src/components/CommandPalette.tsx:129",
+   "at": "apps/web/src/components/CommandPalette.tsx:131",
    "package": "web",
    "surface": "Command palette",
    "kind": "placeholder",
@@ -13046,7 +13383,7 @@
   {
    "key": "web:components/CommandPalette.tsx:0a6d5063",
    "text": "Nada coincide. Escribe más de tres letras para pedírselo a un agente.",
-   "at": "apps/web/src/components/CommandPalette.tsx:159",
+   "at": "apps/web/src/components/CommandPalette.tsx:161",
    "package": "web",
    "surface": "Command palette",
    "kind": "empty-state",
@@ -13058,7 +13395,7 @@
   {
    "key": "web:components/CommandPalette.tsx:9555ffd7",
    "text": "↑",
-   "at": "apps/web/src/components/CommandPalette.tsx:162",
+   "at": "apps/web/src/components/CommandPalette.tsx:164",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -13073,7 +13410,7 @@
   {
    "key": "web:components/CommandPalette.tsx:fc486696",
    "text": "↓",
-   "at": "apps/web/src/components/CommandPalette.tsx:162",
+   "at": "apps/web/src/components/CommandPalette.tsx:164",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -13088,7 +13425,7 @@
   {
    "key": "web:components/CommandPalette.tsx:e6dd8511",
    "text": "navegar",
-   "at": "apps/web/src/components/CommandPalette.tsx:162",
+   "at": "apps/web/src/components/CommandPalette.tsx:164",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -13103,7 +13440,7 @@
   {
    "key": "web:components/CommandPalette.tsx:687ebe22",
    "text": "↵",
-   "at": "apps/web/src/components/CommandPalette.tsx:163",
+   "at": "apps/web/src/components/CommandPalette.tsx:165",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -13118,7 +13455,7 @@
   {
    "key": "web:components/CommandPalette.tsx:158c99fd",
    "text": "ejecutar",
-   "at": "apps/web/src/components/CommandPalette.tsx:163",
+   "at": "apps/web/src/components/CommandPalette.tsx:165",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -13133,7 +13470,7 @@
   {
    "key": "web:components/CommandPalette.tsx:abb761d9",
    "text": "esc",
-   "at": "apps/web/src/components/CommandPalette.tsx:164",
+   "at": "apps/web/src/components/CommandPalette.tsx:166",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -13148,7 +13485,7 @@
   {
    "key": "web:components/CommandPalette.tsx:13c4f05a",
    "text": "cerrar",
-   "at": "apps/web/src/components/CommandPalette.tsx:164",
+   "at": "apps/web/src/components/CommandPalette.tsx:166",
    "package": "web",
    "surface": "Command palette",
    "kind": "label",
@@ -16032,7 +16369,7 @@
   {
    "key": "web:components/Italic.tsx:1be02afe",
    "text": "Hamburgo fina y clave",
-   "at": "apps/web/src/components/Italic.tsx:29",
+   "at": "apps/web/src/components/Italic.tsx:30",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "sample-text",
@@ -16047,7 +16384,7 @@
   {
    "key": "web:components/Italic.tsx:1be02afe~1",
    "text": "Hamburgo fina y clave",
-   "at": "apps/web/src/components/Italic.tsx:29",
+   "at": "apps/web/src/components/Italic.tsx:30",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "sample-text",
@@ -16062,7 +16399,7 @@
   {
    "key": "web:components/Italic.tsx:7bbf271d",
    "text": " y {0} más",
-   "at": "apps/web/src/components/Italic.tsx:32",
+   "at": "apps/web/src/components/Italic.tsx:33",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "label",
@@ -16077,7 +16414,7 @@
   {
    "key": "web:components/Italic.tsx:24fedcc7",
    "text": "Tus dibujos van inclinados",
-   "at": "apps/web/src/components/Italic.tsx:37",
+   "at": "apps/web/src/components/Italic.tsx:38",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "label",
@@ -16088,7 +16425,7 @@
   {
    "key": "web:components/Italic.tsx:edd86ca1",
    "text": "Toman la forma cursiva; tus ajustes se quedan en la redonda",
-   "at": "apps/web/src/components/Italic.tsx:38",
+   "at": "apps/web/src/components/Italic.tsx:39",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "label",
@@ -16100,7 +16437,7 @@
   {
    "key": "web:components/Italic.tsx:61e97ce7",
    "text": "Conservan tu retoque",
-   "at": "apps/web/src/components/Italic.tsx:39",
+   "at": "apps/web/src/components/Italic.tsx:40",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "label",
@@ -16112,7 +16449,7 @@
   {
    "key": "web:components/Italic.tsx:6a6bec86",
    "text": "Qué pasa con tus letras",
-   "at": "apps/web/src/components/Italic.tsx:44",
+   "at": "apps/web/src/components/Italic.tsx:45",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "aria-label",
@@ -16124,7 +16461,7 @@
   {
    "key": "web:components/Italic.tsx:2b5bbef9",
    "text": "Kerning a mano que no pasa, porque sus letras cambian",
-   "at": "apps/web/src/components/Italic.tsx:46",
+   "at": "apps/web/src/components/Italic.tsx:47",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "label",
@@ -16135,7 +16472,7 @@
   {
    "key": "web:components/Italic.tsx:9223b212",
    "text": "cursiva",
-   "at": "apps/web/src/components/Italic.tsx:55",
+   "at": "apps/web/src/components/Italic.tsx:56",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "label",
@@ -16149,7 +16486,7 @@
   {
    "key": "web:components/Italic.tsx:a8c82843",
    "text": "redonda",
-   "at": "apps/web/src/components/Italic.tsx:55",
+   "at": "apps/web/src/components/Italic.tsx:56",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "label",
@@ -16164,7 +16501,7 @@
   {
    "key": "web:components/Italic.tsx:5c1372e8",
    "text": "Hay cambios sin guardar en esta tipografía. Resuélvelos y vuelve a intentarlo.",
-   "at": "apps/web/src/components/Italic.tsx:62",
+   "at": "apps/web/src/components/Italic.tsx:63",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "error",
@@ -16175,7 +16512,7 @@
   {
    "key": "web:components/Italic.tsx:124501fb",
    "text": "Crear cursiva",
-   "at": "apps/web/src/components/Italic.tsx:77",
+   "at": "apps/web/src/components/Italic.tsx:78",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "tooltip",
@@ -16190,7 +16527,7 @@
   {
    "key": "web:components/Italic.tsx:a63559e7",
    "text": "Unir con su redonda",
-   "at": "apps/web/src/components/Italic.tsx:77",
+   "at": "apps/web/src/components/Italic.tsx:78",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "tooltip",
@@ -16202,7 +16539,7 @@
   {
    "key": "web:components/Italic.tsx:d806616f",
    "text": "Nace como otra tipografía, unida a «{family}»: podrás retocarla por su cuenta y las dos saldrán juntas en el release. {0}La redonda no cambia.",
-   "at": "apps/web/src/components/Italic.tsx:83",
+   "at": "apps/web/src/components/Italic.tsx:84",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "description",
@@ -16217,7 +16554,7 @@
   {
    "key": "web:components/Italic.tsx:092082c9",
    "text": "Lleva la misma piel, {skinLabel}, y podrás cambiársela. ",
-   "at": "apps/web/src/components/Italic.tsx:83",
+   "at": "apps/web/src/components/Italic.tsx:84",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "description",
@@ -16228,7 +16565,7 @@
   {
    "key": "web:components/Italic.tsx:92449b3f",
    "text": "Una cursiva se publica junto a su redonda, con el mismo nombre de familia. Unirlas no cambia el dibujo de ninguna.",
-   "at": "apps/web/src/components/Italic.tsx:84",
+   "at": "apps/web/src/components/Italic.tsx:85",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "description",
@@ -16240,7 +16577,7 @@
   {
    "key": "web:components/Italic.tsx:d389cb8e",
    "text": "Su {half} está en la papelera. {0}",
-   "at": "apps/web/src/components/Italic.tsx:85",
+   "at": "apps/web/src/components/Italic.tsx:86",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "description",
@@ -16252,7 +16589,7 @@
   {
    "key": "web:components/Italic.tsx:88ffd9aa",
    "text": "Si creas otra, la de la papelera quedará suelta.",
-   "at": "apps/web/src/components/Italic.tsx:85",
+   "at": "apps/web/src/components/Italic.tsx:86",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "description",
@@ -16263,7 +16600,7 @@
   {
    "key": "web:components/Italic.tsx:0a4e53aa",
    "text": "Recuperarla",
-   "at": "apps/web/src/components/Italic.tsx:85",
+   "at": "apps/web/src/components/Italic.tsx:86",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "button",
@@ -16274,7 +16611,7 @@
   {
    "key": "web:components/Italic.tsx:43c74c20",
    "text": "¿Ya tienes su cursiva? Únelas",
-   "at": "apps/web/src/components/Italic.tsx:87",
+   "at": "apps/web/src/components/Italic.tsx:88",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "label",
@@ -16287,7 +16624,7 @@
   {
    "key": "web:components/Italic.tsx:ca1ed718",
    "text": "Su redonda es",
-   "at": "apps/web/src/components/Italic.tsx:87",
+   "at": "apps/web/src/components/Italic.tsx:88",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "label",
@@ -16298,7 +16635,7 @@
   {
    "key": "web:components/Italic.tsx:09a58943",
    "text": "Elige una tipografía",
-   "at": "apps/web/src/components/Italic.tsx:89",
+   "at": "apps/web/src/components/Italic.tsx:90",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "option",
@@ -16311,7 +16648,7 @@
   {
    "key": "web:components/Italic.tsx:3d775163",
    "text": "{titleOf} ({id})",
-   "at": "apps/web/src/components/Italic.tsx:90",
+   "at": "apps/web/src/components/Italic.tsx:91",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "option",
@@ -16323,7 +16660,7 @@
   {
    "key": "web:components/Italic.tsx:3833f209",
    "text": "Unir",
-   "at": "apps/web/src/components/Italic.tsx:92",
+   "at": "apps/web/src/components/Italic.tsx:93",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "button",
@@ -16336,7 +16673,7 @@
   {
    "key": "web:components/Italic.tsx:04ac4a95",
    "text": "No hay ninguna redonda sin pareja en el laboratorio.",
-   "at": "apps/web/src/components/Italic.tsx:94",
+   "at": "apps/web/src/components/Italic.tsx:95",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "hint",
@@ -16347,7 +16684,7 @@
   {
    "key": "web:components/Italic.tsx:c111e0ab",
    "text": "Cancelar",
-   "at": "apps/web/src/components/Italic.tsx:99",
+   "at": "apps/web/src/components/Italic.tsx:100",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "button",
@@ -16362,7 +16699,7 @@
   {
    "key": "web:components/Italic.tsx:124501fb~1",
    "text": "Crear cursiva",
-   "at": "apps/web/src/components/Italic.tsx:100",
+   "at": "apps/web/src/components/Italic.tsx:101",
    "package": "web",
    "surface": "Italic dialog",
    "kind": "button",
@@ -17500,10 +17837,10 @@
    "kind": "label",
    "seen": [
     "criadero-lettering",
+    "italic-unsaved",
+    "leave-unsaved",
     "lettering-editions",
-    "lettering-finishes",
-    "lettering-letters",
-    "lettering-offline"
+    "lettering-finishes"
    ]
   },
   {
@@ -18949,6 +19286,47 @@
    ]
   },
   {
+   "key": "web:components/Repair.tsx:5a6e6544",
+   "text": "Revisión {rev}{when}{0}",
+   "at": "apps/web/src/components/Repair.tsx:20",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "label",
+   "seen": [
+    "boot-offline",
+    "exports",
+    "fitness",
+    "font-faults",
+    "judge"
+   ]
+  },
+  {
+   "key": "web:components/Repair.tsx:65f1c87d",
+   "text": "Solo lectura — demo pública",
+   "at": "apps/web/src/components/Repair.tsx:61",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "tooltip",
+   "seen": [
+    "read-only"
+   ]
+  },
+  {
+   "key": "web:components/Repair.tsx:fd8fe561",
+   "text": "Recuperar",
+   "at": "apps/web/src/components/Repair.tsx:61",
+   "package": "web",
+   "surface": "Recovery dialog",
+   "kind": "button",
+   "seen": [
+    "bin",
+    "empty-lab",
+    "leave-unsaved",
+    "lettering-new",
+    "palette-commands"
+   ]
+  },
+  {
    "key": "web:components/Review.tsx:ffb4822d",
    "text": "en «Familia y metadatos», en el inspector.",
    "at": "apps/web/src/components/Review.tsx:18",
@@ -20023,8 +20401,6 @@
    "surface": "New typeface dialog",
    "kind": "button",
    "seen": [
-    "empty-lab",
-    "palette-commands",
     "starts",
     "starts-each"
    ]
@@ -20032,7 +20408,7 @@
   {
    "key": "web:components/TopBar.tsx:079f3de1",
    "text": "{toFixed} MB",
-   "at": "apps/web/src/components/TopBar.tsx:16",
+   "at": "apps/web/src/components/TopBar.tsx:17",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20047,7 +20423,7 @@
   {
    "key": "web:components/TopBar.tsx:213d53e1",
    "text": "{Math} KB",
-   "at": "apps/web/src/components/TopBar.tsx:16",
+   "at": "apps/web/src/components/TopBar.tsx:17",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20060,36 +20436,9 @@
    ]
   },
   {
-   "key": "web:components/TopBar.tsx:14452328",
-   "text": "Cambiar de proyecto",
-   "at": "apps/web/src/components/TopBar.tsx:37",
-   "package": "web",
-   "surface": "Top bar and project menu",
-   "kind": "aria-label",
-   "seen": [
-    "add-glyph",
-    "agents-no-key",
-    "agents-running",
-    "bin",
-    "blank-canvas"
-   ]
-  },
-  {
-   "key": "web:components/TopBar.tsx:4abbaa50",
-   "text": "Sin servidor: sólo el proyecto local.",
-   "at": "apps/web/src/components/TopBar.tsx:43",
-   "package": "web",
-   "surface": "Top bar and project menu",
-   "kind": "hint",
-   "seen": [
-    "boot-offline",
-    "offline-mid-session"
-   ]
-  },
-  {
    "key": "web:components/TopBar.tsx:5e50202e",
    "text": "Abrir «{family}», {0}",
-   "at": "apps/web/src/components/TopBar.tsx:51",
+   "at": "apps/web/src/components/TopBar.tsx:27",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20104,7 +20453,7 @@
   {
    "key": "web:components/TopBar.tsx:a8c82843",
    "text": "redonda",
-   "at": "apps/web/src/components/TopBar.tsx:51",
+   "at": "apps/web/src/components/TopBar.tsx:27",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20119,7 +20468,7 @@
   {
    "key": "web:components/TopBar.tsx:9223b212",
    "text": "cursiva",
-   "at": "apps/web/src/components/TopBar.tsx:51",
+   "at": "apps/web/src/components/TopBar.tsx:27",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20133,7 +20482,7 @@
   {
    "key": "web:components/TopBar.tsx:8e06d1b7",
    "text": "Redonda",
-   "at": "apps/web/src/components/TopBar.tsx:51",
+   "at": "apps/web/src/components/TopBar.tsx:27",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20148,7 +20497,7 @@
   {
    "key": "web:components/TopBar.tsx:108bf6b0",
    "text": "Cursiva",
-   "at": "apps/web/src/components/TopBar.tsx:51",
+   "at": "apps/web/src/components/TopBar.tsx:27",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20163,7 +20512,7 @@
   {
    "key": "web:components/TopBar.tsx:f007d728",
    "text": "Eliminar «{titleOf}»…",
-   "at": "apps/web/src/components/TopBar.tsx:52",
+   "at": "apps/web/src/components/TopBar.tsx:28",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20178,7 +20527,7 @@
   {
    "key": "web:components/TopBar.tsx:1887f4a2",
    "text": "Eliminar…",
-   "at": "apps/web/src/components/TopBar.tsx:52",
+   "at": "apps/web/src/components/TopBar.tsx:28",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20191,9 +20540,36 @@
    ]
   },
   {
+   "key": "web:components/TopBar.tsx:14452328",
+   "text": "Cambiar de proyecto",
+   "at": "apps/web/src/components/TopBar.tsx:52",
+   "package": "web",
+   "surface": "Top bar and project menu",
+   "kind": "aria-label",
+   "seen": [
+    "add-glyph",
+    "agents-no-key",
+    "agents-running",
+    "bin",
+    "blank-canvas"
+   ]
+  },
+  {
+   "key": "web:components/TopBar.tsx:4abbaa50",
+   "text": "Sin servidor: sólo el proyecto local.",
+   "at": "apps/web/src/components/TopBar.tsx:58",
+   "package": "web",
+   "surface": "Top bar and project menu",
+   "kind": "hint",
+   "seen": [
+    "boot-offline",
+    "offline-mid-session"
+   ]
+  },
+  {
    "key": "web:components/TopBar.tsx:8d87a767",
    "text": "Nueva tipografía…",
-   "at": "apps/web/src/components/TopBar.tsx:61",
+   "at": "apps/web/src/components/TopBar.tsx:66",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20208,7 +20584,7 @@
   {
    "key": "web:components/TopBar.tsx:f18578a0",
    "text": "Eliminar tipografía…",
-   "at": "apps/web/src/components/TopBar.tsx:64",
+   "at": "apps/web/src/components/TopBar.tsx:69",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20223,7 +20599,7 @@
   {
    "key": "web:components/TopBar.tsx:d3ed0175",
    "text": "Papelera",
-   "at": "apps/web/src/components/TopBar.tsx:66",
+   "at": "apps/web/src/components/TopBar.tsx:71",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20238,7 +20614,7 @@
   {
    "key": "web:components/TopBar.tsx:cae6d73e",
    "text": "Detener animación del eje",
-   "at": "apps/web/src/components/TopBar.tsx:107",
+   "at": "apps/web/src/components/TopBar.tsx:112",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20249,7 +20625,7 @@
   {
    "key": "web:components/TopBar.tsx:fbd09481",
    "text": "Animar el eje",
-   "at": "apps/web/src/components/TopBar.tsx:107",
+   "at": "apps/web/src/components/TopBar.tsx:112",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20264,7 +20640,7 @@
   {
    "key": "web:components/TopBar.tsx:ef187497",
    "text": "Detener",
-   "at": "apps/web/src/components/TopBar.tsx:107",
+   "at": "apps/web/src/components/TopBar.tsx:112",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20277,7 +20653,7 @@
   {
    "key": "web:components/TopBar.tsx:5927ddba",
    "text": "Animar eje",
-   "at": "apps/web/src/components/TopBar.tsx:107",
+   "at": "apps/web/src/components/TopBar.tsx:112",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20292,7 +20668,7 @@
   {
    "key": "web:components/TopBar.tsx:ecc91043",
    "text": "{name} ({tag})",
-   "at": "apps/web/src/components/TopBar.tsx:115",
+   "at": "apps/web/src/components/TopBar.tsx:120",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20304,7 +20680,7 @@
   {
    "key": "web:components/TopBar.tsx:9edb3d3d",
    "text": "{name} · {at}",
-   "at": "apps/web/src/components/TopBar.tsx:133",
+   "at": "apps/web/src/components/TopBar.tsx:138",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20315,7 +20691,7 @@
   {
    "key": "web:components/TopBar.tsx:21396d0a",
    "text": "Master {name} · {location}",
-   "at": "apps/web/src/components/TopBar.tsx:136",
+   "at": "apps/web/src/components/TopBar.tsx:141",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20330,7 +20706,7 @@
   {
    "key": "web:components/TopBar.tsx:d96e4e8d",
    "text": "Valor {tag}",
-   "at": "apps/web/src/components/TopBar.tsx:141",
+   "at": "apps/web/src/components/TopBar.tsx:146",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20345,7 +20721,7 @@
   {
    "key": "web:components/TopBar.tsx:ba8fc8ae",
    "text": "Instancia",
-   "at": "apps/web/src/components/TopBar.tsx:152",
+   "at": "apps/web/src/components/TopBar.tsx:157",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20360,7 +20736,7 @@
   {
    "key": "web:components/TopBar.tsx:f5df034d",
    "text": "Interpolada",
-   "at": "apps/web/src/components/TopBar.tsx:171",
+   "at": "apps/web/src/components/TopBar.tsx:176",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20371,7 +20747,7 @@
   {
    "key": "web:components/TopBar.tsx:8be6c7dd",
    "text": "El motor renderiza en el navegador; la fuente real necesita el servidor.",
-   "at": "apps/web/src/components/TopBar.tsx:180",
+   "at": "apps/web/src/components/TopBar.tsx:185",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20384,7 +20760,7 @@
   {
    "key": "web:components/TopBar.tsx:69378db8",
    "text": "Motor local",
-   "at": "apps/web/src/components/TopBar.tsx:180",
+   "at": "apps/web/src/components/TopBar.tsx:185",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20397,7 +20773,7 @@
   {
    "key": "web:components/TopBar.tsx:3fe92d22",
    "text": "Compilando",
-   "at": "apps/web/src/components/TopBar.tsx:181",
+   "at": "apps/web/src/components/TopBar.tsx:186",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20412,7 +20788,7 @@
   {
    "key": "web:components/TopBar.tsx:4b59b53d",
    "text": "Error de compilación",
-   "at": "apps/web/src/components/TopBar.tsx:182",
+   "at": "apps/web/src/components/TopBar.tsx:187",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20427,7 +20803,7 @@
   {
    "key": "web:components/TopBar.tsx:83f70d5a",
    "text": "Fuente real cargada como FontFace ({family})",
-   "at": "apps/web/src/components/TopBar.tsx:183",
+   "at": "apps/web/src/components/TopBar.tsx:188",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20442,7 +20818,7 @@
   {
    "key": "web:components/TopBar.tsx:36472cc7",
    "text": "Desactualizada",
-   "at": "apps/web/src/components/TopBar.tsx:183",
+   "at": "apps/web/src/components/TopBar.tsx:188",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20457,7 +20833,7 @@
   {
    "key": "web:components/TopBar.tsx:1e56ee4b",
    "text": "Fuente real",
-   "at": "apps/web/src/components/TopBar.tsx:183",
+   "at": "apps/web/src/components/TopBar.tsx:188",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20472,7 +20848,7 @@
   {
    "key": "web:components/TopBar.tsx:13c0ddb8",
    "text": "{0} · {fmtBytes} · {ms} ms",
-   "at": "apps/web/src/components/TopBar.tsx:183",
+   "at": "apps/web/src/components/TopBar.tsx:188",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20487,7 +20863,7 @@
   {
    "key": "web:components/TopBar.tsx:462cc743",
    "text": "Sin compilar",
-   "at": "apps/web/src/components/TopBar.tsx:184",
+   "at": "apps/web/src/components/TopBar.tsx:189",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20502,7 +20878,7 @@
   {
    "key": "web:components/TopBar.tsx:b7bad6aa",
    "text": "{0} ({MOD}B)",
-   "at": "apps/web/src/components/TopBar.tsx:196",
+   "at": "apps/web/src/components/TopBar.tsx:201",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20517,7 +20893,7 @@
   {
    "key": "web:components/TopBar.tsx:40683096",
    "text": "Letras de la pieza",
-   "at": "apps/web/src/components/TopBar.tsx:196",
+   "at": "apps/web/src/components/TopBar.tsx:201",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20532,7 +20908,7 @@
   {
    "key": "web:components/TopBar.tsx:d32b03b5",
    "text": "Panel de glifos",
-   "at": "apps/web/src/components/TopBar.tsx:196",
+   "at": "apps/web/src/components/TopBar.tsx:201",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20547,7 +20923,7 @@
   {
    "key": "web:components/TopBar.tsx:72d49efa",
    "text": "Mostrar u ocultar la columna izquierda",
-   "at": "apps/web/src/components/TopBar.tsx:196",
+   "at": "apps/web/src/components/TopBar.tsx:201",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20562,7 +20938,7 @@
   {
    "key": "web:components/TopBar.tsx:4bc952ba",
    "text": "Font Lab",
-   "at": "apps/web/src/components/TopBar.tsx:199",
+   "at": "apps/web/src/components/TopBar.tsx:204",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20577,7 +20953,7 @@
   {
    "key": "web:components/TopBar.tsx:d3ea501a",
    "text": "Espacio de trabajo",
-   "at": "apps/web/src/components/TopBar.tsx:202",
+   "at": "apps/web/src/components/TopBar.tsx:207",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20592,7 +20968,7 @@
   {
    "key": "web:components/TopBar.tsx:a44a95d6",
    "text": "La familia: glifos, ritmo, variaciones y release (1–6)",
-   "at": "apps/web/src/components/TopBar.tsx:203",
+   "at": "apps/web/src/components/TopBar.tsx:208",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20607,7 +20983,7 @@
   {
    "key": "web:components/TopBar.tsx:528b9da3",
    "text": "Tipografía",
-   "at": "apps/web/src/components/TopBar.tsx:203",
+   "at": "apps/web/src/components/TopBar.tsx:208",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20622,7 +20998,7 @@
   {
    "key": "web:components/TopBar.tsx:38dfe9b0",
    "text": "Piezas únicas compuestas con letras (7)",
-   "at": "apps/web/src/components/TopBar.tsx:204",
+   "at": "apps/web/src/components/TopBar.tsx:209",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20637,7 +21013,7 @@
   {
    "key": "web:components/TopBar.tsx:7275e7a5",
    "text": "Composición",
-   "at": "apps/web/src/components/TopBar.tsx:204",
+   "at": "apps/web/src/components/TopBar.tsx:209",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20652,7 +21028,7 @@
   {
    "key": "web:components/TopBar.tsx:308fcc2f",
    "text": "Servidor en modo solo lectura: puedes experimentar, pero nada se guarda ni se ejecuta en el servidor.",
-   "at": "apps/web/src/components/TopBar.tsx:214",
+   "at": "apps/web/src/components/TopBar.tsx:219",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20665,7 +21041,7 @@
   {
    "key": "web:components/TopBar.tsx:60d9d7ca",
    "text": "Solo lectura",
-   "at": "apps/web/src/components/TopBar.tsx:214",
+   "at": "apps/web/src/components/TopBar.tsx:219",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "label",
@@ -20678,7 +21054,7 @@
   {
    "key": "web:components/TopBar.tsx:75176807",
    "text": "Abrir paleta de comandos",
-   "at": "apps/web/src/components/TopBar.tsx:216",
+   "at": "apps/web/src/components/TopBar.tsx:221",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20693,7 +21069,7 @@
   {
    "key": "web:components/TopBar.tsx:8cc561fc",
    "text": "Comandos, glifos, modos…",
-   "at": "apps/web/src/components/TopBar.tsx:218",
+   "at": "apps/web/src/components/TopBar.tsx:223",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20708,7 +21084,7 @@
   {
    "key": "web:components/TopBar.tsx:0dbd5a64",
    "text": "{MOD}K",
-   "at": "apps/web/src/components/TopBar.tsx:219",
+   "at": "apps/web/src/components/TopBar.tsx:224",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20719,7 +21095,7 @@
   {
    "key": "web:components/TopBar.tsx:c4b9fbb9",
    "text": "Deshacer: {undoLabel} ({MOD}Z)",
-   "at": "apps/web/src/components/TopBar.tsx:222",
+   "at": "apps/web/src/components/TopBar.tsx:227",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20734,7 +21110,7 @@
   {
    "key": "web:components/TopBar.tsx:651390a4",
    "text": "Nada que deshacer",
-   "at": "apps/web/src/components/TopBar.tsx:222",
+   "at": "apps/web/src/components/TopBar.tsx:227",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20749,7 +21125,7 @@
   {
    "key": "web:components/TopBar.tsx:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/components/TopBar.tsx:222",
+   "at": "apps/web/src/components/TopBar.tsx:227",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20764,7 +21140,7 @@
   {
    "key": "web:components/TopBar.tsx:ff929de0",
    "text": "Rehacer: {redoLabel} (⇧{MOD}Z)",
-   "at": "apps/web/src/components/TopBar.tsx:225",
+   "at": "apps/web/src/components/TopBar.tsx:230",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20775,7 +21151,7 @@
   {
    "key": "web:components/TopBar.tsx:98413b86",
    "text": "Nada que rehacer",
-   "at": "apps/web/src/components/TopBar.tsx:225",
+   "at": "apps/web/src/components/TopBar.tsx:230",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20790,7 +21166,7 @@
   {
    "key": "web:components/TopBar.tsx:81f3af24",
    "text": "Rehacer",
-   "at": "apps/web/src/components/TopBar.tsx:225",
+   "at": "apps/web/src/components/TopBar.tsx:230",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20805,7 +21181,7 @@
   {
    "key": "web:components/TopBar.tsx:dd2d9f6f",
    "text": "Cambiar tema",
-   "at": "apps/web/src/components/TopBar.tsx:228",
+   "at": "apps/web/src/components/TopBar.tsx:233",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20820,7 +21196,7 @@
   {
    "key": "web:components/TopBar.tsx:dd2d9f6f~1",
    "text": "Cambiar tema",
-   "at": "apps/web/src/components/TopBar.tsx:228",
+   "at": "apps/web/src/components/TopBar.tsx:233",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "aria-label",
@@ -20835,7 +21211,7 @@
   {
    "key": "web:components/TopBar.tsx:5186867a",
    "text": "Agentes y propuestas ({MOD}J)",
-   "at": "apps/web/src/components/TopBar.tsx:231",
+   "at": "apps/web/src/components/TopBar.tsx:236",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "tooltip",
@@ -20850,7 +21226,7 @@
   {
    "key": "web:components/TopBar.tsx:9930c695",
    "text": "Agentes",
-   "at": "apps/web/src/components/TopBar.tsx:232",
+   "at": "apps/web/src/components/TopBar.tsx:237",
    "package": "web",
    "surface": "Top bar and project menu",
    "kind": "button",
@@ -20865,7 +21241,7 @@
   {
    "key": "web:components/Trash.tsx:a286671c",
    "text": "{what}: {why}",
-   "at": "apps/web/src/components/Trash.tsx:19",
+   "at": "apps/web/src/components/Trash.tsx:21",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "error",
@@ -20876,7 +21252,7 @@
   {
    "key": "web:components/Trash.tsx:6ec2488b",
    "text": "«{family}» está de vuelta.",
-   "at": "apps/web/src/components/Trash.tsx:30",
+   "at": "apps/web/src/components/Trash.tsx:36",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -20889,7 +21265,7 @@
   {
    "key": "web:components/Trash.tsx:bf763df7",
    "text": "Abrir",
-   "at": "apps/web/src/components/Trash.tsx:30",
+   "at": "apps/web/src/components/Trash.tsx:36",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -20898,13 +21274,13 @@
     "bin",
     "delete-one",
     "delete-pair",
-    "italic-create"
+    "exports"
    ]
   },
   {
    "key": "web:components/Trash.tsx:9e35aed0",
    "text": "«{family}» ya no está en la papelera.",
-   "at": "apps/web/src/components/Trash.tsx:33",
+   "at": "apps/web/src/components/Trash.tsx:39",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -20915,7 +21291,7 @@
   {
    "key": "web:components/Trash.tsx:663fc76c",
    "text": "No se pudo recuperar «{family}»",
-   "at": "apps/web/src/components/Trash.tsx:34",
+   "at": "apps/web/src/components/Trash.tsx:41",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -20926,7 +21302,7 @@
   {
    "key": "web:components/Trash.tsx:e2e18e5a",
    "text": "«{family}» está en la papelera.",
-   "at": "apps/web/src/components/Trash.tsx:49",
+   "at": "apps/web/src/components/Trash.tsx:56",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -20939,7 +21315,7 @@
   {
    "key": "web:components/Trash.tsx:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/components/Trash.tsx:49",
+   "at": "apps/web/src/components/Trash.tsx:56",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -20954,7 +21330,7 @@
   {
    "key": "web:components/Trash.tsx:4b0816bb",
    "text": "Cerrar",
-   "at": "apps/web/src/components/Trash.tsx:64",
+   "at": "apps/web/src/components/Trash.tsx:71",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -20969,7 +21345,7 @@
   {
    "key": "web:components/Trash.tsx:55ecc471",
    "text": "Una pieza de otro proyecto usa sus letras y se quedará sin ellas",
-   "at": "apps/web/src/components/Trash.tsx:73",
+   "at": "apps/web/src/components/Trash.tsx:80",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -20981,7 +21357,7 @@
   {
    "key": "web:components/Trash.tsx:100659a7",
    "text": "{length} piezas de otros proyectos usan sus letras y se quedarán sin ellas",
-   "at": "apps/web/src/components/Trash.tsx:73",
+   "at": "apps/web/src/components/Trash.tsx:80",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -20992,7 +21368,7 @@
   {
    "key": "web:components/Trash.tsx:d1712c4e",
    "text": " para siempre",
-   "at": "apps/web/src/components/Trash.tsx:73",
+   "at": "apps/web/src/components/Trash.tsx:80",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21003,7 +21379,7 @@
   {
    "key": "web:components/Trash.tsx:030ec455",
    "text": " mientras esté en la papelera",
-   "at": "apps/web/src/components/Trash.tsx:73",
+   "at": "apps/web/src/components/Trash.tsx:80",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21014,7 +21390,7 @@
   {
    "key": "web:components/Trash.tsx:071bd1a7",
    "text": "{0}{1}:",
-   "at": "apps/web/src/components/Trash.tsx:73",
+   "at": "apps/web/src/components/Trash.tsx:80",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21029,7 +21405,7 @@
   {
    "key": "web:components/Trash.tsx:556698d0",
    "text": "«{name}»",
-   "at": "apps/web/src/components/Trash.tsx:74",
+   "at": "apps/web/src/components/Trash.tsx:81",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21040,7 +21416,7 @@
   {
    "key": "web:components/Trash.tsx:d36e500c",
    "text": "en {family}",
-   "at": "apps/web/src/components/Trash.tsx:74",
+   "at": "apps/web/src/components/Trash.tsx:81",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21051,7 +21427,7 @@
   {
    "key": "web:components/Trash.tsx:7bbf271d",
    "text": "y {0} más",
-   "at": "apps/web/src/components/Trash.tsx:74",
+   "at": "apps/web/src/components/Trash.tsx:81",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21066,7 +21442,7 @@
   {
    "key": "web:components/Trash.tsx:bb090c5d",
    "text": "{family}, redonda y cursiva",
-   "at": "apps/web/src/components/Trash.tsx:88",
+   "at": "apps/web/src/components/Trash.tsx:95",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "label",
@@ -21077,7 +21453,7 @@
   {
    "key": "web:components/Trash.tsx:ffa177d2",
    "text": "No se pudo eliminar",
-   "at": "apps/web/src/components/Trash.tsx:106",
+   "at": "apps/web/src/components/Trash.tsx:113",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "error",
@@ -21089,7 +21465,7 @@
   {
    "key": "web:components/Trash.tsx:469f28aa",
    "text": "Eliminar tipografía",
-   "at": "apps/web/src/components/Trash.tsx:111",
+   "at": "apps/web/src/components/Trash.tsx:118",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21104,7 +21480,7 @@
   {
    "key": "web:components/Trash.tsx:cd8228db",
    "text": "Qué eliminar",
-   "at": "apps/web/src/components/Trash.tsx:115",
+   "at": "apps/web/src/components/Trash.tsx:122",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "aria-label",
@@ -21115,7 +21491,7 @@
   {
    "key": "web:components/Trash.tsx:cdc6f9a2",
    "text": "Las dos",
-   "at": "apps/web/src/components/Trash.tsx:116",
+   "at": "apps/web/src/components/Trash.tsx:123",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "label",
@@ -21128,7 +21504,7 @@
   {
    "key": "web:components/Trash.tsx:3f3f060d",
    "text": "Solo la redonda",
-   "at": "apps/web/src/components/Trash.tsx:116",
+   "at": "apps/web/src/components/Trash.tsx:123",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "label",
@@ -21139,7 +21515,7 @@
   {
    "key": "web:components/Trash.tsx:d0664619",
    "text": "Solo la cursiva",
-   "at": "apps/web/src/components/Trash.tsx:116",
+   "at": "apps/web/src/components/Trash.tsx:123",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "label",
@@ -21150,7 +21526,7 @@
   {
    "key": "web:components/Trash.tsx:ccbd18e5",
    "text": "«{named}»",
-   "at": "apps/web/src/components/Trash.tsx:119",
+   "at": "apps/web/src/components/Trash.tsx:126",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21161,7 +21537,7 @@
   {
    "key": "web:components/Trash.tsx:92276f6a",
    "text": "pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas",
-   "at": "apps/web/src/components/Trash.tsx:119",
+   "at": "apps/web/src/components/Trash.tsx:126",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21172,7 +21548,7 @@
   {
    "key": "web:components/Trash.tsx:a19a6599",
    "text": "pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla",
-   "at": "apps/web/src/components/Trash.tsx:119",
+   "at": "apps/web/src/components/Trash.tsx:126",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21187,7 +21563,7 @@
   {
    "key": "web:components/Trash.tsx:68575de3",
    "text": "{0} cuando quieras.",
-   "at": "apps/web/src/components/Trash.tsx:119",
+   "at": "apps/web/src/components/Trash.tsx:126",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21202,7 +21578,7 @@
   {
    "key": "web:components/Trash.tsx:5a6b0f3f",
    "text": "No se pudo comprobar si otras piezas usan sus letras.",
-   "at": "apps/web/src/components/Trash.tsx:120",
+   "at": "apps/web/src/components/Trash.tsx:127",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21215,7 +21591,7 @@
   {
    "key": "web:components/Trash.tsx:870238e0",
    "text": "Su {0} se queda, y saldrá sola en el release hasta que recuperes esta.",
-   "at": "apps/web/src/components/Trash.tsx:121",
+   "at": "apps/web/src/components/Trash.tsx:128",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21227,7 +21603,7 @@
   {
    "key": "web:components/Trash.tsx:9223b212",
    "text": "cursiva",
-   "at": "apps/web/src/components/Trash.tsx:121",
+   "at": "apps/web/src/components/Trash.tsx:128",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21241,7 +21617,7 @@
   {
    "key": "web:components/Trash.tsx:a8c82843",
    "text": "redonda",
-   "at": "apps/web/src/components/Trash.tsx:121",
+   "at": "apps/web/src/components/Trash.tsx:128",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21256,7 +21632,7 @@
   {
    "key": "web:components/Trash.tsx:c8012254",
    "text": "Es la única que tienes: después podrás empezar otra.",
-   "at": "apps/web/src/components/Trash.tsx:122",
+   "at": "apps/web/src/components/Trash.tsx:129",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21267,7 +21643,7 @@
   {
    "key": "web:components/Trash.tsx:c111e0ab",
    "text": "Cancelar",
-   "at": "apps/web/src/components/Trash.tsx:127",
+   "at": "apps/web/src/components/Trash.tsx:134",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21282,7 +21658,7 @@
   {
    "key": "web:components/Trash.tsx:c1360712",
    "text": "Eliminar «{named}»",
-   "at": "apps/web/src/components/Trash.tsx:128",
+   "at": "apps/web/src/components/Trash.tsx:135",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21297,7 +21673,7 @@
   {
    "key": "web:components/Trash.tsx:50aab517",
    "text": "No se pudo eliminar «{titleOf}»",
-   "at": "apps/web/src/components/Trash.tsx:152",
+   "at": "apps/web/src/components/Trash.tsx:159",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "error",
@@ -21308,7 +21684,7 @@
   {
    "key": "web:components/Trash.tsx:aafdc74b",
    "text": "«{titleOf}»",
-   "at": "apps/web/src/components/Trash.tsx:164",
+   "at": "apps/web/src/components/Trash.tsx:171",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21319,7 +21695,7 @@
   {
    "key": "web:components/Trash.tsx:0daec73b",
    "text": "se borra del disco con su historial, sus propuestas y sus piezas. No se puede deshacer.",
-   "at": "apps/web/src/components/Trash.tsx:164",
+   "at": "apps/web/src/components/Trash.tsx:171",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21331,7 +21707,7 @@
   {
    "key": "web:components/Trash.tsx:496f87c5",
    "text": "Estas {length} tipografías se borran del disco con su historial, sus propuestas y sus piezas. No se puede deshacer.",
-   "at": "apps/web/src/components/Trash.tsx:165",
+   "at": "apps/web/src/components/Trash.tsx:172",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21342,7 +21718,7 @@
   {
    "key": "web:components/Trash.tsx:5a6b0f3f~1",
    "text": "No se pudo comprobar si otras piezas usan sus letras.",
-   "at": "apps/web/src/components/Trash.tsx:168",
+   "at": "apps/web/src/components/Trash.tsx:175",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21355,7 +21731,7 @@
   {
    "key": "web:components/Trash.tsx:c111e0ab~1",
    "text": "Cancelar",
-   "at": "apps/web/src/components/Trash.tsx:173",
+   "at": "apps/web/src/components/Trash.tsx:180",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21370,7 +21746,7 @@
   {
    "key": "web:components/Trash.tsx:82eb17e2",
    "text": "Eliminar «{titleOf}» para siempre",
-   "at": "apps/web/src/components/Trash.tsx:174",
+   "at": "apps/web/src/components/Trash.tsx:181",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21385,7 +21761,7 @@
   {
    "key": "web:components/Trash.tsx:39c6eeea",
    "text": "Eliminar las {length} para siempre",
-   "at": "apps/web/src/components/Trash.tsx:174",
+   "at": "apps/web/src/components/Trash.tsx:181",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21396,7 +21772,7 @@
   {
    "key": "web:components/Trash.tsx:d3ed0175",
    "text": "Papelera",
-   "at": "apps/web/src/components/Trash.tsx:182",
+   "at": "apps/web/src/components/Trash.tsx:189",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21411,7 +21787,7 @@
   {
    "key": "web:components/Trash.tsx:8fb25386",
    "text": "Eliminar para siempre",
-   "at": "apps/web/src/components/Trash.tsx:182",
+   "at": "apps/web/src/components/Trash.tsx:189",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21423,7 +21799,7 @@
   {
    "key": "web:components/Trash.tsx:da0939c2",
    "text": "Vaciar papelera",
-   "at": "apps/web/src/components/Trash.tsx:182",
+   "at": "apps/web/src/components/Trash.tsx:189",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21434,22 +21810,18 @@
   {
    "key": "web:components/Trash.tsx:78d7c1e2",
    "text": "Recuperar «{titleOf}»",
-   "at": "apps/web/src/components/Trash.tsx:192",
+   "at": "apps/web/src/components/Trash.tsx:199",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "aria-label",
    "seen": [
-    "bin",
-    "empty-lab",
-    "leave-unsaved",
-    "palette-commands",
-    "tester-compare"
+    "empty-lab"
    ]
   },
   {
    "key": "web:components/Trash.tsx:fd8fe561",
    "text": "Recuperar",
-   "at": "apps/web/src/components/Trash.tsx:192",
+   "at": "apps/web/src/components/Trash.tsx:199",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21464,7 +21836,7 @@
   {
    "key": "web:components/Trash.tsx:24de869e",
    "text": "Eliminar «{titleOf}» para siempre…",
-   "at": "apps/web/src/components/Trash.tsx:193",
+   "at": "apps/web/src/components/Trash.tsx:200",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "aria-label",
@@ -21479,7 +21851,7 @@
   {
    "key": "web:components/Trash.tsx:c2623866",
    "text": "Eliminar para siempre…",
-   "at": "apps/web/src/components/Trash.tsx:193",
+   "at": "apps/web/src/components/Trash.tsx:200",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21492,7 +21864,7 @@
   {
    "key": "web:components/Trash.tsx:19c6c292",
    "text": "No hay nada en la papelera.",
-   "at": "apps/web/src/components/Trash.tsx:195",
+   "at": "apps/web/src/components/Trash.tsx:203",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21504,7 +21876,7 @@
   {
    "key": "web:components/Trash.tsx:a4c57758",
    "text": "Vaciar papelera…",
-   "at": "apps/web/src/components/Trash.tsx:197",
+   "at": "apps/web/src/components/Trash.tsx:205",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21517,7 +21889,7 @@
   {
    "key": "web:components/Trash.tsx:aaa1db70",
    "text": "No hay ninguna tipografía",
-   "at": "apps/web/src/components/Trash.tsx:210",
+   "at": "apps/web/src/components/Trash.tsx:218",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21528,7 +21900,7 @@
   {
    "key": "web:components/Trash.tsx:8d87a767",
    "text": "Nueva tipografía…",
-   "at": "apps/web/src/components/Trash.tsx:212",
+   "at": "apps/web/src/components/Trash.tsx:221",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21543,7 +21915,7 @@
   {
    "key": "web:components/Trash.tsx:b659d687",
    "text": "Papelera ({trashed})",
-   "at": "apps/web/src/components/Trash.tsx:213",
+   "at": "apps/web/src/components/Trash.tsx:222",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21745,7 +22117,7 @@
   {
    "key": "web:lib/api.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/web/src/lib/api.ts:158",
+   "at": "apps/web/src/lib/api.ts:174",
    "package": "web",
    "surface": "Server request errors",
    "kind": "other",
@@ -21760,7 +22132,7 @@
   {
    "key": "web:lib/api.ts:3d6ec53a",
    "text": "Compilación falló ({status})",
-   "at": "apps/web/src/lib/api.ts:173",
+   "at": "apps/web/src/lib/api.ts:189",
    "package": "web",
    "surface": "Server request errors",
    "kind": "error",
@@ -21774,7 +22146,7 @@
   {
    "key": "web:lib/api.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/web/src/lib/api.ts:199",
+   "at": "apps/web/src/lib/api.ts:215",
    "package": "web",
    "surface": "Server request errors",
    "kind": "other",
@@ -21789,7 +22161,7 @@
   {
    "key": "web:lib/api.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/web/src/lib/api.ts:219",
+   "at": "apps/web/src/lib/api.ts:236",
    "package": "web",
    "surface": "Server request errors",
    "kind": "other",
@@ -22263,6 +22635,21 @@
     "criadero-lettering",
     "criadero-stale",
     "drawing-notices"
+   ]
+  },
+  {
+   "key": "web:lib/damaged.ts:b29ae5c2",
+   "text": "Recuperar…",
+   "at": "apps/web/src/lib/damaged.ts:16",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "label",
+   "seen": [
+    "bin",
+    "empty-lab",
+    "leave-unsaved",
+    "lettering-new",
+    "palette-commands"
    ]
   },
   {
@@ -23057,7 +23444,11 @@
    "surface": "Glyph mode, drawing tools",
    "kind": "history-message",
    "seen": [
-    "blank-canvas"
+    "blank-canvas",
+    "complete",
+    "inspector-libraries",
+    "last-corners",
+    "odd-corners"
    ]
   },
   {
@@ -27299,7 +27690,7 @@
   {
    "key": "web:modes/Lettering.tsx:86074379",
    "text": "nasqa",
-   "at": "apps/web/src/modes/Lettering.tsx:51",
+   "at": "apps/web/src/modes/Lettering.tsx:54",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "sample-text",
@@ -27312,7 +27703,7 @@
   {
    "key": "web:modes/Lettering.tsx:86074379~1",
    "text": "nasqa",
-   "at": "apps/web/src/modes/Lettering.tsx:52",
+   "at": "apps/web/src/modes/Lettering.tsx:55",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "sample-text",
@@ -27325,7 +27716,7 @@
   {
    "key": "web:modes/Lettering.tsx:c9342d13",
    "text": "Componer con {family}",
-   "at": "apps/web/src/modes/Lettering.tsx:68",
+   "at": "apps/web/src/modes/Lettering.tsx:71",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "heading",
@@ -27336,7 +27727,7 @@
   {
    "key": "web:modes/Lettering.tsx:c53d849c",
    "text": "Nueva pieza",
-   "at": "apps/web/src/modes/Lettering.tsx:68",
+   "at": "apps/web/src/modes/Lettering.tsx:71",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "heading",
@@ -27351,7 +27742,7 @@
   {
    "key": "web:modes/Lettering.tsx:adbed246",
    "text": "Composiciones únicas (logotipos, títulos): cada letra es irrepetible y las conexiones se resuelven a medida. Las letras salen de cualquier fuente del laboratorio o del pincel orgánico.",
-   "at": "apps/web/src/modes/Lettering.tsx:69",
+   "at": "apps/web/src/modes/Lettering.tsx:72",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "hint",
@@ -27366,7 +27757,7 @@
   {
    "key": "web:modes/Lettering.tsx:dad42b82",
    "text": "Sin servidor: la composición se renderiza aquí pero no se guarda.",
-   "at": "apps/web/src/modes/Lettering.tsx:70",
+   "at": "apps/web/src/modes/Lettering.tsx:73",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "hint",
@@ -27377,7 +27768,7 @@
   {
    "key": "web:modes/Lettering.tsx:f2d77bb9",
    "text": "Nombre de la composición",
-   "at": "apps/web/src/modes/Lettering.tsx:72",
+   "at": "apps/web/src/modes/Lettering.tsx:75",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "aria-label",
@@ -27392,7 +27783,7 @@
   {
    "key": "web:modes/Lettering.tsx:4832ec78",
    "text": "nombre",
-   "at": "apps/web/src/modes/Lettering.tsx:72",
+   "at": "apps/web/src/modes/Lettering.tsx:75",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "placeholder",
@@ -27407,7 +27798,7 @@
   {
    "key": "web:modes/Lettering.tsx:6eeba656",
    "text": "Texto",
-   "at": "apps/web/src/modes/Lettering.tsx:73",
+   "at": "apps/web/src/modes/Lettering.tsx:76",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "aria-label",
@@ -27422,7 +27813,7 @@
   {
    "key": "web:modes/Lettering.tsx:ea631551",
    "text": "texto",
-   "at": "apps/web/src/modes/Lettering.tsx:73",
+   "at": "apps/web/src/modes/Lettering.tsx:76",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "placeholder",
@@ -27437,7 +27828,7 @@
   {
    "key": "web:modes/Lettering.tsx:e2c60c0c",
    "text": "Solo lectura: no se guarda",
-   "at": "apps/web/src/modes/Lettering.tsx:74",
+   "at": "apps/web/src/modes/Lettering.tsx:77",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27448,7 +27839,7 @@
   {
    "key": "web:modes/Lettering.tsx:48a0686f",
    "text": "Crear",
-   "at": "apps/web/src/modes/Lettering.tsx:74",
+   "at": "apps/web/src/modes/Lettering.tsx:77",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27456,14 +27847,14 @@
     "boot-offline",
     "breeding-notes",
     "criadero-lettering",
-    "fitness",
-    "lettering-commissions"
+    "empty-lab",
+    "fitness"
    ]
   },
   {
    "key": "web:modes/Lettering.tsx:c111e0ab",
    "text": "Cancelar",
-   "at": "apps/web/src/modes/Lettering.tsx:75",
+   "at": "apps/web/src/modes/Lettering.tsx:78",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27478,7 +27869,7 @@
   {
    "key": "web:modes/Lettering.tsx:6eeba656~1",
    "text": "Texto",
-   "at": "apps/web/src/modes/Lettering.tsx:81",
+   "at": "apps/web/src/modes/Lettering.tsx:85",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27493,7 +27884,7 @@
   {
    "key": "web:modes/Lettering.tsx:f4a030e6",
    "text": "PNG y PDF necesitan el servidor",
-   "at": "apps/web/src/modes/Lettering.tsx:109",
+   "at": "apps/web/src/modes/Lettering.tsx:118",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "error",
@@ -27504,7 +27895,7 @@
   {
    "key": "web:modes/Lettering.tsx:ca5b732a",
    "text": "Plata y Cromo se exportan con el servidor",
-   "at": "apps/web/src/modes/Lettering.tsx:110",
+   "at": "apps/web/src/modes/Lettering.tsx:119",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "error",
@@ -27515,7 +27906,7 @@
   {
    "key": "web:modes/Lettering.tsx:7275e7a5",
    "text": "Composición",
-   "at": "apps/web/src/modes/Lettering.tsx:127",
+   "at": "apps/web/src/modes/Lettering.tsx:136",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "aria-label",
@@ -27530,7 +27921,7 @@
   {
    "key": "web:modes/Lettering.tsx:2ec737f2",
    "text": "+ Nueva…",
-   "at": "apps/web/src/modes/Lettering.tsx:130",
+   "at": "apps/web/src/modes/Lettering.tsx:139",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "option",
@@ -27545,7 +27936,7 @@
   {
    "key": "web:modes/Lettering.tsx:6eeba656~2",
    "text": "Texto",
-   "at": "apps/web/src/modes/Lettering.tsx:141",
+   "at": "apps/web/src/modes/Lettering.tsx:152",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "aria-label",
@@ -27560,7 +27951,7 @@
   {
    "key": "web:modes/Lettering.tsx:9659d8d2",
    "text": "Fuente de letras",
-   "at": "apps/web/src/modes/Lettering.tsx:147",
+   "at": "apps/web/src/modes/Lettering.tsx:158",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27575,7 +27966,7 @@
   {
    "key": "web:modes/Lettering.tsx:9659d8d2~1",
    "text": "Fuente de letras",
-   "at": "apps/web/src/modes/Lettering.tsx:148",
+   "at": "apps/web/src/modes/Lettering.tsx:159",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "aria-label",
@@ -27590,7 +27981,7 @@
   {
    "key": "web:modes/Lettering.tsx:83d33da1",
    "text": "Abrir en Tipografía la fuente de estas letras",
-   "at": "apps/web/src/modes/Lettering.tsx:155",
+   "at": "apps/web/src/modes/Lettering.tsx:166",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27603,7 +27994,7 @@
   {
    "key": "web:modes/Lettering.tsx:d3fa0fe7",
    "text": "Ver tipografía",
-   "at": "apps/web/src/modes/Lettering.tsx:155",
+   "at": "apps/web/src/modes/Lettering.tsx:166",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27616,7 +28007,7 @@
   {
    "key": "web:modes/Lettering.tsx:943483f9",
    "text": "Acabado",
-   "at": "apps/web/src/modes/Lettering.tsx:156",
+   "at": "apps/web/src/modes/Lettering.tsx:167",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "aria-label",
@@ -27631,7 +28022,7 @@
   {
    "key": "web:modes/Lettering.tsx:da3b47e9",
    "text": "Acabado {label}",
-   "at": "apps/web/src/modes/Lettering.tsx:158",
+   "at": "apps/web/src/modes/Lettering.tsx:169",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27643,7 +28034,7 @@
   {
    "key": "web:modes/Lettering.tsx:e11fb9c9",
    "text": "Nueva semilla",
-   "at": "apps/web/src/modes/Lettering.tsx:164",
+   "at": "apps/web/src/modes/Lettering.tsx:175",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27654,7 +28045,7 @@
   {
    "key": "web:modes/Lettering.tsx:c6701968",
    "text": "Nueva semilla global (R sin letra elegida)",
-   "at": "apps/web/src/modes/Lettering.tsx:165",
+   "at": "apps/web/src/modes/Lettering.tsx:176",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27669,7 +28060,7 @@
   {
    "key": "web:modes/Lettering.tsx:a387fe9e",
    "text": "Camada: variantes de la pieza para elegir (R sin letra elegida) · ⇧clic, o con una letra elegida: una sola semilla nueva al azar (⇧R)",
-   "at": "apps/web/src/modes/Lettering.tsx:165",
+   "at": "apps/web/src/modes/Lettering.tsx:176",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27684,7 +28075,7 @@
   {
    "key": "web:modes/Lettering.tsx:be0fdaf0",
    "text": "Criadero: elige entre camadas de variantes y cría la siguiente, sin escribir números (C)",
-   "at": "apps/web/src/modes/Lettering.tsx:173",
+   "at": "apps/web/src/modes/Lettering.tsx:184",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27699,7 +28090,7 @@
   {
    "key": "web:modes/Lettering.tsx:5b8b9ce6",
    "text": "Criadero",
-   "at": "apps/web/src/modes/Lettering.tsx:175",
+   "at": "apps/web/src/modes/Lettering.tsx:186",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27714,7 +28105,7 @@
   {
    "key": "web:modes/Lettering.tsx:6d4791de",
    "text": "Comprueba si estas letras pueden vivir como tipografía, y qué les falta",
-   "at": "apps/web/src/modes/Lettering.tsx:178",
+   "at": "apps/web/src/modes/Lettering.tsx:189",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27729,7 +28120,7 @@
   {
    "key": "web:modes/Lettering.tsx:84e6cb06",
    "text": "Convertir en tipografía…",
-   "at": "apps/web/src/modes/Lettering.tsx:179",
+   "at": "apps/web/src/modes/Lettering.tsx:190",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27744,7 +28135,7 @@
   {
    "key": "web:modes/Lettering.tsx:634c83bf",
    "text": "Composición + SVG en el navegador",
-   "at": "apps/web/src/modes/Lettering.tsx:185",
+   "at": "apps/web/src/modes/Lettering.tsx:196",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27759,7 +28150,7 @@
   {
    "key": "web:modes/Lettering.tsx:1c6e8be8",
    "text": "{localMs} ms",
-   "at": "apps/web/src/modes/Lettering.tsx:185",
+   "at": "apps/web/src/modes/Lettering.tsx:196",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "label",
@@ -27774,7 +28165,7 @@
   {
    "key": "web:modes/Lettering.tsx:c156e265",
    "text": "Acabado completo (resvg en el servidor)",
-   "at": "apps/web/src/modes/Lettering.tsx:187",
+   "at": "apps/web/src/modes/Lettering.tsx:198",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27789,7 +28180,7 @@
   {
    "key": "web:modes/Lettering.tsx:1ddf8c10",
    "text": "{finishLabel} (navegador)",
-   "at": "apps/web/src/modes/Lettering.tsx:188",
+   "at": "apps/web/src/modes/Lettering.tsx:199",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "hint",
@@ -27800,7 +28191,7 @@
   {
    "key": "web:modes/Lettering.tsx:a5da9777",
    "text": "{finishLabel}: error",
-   "at": "apps/web/src/modes/Lettering.tsx:188",
+   "at": "apps/web/src/modes/Lettering.tsx:199",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "hint",
@@ -27811,7 +28202,7 @@
   {
    "key": "web:modes/Lettering.tsx:8feba646",
    "text": "svg",
-   "at": "apps/web/src/modes/Lettering.tsx:191",
+   "at": "apps/web/src/modes/Lettering.tsx:202",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "label",
@@ -27822,7 +28213,7 @@
   {
    "key": "web:modes/Lettering.tsx:9040a7d6",
    "text": "png",
-   "at": "apps/web/src/modes/Lettering.tsx:191",
+   "at": "apps/web/src/modes/Lettering.tsx:202",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "label",
@@ -27833,7 +28224,7 @@
   {
    "key": "web:modes/Lettering.tsx:ce9f44bc",
    "text": "pdf",
-   "at": "apps/web/src/modes/Lettering.tsx:191",
+   "at": "apps/web/src/modes/Lettering.tsx:202",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "label",
@@ -27844,7 +28235,7 @@
   {
    "key": "web:modes/Lettering.tsx:79de8bdf",
    "text": "Exportar PDF con la imagen a 4000 px (Mono y Grabado salen en vectores)",
-   "at": "apps/web/src/modes/Lettering.tsx:192",
+   "at": "apps/web/src/modes/Lettering.tsx:203",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27859,7 +28250,7 @@
   {
    "key": "web:modes/Lettering.tsx:de555b8e",
    "text": "Exportar PDF vectorial",
-   "at": "apps/web/src/modes/Lettering.tsx:192",
+   "at": "apps/web/src/modes/Lettering.tsx:203",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27872,7 +28263,7 @@
   {
    "key": "web:modes/Lettering.tsx:2f94fd35",
    "text": "Exportar {f} con el acabado completo",
-   "at": "apps/web/src/modes/Lettering.tsx:192",
+   "at": "apps/web/src/modes/Lettering.tsx:203",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "tooltip",
@@ -27887,7 +28278,7 @@
   {
    "key": "web:modes/Lettering.tsx:7f4553e6",
    "text": "Mover letra",
-   "at": "apps/web/src/modes/Lettering.tsx:258",
+   "at": "apps/web/src/modes/Lettering.tsx:269",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27898,7 +28289,7 @@
   {
    "key": "web:modes/Lettering.tsx:7f4553e6~1",
    "text": "Mover letra",
-   "at": "apps/web/src/modes/Lettering.tsx:261",
+   "at": "apps/web/src/modes/Lettering.tsx:272",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27909,7 +28300,7 @@
   {
    "key": "web:modes/Lettering.tsx:306d02e3",
    "text": "{char} · letra {0} (arrastra para mover, R para otra semilla)",
-   "at": "apps/web/src/modes/Lettering.tsx:290",
+   "at": "apps/web/src/modes/Lettering.tsx:301",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "label",
@@ -27924,7 +28315,7 @@
   {
    "key": "web:modes/Lettering.tsx:0f9ceb70",
    "text": "{char}: encargada, aún sin dibujo. No se exporta.",
-   "at": "apps/web/src/modes/Lettering.tsx:295",
+   "at": "apps/web/src/modes/Lettering.tsx:306",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "label",
@@ -27936,7 +28327,7 @@
   {
    "key": "web:modes/Lettering.tsx:e11fb9c9~1",
    "text": "Nueva semilla",
-   "at": "apps/web/src/modes/Lettering.tsx:326",
+   "at": "apps/web/src/modes/Lettering.tsx:337",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27947,7 +28338,7 @@
   {
    "key": "web:modes/Lettering.tsx:d8721cb6",
    "text": "Otra semilla: letra {0}",
-   "at": "apps/web/src/modes/Lettering.tsx:326",
+   "at": "apps/web/src/modes/Lettering.tsx:337",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27958,7 +28349,7 @@
   {
    "key": "web:modes/Lettering.tsx:feeedb94",
    "text": "Restablecer letra {0}",
-   "at": "apps/web/src/modes/Lettering.tsx:330",
+   "at": "apps/web/src/modes/Lettering.tsx:341",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27969,7 +28360,7 @@
   {
    "key": "web:modes/Lettering.tsx:602a8cf6",
    "text": "Mover letra {0}",
-   "at": "apps/web/src/modes/Lettering.tsx:337",
+   "at": "apps/web/src/modes/Lettering.tsx:348",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "history-message",
@@ -27980,7 +28371,7 @@
   {
    "key": "web:modes/Lettering.tsx:fd8fe561",
    "text": "Recuperar",
-   "at": "apps/web/src/modes/Lettering.tsx:354",
+   "at": "apps/web/src/modes/Lettering.tsx:365",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -27995,7 +28386,7 @@
   {
    "key": "web:modes/Lettering.tsx:7541f2c7",
    "text": "El servidor tiene la rev {rev} de “{name}”, que no incluye tus últimos cambios.",
-   "at": "apps/web/src/modes/Lettering.tsx:381",
+   "at": "apps/web/src/modes/Lettering.tsx:405",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "error",
@@ -28010,7 +28401,7 @@
   {
    "key": "web:modes/Lettering.tsx:37d76c7f",
    "text": "Usar la del servidor",
-   "at": "apps/web/src/modes/Lettering.tsx:382",
+   "at": "apps/web/src/modes/Lettering.tsx:406",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -28022,7 +28413,7 @@
   {
    "key": "web:modes/Lettering.tsx:fd3c9984",
    "text": "Mantener la mía",
-   "at": "apps/web/src/modes/Lettering.tsx:383",
+   "at": "apps/web/src/modes/Lettering.tsx:407",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -28034,7 +28425,7 @@
   {
    "key": "web:modes/Lettering.tsx:418b8a55",
    "text": "Propuesta de lettering de {author}: {title}",
-   "at": "apps/web/src/modes/Lettering.tsx:388",
+   "at": "apps/web/src/modes/Lettering.tsx:412",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "status",
@@ -28045,7 +28436,7 @@
   {
    "key": "web:modes/Lettering.tsx:95c51e32",
    "text": "un agente",
-   "at": "apps/web/src/modes/Lettering.tsx:388",
+   "at": "apps/web/src/modes/Lettering.tsx:412",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "status",
@@ -28060,7 +28451,7 @@
   {
    "key": "web:modes/Lettering.tsx:e089c649",
    "text": "Salir",
-   "at": "apps/web/src/modes/Lettering.tsx:389",
+   "at": "apps/web/src/modes/Lettering.tsx:413",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -28075,7 +28466,7 @@
   {
    "key": "web:modes/Lettering.tsx:2b004c12",
    "text": "Rechazar",
-   "at": "apps/web/src/modes/Lettering.tsx:390",
+   "at": "apps/web/src/modes/Lettering.tsx:414",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -28090,7 +28481,7 @@
   {
    "key": "web:modes/Lettering.tsx:8f9f7399",
    "text": "Aceptar",
-   "at": "apps/web/src/modes/Lettering.tsx:391",
+   "at": "apps/web/src/modes/Lettering.tsx:415",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -28105,7 +28496,7 @@
   {
    "key": "web:modes/Lettering.tsx:5b8b9ce6~1",
    "text": "Criadero",
-   "at": "apps/web/src/modes/Lettering.tsx:406",
+   "at": "apps/web/src/modes/Lettering.tsx:430",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "heading",
@@ -28120,7 +28511,7 @@
   {
    "key": "web:modes/Lettering.tsx:4a7f70db",
    "text": "Volver al lienzo",
-   "at": "apps/web/src/modes/Lettering.tsx:408",
+   "at": "apps/web/src/modes/Lettering.tsx:432",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "button",
@@ -28135,7 +28526,7 @@
   {
    "key": "web:modes/Lettering.tsx:4f410372",
    "text": "Sin dibujo todavía:",
-   "at": "apps/web/src/modes/Lettering.tsx:422",
+   "at": "apps/web/src/modes/Lettering.tsx:446",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "status",
@@ -28148,7 +28539,7 @@
   {
    "key": "web:modes/Lettering.tsx:0ec912bc",
    "text": "· No aparecen en la pieza ni al exportarla.",
-   "at": "apps/web/src/modes/Lettering.tsx:422",
+   "at": "apps/web/src/modes/Lettering.tsx:446",
    "package": "web",
    "surface": "Lettering mode",
    "kind": "status",
@@ -31856,6 +32247,7 @@
    "surface": "Glyph mode",
    "kind": "button",
    "seen": [
+    "add-glyph",
     "glyph-paste"
    ]
   },
@@ -31912,7 +32304,11 @@
    "surface": "Glyph mode",
    "kind": "button",
    "seen": [
-    "blank-canvas"
+    "blank-canvas",
+    "complete",
+    "inspector-libraries",
+    "last-corners",
+    "odd-corners"
    ]
   },
   {
@@ -32597,7 +32993,7 @@
   {
    "key": "web:styles.css:60ecbc7f",
    "text": "›",
-   "at": "apps/web/src/styles.css:847",
+   "at": "apps/web/src/styles.css:856",
    "package": "web",
    "surface": "Generated by CSS",
    "kind": "other",
@@ -32612,7 +33008,7 @@
   {
    "key": "web:styles.css:60ecbc7f~1",
    "text": "›",
-   "at": "apps/web/src/styles.css:859",
+   "at": "apps/web/src/styles.css:868",
    "package": "web",
    "surface": "Generated by CSS",
    "kind": "other",

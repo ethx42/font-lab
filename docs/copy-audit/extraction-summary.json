@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 44478,
-    "text": 3858,
-    "rows": 3815,
+    "literals": 44477,
+    "text": 3857,
+    "rows": 3814,
     "skipped": {
       "comparison-operand": 1880,
       "css-class": 994,
@@ -41,14 +41,14 @@
     }
   },
   "inventory": {
-    "rows": 3815,
+    "rows": 3814,
     "byPackage": {
       "engine": 715,
       "lettering": 424,
       "mcp": 59,
       "pipeline": 29,
       "server": 617,
-      "web": 1971
+      "web": 1970
     },
     "byKind": {
       "agent-prompt": 26,
@@ -75,20 +75,20 @@
       "sample-text": 105,
       "shortcut": 60,
       "status": 62,
-      "toast": 95,
+      "toast": 94,
       "tooltip": 171,
       "warning": 6
     },
     "byAudience": {
       "agent": 338,
       "both": 1405,
-      "person": 2072
+      "person": 2071
     },
     "byLanguage": {
       "en": 854,
       "es": 2649,
       "mixed": 8,
-      "neutral": 304
+      "neutral": 303
     },
     "persisted": 559,
     "logicReads": 245,
@@ -98,9 +98,9 @@
   },
   "packages": {
     "web": {
-      "literals": 17235,
-      "text": 2021,
-      "rows": 1971,
+      "literals": 17234,
+      "text": 2020,
+      "rows": 1970,
       "skipped": {
         "comparison-operand": 804,
         "css-class": 994,
@@ -526,9 +526,9 @@
           }
         },
         "apps/web/src/components/Repair.tsx": {
-          "literals": 82,
-          "text": 23,
-          "rows": 22,
+          "literals": 81,
+          "text": 22,
+          "rows": 21,
           "skipped": {
             "comparison-operand": 2,
             "css-class": 10,
