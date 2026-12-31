@@ -39913,7 +39913,7 @@
   {
    "key": "engine:project.ts:8d4e4ef3~2",
    "text": "Regular",
-   "at": "packages/engine/src/project.ts:480",
+   "at": "packages/engine/src/project.ts:481",
    "package": "engine",
    "surface": "New project defaults",
    "kind": "generated-project-data",
