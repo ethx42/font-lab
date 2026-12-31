@@ -23428,7 +23428,7 @@
   {
    "key": "web:lib/judge.ts:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/lib/judge.ts:134",
+   "at": "apps/web/src/lib/judge.ts:135",
    "package": "web",
    "surface": "Change notices",
    "kind": "button",
@@ -23443,7 +23443,7 @@
   {
    "key": "web:lib/judge.ts:bdace13c",
    "text": "Fijado: los avisos comparan desde ahora.",
-   "at": "apps/web/src/lib/judge.ts:138",
+   "at": "apps/web/src/lib/judge.ts:139",
    "package": "web",
    "surface": "Change notices",
    "kind": "toast",
@@ -23457,7 +23457,7 @@
   {
    "key": "web:lib/judge.ts:2b1e8f9d",
    "text": "Suelto: los avisos comparan desde que la abriste.",
-   "at": "apps/web/src/lib/judge.ts:140",
+   "at": "apps/web/src/lib/judge.ts:141",
    "package": "web",
    "surface": "Change notices",
    "kind": "toast",
@@ -23468,7 +23468,7 @@
   {
    "key": "web:lib/judge.ts:8206741b",
    "text": "{length} a la vez",
-   "at": "apps/web/src/lib/judge.ts:197",
+   "at": "apps/web/src/lib/judge.ts:198",
    "package": "web",
    "surface": "Change notices",
    "kind": "status",
@@ -23479,7 +23479,7 @@
   {
    "key": "web:lib/judge.ts:96066a8a",
    "text": "Lo quiero así: {short}",
-   "at": "apps/web/src/lib/judge.ts:198",
+   "at": "apps/web/src/lib/judge.ts:199",
    "package": "web",
    "surface": "Change notices",
    "kind": "history-message",
@@ -23490,7 +23490,7 @@
   {
    "key": "web:lib/judge.ts:07e393cc",
    "text": "Volver a avisar",
-   "at": "apps/web/src/lib/judge.ts:199",
+   "at": "apps/web/src/lib/judge.ts:200",
    "package": "web",
    "surface": "Change notices",
    "kind": "history-message",
@@ -23502,7 +23502,7 @@
   {
    "key": "web:lib/judge.ts:acd817b8",
    "text": "Volver a avisar: {short}",
-   "at": "apps/web/src/lib/judge.ts:200",
+   "at": "apps/web/src/lib/judge.ts:201",
    "package": "web",
    "surface": "Change notices",
    "kind": "history-message",
@@ -23513,7 +23513,7 @@
   {
    "key": "web:lib/judge.ts:be2774ef",
    "text": "Desde lo fijado ({hour})",
-   "at": "apps/web/src/lib/judge.ts:204",
+   "at": "apps/web/src/lib/judge.ts:205",
    "package": "web",
    "surface": "Change notices",
    "kind": "status",
@@ -23525,7 +23525,7 @@
   {
    "key": "web:lib/judge.ts:f3024188",
    "text": "Desde que la abriste ({hour})",
-   "at": "apps/web/src/lib/judge.ts:204",
+   "at": "apps/web/src/lib/judge.ts:205",
    "package": "web",
    "surface": "Change notices",
    "kind": "status",
