@@ -5,7 +5,7 @@ import { newComposition, type Composition } from '@lab/lettering'
 import { api, ApiError } from './api'
 import * as copies from './copies'
 import { ACCEPT_HOLD, choosePiece, createComposition, discardLeft, guardPiece, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, SAVE_RETRY, saveLettering, switchProject, useLettering as L } from './lettering'
-import { markOf } from './mark'
+import { marked, markOf } from './mark'
 import { openProject, syncProjects } from './persistence'
 import { begin } from './state.fixture'
 import { useStore as S } from './store'
@@ -38,17 +38,21 @@ type Copy = { at: number; comp: Composition; mark?: string }
 /**
  * Two typefaces, pieces of two names, a lab that comes and goes and a browser that takes copies, refuses them or is slow. Every text typed or created is its own.
  * `live`: what was done last of each work, and is neither saved, taken back nor discarded: it is on the table, in memory or in the browser, and the page never closes
- * with no warning on what is in memory only. `after`: which texts one was made from: one never goes over another that it was not made from, unless that was chosen.
+ * with no warning on what is in memory only. `well`: the lab and the browser, quick or slow, do all they are asked and nobody else saves; then nothing is offered of the piece on the table
+ * (one never saved whose name another has is another piece),
+ * no older state of a work is kept beside the last, and an edit is never asked about. `after`: which texts one was made from: one never goes over another that it was not made from, unless that was chosen.
  */
-const run = async (seed: number) => {
+const run = async (seed: number, well = false) => {
   const random = numbers(seed), to = (n: number) => Math.floor(random() * n), trail: string[] = []
   const lab: Record<string, Map<string, Composition>> = { a: new Map(), b: new Map() }, there = new Set(['a', 'b'])
   const history: { id: string; c: Composition }[] = [], saved = new Set<string>(), live = new Set<string>(), after = new Map<string, Set<string>>(), store = new Map<string, unknown>(), slow: (() => void)[] = []
   let takes: 'all' | 'none' | 'slow' = 'all', lists = true, puts = true, n = 0, when = 0
-  const at = () => `seed ${seed}: ${trail.join(', ')}`
+  const at = () => `${well ? 'well, ' : ''}seed ${seed}: ${trail.join(', ')}`
   const table = () => L.getState().comp?.text
   const from = (text: string, ...others: (string | undefined)[]) => { const all = after.get(text) ?? new Set(); for (const o of others) if (o && o !== text) for (const x of [o, ...(after.get(o) ?? [])]) all.add(x); after.set(text, all) }
-  const land = (id: string, c: Composition) => { const kept = { ...c, rev: (lab[id]!.get(c.name)?.rev ?? 0) + 1, updatedAt: `t${++when}` }; history.push({ id, c: kept }); lab[id]!.set(c.name, kept); saved.add(c.text); live.delete(c.text); return structuredClone(kept) }
+  // a lab of before sends no marks
+  const marks = well || seed % 2 === 0, given = (c: Composition) => marked(structuredClone(c), markOf(c))
+  const land = (id: string, c: Composition) => { const kept = marked({ ...c, rev: (lab[id]!.get(c.name)?.rev ?? 0) + 1, updatedAt: `t${++when}` }, marks ? `m${when}` : null); history.push({ id, c: kept }); lab[id]!.set(c.name, kept); saved.add(c.text); live.delete(c.text); return given(kept) }
   const gone = () => { throw new ApiError(404, null, 'gone') }
   Object.assign(globalThis, { location: { hash: '' } })
   Object.assign(api, {
@@ -56,9 +60,9 @@ const run = async (seed: number) => {
   })
   Object.assign(api.lettering, {
     list: async (id: string) => { if (!lists || !there.has(id)) throw new ApiError(400, null, 'no'); return [...lab[id]!.values()].map((c) => ({ name: c.name, text: c.text, source: c.source, finish: 'mono', rev: c.rev })) },
-    get: async (id: string, name: string) => structuredClone((there.has(id) && lab[id]!.get(name)) || gone()),
+    get: async (id: string, name: string) => given((there.has(id) && lab[id]!.get(name)) || gone()),
     proposals: async () => [], history: async (id: string, name: string) => history.filter((h) => h.id === id && h.c.name === name).map(({ c }) => ({ rev: c.rev, updatedAt: c.updatedAt })),
-    revision: async (id: string, name: string, rev: number) => structuredClone(history.find((h) => h.id === id && h.c.name === name && h.c.rev === rev)?.c ?? gone()),
+    revision: async (id: string, name: string, rev: number) => given(history.find((h) => h.id === id && h.c.name === name && h.c.rev === rev)?.c ?? gone()),
     put: async (id: string, c: Composition, _label: string, _attempt: number, basis: string | null | undefined) => {
       if (!there.has(id)) gone()
       const now = lab[id]!.get(c.name)
@@ -74,6 +78,7 @@ const run = async (seed: number) => {
   Object.assign(disk, {
     put: async (k: string, v: unknown) => { const x = structuredClone(v); if (takes === 'none') throw new Error('QuotaExceededError'); await inTurn(() => store.set(k, x)) },
     get: async (k: string) => { await before(); return store.get(k) }, all: async (under: string) => { await before(); return [...store].filter(([k]) => k.startsWith(under)) }, drop: (k: string) => inTurn(() => store.delete(k)), alive: async () => new Set([windowId]),
+    move: async (from: string, to: string) => { let was: unknown; const refused = takes === 'none'; await inTurn(() => { was = store.get(from); if (was !== undefined && !refused) store.set(to, was), store.delete(from) }); return [was, !refused] },
     write: async (all: Record<string, unknown>) => { for (const [k, v] of Object.entries(all)) if (v === undefined) store.delete(k); else if (takes !== 'none') store.set(k, structuredClone(v)) }, read: async (keys: string[]) => keys.map((k) => store.get(k)),
   })
   const pieces = () => [...store].filter(([k]) => k.startsWith('pieza/')) as [string, Copy][]
@@ -168,7 +173,8 @@ const run = async (seed: number) => {
       }
     },
   }
-  const kinds = Object.keys(steps), often = ['type', 'type', 'type', 'jump', 'jump', 'create', 'switch', 'server', 'recover', 'browser']
+  if (well && seed % 3 === 0) takes = 'slow'
+  const kinds = well ? ['type', 'undo', 'save', 'copy', 'create', 'choose', 'switch', 'jump'] : Object.keys(steps), often = well ? ['type', 'type', 'jump', 'jump', 'create'] : ['type', 'type', 'type', 'jump', 'jump', 'create', 'switch', 'server', 'recover', 'browser']
   const held = () => new Set([table(), ...memory().map((c) => c.comp.text), ...pieces().map(([, c]) => c.comp.text), ...L.getState().past.map((e) => e.comp.text)])
   for (let i = 0; i < 40; i++) {
     const kind = random() < 0.5 ? often[to(often.length)]! : kinds[to(kinds.length)]!
@@ -180,6 +186,10 @@ const run = async (seed: number) => {
     await step
     await breathe()
     for (const text of live) if (saved.has(text)) live.delete(text)
+    if (well) {
+      const { left, comp, conflict, projectId } = L.getState(), names = [...memory().map((c) => `${c.project}/${c.comp.name}`), ...pieces().map(([k]) => k.split('/').slice(1, 3).join('/'))]
+      expect([at(), left.filter((x) => x.project === projectId && x.comp.name === comp?.name && !!x.comp.rev && !!comp.rev).map((x) => x.comp.text), conflict?.text, takes === 'slow' || names.length]).toEqual([at(), [], undefined, takes === 'slow' || new Set(names).size])
+    }
     const here = held()
     for (const text of live) expect([at(), text, here.has(text)]).toEqual([at(), text, true])
   }
@@ -197,6 +207,7 @@ const run = async (seed: number) => {
     await openProject(id)
     await load()
     for (const { name } of L.getState().list) await openComposition(name), had.add(table()), had.add(L.getState().conflict?.text)
+    await breathe()
     for (let x; (x = L.getState().left[0]); ) { had.add(x.comp.text); ACCEPT_HOLD.at = 0; await discardLeft(x) }
     await breathe()
   }
@@ -210,6 +221,6 @@ test('in any order of edits, switches, saves of others, labs that go and browser
   Date.now = () => ++clock
   Object.assign(console, { warn: () => {}, log: () => {}, info: () => {}, error: () => {} })
   try {
-    for (let seed = 1; seed <= Number(process.env.SEEDS ?? 300); seed++) await run(seed)
+    for (let seed = 1; seed <= Number(process.env.SEEDS ?? 300); seed++) await run(seed), await run(seed, true)
   } finally { Date.now = now; Object.assign(console, { warn, log, info, error }) }
-}, 60_000)
+}, Number(process.env.SEEDS ?? 0) * 100 || 60_000)

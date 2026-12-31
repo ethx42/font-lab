@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 47755,
+    "literals": 47842,
     "text": 3911,
     "rows": 3866,
     "skipped": {
-      "comparison-operand": 1919,
+      "comparison-operand": 1922,
       "css-class": 1002,
       "css-value": 165,
       "dom-attribute": 242,
@@ -15,15 +15,15 @@
       "glyph-data": 2233,
       "html-attribute": 12,
       "http-header": 72,
-      "identifier": 682,
+      "identifier": 683,
       "import-specifier": 1625,
       "jsx-whitespace": 1614,
       "known-key": 76,
-      "literal-union": 3625,
+      "literal-union": 3626,
       "locale-format": 26,
       "markup": 85,
       "model-id": 5,
-      "no-letters": 1513,
+      "no-letters": 1515,
       "object-key": 529,
       "opentype-code": 59,
       "pdf-syntax": 40,
@@ -32,10 +32,10 @@
       "python-data": 586,
       "python-docstring": 36,
       "seed-name": 46,
-      "storage-key": 51,
+      "storage-key": 49,
       "string-operation": 103,
       "svg-path-data": 137,
-      "test-file": 25690,
+      "test-file": 25772,
       "type-position": 1132,
       "url/path": 219
     }
@@ -98,11 +98,11 @@
   },
   "packages": {
     "web": {
-      "literals": 19860,
+      "literals": 19947,
       "text": 2058,
       "rows": 2006,
       "skipped": {
-        "comparison-operand": 835,
+        "comparison-operand": 838,
         "css-class": 1002,
         "css-value": 137,
         "dom-attribute": 242,
@@ -110,19 +110,19 @@
         "dom-selector": 30,
         "html-attribute": 12,
         "http-header": 35,
-        "identifier": 307,
+        "identifier": 308,
         "import-specifier": 628,
         "jsx-whitespace": 1614,
         "known-key": 34,
-        "literal-union": 421,
+        "literal-union": 422,
         "locale-format": 24,
         "markup": 6,
-        "no-letters": 431,
+        "no-letters": 433,
         "object-key": 56,
-        "storage-key": 41,
+        "storage-key": 39,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 11323,
+        "test-file": 11405,
         "type-position": 364,
         "url/path": 52
       },
@@ -787,20 +787,20 @@
           }
         },
         "apps/web/src/lib/copies.ts": {
-          "literals": 53,
+          "literals": 58,
           "text": 2,
           "rows": 2,
           "skipped": {
-            "comparison-operand": 2,
+            "comparison-operand": 5,
             "dom-selector": 1,
             "http-header": 1,
-            "identifier": 6,
+            "identifier": 7,
             "import-specifier": 5,
-            "literal-union": 3,
+            "literal-union": 4,
             "locale-format": 1,
-            "no-letters": 5,
+            "no-letters": 7,
             "object-key": 4,
-            "storage-key": 20,
+            "storage-key": 18,
             "string-operation": 3
           }
         },
@@ -1378,11 +1378,11 @@
           }
         },
         "apps/web/src/lib/safety.test.ts": {
-          "literals": 1163,
+          "literals": 1222,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1163
+            "test-file": 1222
           }
         },
         "apps/web/src/lib/saves.fixture.ts": {
@@ -1530,11 +1530,11 @@
           "skipped": {}
         },
         "apps/web/src/lib/unsaved.test.ts": {
-          "literals": 106,
+          "literals": 129,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 106
+            "test-file": 129
           }
         },
         "apps/web/src/lib/variations.test.ts": {
@@ -5404,7 +5404,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1919,
+      "count": 1922,
       "samples": [
         "http:",
         "https:",
@@ -5428,7 +5428,7 @@
     {
       "rule": "no-letters",
       "reason": "empty, or only separators, digits and punctuation, and not values joined into a phrase that a person reads",
-      "count": 1513,
+      "count": 1515,
       "samples": [
         "../../..",
         "",
@@ -5548,7 +5548,7 @@
     {
       "rule": "storage-key",
       "reason": "a key in the browser storage, a cache or a lock",
-      "count": 51,
+      "count": 49,
       "samples": [
         "{id}:lettering-proposals",
         "{pid}:lettering-resolve",
@@ -5574,7 +5574,7 @@
     {
       "rule": "literal-union",
       "reason": "the type checker expects one of a closed set of keys here",
-      "count": 3625,
+      "count": 3626,
       "samples": [
         "base64",
         "reads",
@@ -5594,7 +5594,7 @@
     {
       "rule": "identifier",
       "reason": "an id, tag, knob or tool name that travels as data and is matched exactly",
-      "count": 682,
+      "count": 683,
       "samples": [
         "demo",
         "list_projects",
@@ -5704,7 +5704,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 25690,
+      "count": 25772,
       "samples": [
         "node:fs",
         "{line}",
@@ -5757,7 +5757,7 @@
     },
     {
       "file": "apps/web/src/lib/copies.ts",
-      "line": 140,
+      "line": 194,
       "col": 185,
       "code": "toLocaleString('sv')"
     },

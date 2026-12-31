@@ -171,6 +171,7 @@ const browser: typeof disk = {
   all: async (from: string) => [...held].filter(([k]) => k.startsWith(from)) as never, alive: async () => new Set([windowId]),
   write: async (all) => { for (const [k, v] of Object.entries(all)) await (v === undefined ? browser.drop(k) : browser.put(k, v)) },
   read: async (keys) => keys.map((k) => held.get(k)) as never,
+  move: async (from, to) => { const v = held.get(from); if (v !== undefined) held.set(to, v), held.delete(from); return [v, true] },
 }
 const page = { visibilityState: 'visible', hears: () => {}, addEventListener(_: string, f: () => void) { page.hears = f }, removeEventListener() {} }
 

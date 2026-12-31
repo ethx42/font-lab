@@ -48,6 +48,7 @@ beforeEach(async () => {
     drop: async (k: string) => void held.delete(k),
     write: async (all: Record<string, unknown>) => { for (const [k, v] of Object.entries(all)) await (v === undefined ? disk.drop(k) : disk.put(k, v)) }, read: async (keys: string[]) => Promise.all(keys.map((k) => disk.get(k))),
     alive: async () => new Set([windowId]),
+    move: async (from: string, to: string) => { const v = held.get(from); if (v === undefined) return [v, true]; try { await disk.put(to, v) } catch { return [v, false] } if (held.get(from) === v) held.delete(from); return [v, true] },
   })
   if (!hadLocation) Object.assign(globalThis, { location: { hash: '' } })
   lab()
@@ -2081,6 +2082,98 @@ test('the offer of what a window that is gone left says that the browser has it'
     expect([said.length, said[0]?.endsWith('). Hay una copia en este navegador.')]).toEqual([1, true])
   })
 }))
+
+/** `a` has the piece and `b` none, in a lab that sends marks. `late`: how long this browser takes with each thing asked of it, one after another. */
+const twoTypefaces = (run: (now: () => Composition | null, leave: () => boolean, sent: string[]) => Promise<void>, late = 0) => {
+  let now: Composition | null = null
+  const sent: string[] = [], kept = (c: Composition) => (now = c, marked(structuredClone(c), `mark ${c.rev} ${c.text}`))
+  return withPiece(async (leave) => {
+    let last: Promise<unknown> = Promise.resolve()
+    const { get, put, drop, all, move } = disk, inTurn = <A extends unknown[], R>(f: (...a: A) => Promise<R>) => (...a: A) => { const done = last.then(() => Bun.sleep(late)).then(() => f(...a)); last = done.catch(() => {}); return done }
+    if (late) Object.assign(disk, { get: inTurn(get), put: inTurn(put), drop: inTurn(drop), all: inTurn(all), move: inTurn(move) })
+    await run(() => now, leave, sent)
+  }, {
+    list: async (id) => (id === 'a' ? [{ name: 'logo', text: '', source: piece.source, finish: 'mono', rev: (now ?? piece).rev ?? 0 }] : []) as never,
+    get: async (id) => { if (id !== 'a') throw new ApiError(404, null, 'gone'); return kept(now ?? piece) },
+    put: async (_, c) => { if (c.rev !== (now ?? piece).rev) throw new ApiError(409, null, 'rev'); sent.push(c.text); return kept({ ...c, rev: c.rev! + 1 }) },
+  })
+}
+for (const ms of [0, 200, 600]) for (const late of [0, 60])
+  test(`an edit made ${ms} ms before another typeface opens is back on return, and saved, with nothing to answer, in a browser that is ${late ? 'slow' : 'quick'}`, () => twoTypefaces(async (now, leave, sent) => {
+    type('última')
+    await Bun.sleep(ms)
+    await loadLettering('b')
+    await loadLettering('a')
+    expect([lt().comp?.text, offers(), lt().conflict]).toEqual(['última', [], null])
+    await Bun.sleep(late * 8 + 5)
+    expect([now()?.text, sent, lt().dirty, offers(), copies(), heldPieces().length, leave()]).toEqual(['última', ['última'], false, [], [], 0, false])
+  }, late))
+
+test('leaving again and again a piece the lab does not take keeps one copy of it, the last', () => twoTypefaces(async (_, leave) => {
+  api.lettering.put = async () => { throw new ApiError(400, null, 'no') }
+  for (let i = 1; i <= 12; i++) {
+    type(`v${i}`)
+    if (i % 3 === 0) await backUpPiece()
+    if (i % 4 === 0) type(`v${i}`)
+    await loadLettering('b')
+    await Bun.sleep(1)
+    expect([texts().length + heldPieces().length, leave()]).toEqual([1, false])
+    await loadLettering('a')
+    expect([lt().comp?.text, offers()]).toEqual([`v${i}`, []])
+    await Bun.sleep(1)
+    expect(texts().length + heldPieces().length).toBe(1)
+  }
+}))
+
+test('what is typed over a save on its way comes back on what that save left', () => twoTypefaces(async (now) => {
+  const { put } = api.lettering, { promise, resolve } = Promise.withResolvers<void>()
+  api.lettering.put = async (...all) => { await promise; return put(...all) }
+  type('uno')
+  const saving = saveLettering()
+  type('dos')
+  await loadLettering('b')
+  resolve()
+  await saving
+  await loadLettering('a')
+  expect([lt().comp?.text, lt().conflict, offers()]).toEqual(['dos', null, []])
+  await Bun.sleep(5)
+  expect([now()?.text, copies(), offers()]).toEqual(['dos', [], []])
+}))
+
+test('what this window left on another version than the lab has now is offered, and nothing of it is sent', () => twoTypefaces(async (now, _, sent) => {
+  const { get } = api.lettering
+  type('mía')
+  await loadLettering('b')
+  await Bun.sleep(5)
+  api.lettering.get = async () => marked({ ...piece, text: 'suya', rev: 2 }, 'theirs')
+  await loadLettering('a')
+  await Bun.sleep(5)
+  expect([lt().comp?.text, lt().dirty, offers(), sent]).toEqual(['suya', false, ['a/logo: mía'], []])
+  // the same number in a typeface made again is another version too
+  api.lettering.get = async () => marked({ ...piece, text: 'otra', rev: 1 }, 'remade')
+  await loadLettering('b')
+  await loadLettering('a')
+  await Bun.sleep(5)
+  expect([lt().comp?.text, lt().dirty, offers(), sent, now()]).toEqual(['otra', false, ['a/logo: mía'], [], piece])
+  api.lettering.get = get
+}))
+
+for (const [browser, readOnly] of [['', false], [', read-only', true]] as const)
+  test(`a piece is created though this browser never answers${browser}, and work it had of that name goes to a place of its own first`, () => twoTypefaces(async () => {
+    held.set(`pieza/a/otra/${windowId}`, { at: 1, comp: { ...piece, name: 'otra', text: 'primera', rev: 0 } })
+    const { move, put, all, get } = disk, { promise, resolve } = Promise.withResolvers<void>(), stuck = <A extends unknown[], R>(f: (...a: A) => Promise<R>) => (...a: A) => promise.then(() => f(...a))
+    Object.assign(disk, { move: stuck(move), put: stuck(put), all: stuck(all), get: stuck(get) })
+    api.lettering.put = async () => { throw new ApiError(400, null, 'no') }
+    seed(S, { readOnly })
+    void createComposition('otra', 'segunda')
+    await Bun.sleep(readOnly ? 1100 : 5)
+    expect([lt().comp?.name, lt().comp?.text]).toEqual(['otra', 'segunda'])
+    void backUpPiece()
+    resolve()
+    await Bun.sleep(5)
+    expect(texts().map((t) => t.split(': ')[1]).sort()).toEqual(['primera', 'segunda'])
+    Object.assign(disk, { move, put, all, get })
+  }))
 
 /** A lab that sends marks: each document it gives says which one it is. */
 const [A, B, C] = ['a', 'b', 'c'].map((x) => x.repeat(32))
