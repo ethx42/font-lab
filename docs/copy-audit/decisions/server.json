@@ -1995,10 +1995,10 @@
   },
   "server:release.ts:ce56889d": {
     "id": "export.blocked.placeUnknown.error",
-    "decision": "remove",
-    "en": "",
-    "es": "",
-    "note": "Only glue: the opening of an export refusal before {unplaced}, the reason the engine gives for a place that is not known. The reason is a message of its own, and takes the opening of the export refusals when it moves."
+    "decision": "change",
+    "en": "You can’t export yet. {reason}",
+    "es": "Todavía no puedes exportar. {reason}",
+    "note": "{reason}: the refusal of the engine, whole and in the language of the reader, chosen by its code (engine.draw.refused.masterPosition, positionUnknownAxis or positionTaken; today {unplaced}, in English). It needs a code first: it is one more case of the codes of a blocked release (B003)."
   },
   "server:release.ts:df316e17": {
     "id": "export.blocked.lettersMissing.error",
