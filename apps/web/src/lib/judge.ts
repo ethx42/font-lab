@@ -130,7 +130,8 @@ const move = (next: Reference, says: string) => {
   const { toast } = useStore.getState(), was = J.getState().reference, id = next.project.id
   const keep = (r: Reference) => (r.pinned ? disk.put(`ref/${id}`, { project: r.project, at: r.at }).catch(() => toast({ about: `reference:${id}`, text: NO_ROOM, tone: 'error' })) : disk.drop(`ref/${id}`).catch(() => {}))
   refer(next)
-  const can = () => useStore.getState().project.id === id && J.getState().reference === next
+  // by what it is and not the object: on the way back from another typeface it is read from the browser again
+  const can = () => ((now) => useStore.getState().project.id === id && now?.at === next.at && now.pinned === next.pinned)(J.getState().reference)
   toast({ about: `reference:${id}`, text: says, ...(was && { action: { label: 'Deshacer', can, run: () => { if (can()) (refer(was), void keep(was)) } } }) })
   return keep(next)
 }
