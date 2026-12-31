@@ -112,6 +112,16 @@ test('an answer overtaken by later changes never shows', () => {
   expect([ids(), J().status, asked(), [...new Set(seen)]]).toEqual([['last'], 'idle', 2, ['last']])
 })
 
+test('«Fijado» and then «Suelto» are one message, and its way back is the last one’s', async () => {
+  const p = open()
+  to(moved(p, 10))
+  await pinReference()
+  await unpinReference()
+  expect(st().toasts.map((t) => t.text)).toEqual(['Suelto: los avisos comparan desde que la abriste.'])
+  st().toasts[0]!.action!.run()
+  expect([J().reference?.pinned, J().reference?.project]).toEqual([true, st().project])
+})
+
 for (const [how, fail] of [['an error answer', () => answer({ error: 'no' })], ['a worker that dies', crash]] as const)
   test(`${how}: status error, no findings, and retry recovers`, () => {
     const p = open()

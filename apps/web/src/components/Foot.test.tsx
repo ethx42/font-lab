@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, expect, jest, test } from 'bun:test'
 import { newComposition } from '@lab/lettering'
+import { newProject } from '@lab/engine'
 import { act, createElement } from 'react'
 import { App } from '../App'
 import { Fake, onScreen } from '../lib/dom.fixture'
+import { disk } from '../lib/copies'
 import { useLettering } from '../lib/lettering'
+import { recover } from '../lib/persistence'
 import { useStore } from '../lib/store'
 import { wayBack } from '../lib/way-back'
 import { StatusBar, Toasts } from './Chrome'
@@ -739,4 +742,152 @@ test('the stylesheet: the foot lies over nothing, the room for the number is kep
   expect(of(/\.toasts?\b(?!.*statusbar)/).filter((r) => /ellipsis|nowrap|overflow:|height: \d+px;.*overflow/.test(r))).toEqual([])
   expect(of(/^\.toast \.grow$/).join()).toMatch(/min-width: 0;.*overflow-wrap: anywhere/)
   expect(of(/^\.toast\[data-settled='false'\] \.btn$/).join()).toMatch(/opacity.*pointer-events: none/)
+})
+
+/** Saves by an agent, as they come: each ends the way back of the one before. */
+const saves = () => {
+  let last = 0
+  return (n: number) => ((last = n), say(`Rev ${n}.`, { about: 'saves:a', tone: 'agent', action: { ...offer.action, can: () => last === n } }))
+}
+const told = async (screen: Fake) => {
+  const all: string[] = []
+  for (; seen(screen).length; await closeShown(screen)) all.push(...shown(screen))
+  return all
+}
+
+test('a later message about the same thing takes the earlier away, seen or not; one about another thing stays', () =>
+  messages(async (screen) => {
+    const save = saves()
+    await say('Una.', offer)
+    await way.pointer.enter(screen)
+    for (const n of [2, 3, 4, 5]) await save(n)
+    await say('Rev 9 de otra.', { about: 'saves:b', tone: 'agent' })
+    expect(shown(screen)).toEqual(['Una.'])
+    await way.pointer.leave(screen)
+    expect(await told(screen)).toEqual(['Rev 9 de otra.', 'Rev 5.', 'Una.'])
+  }))
+
+test('an error goes when a later message says that the same thing went well, and not for any other', () =>
+  messages(async (screen) => {
+    await say('No se pudo copiar css.', { ...error, about: 'copy:CSS' })
+    await say('No se pudo copiar tokens.', { ...error, about: 'copy:Tokens' })
+    await say('CSS copiado.', { about: 'copy:CSS' })
+    expect(await told(screen)).toEqual(['CSS copiado.', 'No se pudo copiar tokens.'])
+  }))
+
+test('a message that takes the place of one in use takes no press for half a second, and the use goes on', () =>
+  messages(async (screen) => {
+    const save = saves()
+    await save(2)
+    await way.pointer.enter(screen)
+    await pass(600)
+    await save(3)
+    expect([shown(screen), seen(screen)[0]!.attributes['data-settled']]).toEqual([['Rev 3.'], 'false'])
+    await say('Falló.', error)
+    expect(shown(screen)).toEqual(['Rev 3.'])
+  }))
+
+test('a message that came up while the page was hidden has not been on show', async () => {
+  const page = globalThis as unknown as { document?: object }, had = page.document, hear = new Set<() => void>()
+  const doc = { visibilityState: 'visible', addEventListener: (_: string, f: () => void) => hear.add(f), removeEventListener: (_: string, f: () => void) => hear.delete(f) }
+  page.document = doc
+  const sight = (state: string) => act(async () => { doc.visibilityState = state; for (const f of [...hear]) f() })
+  try {
+    await messages(async (screen) => {
+      const save = saves()
+      await sight('hidden')
+      await say('Aviso.')
+      for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) await save(n)
+      await sight('visible')
+      expect(await told(screen)).toEqual(['Rev 8.', 'Aviso.'])
+      // in sight with the same message up, it has been on show from then on
+      await sight('hidden')
+      await say('Otro.')
+      await sight('visible')
+      await say('Una.', offer)
+      expect(await told(screen)).toEqual(['Una.'])
+    })
+  } finally { page.document = had }
+})
+
+test('the focus on the row itself ends the use of the keyboard: a touch on a pale button leaves it there', () =>
+  messages(async (screen) => {
+    const itself = { matches: () => false }
+    await say('Una.', offer)
+    await way.keyboard.enter(screen)
+    await send(screen, 'onFocus', { target: itself, currentTarget: itself })
+    await say('Falló.', error)
+    expect(shown(screen)).toEqual(['Falló.'])
+  }))
+
+test('a failure changed nothing: it takes away an earlier failure about the same thing, and not what is still true', () =>
+  messages(async (screen) => {
+    await say('En la papelera.', { ...offer, about: 'trash:a' })
+    await say('No se pudo.', { ...error, about: 'trash:a' })
+    await say('Tampoco ahora.', { ...error, about: 'trash:a' })
+    expect(await told(screen)).toEqual(['Tampoco ahora.', 'En la papelera.'])
+    await say('En la papelera.', { ...offer, about: 'trash:a' })
+    await say('No se pudo.', { ...error, about: 'trash:a' })
+    await say('De vuelta.', { about: 'trash:a' })
+    expect(await told(screen)).toEqual(['De vuelta.'])
+  }))
+
+test('what went well in silence takes away what was said of it, and nothing else', () =>
+  messages(async (screen) => {
+    await say('No se pudo aceptar.', { ...error, about: 'proposal:1' })
+    await say('No se pudo aceptar la otra.', { ...error, about: 'proposal:2' })
+    await act(async () => S().settle('proposal:1'))
+    expect(await told(screen)).toEqual(['No se pudo aceptar la otra.'])
+  }))
+
+test('an offer to keep whose button cannot do its work now waits out of sight, and comes up when it can', () =>
+  messages(async (screen) => {
+    const here = S().project, other = { ...here, id: 'otra' }, go = (project: typeof here) => act(async () => useStore.setState({ project }))
+    try {
+      await say('Hay cambios.', { keep: true, action: { ...offer.action, can: () => S().project.id === here.id } })
+      await say('Copiado.')
+      await go(other)
+      await pass(4600)
+      expect(shown(screen)).toEqual([])
+      await pass(60_000)
+      await go(here)
+      expect([shown(screen), buttons(screen).length]).toEqual([['Hay cambios.'], 2])
+      await pass(9100)
+      expect(S().toasts).toEqual([])
+      // one that is not to be kept is over the first time
+      await say('Aplicada.', { action: { ...offer.action, can: () => S().project.id === here.id } })
+      await say('Copiado.')
+      await go(other)
+      await go(here)
+      expect(await told(screen)).toEqual(['Copiado.'])
+    } finally { useStore.setState({ project: here }) }
+  }))
+
+test('«Recuperar», covered while another typeface opens, waits and is there on the way back', async () => {
+  const kept = { ...disk }, was = S().project, as = (id: string) => ({ ...newProject(id, id.toUpperCase()), rev: 1 }), here = as('recuperar'), other = as('otra')
+  const held = new Map<string, unknown>([['open/recuperar/gone', { at: Date.now() - 60_000, project: { ...here, meta: { ...here.meta, designer: 'D' } } }]])
+  const go = (project: typeof here) => act(async () => useStore.setState({ project, saved: project }))
+  Object.assign(disk, {
+    put: async (k: string, v: unknown) => void held.set(k, v), get: async (k: string) => held.get(k), drop: async (k: string) => void held.delete(k),
+    all: async (from: string) => [...held].filter(([k]) => k.startsWith(from)), read: async (keys: string[]) => keys.map((k) => held.get(k)),
+    write: async (all: Record<string, unknown>) => { for (const [k, v] of Object.entries(all)) v === undefined ? held.delete(k) : held.set(k, v) },
+  })
+  try {
+    await messages(async (screen) => {
+      await go(here)
+      await act(() => recover('recuperar'))
+      const offered = shown(screen)
+      expect(offered).toEqual([expect.stringMatching(/^Hay cambios de las /)])
+      await say('CSS copiado al portapapeles.')
+      await go(other)
+      await closeShown(screen)
+      expect(shown(screen)).toEqual([])
+      await pass(60_000)
+      await go(here)
+      expect([shown(screen), buttons(screen).map((b) => b.textContent)]).toEqual([offered, expect.arrayContaining(['Recuperar'])])
+    })
+  } finally {
+    Object.assign(disk, kept)
+    useStore.setState({ project: was, saved: was, snapshots: [] })
+  }
 })

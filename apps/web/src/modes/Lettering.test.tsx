@@ -2,7 +2,7 @@
 import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test'
 import { newProject } from '@lab/engine'
 import { newComposition, type Composition } from '@lab/lettering'
-import { createElement, type ReactElement } from 'react'
+import { act, createElement, type ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Toasts } from '../components/Chrome'
@@ -321,6 +321,25 @@ test('the message of an agent’s save keeps its «Deshacer» while that save is
     } finally {
       Object.assign(lettering, { get, list })
       api.revision = revision
+    }
+  }))
+
+test('an export that failed is no longer said once the file is there', () =>
+  mounted(createElement(LetteringView, { comp: mono }), mono, ['espina'], async (screen) => {
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'document'), render = api.lettering.render
+    const png = () => act(async () => on(screen.all('BUTTON').find((b) => b.textContent.trim() === 'PNG')!).onClick({}))
+    try {
+      useStore.setState({ toasts: [] })
+      api.lettering.render = async () => { throw new Error('no') }
+      await png()
+      expect(useStore.getState().toasts.map((t) => [t.about, t.tone])).toEqual([[`export:${mono.name}.png`, 'error']])
+      api.lettering.render = (async () => ({ blob: new Blob(['x']) })) as never
+      Object.defineProperty(globalThis, 'document', { configurable: true, value: { createElement: () => ({ click() {} }) } })
+      await png()
+      expect(useStore.getState().toasts).toEqual([])
+    } finally {
+      had ? Object.defineProperty(globalThis, 'document', had) : Reflect.deleteProperty(globalThis, 'document')
+      api.lettering.render = render
     }
   }))
 
