@@ -301,17 +301,13 @@ const withPiece = async (run: (leave: () => boolean) => Promise<void>, over: Par
     proposals: async () => [], ...over,
   })
   seed(L, { projectId: null, comp: null, saved: null, list: [], past: [], future: [], gestureStart: null, serverRev: 0, left: [] })
-  const stops = [startPersistence(), startLetteringAutosave()], { setTimeout: set } = globalThis, timers: ReturnType<typeof set>[] = []
-  // stopping persistence leaves its timers running: those set while the page is followed go with it, or they would copy and save the typeface during a later test, or file
-  globalThis.setTimeout = ((...args: Parameters<typeof set>) => (timers.push(set(...args)), timers.at(-1)!)) as typeof set
+  const stops = [startPersistence(), startLetteringAutosave()]
   try {
     await loadLettering('a')
     await run(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented })
   } finally {
     try {
       stops.forEach((stop) => stop())
-      timers.forEach(clearTimeout)
-      globalThis.setTimeout = set
       Object.assign(api.lettering, realLettering)
       reset(L, { projectId: null, comp: null, saved: null, serverRev: 0, serverMark: null, list: [], past: [], future: [], gestureStart: null, dirty: false, saving: false, conflict: null, error: null })
       await Bun.sleep(5)
