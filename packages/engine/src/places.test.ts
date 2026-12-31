@@ -26,6 +26,18 @@ test('what goes to the compiler says every axis of each master, and no other', (
   expect(projectToIR(handed).masters.map((m) => m.location)).toEqual([300, 400, 800].flatMap((wght) => [0, 100].map((GROW) => ({ wght, GROW }))))
 })
 
+test('a master that leaves an axis out goes to the compiler in the order and with the weight of the place that is written there', () => {
+  // the default is no 400, which is the weight of a place that says none
+  const q = { ...x, axes: [{ ...x.axes[0]!, default: 500 }], masters: x.masters.map((m) => ({ ...m })), instances: [] }
+  const handed = { ...q, masters: [q.masters[2]!, { ...q.masters[1]!, location: {} }, q.masters[0]!] as unknown as Project['masters'] }
+  expect(projectToIR(handed).masters.map((m) => [m.location, m.weightClass])).toEqual([300, 500, 800].map((wght) => [{ wght }, wght]))
+})
+
+test('a weight that a typeface with no such axis writes in its places is still the weight of each master', () => {
+  const q = { ...x, axes: [grow], masters: x.masters.map((m, GROW) => ({ ...m, location: { ...m.location, GROW } })), instances: [] }
+  expect(projectToIR(q).masters.map((m) => [m.location, m.weightClass])).toEqual([300, 400, 800].map((w, GROW) => [{ GROW }, w]))
+})
+
 test('a typeface with no axes keeps the place of each master as written: completed by none, all would stand at one', () => {
   const still = { ...x, axes: [] }
   expect(projectToIR(still).masters.map((m) => m.location)).toEqual([{ wght: 300 }, { wght: 400 }, { wght: 800 }])
