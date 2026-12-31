@@ -10,7 +10,7 @@ import { Replaced, appliedIn, readHistory, readSave, replace, type Basis, type H
 import { applyPatch, redraws, type Proposal, type ProposalPatch } from './patch'
 import { namesIn } from './names'
 import { glance, isThere, mend, open, typefaceIn, type Told } from './repair'
-import { pairAt, trashOf, type Half, type Pair, type TrashEntry } from './trash'
+import { insist, pairAt, trashOf, type Half, type Move, type Pair, type TrashEntry } from './trash'
 
 export type { HistoryEntry }
 export type Snapshot = HistoryEntry & { project: Project }
@@ -233,13 +233,13 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
   /** Move a project to the bin, whole. Never erases. Whoever writes in it is waited for with no lock: one that never ends keeps nobody else from creating or bringing back another. */
   const remove = (id: string) => under(id, (async () => {
     for (;;) {
-      const left = await putIn(id)
+      const left = await insist((move) => putIn(id, move))
       if ('gone' in left) return left.gone
       await Promise.all(left.jobs)
     }
   })())
   /** In the bin, or who is writing in it still. */
-  const putIn = (id: string) => withLock(' create', async (): Promise<{ gone: TrashEntry } | { jobs: Promise<unknown>[] }> => {
+  const putIn = (id: string, move: Move) => withLock(' create', async (): Promise<{ gone: TrashEntry } | { jobs: Promise<unknown>[] }> => {
     await exists(id)
     const jobs = [...(busy.get(id) ?? [])]
     if (jobs.some((j) => j.long)) throw releasing()
@@ -248,7 +248,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     leaving.add(id)
     try {
       // another lab on this folder has no turn here
-      const gone = await putAway(dir(id), () => trash.put(id))
+      const gone = await putAway(dir(id), () => trash.put(id, move))
       if (gone === 'busy') throw releasing()
       bus?.emit('project:deleted', gone)
       return { gone }
@@ -257,13 +257,16 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     }
   })
   /** One at a time with the restores: an entry either comes back or goes. Once it is out of the list nobody waits for its files but whoever asked. */
-  const erase = (entry: string) => under(entry, withLock(' create', () => trash.erase(entry)).then(({ rest }) => rest()))
+  const erase = (entry: string) => under(entry, insist((move) => withLock(' create', () => trash.erase(entry, move))).then(({ rest }) => rest()))
   /** Bring a project back under its own id; under a free one when a project has it, which happened before the bin held them. */
-  const bringBack = (entry: string) => withLock(' create', async () => {
-    const back = await trash.take(entry, (id) => freeId(id, true))
-    bus?.emit('project:restored', { entry, id: back.id, family: back.family, rev: back.rev })
-    return back.id
-  })
+  const bringBack = (entry: string) => {
+    const take = trash.take(entry, (id) => freeId(id, true))
+    return under(entry, insist((move) => withLock(' create', async () => {
+      const back = await take(move)
+      bus?.emit('project:restored', { entry, id: back.id, family: back.family, rev: back.rev })
+      return back.id
+    })))
+  }
   const recover = async (entry: string) => get(await bringBack(entry))
 
   /** For the designer, and no tool reaches it: a typeface whose file is damaged or lost goes on from its last good revision, or from the one chosen, as a new one. */

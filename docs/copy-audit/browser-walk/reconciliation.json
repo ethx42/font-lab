@@ -5614,7 +5614,7 @@
   {
    "key": "server:store.ts:d4ae3fbb",
    "text": "changes what is drawn",
-   "at": "apps/server/src/store.ts:354",
+   "at": "apps/server/src/store.ts:357",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5623,7 +5623,7 @@
   {
    "key": "server:store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:365",
+   "at": "apps/server/src/store.ts:368",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5632,7 +5632,7 @@
   {
    "key": "server:store.ts:1cdb66a3~1",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:381",
+   "at": "apps/server/src/store.ts:384",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5677,7 +5677,7 @@
   {
    "key": "server:trash.ts:40b75433",
    "text": "Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo.",
-   "at": "apps/server/src/trash.ts:42",
+   "at": "apps/server/src/trash.ts:49",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5686,7 +5686,7 @@
   {
    "key": "server:trash.ts:a43861f9",
    "text": "The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that folder, then try again.",
-   "at": "apps/server/src/trash.ts:101",
+   "at": "apps/server/src/trash.ts:110",
    "package": "server",
    "surface": "Trash API",
    "kind": "other",
@@ -5695,7 +5695,7 @@
   {
    "key": "server:trash.ts:01823e52",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:113",
+   "at": "apps/server/src/trash.ts:124",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5704,7 +5704,7 @@
   {
    "key": "server:trash.ts:52bd2113",
    "text": "«{family}» no se puede abrir, y otra tipografía ocupa su sitio, «{id}». Manda la otra a la papelera y vuelve a intentarlo.",
-   "at": "apps/server/src/trash.ts:118",
+   "at": "apps/server/src/trash.ts:129",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5713,7 +5713,7 @@
   {
    "key": "server:trash.ts:fa98c1fc",
    "text": "not restored",
-   "at": "apps/server/src/trash.ts:122",
+   "at": "apps/server/src/trash.ts:133",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5722,7 +5722,7 @@
   {
    "key": "server:trash.ts:01823e52~1",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:142",
+   "at": "apps/server/src/trash.ts:155",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5731,7 +5731,7 @@
   {
    "key": "server:trash.ts:4b31af7f",
    "text": "Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause}",
-   "at": "apps/server/src/trash.ts:159",
+   "at": "apps/server/src/trash.ts:172",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -33982,7 +33982,7 @@
   {
    "key": "server:store.ts:4eab06da~3",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:278",
+   "at": "apps/server/src/store.ts:281",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -33993,7 +33993,7 @@
   {
    "key": "server:store.ts:ca10da2e",
    "text": "rev {rev} of \"{id}\"",
-   "at": "apps/server/src/store.ts:298",
+   "at": "apps/server/src/store.ts:301",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34008,7 +34008,7 @@
   {
    "key": "server:store.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/server/src/store.ts:303",
+   "at": "apps/server/src/store.ts:306",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34023,7 +34023,7 @@
   {
    "key": "server:store.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/store.ts:305",
+   "at": "apps/server/src/store.ts:308",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34034,7 +34034,7 @@
   {
    "key": "server:store.ts:4f11db2a",
    "text": "proposal \"{pid}\"",
-   "at": "apps/server/src/store.ts:335",
+   "at": "apps/server/src/store.ts:338",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34045,7 +34045,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:371",
+   "at": "apps/server/src/store.ts:374",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
