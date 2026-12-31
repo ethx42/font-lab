@@ -9,6 +9,8 @@ const SAID: [Block, string][] = [
   [{ code: 'drawings-empty', data: { glyphs: ['ntilde'] } }, 'esta letra tiene el dibujo vacío: ntilde. Dibújalas o quita su dibujo.'],
   [{ code: 'drawings-empty', data: { glyphs: many } }, `estas letras tienen el dibujo vacío: ${thirty}. Dibújalas o quita su dibujo.`],
   [{ code: 'canvas-empty', data: {} }, 'el lienzo está vacío. Dibuja al menos una letra.'],
+  [{ code: 'features-broken', data: { detail: 'missing', line: 3, glyphs: ['nope'] } }, 'las funciones OpenType no compilan: en la línea 3 de su código, nombran glifos que la tipografía no tiene: nope. Corrige su código.'],
+  [{ code: 'features-broken', data: { detail: 'Expected ;' } }, 'las funciones OpenType no compilan: el compilador dice «Expected ;». Corrige su código.'],
 ]
 const PAIR: [Block, string][] = [
   [{ code: 'italic-upright', data: {} }, 'la cursiva tiene algún master sin inclinar, y sus archivos se llamarían como los de la redonda. Inclina todos sus masters.'],

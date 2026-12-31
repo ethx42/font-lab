@@ -9,7 +9,7 @@ import sys
 import time
 from ctypes import wintypes
 
-KILL_ON_JOB_CLOSE, EXTENDED_LIMITS, PROCESS_IDS = 0x2000, 9, 3
+PROCESS_MEMORY, KILL_ON_JOB_CLOSE, EXTENDED_LIMITS, PROCESS_IDS = 0x100, 0x2000, 9, 3
 TERMINATE, QUERY, SYNCHRONIZE = 0x0001, 0x1000, 0x100000
 
 
@@ -56,6 +56,9 @@ def tie():
     try:
         k = _kernel()
         job, limits = k.CreateJobObjectW(None, None), _Limits(flags=KILL_ON_JOB_CLOSE)
+        if most := int(os.environ.get("FONTLAB_MEMORY") or 0):  # Python says MemoryError when it is reached
+            limits.flags |= PROCESS_MEMORY
+            limits.memory[0] = most
         # the launcher of the venv has this process in a job already: this one goes inside
         if not (job and k.SetInformationJobObject(job, EXTENDED_LIMITS, ctypes.byref(limits), ctypes.sizeof(limits)) and k.AssignProcessToJobObject(job, k.GetCurrentProcess())):
             raise ctypes.WinError(ctypes.get_last_error())

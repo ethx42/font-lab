@@ -99,6 +99,11 @@ def handle(req: dict) -> dict:
         else:
             res = compile_static(p["ir"], p.get("master", 0), preview=True)
         return {"ttf": _b64(res["ttf"]), "ms": res["ms"], "bytes": len(res["ttf"])}
+    if cmd == "check_features":  # a font without drawings: only whether a release could be made with its features
+        compile_static(p["ir"], 0, preview=True)
+        if len(p["ir"]["masters"]) > 1:
+            compile_variable(p["ir"])
+        return {}
     if cmd == "build_release":
         return build_release(p)
     if cmd == "qa":

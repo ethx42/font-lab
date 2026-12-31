@@ -4384,41 +4384,6 @@
     "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
     "note": "part of one message. The frame. New wording, approved by the owner."
   },
-  "server:features.ts:4e4d04a1": {
-    "id": "server.features.why",
-    "decision": "change",
-    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
-    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
-    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
-  },
-  "server:features.ts:90e1c4b9": {
-    "id": "server.features.why",
-    "decision": "change",
-    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
-    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
-    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
-  },
-  "server:features.ts:0f40f997": {
-    "id": "server.features.why",
-    "decision": "change",
-    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
-    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
-    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
-  },
-  "server:features.ts:df316e17": {
-    "id": "server.features.why",
-    "decision": "change",
-    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
-    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
-    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
-  },
-  "server:features.ts:7501c4db": {
-    "id": "server.features.why",
-    "decision": "change",
-    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
-    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
-    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
-  },
   "server:features.ts:523f13f6": {
     "id": "server.features.compilerClosed.reason",
     "decision": "keep",
@@ -4438,7 +4403,7 @@
     "decision": "keep",
     "en": "The lab could not check whether the OpenType features of the proposal compile. {why}",
     "es": "No se pudo comprobar si las funciones OpenType de la propuesta compilan. {why}",
-    "note": "503 with its code. {why}: a sentence, server.features.*.reason or what the lab says of a compiler that is missing or took too long. The dashboard says “No se pudo aceptar:” before it. New wording, waiting for the owner."
+    "note": "503 with its code. {why}: a sentence, server.features.*.reason or what the lab says of a compiler that is missing or could not be ended. The dashboard says “No se pudo aceptar:” before it. New wording, waiting for the owner."
   },
   "server:features.ts:26b0803a": {
     "id": "server.tool.features.unchecked.error",
@@ -4551,5 +4516,110 @@
     "en": "Already so without it",
     "es": "Ya estaba así sin ella",
     "note": "Heading over a list; the code adds a colon. “It” is the proposal. agent-facing: English only under the current rule. New wording, waiting for the owner."
+  },
+  "server:features.ts:a9a45af0": {
+    "id": "server.features.tooHeavy.reason",
+    "decision": "keep",
+    "en": "they need too much time or memory to compile. This usually comes from substitutions with very large classes.",
+    "es": "necesitan demasiado tiempo o demasiada memoria para compilar. Suele deberse a sustituciones con clases muy grandes.",
+    "note": "part of one message. The end of a sentence whose subject is the OpenType features: inside proposals.accept.featuresTooHeavy.error, and the detail of engine.check.features.compile.title. New wording, waiting for the owner."
+  },
+  "server:features.ts:6564ed26": {
+    "id": "server.features.cannotBuild.reason",
+    "decision": "change",
+    "en": "the compiler reads their code but cannot make the typeface with it. It is usually a number that is too large, or something that a variable font does not allow.",
+    "es": "el compilador entiende su código, pero no puede hacer la tipografía con él. Suele ser un número demasiado grande o algo que una fuente variable no admite.",
+    "note": "part of one message. In the place of server.features.why when what fails is the inside of the compiler: its words go only to the agents (server.tool.features.where). New wording, waiting for the owner."
+  },
+  "server:features.ts:f690fa7e": {
+    "id": "proposals.accept.featuresTooHeavy.error",
+    "decision": "change",
+    "en": "With this proposal the preview and the export would be left waiting: its OpenType features {why} Reject it and ask for another with fewer combinations.",
+    "es": "Con esta propuesta la vista previa y la exportación se quedarían paradas: sus funciones OpenType {why} Recházala y pide otra con menos combinaciones.",
+    "note": "409. {why} (today {HEAVY}) = server.features.tooHeavy.reason, which ends in a full stop. The dashboard says “No se pudo aceptar:” before it. New wording, waiting for the owner."
+  },
+  "server:features.ts:c913e540": {
+    "id": "server.tool.features.tooHeavy",
+    "decision": "keep",
+    "en": "They take the compiler too much time or memory: a rule with large classes one after another is written out in every combination. Use smaller classes or shorter rules.",
+    "es": "Le piden al compilador demasiado tiempo o demasiada memoria: una regla con varias clases grandes seguidas se escribe con todas sus combinaciones. Usa clases más pequeñas o reglas más cortas.",
+    "note": "part of one message: {where} of the two refusals of a change. agent-facing: English only under the current rule. New wording, waiting for the owner."
+  },
+  "server:features.ts:a4d39838": {
+    "id": "server.tool.features.cannotBuild",
+    "decision": "keep",
+    "en": "The compiler reads the code but cannot build the font with it ({detail}). It is usually a number out of range, or something that a variable font cannot carry.",
+    "es": "El compilador lee el código, pero no puede hacer la tipografía con él ({detail}). Suele ser un número fuera de rango o algo que una fuente variable no admite.",
+    "note": "part of one message: {where} of the two refusals of a change. {detail}: the words of fontTools. agent-facing: English only under the current rule. New wording, waiting for the owner."
+  },
+  "server:features.ts:7e1d6fd4": {
+    "id": "server.features.late.reason",
+    "decision": "keep",
+    "en": "The lab is slow or busy with another check. Try again in a moment.",
+    "es": "El laboratorio va lento o está ocupado con otra comprobación. Vuelve a intentarlo en un momento.",
+    "note": "{why} of the two messages about features that could not be checked, and the detail of that notice. New wording, waiting for the owner."
+  },
+  "server:features.ts:4b5e84be": {
+    "id": "server.internal.features.family",
+    "decision": "remove",
+    "en": "Check",
+    "es": "Check",
+    "note": "Inside the server: nobody reads it in the dashboard. Stays in the code, in English."
+  },
+  "server:features.ts:69c0b815": {
+    "id": "server.internal.features.axis",
+    "decision": "remove",
+    "en": "Weight",
+    "es": "Weight",
+    "note": "Inside the server: nobody reads it in the dashboard. Stays in the code, in English."
+  },
+  "server:features.ts:9434be01": {
+    "id": "server.internal.features.late",
+    "decision": "remove",
+    "en": "no answer in time",
+    "es": "no answer in time",
+    "note": "Inside the server: nobody reads it in the dashboard. Stays in the code, in English."
+  },
+  "server:worker.ts:8609e1ae": {
+    "id": "server.internal.worker.overLimit",
+    "decision": "remove",
+    "en": "{cmd}: over its limit",
+    "es": "{cmd}: over its limit",
+    "note": "Inside the server: nobody reads it in the dashboard. Stays in the code, in English."
+  },
+  "server:worker.ts:4675f70c": {
+    "id": "server.log.worker.overLimit",
+    "decision": "remove",
+    "en": "[{name}] {cmd} took {Math} MB and {0} s: restarting",
+    "es": "[{name}] {cmd} took {Math} MB and {0} s: restarting",
+    "note": "Console log of the server for developers: stays in the code, in English."
+  },
+  "server:store.ts:7fc48608": {
+    "id": "server.error.request.abandoned",
+    "decision": "remove",
+    "en": "Request abandoned",
+    "es": "Request abandoned",
+    "note": "Answer to a request whose sender has already gone (its signal was aborted): nobody reads it. A code is enough."
+  },
+  "server:ir.ts:d7c0f5e2": {
+    "id": "server.error.timeout",
+    "decision": "change",
+    "en": "This took more than {n} s and was stopped. The lab is still running. If it happens again, undo your last change.",
+    "es": "Esto tardó más de {n} s y se detuvo. El laboratorio sigue en marcha. Si se repite, deshaz el último cambio.",
+    "note": "part of one message. L308: the sentence is in worker.ts; the name of the internal process (this row) leaves the message and stays only as an id in the log. {n}: limit in seconds"
+  },
+  "server:lab.ts:ef48b0e1": {
+    "id": "server.error.timeout",
+    "decision": "change",
+    "en": "This took more than {n} s and was stopped. The lab is still running. If it happens again, undo your last change.",
+    "es": "Esto tardó más de {n} s y se detuvo. El laboratorio sigue en marcha. Si se repite, deshaz el último cambio.",
+    "note": "part of one message. L308: the sentence is in worker.ts; the name of the internal process (this row) leaves the message and stays only as an id in the log. {n}: limit in seconds"
+  },
+  "server:preview.ts:75c71722": {
+    "id": "preview.featuresBroken.error",
+    "decision": "change",
+    "en": "There is no preview: {reason}",
+    "es": "No hay vista previa: {reason}",
+    "note": "409, code `features-broken`. {reason} (today {sayFeatures}) = export.blocked.features.error without its opening. New wording, waiting for the owner."
   }
 }

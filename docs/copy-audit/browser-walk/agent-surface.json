@@ -714,7 +714,7 @@
     "state": "rev-conflict"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "add_glyph",
     "state": "add_glyph:unknown-project"
@@ -762,7 +762,7 @@
     "state": "add_glyph:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "build_release",
     "state": "build_release:unknown-project"
@@ -792,7 +792,7 @@
     "state": "build_release:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "complete_alphabet",
     "state": "complete_alphabet:unknown-project"
@@ -828,13 +828,13 @@
     "state": "complete_alphabet:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "compose_lettering",
     "state": "compose_lettering:bad-composition"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "compose_lettering",
     "state": "compose_lettering:unknown-project"
@@ -930,7 +930,7 @@
     "state": "create_project:unknown-start"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "draw_glyph",
     "state": "draw_glyph:unknown-project"
@@ -996,7 +996,7 @@
     "state": "draw_glyph:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "export_lettering",
     "state": "export_lettering:unknown-project"
@@ -1038,7 +1038,7 @@
     "state": "export_lettering:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "generate_variations",
     "state": "generate_variations:unknown-project"
@@ -1068,7 +1068,7 @@
     "state": "generate_variations:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "get_outline",
     "state": "get_outline:unknown-project"
@@ -1104,7 +1104,7 @@
     "state": "get_outline:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "get_project",
     "state": "get_project:unknown-project"
@@ -1134,7 +1134,7 @@
     "state": "list_commissions:unknown-letters"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "list_history",
     "state": "list_history:unknown-project"
@@ -1158,7 +1158,7 @@
     "state": "list_history:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "list_lettering",
     "state": "list_lettering:unknown-project"
@@ -1182,7 +1182,7 @@
     "state": "list_projects:offline"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "list_proposals",
     "state": "list_proposals:unknown-project"
@@ -1206,7 +1206,7 @@
     "state": "list_proposals:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "list_skins",
     "state": "list_skins:unknown-project"
@@ -1242,7 +1242,7 @@
     "state": "list_starts:unknown-start"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "propose_params",
     "state": "propose_params:unknown-project"
@@ -1278,7 +1278,7 @@
     "state": "propose_params:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "render_lettering",
     "state": "render_lettering:unknown-project"
@@ -1320,7 +1320,7 @@
     "state": "render_lettering:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "render_specimen",
     "state": "render_specimen:unknown-project"
@@ -1362,7 +1362,7 @@
     "state": "render_specimen:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "reroll_letter",
     "state": "reroll_letter:unknown-project"
@@ -1416,7 +1416,7 @@
     "state": "restore:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "run_checks",
     "state": "run_checks:unknown-project"
@@ -1440,7 +1440,7 @@
     "state": "run_checks:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "run_qa",
     "state": "run_qa:unknown-project"
@@ -1464,7 +1464,7 @@
     "state": "run_qa:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "set_brief",
     "state": "set_brief:unknown-project"
@@ -1488,7 +1488,7 @@
     "state": "set_brief:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "set_features",
     "state": "set_features:unknown-project"
@@ -1506,13 +1506,19 @@
     "state": "set_features:unknown-project"
   },
   {
+    "text": "[project demo] The OpenType features would not compile, so this change was not proposed or applied. The compiler says: include() is not allowed. Fix the code and send it whole again. It is AFDKO .fea syntax: every statement ends in \";\" (the line given is where the reading stopped, so the fault may be just before it) and every block with its own tag (\"} liga;\"). include() is not allowed. It can only name glyphs that the font has: get_project lists them under \"glyphs\", and one still in a proposal counts once it is accepted. For restore, choose a revision whose features compile.",
+    "channel": "mcp:error",
+    "where": "set_features",
+    "state": "set_features:include"
+  },
+  {
     "text": "[project no-such-project] project \"no-such-project\" not found",
     "channel": "mcp:error",
     "where": "set_features",
     "state": "set_features:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "set_glyph_edit",
     "state": "set_glyph_edit:unknown-project"
@@ -1560,7 +1566,7 @@
     "state": "set_glyph_edit:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "set_kerning",
     "state": "set_kerning:unknown-project"
@@ -1590,7 +1596,7 @@
     "state": "set_kerning:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "set_meta",
     "state": "set_meta:unknown-project"
@@ -1626,7 +1632,7 @@
     "state": "set_meta:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "set_skin",
     "state": "set_skin:unknown-project"
@@ -1668,7 +1674,7 @@
     "state": "set_skin:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "solve_spacing",
     "state": "solve_spacing:unknown-project"
@@ -1698,7 +1704,7 @@
     "state": "solve_spacing:unknown-project"
   },
   {
-    "text": "Available projects: cubierta, prisma-display, quebrada, espina, orbita-display, demo, sigilo-display",
+    "text": "Available projects: demo, quebrada, sigilo-display, orbita-display, prisma-display, cubierta, espina",
     "channel": "mcp:error",
     "where": "use_project",
     "state": "use_project:unknown-project"
@@ -1740,7 +1746,7 @@
     "state": "initialize"
   },
   {
-    "text": "- Mutating tools apply immediately as new revisions (auto mode), except drawings, retouches and new glyphs, which are always proposals. Give a rationale that cites what you saw.",
+    "text": "- Mutating tools apply immediately as new revisions when the lab allows auto mode; when it does not, they create proposals and the answer says so. Drawings, retouches and new glyphs are always proposals. Give a rationale that cites what you saw.",
     "channel": "mcp:instructions",
     "where": "initialize.instructions",
     "state": "initialize:auto"
@@ -2694,6 +2700,24 @@
     "state": "tools/list"
   },
   {
+    "text": "Trazo — Exacto: los bordes salen de la pluma en cada punto. Las letras de serifa romana casi no cambian. Clásico: el de las tipografías guardadas antes, que no cambian solas.",
+    "channel": "mcp:param-description",
+    "where": "propose_params.inputSchema.properties.params.properties.edge",
+    "state": "tools/list"
+  },
+  {
+    "text": "classic",
+    "channel": "mcp:param-description",
+    "where": "propose_params.inputSchema.properties.params.properties.edge.enum",
+    "state": "tools/list"
+  },
+  {
+    "text": "exact",
+    "channel": "mcp:param-description",
+    "where": "propose_params.inputSchema.properties.params.properties.edge.enum",
+    "state": "tools/list"
+  },
+  {
     "text": "Grabado — Ancho de las estrías caladas que recorren los trazos gruesos. [0..1]",
     "channel": "mcp:param-description",
     "where": "propose_params.inputSchema.properties.params.properties.engrave",
@@ -3225,6 +3249,24 @@
     "text": "Goteo — Largo de los goteos y tamaño de sus bulbas. [0..1]",
     "channel": "mcp:param-description",
     "where": "render_specimen.inputSchema.properties.params.properties.drip",
+    "state": "tools/list"
+  },
+  {
+    "text": "Trazo — Exacto: los bordes salen de la pluma en cada punto. Las letras de serifa romana casi no cambian. Clásico: el de las tipografías guardadas antes, que no cambian solas.",
+    "channel": "mcp:param-description",
+    "where": "render_specimen.inputSchema.properties.params.properties.edge",
+    "state": "tools/list"
+  },
+  {
+    "text": "classic",
+    "channel": "mcp:param-description",
+    "where": "render_specimen.inputSchema.properties.params.properties.edge.enum",
+    "state": "tools/list"
+  },
+  {
+    "text": "exact",
+    "channel": "mcp:param-description",
+    "where": "render_specimen.inputSchema.properties.params.properties.edge.enum",
     "state": "tools/list"
   },
   {
@@ -4062,13 +4104,13 @@
     "state": "build_release:partial"
   },
   {
-    "text": "Release built from rev 1: static/AuditCanvas-Light.ttf (<n> KB), web/AuditCanvas-Light.woff2 (<n> KB), web/AuditCanvas-Light.latin.woff2 (<n> KB), static/AuditCanvas-Regular.ttf (<n> KB), web/AuditCanvas-Regular.woff2 (<n> KB), web/AuditCanvas-Regular.latin.woff2 (<n> KB), static/AuditCanvas-ExtraBold.ttf (<n> KB), web/AuditCanvas-ExtraBold.woff2 (<n> KB), web/AuditCanvas-ExtraBold.latin.woff2 (<n> KB), variable/AuditCanvas[wght].ttf (<n> KB), web/AuditCanvas[wght].woff2 (<n> KB), web/AuditCanvas[wght].latin.woff2 (<n> KB), fonts.css (<n> KB), specimen.html (<n> KB). Fallback: size-adjust 98.72%. Specimen: <api>/files/audit-canvas/build/specimen.html",
+    "text": "Release built from rev 1: static/AuditCanvas-Light.ttf (<n> KB), web/AuditCanvas-Light.woff2 (<n> KB), web/AuditCanvas-Light.latin.woff2 (<n> KB), static/AuditCanvas-Regular.ttf (<n> KB), web/AuditCanvas-Regular.woff2 (<n> KB), web/AuditCanvas-Regular.latin.woff2 (<n> KB), static/AuditCanvas-ExtraBold.ttf (<n> KB), web/AuditCanvas-ExtraBold.woff2 (<n> KB), web/AuditCanvas-ExtraBold.latin.woff2 (<n> KB), variable/AuditCanvas[wght].ttf (<n> KB), web/AuditCanvas[wght].woff2 (<n> KB), web/AuditCanvas[wght].latin.woff2 (<n> KB), fonts.css (<n> KB), specimen.html (<n> KB). Fallback: size-adjust 102.24%. Specimen: <api>/files/audit-canvas/build/specimen.html",
     "channel": "mcp:result",
     "where": "build_release",
     "state": "build_release:partial"
   },
   {
-    "text": "Release built from rev 1: static/LabSans-Light.ttf (<n> KB), web/LabSans-Light.woff2 (<n> KB), web/LabSans-Light.latin.woff2 (<n> KB), static/LabSans-Regular.ttf (<n> KB), web/LabSans-Regular.woff2 (<n> KB), web/LabSans-Regular.latin.woff2 (<n> KB), static/LabSans-ExtraBold.ttf (<n> KB), web/LabSans-ExtraBold.woff2 (<n> KB), web/LabSans-ExtraBold.latin.woff2 (<n> KB), variable/LabSans[wght].ttf (<n> KB), web/LabSans[wght].woff2 (<n> KB), web/LabSans[wght].latin.woff2 (<n> KB), fonts.css (<n> KB), specimen.html (<n> KB). Fallback: size-adjust 102.88%. Specimen: <api>/files/demo/build/specimen.html",
+    "text": "Release built from rev 1: static/LabSans-Light.ttf (<n> KB), web/LabSans-Light.woff2 (<n> KB), web/LabSans-Light.latin.woff2 (<n> KB), static/LabSans-Regular.ttf (<n> KB), web/LabSans-Regular.woff2 (<n> KB), web/LabSans-Regular.latin.woff2 (<n> KB), static/LabSans-ExtraBold.ttf (<n> KB), web/LabSans-ExtraBold.woff2 (<n> KB), web/LabSans-ExtraBold.latin.woff2 (<n> KB), variable/LabSans[wght].ttf (<n> KB), web/LabSans[wght].woff2 (<n> KB), web/LabSans[wght].latin.woff2 (<n> KB), fonts.css (<n> KB), specimen.html (<n> KB). Fallback: size-adjust 101.82%. Specimen: <api>/files/demo/build/specimen.html",
     "channel": "mcp:result",
     "where": "build_release",
     "state": "build_release:demo"
@@ -4096,6 +4138,12 @@
     "channel": "mcp:result",
     "where": "build_release",
     "state": "build_release:partial"
+  },
+  {
+    "text": "Release bloqueado: el lienzo está vacío. Dibuja al menos una letra.",
+    "channel": "mcp:result",
+    "where": "build_release.structured.$.error",
+    "state": "build_release:nothing-drawn"
   },
   {
     "text": "1 proposals, to accept or reject one by one in any order: audit-canvas~<id> minúsculas hechas con partes (2).",
@@ -6432,33 +6480,51 @@
     "state": "run_checks:demo"
   },
   {
-    "text": "Lados kerneados contra un asta de su caja (H/n): A der. -10 C der. -25 E der. -30 F der. -40 G der. -25 A izq. -10 J izq. -40 S izq. -15 T izq. -30 V izq. -10 X izq. -10 Y izq. -10 Z izq. -20 Eth izq. -15 Lslash izq. -15 one.pnum izq. -30 two.pnum izq. -20 three.pnum izq. -25 four.pnum izq. -25 five.pnum izq. -10 … (+36)",
+    "text": "G S s five dollar ampersand at section ogonek Aogonek aogonek Eogonek eogonek Gbreve Gcommaaccent Iogonek iogonek Sacute sacute Scedilla scedilla Scaron scaron Scommaaccent … (+102)",
     "channel": "mcp:result",
     "where": "run_checks.$[4].detail",
     "state": "run_checks:demo"
   },
   {
-    "text": "Corrige lsb/rsb de esos lados; el kerning automático dejará de repartir la corrección en todos sus pares.",
+    "text": "Pasa «Trazo» a exacto: los bordes salen de la pluma. Redibuja la tipografía, así que mírala antes de aceptarlo.",
     "channel": "mcp:result",
     "where": "run_checks.$[4].fix",
     "state": "run_checks:demo"
   },
   {
-    "text": "El kerning compensa espaciado",
+    "text": "Curvas con quiebres, abolladuras o puntas: 126 glifos",
     "channel": "mcp:result",
     "where": "run_checks.$[4].title",
     "state": "run_checks:demo"
   },
   {
-    "text": "Por master: Light 1545, Regular 1535, Bold 1504; excepciones: 0.",
+    "text": "Lados kerneados contra un asta de su caja (H/n): A der. -10 C der. -25 E der. -30 F der. -40 G der. -25 A izq. -10 J izq. -40 S izq. -15 T izq. -30 V izq. -10 X izq. -10 Y izq. -10 Z izq. -20 Eth izq. -15 Lslash izq. -15 one.pnum izq. -30 two.pnum izq. -20 three.pnum izq. -25 four.pnum izq. -25 five.pnum izq. -10 … (+36)",
     "channel": "mcp:result",
     "where": "run_checks.$[5].detail",
     "state": "run_checks:demo"
   },
   {
-    "text": "1545 pares de kerning",
+    "text": "Corrige lsb/rsb de esos lados; el kerning automático dejará de repartir la corrección en todos sus pares.",
+    "channel": "mcp:result",
+    "where": "run_checks.$[5].fix",
+    "state": "run_checks:demo"
+  },
+  {
+    "text": "El kerning compensa espaciado",
     "channel": "mcp:result",
     "where": "run_checks.$[5].title",
+    "state": "run_checks:demo"
+  },
+  {
+    "text": "Por master: Light 1545, Regular 1535, Bold 1504; excepciones: 0.",
+    "channel": "mcp:result",
+    "where": "run_checks.$[6].detail",
+    "state": "run_checks:demo"
+  },
+  {
+    "text": "1545 pares de kerning",
+    "channel": "mcp:result",
+    "where": "run_checks.$[6].title",
     "state": "run_checks:demo"
   },
   {
@@ -6474,25 +6540,13 @@
     "state": "run_qa:demo"
   },
   {
-    "text": "* braceleft (U+007B): L<<33.0,247.0>--<33.0,319.0>> has the same coordinates as a previous segment.",
-    "channel": "mcp:result",
-    "where": "run_qa",
-    "state": "run_qa:demo"
-  },
-  {
-    "text": "* braceright (U+007D): L<<249.0,319.0>--<249.0,247.0>> has the same coordinates as a previous segment.",
+    "text": "* braceleft (U+007B): L<<33.0,247.0>--<33.0,319.0",
     "channel": "mcp:result",
     "where": "run_qa",
     "state": "run_qa:demo"
   },
   {
     "text": "* three (U+0033): L<<219.0,363.0>--<219.0,432.0>> has the same coordinates as a previous segment.",
-    "channel": "mcp:result",
-    "where": "run_qa",
-    "state": "run_qa:demo"
-  },
-  {
-    "text": "* three.pnum: L<<171.0,363.0>--<171.0,432.0>> has the same coordinates as a previous segment.",
     "channel": "mcp:result",
     "where": "run_qa",
     "state": "run_qa:demo"
@@ -6517,12 +6571,6 @@
   },
   {
     "text": "QA of release rev 1",
-    "channel": "mcp:result",
-    "where": "run_qa",
-    "state": "run_qa:demo"
-  },
-  {
-    "text": "The following glyphs do not have the recommended n",
     "channel": "mcp:result",
     "where": "run_qa",
     "state": "run_qa:demo"
@@ -6558,19 +6606,19 @@
     "state": "run_qa:demo"
   },
   {
-    "text": "WARN contour_count (LabSans-ExtraBold.ttf): This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are infered from the typical ammounts of contours observed in a large collection of reference font families. The divergences listed below may simply indicate a significantly different design on some of your glyphs. On the other hand, some of these may flag actual bugs in the font such as glyphs mapped to an incorrect codepoint. Please consider reviewing the design and codepoint assignment of these to make sure they are correct.",
+    "text": "WARN contour_count (LabSans-ExtraBold.ttf): This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are infered from the typical ammounts of contours observed in a large collection of reference font families. The divergences listed below may simply indicate a significantly different",
     "channel": "mcp:result",
     "where": "run_qa",
     "state": "run_qa:demo"
   },
   {
-    "text": "WARN contour_count (LabSans-Light.ttf): This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are infered from the typical ammounts of contours observed in a large collection of reference font families. The divergences listed below may simply indicate a significantly different design on some of your glyphs. On the other hand, some of these may flag actual bugs in the font such as glyphs mapped to an incorrect codepoint. Please consider reviewing the design and codepoint assignment of these to make sure they are correct.",
+    "text": "WARN contour_count (LabSans-Light.ttf): This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are infered from the typical ammounts of contours observed in a large collection of reference font families. The divergences listed below may simply indicate a significantly different",
     "channel": "mcp:result",
     "where": "run_qa",
     "state": "run_qa:demo"
   },
   {
-    "text": "WARN contour_count (LabSans-Regular.ttf): This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are infered from the typical ammounts of contours observed in a large collection of reference font families. The divergences listed below may simply indicate a significantly different design on some of your glyphs. On the other hand, some of these may flag actual bugs in the font such as glyphs mapped to an incorrect codepoint. Please consider reviewing the design and codepoint assignment of these to make sure they are correct.",
+    "text": "WARN contour_count (LabSans-Regular.ttf): This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are infered from the typical ammounts of contours observed in a large collection of reference font families. The divergences listed below may simply indicate a significantly different",
     "channel": "mcp:result",
     "where": "run_qa",
     "state": "run_qa:demo"
@@ -6670,12 +6718,6 @@
     "channel": "mcp:result",
     "where": "set_features",
     "state": "set_features:demo"
-  },
-  {
-    "text": "Proposal demo~<id> created (\"OpenType features\"); it applies only when the designer accepts it. Look at it with render_specimen {\"proposalId\": \"demo~<id>\"}.",
-    "channel": "mcp:result",
-    "where": "set_features",
-    "state": "set_features:include"
   },
   {
     "text": "- axis 0/0: Recta casi vertical hacia 61,520: se desvía 5.0.",
@@ -7764,13 +7806,13 @@
     "state": "tools/list"
   },
   {
-    "text": "Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode. Returns a rendered preview: look at it before iterating. The patch goes over the saved piece, not over an open proposal, and a proposal holds the whole piece, not only your change: put every change in one patch, and when a proposal corrects another, say which one it replaces. (applies immediately)",
+    "text": "Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode and the lab allows it. Returns a rendered preview: look at it before iterating. The patch goes over the saved piece, not over an open proposal, and a proposal holds the whole piece, not only your change: put every change in one patch, and when a proposal corrects another, say which one it replaces. (applies immediately if the lab allows auto mode; if not, creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "compose_lettering",
     "state": "tools/list:auto"
   },
   {
-    "text": "Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode. Returns a rendered preview: look at it before iterating. The patch goes over the saved piece, not over an open proposal, and a proposal holds the whole piece, not only your change: put every change in one patch, and when a proposal corrects another, say which one it replaces. (creates a proposal for the designer)",
+    "text": "Create or change a lettering composition (merged per section over the current one, or over defaults when new — then `text` is required). Lands as a lettering proposal unless the caller runs in auto mode and the lab allows it. Returns a rendered preview: look at it before iterating. The patch goes over the saved piece, not over an open proposal, and a proposal holds the whole piece, not only your change: put every change in one patch, and when a proposal corrects another, say which one it replaces. (creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "compose_lettering",
     "state": "tools/list"
@@ -7854,7 +7896,7 @@
     "state": "tools/list"
   },
   {
-    "text": "Change the design DNA of one master (partial params, within PARAM_SPECS ranges). Discrete params (terminal, serif) apply to every master. Look at render_specimen first. (applies immediately)",
+    "text": "Change the design DNA of one master (partial params, within PARAM_SPECS ranges). Discrete params (terminal, serif) apply to every master. Look at render_specimen first. (applies immediately if the lab allows auto mode; if not, creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "propose_params",
     "state": "tools/list:auto"
@@ -7878,7 +7920,7 @@
     "state": "tools/list"
   },
   {
-    "text": "Re-seed (and optionally scale/rotate/offset) ONE letter by index; neighbours re-grow only where they connect to it. Same proposal flow as compose_lettering: it starts from the saved piece, and the proposal holds the whole piece. (applies immediately)",
+    "text": "Re-seed (and optionally scale/rotate/offset) ONE letter by index; neighbours re-grow only where they connect to it. Same proposal flow as compose_lettering: it starts from the saved piece, and the proposal holds the whole piece. (applies immediately if the lab allows auto mode; if not, creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "reroll_letter",
     "state": "tools/list:auto"
@@ -7890,7 +7932,7 @@
     "state": "tools/list"
   },
   {
-    "text": "Restore a previous revision (creates a new revision with that content). If it changes drawn letters it is always a proposal, also in auto mode. (applies immediately)",
+    "text": "Restore a previous revision (creates a new revision with that content). If it changes drawn letters it is always a proposal, also in auto mode. (applies immediately if the lab allows auto mode; if not, creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "restore",
     "state": "tools/list:auto"
@@ -7914,7 +7956,7 @@
     "state": "tools/list"
   },
   {
-    "text": "Update the design brief (purpose, use cases, personality, languages, references, constraints). (applies immediately)",
+    "text": "Update the design brief (purpose, use cases, personality, languages, references, constraints). (applies immediately if the lab allows auto mode; if not, creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "set_brief",
     "state": "tools/list:auto"
@@ -7926,19 +7968,19 @@
     "state": "tools/list"
   },
   {
-    "text": "Replace the extra OpenType feature code (AFDKO .fea syntax, appended after kern; include() is not allowed). (applies immediately)",
+    "text": "Replace the extra OpenType feature code (AFDKO .fea syntax, appended after kern; include() is not allowed). Code that does not compile, or that names a glyph the font does not have, is refused with the line and the reason. (applies immediately if the lab allows auto mode; if not, creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "set_features",
     "state": "tools/list:auto"
   },
   {
-    "text": "Replace the extra OpenType feature code (AFDKO .fea syntax, appended after kern; include() is not allowed). (creates a proposal for the designer)",
+    "text": "Replace the extra OpenType feature code (AFDKO .fea syntax, appended after kern; include() is not allowed). Code that does not compile, or that names a glyph the font does not have, is refused with the line and the reason. (creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "set_features",
     "state": "tools/list"
   },
   {
-    "text": "Set (or clear with null) the per-glyph edit: param deltas, skeleton nudges, sidebearing deltas. Stored as deltas so all masters stay compatible. A drawn letter keeps its drawing and its retouch, also with null. With \"retouch\", points of the current outline move by (dx, dy) on every weight, the rest of the edit stays, and it is always a proposal. (applies immediately)",
+    "text": "Set (or clear with null) the per-glyph edit: param deltas, skeleton nudges, sidebearing deltas. Stored as deltas so all masters stay compatible. A drawn letter keeps its drawing and its retouch, also with null. With \"retouch\", points of the current outline move by (dx, dy) on every weight, the rest of the edit stays, and it is always a proposal. (applies immediately if the lab allows auto mode; if not, creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "set_glyph_edit",
     "state": "tools/list:auto"
@@ -7950,7 +7992,7 @@
     "state": "tools/list"
   },
   {
-    "text": "Manual kerning deltas per pair (added on top of auto class kerning) and auto-kerning settings. Pair keys are \"left right\" glyph or class names (@KR_x / @KL_x); null removes a pair. (applies immediately)",
+    "text": "Manual kerning deltas per pair (added on top of auto class kerning) and auto-kerning settings. Pair keys are \"left right\" glyph or class names (@KR_x / @KL_x); null removes a pair. (applies immediately if the lab allows auto mode; if not, creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "set_kerning",
     "state": "tools/list:auto"
@@ -7962,7 +8004,7 @@
     "state": "tools/list"
   },
   {
-    "text": "Update font metadata (family, designer, vendor ID, version \"1.000\", license, licenseUrl, description). (applies immediately)",
+    "text": "Update font metadata (family, designer, vendor ID, version \"1.000\", license, licenseUrl, description). (applies immediately if the lab allows auto mode; if not, creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "set_meta",
     "state": "tools/list:auto"
@@ -7974,7 +8016,7 @@
     "state": "tools/list"
   },
   {
-    "text": "Put a skin on the project, retune the one it wears, or take it off (id null). The letters underneath are not touched. Same id: seed and knobs you leave out stay as they are. See list_skins; render the proposal to judge it. (applies immediately)",
+    "text": "Put a skin on the project, retune the one it wears, or take it off (id null). The letters underneath are not touched. Same id: seed and knobs you leave out stay as they are. See list_skins; render the proposal to judge it. (applies immediately if the lab allows auto mode; if not, creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "set_skin",
     "state": "tools/list:auto"
@@ -7986,7 +8028,7 @@
     "state": "tools/list"
   },
   {
-    "text": "White equilibrium spacing: measure the perceived white of every letter and figure side against the control pairs (nn oo / HH OO / 00) on every master, and propose sidebearing deltas for the perceptual outliers, one proposal per coherent group (e.g. \"lower:overhang\", \"upper:round\", \"figures\"). The controls never move. Sans projects are calibrated on professionally spaced fonts by default (straight and round sides spaced like their own control n o / H O, open sides looser): a side is proposed only when it is unusual both against that and to the eye; other libraries use pure white equalisation unless calibrated is true. Tabular figures keep their cell: past a minimum offset their ink is re-centred (lsb +o, rsb −o, the advance stays); figures \"proportional\" measures and spaces the pnum alternates instead. A move that would bring a pair too close over the full height, even after autoKern, is cut back or blocked and reported. Render the proposals before trusting them. (applies immediately)",
+    "text": "White equilibrium spacing: measure the perceived white of every letter and figure side against the control pairs (nn oo / HH OO / 00) on every master, and propose sidebearing deltas for the perceptual outliers, one proposal per coherent group (e.g. \"lower:overhang\", \"upper:round\", \"figures\"). The controls never move. Sans projects are calibrated on professionally spaced fonts by default (straight and round sides spaced like their own control n o / H O, open sides looser): a side is proposed only when it is unusual both against that and to the eye; other libraries use pure white equalisation unless calibrated is true. Tabular figures keep their cell: past a minimum offset their ink is re-centred (lsb +o, rsb −o, the advance stays); figures \"proportional\" measures and spaces the pnum alternates instead. A move that would bring a pair too close over the full height, even after autoKern, is cut back or blocked and reported. Render the proposals before trusting them. (applies immediately if the lab allows auto mode; if not, creates a proposal for the designer)",
     "channel": "mcp:tool-description",
     "where": "solve_spacing",
     "state": "tools/list:auto"

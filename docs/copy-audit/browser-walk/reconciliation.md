@@ -80,21 +80,21 @@ Data rules:
 | Aplica cambios directamente como nuevas revisiones | attr:title, ax-description | agents-no-key | not found |
 | Compilando y revisando. Font Bakery tarda unos segundos… | text | palette-commands | not found |
 | Usa el mismo terminal/serif en todos los masters. | text | font-faults | not found |
-| cuando quieras. | text | delete-one | apps/server/src/release.ts:217 |
+| cuando quieras. | text | delete-one | apps/server/src/release.ts:220 |
 | pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla | text | delete-one | apps/web/src/components/Trash.tsx:145 |
 | pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas | text | delete-pair | apps/web/src/components/Trash.tsx:145 |
 
 ## Inventory rows a person can meet
 
-3547 rows: 2823 seen, 724 not seen, 0 of them without a reason.
+3563 rows: 2833 seen, 730 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
-| agent-only-path | 178 |
-| needs-external-failure | 173 |
+| agent-only-path | 182 |
+| needs-external-failure | 175 |
 | needs-data | 133 |
-| not-reached | 90 |
-| log-only | 81 |
+| not-reached | 89 |
+| log-only | 82 |
 | export-only | 26 |
 | needs-provider-key | 25 |
 | unreachable | 17 |
@@ -104,10 +104,10 @@ Data rules:
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 2005 | 1800 | 205 | 0 |
-| engine | 715 | 522 | 193 | 0 |
-| lettering | 434 | 335 | 99 | 0 |
-| server | 361 | 145 | 216 | 0 |
+| web | 2005 | 1802 | 203 | 0 |
+| engine | 715 | 526 | 189 | 0 |
+| lettering | 440 | 337 | 103 | 0 |
+| server | 371 | 147 | 224 | 0 |
 | pipeline | 29 | 21 | 8 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -115,16 +115,16 @@ Data rules:
 
 | Surface | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| Lab checks | 136 | 123 | 13 | 0 |
+| Lab checks | 136 | 125 | 11 | 0 |
 | Change notices | 130 | 111 | 19 | 0 |
 | Library presets | 130 | 73 | 57 | 0 |
-| Parameters | 130 | 128 | 2 | 0 |
+| Parameters | 130 | 130 | 0 | 0 |
 | Tester mode | 117 | 116 | 1 | 0 |
 | Banners, status bar and shortcuts help | 113 | 110 | 3 | 0 |
 | Glyph mode | 112 | 107 | 5 | 0 |
-| Inspector | 109 | 105 | 4 | 0 |
+| Drawing processes | 110 | 19 | 91 | 0 |
+| Inspector | 109 | 107 | 2 | 0 |
 | Lettering inspector | 105 | 104 | 1 | 0 |
-| Drawing processes | 101 | 17 | 84 | 0 |
 | Agent panel | 99 | 95 | 4 | 0 |
 | Glyph mode, drawing tools | 95 | 93 | 2 | 0 |
 | Command palette | 88 | 87 | 1 | 0 |
@@ -148,11 +148,11 @@ Data rules:
 | Project validation | 44 | 4 | 40 | 0 |
 | Proposal card | 43 | 37 | 6 | 0 |
 | Breeding room proposal, organic lettering | 37 | 28 | 9 | 0 |
+| Lettering engine | 37 | 21 | 16 | 0 |
 | Release build and specimen page | 37 | 18 | 19 | 0 |
 | Variations mode | 35 | 34 | 1 | 0 |
+| Projects and history | 33 | 20 | 13 | 0 |
 | Liquid knobs and presets | 32 | 31 | 1 | 0 |
-| Projects and history | 32 | 20 | 12 | 0 |
-| Lettering engine | 31 | 19 | 12 | 0 |
 | Add glyph dialog | 30 | 29 | 1 | 0 |
 | Font compiler and QA | 29 | 21 | 8 | 0 |
 | Inspector skin section | 29 | 29 | 0 | 0 |
@@ -210,7 +210,7 @@ Data rules:
 
 ### Rows not seen, by reason
 
-#### log-only (81)
+#### log-only (82)
 
 | Text | Source |
 | --- | --- |
@@ -247,24 +247,25 @@ Data rules:
 | [font-lab] release: {e} | apps/server/src/builds.ts:105 |
 | [font-lab] release: {e} | apps/server/src/builds.ts:189 |
 | [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:203 |
-| [font-lab] OpenType features not checked: {0} | apps/server/src/features.ts:82 |
+| [font-lab] OpenType features not checked: {0} | apps/server/src/features.ts:111 |
 | [font-lab] history index: {0} | apps/server/src/history.ts:33 |
 | [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:160 |
 | [font-lab] no first typeface: {message} | apps/server/src/index.ts:17 |
 | [font-lab] releases not looked into: {0} | apps/server/src/index.ts:35 |
 | Font Lab server on http://{hostname}:{port}{0} | apps/server/src/index.ts:37 |
 |  (solo lectura: FONTLAB_READONLY=1) | apps/server/src/index.ts:37 |
-| [font-lab] stopped without waiting any longer for the work under way: {left} | apps/server/src/lab.ts:35 |
+| [font-lab] stopped without waiting any longer for the work under way: {left} | apps/server/src/lab.ts:37 |
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:111 |
 | [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
-| [font-lab] release of {id}: {e} | apps/server/src/release.ts:469 |
+| [font-lab] release of {id}: {e} | apps/server/src/release.ts:478 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:254 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:375 |
-| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:73 |
-| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:91 |
-| [{name}] output ended | apps/server/src/worker.ts:106 |
-| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:161 |
+| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:83 |
+| [{name}] {cmd} took {Math} MB and {0} s: restarting | apps/server/src/worker.ts:109 |
+| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:119 |
+| [{name}] output ended | apps/server/src/worker.ts:134 |
+| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:189 |
 | FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:22 |
 | FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:23 |
 | font-lab MCP: {refused} | apps/mcp/src/index.ts:26 |
@@ -294,7 +295,7 @@ Data rules:
 | {name}: {contours} contours > {0} | packages/engine/src/styles/organic/organicity.ts:132 |
 | {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
 | removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:316 |
-| [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:64 |
+| [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:67 |
 
 #### needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again (75)
 
@@ -389,9 +390,9 @@ Data rules:
 | composition.name does not match the URL | apps/server/src/lettering/routes.ts:86 |
 | the text changed while this was drawn: letter {index} is now "{now}", not "{read}". Read the piece again and call again. | apps/server/src/lettering/tools.ts:93 |
 | proposal {proposalId} belongs to {projectId} | apps/server/src/lettering/tools.ts:108 |
-| invalid location {JSON} | apps/server/src/preview.ts:12 |
-| invalid location {s} | apps/server/src/preview.ts:19 |
-| invalid location {JSON} | apps/server/src/preview.ts:25 |
+| invalid location {JSON} | apps/server/src/preview.ts:13 |
+| invalid location {s} | apps/server/src/preview.ts:20 |
+| invalid location {JSON} | apps/server/src/preview.ts:26 |
 | not a character | apps/server/src/specs.ts:54 |
 | repeated names | apps/server/src/specs.ts:56 |
 | at most 40 knobs | apps/server/src/specs.ts:83 |
@@ -596,19 +597,19 @@ Data rules:
 | No se guardó: {cause} | apps/server/src/errors.ts:103 |
 | La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces. | apps/server/src/errors.ts:108 |
 | No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo. | apps/server/src/errors.ts:114 |
-| El QA no se terminó: {cause} | apps/server/src/release.ts:432 |
-| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:461 |
-| {message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:173 |
-| No se guardó. | apps/server/src/store.ts:173 |
+| El QA no se terminó: {cause} | apps/server/src/release.ts:441 |
+| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:470 |
+| {message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:177 |
+| No se guardó. | apps/server/src/store.ts:177 |
 | Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:179 |
 
 #### agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for (16)
 
 | Text | Source |
 | --- | --- |
-| Nacida de la pieza «{name}» | apps/server/src/app.ts:150 |
-| Empieza en {label} | apps/server/src/app.ts:172 |
-| Edit | apps/server/src/app.ts:178 |
+| Nacida de la pieza «{name}» | apps/server/src/app.ts:152 |
+| Empieza en {label} | apps/server/src/app.ts:174 |
+| Edit | apps/server/src/app.ts:180 |
 | Edit | apps/server/src/lettering/routes.ts:21 |
 | Brief: {describeChange} | apps/server/src/tools.ts:199 |
 | proportional figures (pnum) | packages/engine/src/spacing/solve.ts:413 |
@@ -627,11 +628,11 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Arial (capsize metrics) | apps/server/src/release.ts:89 |
-| local({JSON}) | apps/server/src/release.ts:109 |
-| {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:209 |
-| el compilador falló | apps/server/src/release.ts:209 |
-| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:430 |
+| Arial (capsize metrics) | apps/server/src/release.ts:92 |
+| local({JSON}) | apps/server/src/release.ts:112 |
+| {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:212 |
+| el compilador falló | apps/server/src/release.ts:212 |
+| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:439 |
 |  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
 |  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
 |  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
@@ -642,7 +643,7 @@ Data rules:
 | OpenType features do not compile: {said} | pipeline/fontlab/compile.py:288 |
 | no master at the default location | pipeline/fontlab/compile.py:436 |
 | exit {returncode} | pipeline/fontlab/qa.py:164 |
-| unknown cmd {cmd} | pipeline/fontlab/worker.py:108 |
+| unknown cmd {cmd} | pipeline/fontlab/worker.py:113 |
 
 #### needs-external-failure: a compile or drawing process that dies, hangs or is abandoned (14)
 
@@ -652,16 +653,16 @@ Data rules:
 | Renderer busy, retry shortly | apps/server/src/lettering/raster.ts:16 |
 | Render exceeded the {0} s budget: lower the canvas, width or growth | apps/server/src/lettering/raster.ts:48 |
 | Rasterizer failed (see the server log) | apps/server/src/lettering/raster.ts:51 |
-| {name} worker stopped | apps/server/src/worker.ts:107 |
-| {name} worker exited with code {code} | apps/server/src/worker.ts:139 |
-| {name} worker did not start: {e} | apps/server/src/worker.ts:150 |
-| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:151 |
-| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:162 |
-| {name} worker write failed: {e} | apps/server/src/worker.ts:169 |
-| {name} worker stopped | apps/server/src/worker.ts:177 |
-| Request abandoned | apps/server/src/worker.ts:180 |
-| {name} worker stopped | apps/server/src/worker.ts:192 |
-| {name} worker stopped | apps/server/src/worker.ts:193 |
+| {name} worker stopped | apps/server/src/worker.ts:135 |
+| {name} worker exited with code {code} | apps/server/src/worker.ts:167 |
+| {name} worker did not start: {e} | apps/server/src/worker.ts:178 |
+| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:179 |
+| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:190 |
+| {name} worker write failed: {e} | apps/server/src/worker.ts:198 |
+| {name} worker stopped | apps/server/src/worker.ts:206 |
+| Request abandoned | apps/server/src/worker.ts:209 |
+| {name} worker stopped | apps/server/src/worker.ts:221 |
+| {name} worker stopped | apps/server/src/worker.ts:222 |
 
 #### needs-external-failure: a render that carries forbidden SVG, which the lab never draws (13)
 
@@ -691,7 +692,7 @@ Data rules:
 | multi | apps/web/src/modes/Tester.tsx:85 |
 | left | apps/web/src/modes/glyph/Canvas.tsx:303 |
 | right | apps/web/src/modes/glyph/Canvas.tsx:303 |
-| batch | apps/server/src/lab.ts:27 |
+| batch | apps/server/src/lab.ts:29 |
 | construction | packages/engine/src/checks.ts:112 |
 | edge | packages/engine/src/checks.ts:112 |
 | cuts | packages/engine/src/supports.ts:266 |
@@ -717,13 +718,13 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| author: a short name | apps/server/src/app.ts:169 |
-| brief: {z} | apps/server/src/app.ts:170 |
-| project.id does not match the URL | apps/server/src/app.ts:180 |
-| with: a project id | apps/server/src/app.ts:193 |
-| trash entry "{entry}" | apps/server/src/app.ts:213 |
+| author: a short name | apps/server/src/app.ts:171 |
+| brief: {z} | apps/server/src/app.ts:172 |
+| project.id does not match the URL | apps/server/src/app.ts:182 |
+| with: a project id | apps/server/src/app.ts:195 |
+| trash entry "{entry}" | apps/server/src/app.ts:215 |
 | basedOn: {z} | apps/server/src/mark.ts:13 |
-| invalid project id "{base}" | apps/server/src/store.ts:193 |
+| invalid project id "{base}" | apps/server/src/store.ts:197 |
 | trash entry "{entry}" | apps/server/src/trash.ts:124 |
 | trash entry "{entry}" | apps/server/src/trash.ts:162 |
 | no control characters | packages/lettering/src/liquid/style.ts:12 |
@@ -762,14 +763,14 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| key: the Idempotency-Key that the {work} was asked with | apps/server/src/app.ts:266 |
-| Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:217 |
-| Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:218 |
-| La orden de detenerlo llegó tarde: el release se terminó. | apps/server/src/release.ts:223 |
-| La orden de detenerlo llegó tarde: el QA se terminó. | apps/server/src/release.ts:224 |
-|  El release que hizo antes de comprobarlo (rev {rev}) sí quedó. | apps/server/src/release.ts:282 |
-| No hay nada que detener: ese trabajo no está en marcha en este laboratorio. | apps/server/src/release.ts:302 |
-| No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué. | apps/server/src/release.ts:302 |
+| key: the Idempotency-Key that the {work} was asked with | apps/server/src/app.ts:268 |
+| Se detuvo el release antes de terminar: no se cambió ningún archivo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:220 |
+| Se detuvo el QA antes de terminar: no hay resultado nuevo. Puedes repetirlo cuando quieras. | apps/server/src/release.ts:221 |
+| La orden de detenerlo llegó tarde: el release se terminó. | apps/server/src/release.ts:226 |
+| La orden de detenerlo llegó tarde: el QA se terminó. | apps/server/src/release.ts:227 |
+|  El release que hizo antes de comprobarlo (rev {rev}) sí quedó. | apps/server/src/release.ts:285 |
+| No hay nada que detener: ese trabajo no está en marcha en este laboratorio. | apps/server/src/release.ts:305 |
+| No hizo falta detenerlo: falló por su cuenta. Su propio aviso dice por qué. | apps/server/src/release.ts:305 |
 
 #### needs-data: a litter of a font with children turned down for this reason (8)
 
@@ -812,13 +813,13 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| The lab could not check whether the OpenType features compile, so this change was not proposed or applied. {0} | apps/server/src/features.ts:38 |
-| Call it again in a moment. | apps/server/src/features.ts:38 |
-| Tell the user why, in the words of the lab: {why} | apps/server/src/features.ts:38 |
-| Line {line} of the code | apps/server/src/features.ts:85 |
-| The compiler says | apps/server/src/features.ts:85 |
-| This change would leave the OpenType features of the font not compiling, so it was not proposed or applied. {where} Keep the glyphs that they name, or change th… | apps/server/src/features.ts:87 |
-| The OpenType features would not compile, so this change was not proposed or applied. {where} Fix the code and send it whole again. It is AFDKO .fea syntax: ever… | apps/server/src/features.ts:88 |
+| They take the compiler too much time or memory: a rule with large classes one after another is written out in every combination. Use smaller classes or shorter … | apps/server/src/features.ts:44 |
+| The compiler reads the code but cannot build the font with it ({detail}). It is usually a number out of range, or something that a variable font cannot carry. | apps/server/src/features.ts:45 |
+| Line {line} of the code | apps/server/src/features.ts:46 |
+| The lab could not check whether the OpenType features compile, so this change was not proposed or applied. {0} | apps/server/src/features.ts:58 |
+| Call it again in a moment. | apps/server/src/features.ts:58 |
+| Tell the user why, in the words of the lab: {why} | apps/server/src/features.ts:58 |
+| This change would leave the OpenType features of the font not compiling, so it was not proposed or applied. {where} Keep the glyphs that they name, or change th… | apps/server/src/features.ts:116 |
 
 #### needs-data: a font already spoiled in this way when the comparison starts, then mended (or the other way round); the ones tried were told by another sentence (7)
 
@@ -836,12 +837,23 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Request body too large | apps/server/src/app.ts:94 |
-| Idempotency-Key: up to 200 characters | apps/server/src/app.ts:99 |
+| Request body too large | apps/server/src/app.ts:96 |
+| Idempotency-Key: up to 200 characters | apps/server/src/app.ts:101 |
 | This was already done, and its answer is no longer kept. Look at the project before you send it again. | apps/server/src/calls.ts:32 |
 | This Idempotency-Key belongs to another request | apps/server/src/calls.ts:53 |
 | The lab has started again since this was first sent, so it may have been done before. Look at the project before you send it again. | apps/server/src/calls.ts:55 |
 | This is sent again, and the lab no longer keeps keys as old as it may be, so it may have been done before. Look at the project before you send it again. | apps/server/src/calls.ts:57 |
+
+#### needs-external-failure: a compiler that does not answer, or a typeface that keeps changing, while the OpenType features of a proposal are checked; written after the walk, which has not been recorded again (6)
+
+| Text | Source |
+| --- | --- |
+| El laboratorio va lento o está ocupado con otra comprobación. Vuelve a intentarlo en un momento. | apps/server/src/features.ts:51 |
+| El compilador se cerró. Vuelve a intentarlo. | apps/server/src/features.ts:52 |
+| El compilador falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/features.ts:52 |
+| No se pudo comprobar si las funciones OpenType de la propuesta compilan. {why} | apps/server/src/features.ts:57 |
+| funciones | apps/server/src/lab.ts:26 |
+| La tipografía no deja de cambiar mientras se comprueban sus funciones OpenType. No se cambió nada: vuelve a intentarlo en un momento. | apps/server/src/store.ts:375 |
 
 #### not-reached: name of an entry of the undo list, shown only in the tooltip and toast of the undo button right after that very edit (5)
 
@@ -853,23 +865,24 @@ Data rules:
 | {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
 | nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
 
+#### needs-data: a typeface whose OpenType features do not compile; written after the walk, which has not been recorded again (5)
+
+| Text | Source |
+| --- | --- |
+| No hay vista previa: {sayFeatures} | apps/server/src/preview.ts:51 |
+| en la línea {line} de su código,  | packages/lettering/src/blocked.ts:41 |
+| nombran glifos que la tipografía no tiene: {named}{0} | packages/lettering/src/blocked.ts:41 |
+| el compilador dice «{detail}» | packages/lettering/src/blocked.ts:41 |
+| las funciones OpenType no compilan: {sayBroken} Corrige su código. | packages/lettering/src/blocked.ts:43 |
+
 #### needs-data: a proposal whose OpenType features do not compile, from before the lab refused them; written after the walk, which has not been recorded again (4)
 
 | Text | Source |
 | --- | --- |
-| en la línea {line} de su código,  | apps/server/src/features.ts:30 |
-| nombran glifos que la tipografía no tiene: {glyphs}{0} | apps/server/src/features.ts:30 |
-| el compilador dice «{detail}» | apps/server/src/features.ts:30 |
-| Con esta propuesta la tipografía se quedaría sin vista previa ni release. Sus funciones OpenType no compilarían: {whyOf} Recházala y pide otra que lo corrija. | apps/server/src/features.ts:84 |
-
-#### needs-external-failure: a compiler that does not answer, or a typeface that keeps changing, while the OpenType features of a proposal are checked; written after the walk, which has not been recorded again (4)
-
-| Text | Source |
-| --- | --- |
-| El compilador se cerró. Vuelve a intentarlo. | apps/server/src/features.ts:32 |
-| El compilador falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/features.ts:32 |
-| No se pudo comprobar si las funciones OpenType de la propuesta compilan. {why} | apps/server/src/features.ts:37 |
-| La tipografía no deja de cambiar mientras se comprueban sus funciones OpenType. No se cambió nada: vuelve a intentarlo en un momento. | apps/server/src/store.ts:373 |
+| necesitan demasiado tiempo o demasiada memoria para compilar. Suele deberse a sustituciones con clases muy grandes. | apps/server/src/features.ts:40 |
+| el compilador entiende su código, pero no puede hacer la tipografía con él. Suele ser un número demasiado grande o algo que una fuente variable no admite. | apps/server/src/features.ts:41 |
+| Con esta propuesta la vista previa y el release se quedarían parados: sus funciones OpenType {HEAVY} Recházala y pide otra con menos combinaciones. | apps/server/src/features.ts:42 |
+| Con esta propuesta la tipografía se quedaría sin vista previa ni release. Sus funciones OpenType no compilarían: {whyOf} Recházala y pide otra que lo corrija. | apps/server/src/features.ts:43 |
 
 #### needs-data: a litter of a brush piece with children turned down for this reason (4)
 
@@ -880,14 +893,6 @@ Data rules:
 | demasiado trazo para dibujarla | packages/lettering/src/breed-organic.ts:174 |
 | no se pudo dibujar | packages/lettering/src/breed-organic.ts:174 |
 
-#### needs-data: the parameter Stroke; written after the walk, which has not been recorded again (3)
-
-| Text | Source |
-| --- | --- |
-| Clásico | apps/web/src/components/Inspector.tsx:24 |
-| Exacto | apps/web/src/components/Inspector.tsx:24 |
-| Exacto: los bordes salen de la pluma en cada punto. Las letras de serifa romana casi no cambian. Clásico: el de las tipografías guardadas antes, que no cambian … | packages/engine/src/params.ts:99 |
-
 #### needs-data: a proposal that changes which letters an empty canvas keeps (3)
 
 | Text | Source |
@@ -896,13 +901,13 @@ Data rules:
 | letras conservadas | apps/web/src/lib/proposals.ts:184 |
 | alfabeto completo | apps/web/src/lib/proposals.ts:184 |
 
-#### needs-data: a typeface with uneven curves; written after the walk, which has not been recorded again (3)
+#### agent-only-path: kept inside the server (3)
 
 | Text | Source |
 | --- | --- |
-| Curvas con quiebres, abolladuras o puntas: {length} glifos | packages/engine/src/checks.ts:132 |
-| Pasa «Trazo» a exacto: los bordes salen de la pluma. Redibuja la tipografía, así que mírala antes de aceptarlo. | packages/engine/src/checks.ts:132 |
-| Míralas de cerca en su peso más grueso y retócalas si se nota. | packages/engine/src/checks.ts:132 |
+| Check | apps/server/src/features.ts:34 |
+| no answer in time | apps/server/src/features.ts:102 |
+| {cmd}: over its limit | apps/server/src/worker.ts:18 |
 
 #### not-reached: fallback for a proposal that left the list while it is shown on the canvas (2)
 
@@ -951,14 +956,14 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | agent:claude | apps/server/src/app.ts:28 |
-| agent:claude-code | apps/server/src/app.ts:326 |
+| agent:claude-code | apps/server/src/app.ts:328 |
 
 #### not-reached: the name of a missing file inside a 404 a person only sees by opening an old link to a file (2)
 
 | Text | Source |
 | --- | --- |
-| file | apps/server/src/app.ts:355 |
-| file | apps/server/src/app.ts:361 |
+| file | apps/server/src/app.ts:357 |
+| file | apps/server/src/app.ts:363 |
 
 #### needs-external-failure: a second lab on the same folder, or a release cut short; written after the walk, which has not been recorded again (2)
 
@@ -1604,7 +1609,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| Todavía no: {checks} | apps/server/src/app.ts:149 |
+| Todavía no: {checks} | apps/server/src/app.ts:151 |
 
 #### not-reached: SQL that takes a lock, never printed; not copy (1)
 
@@ -1646,73 +1651,79 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| El QA | apps/server/src/release.ts:220 |
+| El QA | apps/server/src/release.ts:223 |
 
 #### needs-external-failure: a QA or a release that fails in a way the lab did not foresee (1)
 
 | Text | Source |
 | --- | --- |
-| {NAMED} no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:221 |
+| {NAMED} no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:224 |
 
 #### needs-external-failure: a full disk, a folder without permission or a compiler that fails; written after the walk, which has not been recorded again (1)
 
 | Text | Source |
 | --- | --- |
-| El release no se terminó: {causeOf}{intact} | apps/server/src/release.ts:364 |
+| El release no se terminó: {causeOf}{intact} | apps/server/src/release.ts:371 |
 
 #### needs-external-failure: a compile that ends well without a file (1)
 
 | Text | Source |
 | --- | --- |
-| release produced no static TTF | apps/server/src/release.ts:383 |
-
-#### needs-external-failure: a projects folder that the server cannot read (1)
-
-| Text | Source |
-| --- | --- |
-| The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then … | apps/server/src/store.ts:36 |
-
-#### unreachable: a guard on the id a typeface would be written with; the dashboard cuts every name to an id the lab accepts (1)
-
-| Text | Source |
-| --- | --- |
-| invalid project id "{id}" | apps/server/src/store.ts:197 |
-
-#### agent-only-path: POST /pair with the same family twice; the dashboard offers only other families (1)
-
-| Text | Source |
-| --- | --- |
-| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:230 |
-
-#### agent-only-path: POST /pair with two uprights or two italics; the dashboard offers only the right half (1)
-
-| Text | Source |
-| --- | --- |
-| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:232 |
+| release produced no static TTF | apps/server/src/release.ts:392 |
 
 #### agent-only-path: kept inside the server: the save that throws it catches it (1)
 
 | Text | Source |
 | --- | --- |
-| to be checked first | apps/server/src/store.ts:358 |
+| to be checked first | apps/server/src/store.ts:33 |
+
+#### needs-external-failure: a projects folder that the server cannot read (1)
+
+| Text | Source |
+| --- | --- |
+| The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then … | apps/server/src/store.ts:40 |
+
+#### unreachable: a guard on the id a typeface would be written with; the dashboard cuts every name to an id the lab accepts (1)
+
+| Text | Source |
+| --- | --- |
+| invalid project id "{id}" | apps/server/src/store.ts:201 |
+
+#### agent-only-path: POST /pair with the same family twice; the dashboard offers only other families (1)
+
+| Text | Source |
+| --- | --- |
+| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:234 |
+
+#### agent-only-path: POST /pair with two uprights or two italics; the dashboard offers only the right half (1)
+
+| Text | Source |
+| --- | --- |
+| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:236 |
 
 #### agent-only-path: kept inside the server: the auto mode of the agents catches it (1)
 
 | Text | Source |
 | --- | --- |
-| changes what is drawn | apps/server/src/store.ts:380 |
+| changes what is drawn | apps/server/src/store.ts:393 |
+
+#### agent-only-path: whoever asked has gone, so nobody reads it (1)
+
+| Text | Source |
+| --- | --- |
+| Request abandoned | apps/server/src/store.ts:403 |
 
 #### not-reached: needs a proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:391 |
+| proposal already {status} | apps/server/src/store.ts:406 |
 
 #### needs-external-failure: rejecting a proposal that was applied when the lab stopped before noting it (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:407 |
+| proposal already {status} | apps/server/src/store.ts:422 |
 
 #### needs-external-failure: a folder another program holds open (Windows) (1)
 
@@ -1730,7 +1741,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| No se pudo detener el proceso que hacía el trabajo ({name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo. | apps/server/src/worker.ts:24 |
+| No se pudo detener el proceso que hacía el trabajo ({name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo. | apps/server/src/worker.ts:32 |
 
 #### not-reached: a guard for the caller; the Criadero keeps its button away with no parent and takes two at most (1)
 
@@ -1743,6 +1754,12 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | Usa la misma opción en todos los masters. | packages/engine/src/checks.ts:114 |
+
+#### needs-data: a typeface with uneven curves; written after the walk, which has not been recorded again (1)
+
+| Text | Source |
+| --- | --- |
+| Míralas de cerca en su peso más grueso y retócalas si se nota. | packages/engine/src/checks.ts:132 |
 
 #### needs-data: a font with two axes and no master in some corner (1)
 
@@ -1798,12 +1815,6 @@ Data rules:
 | --- | --- |
 | se acercan al | packages/engine/src/judge.ts:336 |
 
-#### not-reached: the value agents send; the Inspector prints its own label (1)
-
-| Text | Source |
-| --- | --- |
-| exact | packages/engine/src/params.ts:99 |
-
 #### agent-only-path: set_skin with an id that does not exist; the page has its own sentence (1)
 
 | Text | Source |
@@ -1826,7 +1837,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-|  El release anterior (rev {rev}) sigue intacto. | packages/lettering/src/blocked.ts:20 |
+|  El release anterior (rev {rev}) sigue intacto. | packages/lettering/src/blocked.ts:23 |
 
 #### not-reached: needs a child proposed with no knob moved (1)
 

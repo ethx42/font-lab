@@ -3068,5 +3068,47 @@
     "en": " If it cannot be mended, reject the proposal.",
     "es": " Si no se puede arreglar, rechaza la propuesta.",
     "note": "part of one message. Wording given by the coordinator of the work, not yet seen by the owner."
+  },
+  "lettering:blocked.ts:4e4d04a1": {
+    "id": "server.features.why",
+    "decision": "change",
+    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
+    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
+    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error, export.blocked.features.error, preview.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
+  },
+  "lettering:blocked.ts:90e1c4b9": {
+    "id": "server.features.why",
+    "decision": "change",
+    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
+    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
+    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error, export.blocked.features.error, preview.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
+  },
+  "lettering:blocked.ts:256fedc1": {
+    "id": "server.features.why",
+    "decision": "change",
+    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
+    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
+    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error, export.blocked.features.error, preview.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
+  },
+  "lettering:blocked.ts:df316e17~1": {
+    "id": "server.features.why",
+    "decision": "change",
+    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
+    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
+    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error, export.blocked.features.error, preview.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
+  },
+  "lettering:blocked.ts:7501c4db": {
+    "id": "server.features.why",
+    "decision": "change",
+    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
+    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
+    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error, export.blocked.features.error, preview.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
+  },
+  "lettering:blocked.ts:2a4e6bc1": {
+    "id": "export.blocked.features.error",
+    "decision": "change",
+    "en": "the OpenType features do not compile: {why} Fix their code.",
+    "es": "las funciones OpenType no compilan: {why} Corrige su código.",
+    "note": "part of one message. 409, chosen by its code, `features-broken`: goes on after “Release bloqueado:” and after “No hay vista previa:” (preview.featuresBroken.error). {why} (today {sayBroken}) = server.features.why, which ends in a full stop. New wording, waiting for the owner."
   }
 }

@@ -7,6 +7,7 @@ import { type RenderOpts, drawPng } from './render'
 export type DrawJobs = {
   ir: { project: Project }
   release: { project: Project }
+  kerned: { project: Project }
   preview: { project: Project; location: Record<string, number> }
   complete: { project: Project }
   png: { project: Project; opts: RenderOpts }
@@ -17,6 +18,7 @@ export type DrawJobs = {
 const jobs: { [K in keyof DrawJobs]: (p: DrawJobs[K]) => unknown } = {
   ir: ({ project }) => projectToIR(project),
   release: ({ project }) => releaseIR(project),
+  kerned: ({ project }) => !!projectToIR(project).masters[0].kerning?.length,
   preview: ({ project, location }) => previewIR(project, location),
   complete: ({ project }) => completeFrom(project),
   checks: ({ project }) => runChecks(project),

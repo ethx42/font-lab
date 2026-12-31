@@ -11,7 +11,7 @@ import { drawRelease } from './ir'
 import type { Bus } from './events'
 import type { Store } from './store'
 import type { Half } from './trash'
-import { WorkerError, WorkerLost, type Failed, type Worker } from './worker'
+import { FeaturesError, WorkerError, WorkerLost, type Failed, type Worker } from './worker'
 
 export type ReleaseFile = { name: string; bytes: number; kind: string; url: string }
 export type Release = { rev: number; /** of the document it was built from: its number alone does not name one */ mark: string; at: string; files: ReleaseFile[]; css: string; specimenUrl: string; fallback: Fallback; /** characters of the set nobody has drawn, left out of the files (empty canvas) */ missing: string[]; /** the other half of the family, built in the same package */ companion?: { id: string; family: string; rev: number; mark: string; half: Half } }
@@ -73,6 +73,9 @@ const pairProblem = (upright: Project, italic: Project): Block | null =>
 
 /** The same, with more to say. */
 const adding = (block: Block, more: { half?: Half; earlier?: Earlier }) => ({ ...block, data: { ...block.data, ...more } }) as Block
+
+/** What stops it once it has begun. */
+class Stopped extends Error { constructor(readonly block: Block) { super(block.code) } }
 
 /** The one thing Font Bakery cannot forgive an italic that travels without its upright. */
 const ALONE = 'Esta cursiva salió sola. El fallo «ital_axis» dice que falta su redonda: los programas enlazan las dos para que el botón de cursiva funcione. Se quita al publicarla junto a su redonda. Hasta entonces el release no está listo.'
@@ -359,6 +362,10 @@ export const createReleaser = (store: Store, worker: Worker, bus?: Bus) => {
     } catch (e) {
       if (signal.aborted && e === signal.reason) throw e
       const earlier = await before()
+      if (e instanceof Stopped) {
+        const block = earlier ? adding(e.block, { earlier }) : e.block
+        throw new HttpError(409, sayBlock(block, sayPlace), block)
+      }
       if (e instanceof HttpError) throw e.saying(withEarlier(e.message, earlier))
       console.error(e)
       throw new HttpError(500, `El release no se terminó: ${causeOf(e, store.root, p.id)}${intact(earlier)}`, codeFor(e, store.root, p.id))
@@ -369,15 +376,17 @@ export const createReleaser = (store: Store, worker: Worker, bus?: Bus) => {
     // the list of failures stays with whoever is mending them: one that may not be read is not lost without a word, and that is said before any work
     const checked = await orStop(signal, savedOf(p.id))
     const irOf = async (q: Project) => foldCase(q, await drawRelease(releasable(q), signal))
-    const make = async (ir: FontIR, sibling?: FontIR) => {
-      const { files } = await worker.request<{ files: WorkerFile[] }>('build_release', { ir, sibling, outDir, subsets: true }, undefined, signal, true)
+    const make = async (q: Project, ir: FontIR, sibling?: FontIR) => {
+      const { files } = await worker.request<{ files: WorkerFile[] }>('build_release', { ir, sibling, outDir, subsets: true }, undefined, signal, true).catch((e) => {
+        throw e instanceof FeaturesError ? new Stopped({ code: 'features-broken', data: { ...e.in(q.features.extra), ...(mate && q.id !== p.id && { half: mate.half }) } }) : e
+      })
       return { ir, raw: files, files: files.map(({ name, bytes, kind }): ReleaseFile => ({ name, bytes, kind, url: fileUrl(p.id, name) })) }
     }
     // the family is the upright's: its name, version and license
     // a family is variable whole or not at all: a skin that breaks the axis of one half leaves both with one font per weight
     const fixed = isStatic(lead) || (!!italic && isStatic(italic)), still = (x: FontIR): FontIR => (fixed ? { ...x, axes: [], supports: undefined } : x)
     const ir = still(await irOf(lead)), leaning = italic && still(await irOf({ ...italic, meta: lead.meta }))
-    const main = await make(ir, leaning), second = leaning && (await make(leaning, ir))
+    const main = await make(lead, ir, leaning), second = leaning && (await make(italic!, leaning, ir))
     const files = [...main.files, ...(second?.files ?? [])], raw = [...main.raw, ...(second?.raw ?? [])]
     const regular = main.raw.find((f) => f.kind === 'ttf' && /-(Regular|Italic)\.ttf$/.test(f.name)) ?? main.raw.find((f) => f.kind === 'ttf')
     if (!regular) throw new WorkerError('release produced no static TTF')

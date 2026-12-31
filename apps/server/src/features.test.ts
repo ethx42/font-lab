@@ -2,13 +2,12 @@ import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { featureCode, outlineOf, projectToIR, type Project } from '@lab/engine'
+import { featureCode, isStatic, outlineOf, projectToIR, type Project } from '@lab/engine'
 import { createApp } from './app'
 import { createFeatures } from './features'
 import { createLab } from './lab'
 import { oneWeight } from './one-weight.fixture'
-import { createPreview, type Preview } from './preview'
-import { WorkerError, WorkerLost, createWorker } from './worker'
+import { OverLimit, WorkerError, WorkerLost, createWorker } from './worker'
 
 /** OpenType features that do not compile leave a font without preview or release: they are refused before that, and told where they are already. */
 
@@ -30,11 +29,12 @@ const unchecked = async (id: string, patch: object) => {
   await writeFile(file, JSON.stringify([...all, { id: pid, projectId: id, author: 'agent:t', title: 'f', rationale: 'x', patch, status: 'open', baseRev: 0, createdAt: new Date().toISOString() }]))
   return pid
 }
-/** Stands before the compiler while `run` lasts. */
-const between = async <T>(get: (real: Preview['get']) => Preview['get'], run: () => Promise<T>) => {
-  const real = lab.preview.get
-  lab.preview.get = get(real)
-  try { return await run() } finally { lab.preview.get = real }
+/** Stands before the compiler of the checks while `run` lasts. */
+type Compile = (payload: unknown) => Promise<unknown>
+const between = async <T>(get: (real: Compile) => Compile, run: () => Promise<T>) => {
+  const real = lab.checker.request, mine = get((payload) => real('check_features', payload))
+  lab.checker.request = ((cmd: string, payload: unknown) => (cmd === 'check_features' ? mine(payload) : real(cmd, payload))) as typeof real
+  try { return await run() } finally { lab.checker.request = real }
 }
 /** One letter more, drawn. */
 const alternate = (p: Project, name: string): Partial<Project> => ({ extra: [{ name, category: 'lower' }], glyphEdits: { [name]: { drawing: outlineOf(p, 'a') } } })
@@ -63,7 +63,7 @@ test('are refused when proposed, or applied in auto mode, saying the line, the r
     ['\n\nfeature liga {', /Line 3 of the code: /],
     ['include(x.fea);', /include\(\) is not allowed/],
     // it gets through the reading, and breaks the font when it is written
-    ['feature kern { pos a 999999; } kern;', /The compiler says: .*999999/],
+    ['feature kern { pos a 999999; } kern;', /cannot build the font with it \(.*999999/],
   ] as const) expect([extra, await call('POST', '/api/projects/fea/proposals', use(extra))]).toEqual([extra, { status: 400, body: { error: expect.stringMatching(why) } }])
   expect([(await call('GET', '/api/projects/fea/proposals')).body.length, (await project('fea')).rev]).toEqual([0, 0])
   expect((await tool('set_features', { extra: good, rationale: 'x' })).status).toBe(200)
@@ -124,7 +124,7 @@ describe('a compiler that does not answer', () => {
     await lab.store.create('Muda', id, oneWeight)
     await edit(id, () => ({ features: { extra: good } }))
     let n = 0
-    for (const [e, code, again] of [[new WorkerLost('exited with code 9'), 'work-failed', true], [new WorkerError('compile_preview: KeyError: /a/path'), 'work-failed', false], [new WorkerError('preview: TypeError: x'), 'work-failed', false]] as const)
+    for (const [e, code, again] of [[new WorkerLost('exited with code 9'), 'work-failed', true], [new WorkerError('check_features: KeyError: /a/path'), 'work-failed', false], [new WorkerError('preview: TypeError: x'), 'work-failed', false]] as const)
       await between(() => async () => { throw e }, async () => {
         const tag = `ss0${3 + n++}`, failed = (error: RegExp) => ({ status: 503, body: { error: expect.stringMatching(error), code, again } })
         const said = await call('POST', `/api/projects/${id}/proposals`, use(good.replaceAll('ss02', tag)))
@@ -141,7 +141,7 @@ describe('a compiler that does not answer', () => {
   }), 120_000)
 
   test('says that uv is missing, and is asked again the next time', () => quiet(async () => {
-    const worker = createWorker('missing', { cmd: [join(root, 'no-such-uv')] }), { vet } = createFeatures(createPreview(worker)), p = { ...(await project('muda')), features: { extra: '' } }
+    const worker = createWorker('missing', { cmd: [join(root, 'no-such-uv')] }), { vet } = createFeatures(worker, async () => false), p = { ...(await project('muda')), features: { extra: '' } }
     for (const _ of [1, 2]) await expect(vet.check(p, { ...p, features: { extra: good } }, false)).rejects.toMatchObject({ status: 503, what: 'not-set-up', message: expect.stringMatching(/was not proposed.*Falta uv/) })
     await worker.stop()
   }), 60_000)
@@ -206,3 +206,97 @@ describe('while an accept is being checked', () => {
     expect([n, (await project(id)).features.extra]).toEqual([6, ''])
   }, 120_000)
 })
+
+const hangs = '@a = [a-z A-Z];\nfeature liga { sub @a @a @a @a by d; } liga;'
+const took = async <T>(run: Promise<T>) => { const t0 = performance.now(), out = await run; return { out, ms: performance.now() - t0 } }
+
+describe('code that takes the compiler too long', () => {
+  test('is refused in time and at once the next time, and nobody else waits for it', async () => {
+    const id = 'atasco'
+    await lab.store.create('Atasco', id, oneWeight)
+    await call('POST', `/api/projects/${id}/preview`, { location: 400 })
+    const [heavy, light] = [await unchecked(id, { features: { extra: hangs } }), (await call('POST', `/api/projects/${id}/proposals`, kern(-6))).body.id]
+    const first = took(accept(heavy))
+    await Bun.sleep(300)
+    const others = await Promise.all([took(accept(light)), took(call('POST', `/api/projects/${id}/preview`, { location: 401 })), took(edit('fea', () => ({})))])
+    expect(others.map(({ out, ms }) => [out.status, ms < 5000])).toEqual([[200, true], [200, true], [200, true]])
+    const { out, ms } = await first
+    expect(out).toEqual({ status: 409, body: { error: 'Con esta propuesta la vista previa y el release se quedarían parados: sus funciones OpenType necesitan demasiado tiempo o demasiada memoria para compilar. Suele deberse a sustituciones con clases muy grandes. Recházala y pide otra con menos combinaciones.' } })
+    expect(ms).toBeLessThan(13_000)
+    const again = await took(accept(heavy))
+    expect([again.out, again.ms < 1000]).toEqual([out, true])
+    expect(await call('POST', `/api/projects/${id}/proposals`, use(hangs))).toMatchObject({ status: 400, body: { error: expect.stringMatching(/not proposed or applied\. .*too much time or memory.*classes/) } })
+    await Bun.sleep(500)
+    expect([(await project(id)).features.extra, (await project(id)).rev, (await lab.store.proposalById(heavy)).status]).toEqual(['', 1, 'open'])
+  }, 120_000)
+})
+
+test('what only breaks the variable font is refused too', async () => {
+  const caret = 'table GDEF { LigatureCaretByIndex a 9999; } GDEF;'
+  await lab.store.create('Variable', 'variable')
+  expect(await call('POST', '/api/projects/variable/proposals', use(caret))).toMatchObject({ status: 400, body: { error: expect.stringContaining('variable font') } })
+  // with one weight there is no variable font to break
+  expect((await call('POST', '/api/projects/fea/proposals', use(caret))).status).toBe(201)
+}, 60_000)
+
+test('what the compiler says of its own insides is not for the designer', async () => {
+  const { body } = await accept(await unchecked('fea', { features: { extra: 'feature kern { pos a 999999; } kern;' } }))
+  expect(body.error).toBe('Con esta propuesta la tipografía se quedaría sin vista previa ni release. Sus funciones OpenType no compilarían: el compilador entiende su código, pero no puede hacer la tipografía con él. Suele ser un número demasiado grande o algo que una fuente variable no admite. Recházala y pide otra que lo corrija.')
+}, 60_000)
+
+test('the preview and the release of one that is broken say it to the designer', async () => {
+  await lab.store.create('Rota', 'rota', oneWeight)
+  await edit('rota', () => ({ features: { extra: bad } }))
+  const why = 'las funciones OpenType no compilan: en la línea 3 de su código, nombran glifos que la tipografía no tiene: noexiste.', data = { line: 3, glyphs: ['noexiste'] }
+  expect(await call('POST', '/api/projects/rota/preview', { location: 400 })).toEqual({ status: 409, body: { error: `No hay vista previa: ${why} Corrige su código.`, code: 'features-broken', data: expect.objectContaining(data) } })
+  expect(await call('POST', '/api/projects/rota/release', {})).toEqual({ status: 409, body: { error: `Release bloqueado: ${why} Corrige su código.`, code: 'features-broken', data: expect.objectContaining(data) } })
+}, 60_000)
+
+test('an accept whose page has given up is not applied later', async () => {
+  const id = 'abandonada', gone = new AbortController()
+  await lab.store.create('Abandonada', id, oneWeight)
+  const pid = await unchecked(id, kern(-7).patch), held = Promise.withResolvers<void>()
+  const before = lab.store.using(id, () => lab.store.update(id, async (p) => { await held.promise; return p }, { author: 'designer', message: 'lenta' }))
+  const accepted = Promise.resolve(app.request(`/api/proposals/${pid}/accept`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', signal: gone.signal })).catch(() => null)
+  await Bun.sleep(100)
+  gone.abort()
+  held.resolve()
+  await Promise.all([before, accepted])
+  await Bun.sleep(200)
+  expect([(await project(id)).kerning.manual, (await lab.store.proposalById(pid)).status]).toEqual([{}, 'open'])
+}, 60_000)
+
+test('a skin with one font per weight has no variable font to break, until it is taken off', async () => {
+  const caret = 'table GDEF { LigatureCaretByIndex a 9998; } GDEF;', id = 'vestida', propose = (patch: object) => call('POST', `/api/projects/${id}/proposals`, { title: 'x', patch })
+  await lab.store.create('Vestida', id)
+  await edit(id, () => ({ skin: { id: 'eco', seed: 1, knobs: {} } }))
+  expect(isStatic(await project(id))).toBe(true)
+  expect((await accept((await propose(use(caret).patch)).body.id)).status).toBe(200)
+  expect(await propose({ skin: null })).toMatchObject({ status: 400, body: { error: expect.stringMatching(/^This change would leave the OpenType features .*variable font/) } })
+  expect((await propose({ skin: { id: 'eco', seed: 2 } })).status).toBe(201)
+}, 60_000)
+
+test('a check that is late is no verdict: it says so in time, and its answer serves the next one', async () => {
+  const p = await project('muda'), to = { ...p, features: { extra: good.replaceAll('ss02', 'ss20') } }, gate = Promise.withResolvers<void>(), { vet } = lab.features
+  await between((get) => async (q) => { await gate.promise; return get(q) }, async () => {
+    const { out, ms } = await took(vet.check(p, to, true, performance.now() + 100).catch((e) => e))
+    expect([out.status, out.what, out.message, ms < 1000]).toEqual([503, 'busy', 'No se pudo comprobar si las funciones OpenType de la propuesta compilan. El laboratorio va lento o está ocupado con otra comprobación. Vuelve a intentarlo en un momento.', true])
+    gate.resolve()
+    await vet.check(p, to, true)
+  })
+  await between(() => async () => { throw new Error('nobody should ask') }, () => vet.check(p, to, true, performance.now()))
+}, 60_000)
+
+// Windows looks at no process: the timeout is the limit there
+test.skipIf(process.platform === 'win32')('a job is ended for what it takes, not for how long it waits', async () => {
+  const script = join(root, 'takes.ts')
+  await writeFile(script, `console.log('{"pid": ' + process.pid + ', "job": null}')
+for await (const line of console) { const { id, cmd } = JSON.parse(line); if (cmd === 'work') for (;;); if (cmd === 'wait') await Bun.sleep(1e6); console.log(JSON.stringify({ id, ok: true })) }`)
+  const worker = createWorker('takes', { cmd: [process.execPath, script], most: { cpu: 0.5, memory: 2 ** 32 } }), said = spyOn(console, 'error').mockImplementation(() => {})
+  try {
+    await worker.request('ping')
+    await expect(worker.request('work', {}, 20_000)).rejects.toBeInstanceOf(OverLimit)
+    await worker.request('ping')
+    await expect(worker.request('wait', {}, 1_500)).rejects.toMatchObject({ what: 'timed-out' })
+  } finally { said.mockRestore(); await worker.stop() }
+}, 60_000)

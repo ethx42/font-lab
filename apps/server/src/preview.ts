@@ -1,7 +1,8 @@
 import { defaultMaster, type Project } from '@lab/engine'
+import { sayFeatures } from '@lab/lettering'
 import { drawIR } from './ir'
-import { badRequest } from './errors'
-import type { Worker } from './worker'
+import { HttpError, badRequest } from './errors'
+import { FeaturesError, type Worker } from './worker'
 
 export type Location = Record<string, number>
 
@@ -44,7 +45,11 @@ export const createPreview = (worker: Worker) => {
   }
 
   const compile = async (p: Project, location: Location, key: string, signal: AbortSignal) => {
-    const { ttf: b64 } = await worker.request<{ ttf: string }>('compile_preview', { ir: await drawIR(p, location, undefined, signal) }, undefined, signal)
+    const { ttf: b64 } = await worker.request<{ ttf: string }>('compile_preview', { ir: await drawIR(p, location, undefined, signal) }, undefined, signal).catch((e) => {
+      if (!(e instanceof FeaturesError)) throw e
+      const data = e.in(p.features.extra)
+      throw new HttpError(409, `No hay vista previa: ${sayFeatures(data)}`, { code: 'features-broken', data })
+    })
     const ttf = Buffer.from(b64, 'base64')
     remember(key, ttf)
     return ttf
