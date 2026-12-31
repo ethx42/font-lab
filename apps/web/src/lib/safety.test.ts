@@ -392,6 +392,17 @@ test('a page that goes as a reconnection sets out, before it asks the lab, opens
   expect([st().server, lines()]).toEqual(['online', 0])
 }))
 
+test('a lab that answers after its search was begun again is back at once', () => inPage(async ({ lines, searches, look }) => {
+  const go = startPersistence()
+  await goOffline()
+  const answer = hold('health')
+  look()
+  await goOffline()
+  await answer()
+  expect([st().server, lines(), searches()]).toEqual(['online', 1, 0])
+  go()
+}))
+
 test('two answers to one search reconnect once', () => inPage(async ({ look }) => {
   const go = startPersistence()
   await goOffline()
@@ -469,16 +480,18 @@ const onHold = async (run: (page: { due: () => number[]; written: () => number }
   })
 }
 
-test('a page that goes leaves none of its timers to fire: the copy it owes is written as it goes, the save and the address are left', () => onHold(async ({ due, written }) => {
+for (const server of ['online', 'offline'] as const) test(`a page that goes, ${server}, does at once what it left for a moment, and leaves no timer to fire`, () => onHold(async ({ due, written }) => {
   const put = spyOn(api, 'putProject'), go = startPersistence()
   held.clear()
   slip('o', 12)
-  seed(S, { glyph: 'o' })
+  seed(S, { glyph: st().glyph === 'o' ? 'n' : 'o' })
   expect([due(), held.size]).toEqual([[250, 400, 900], 0])
+  seed(S, { server })
   go()
   await Bun.sleep(5)
   const lsb = (key: string) => (held.get(key) as Project | undefined)?.glyphEdits.o?.lsb, kept = held.get(`open/a/${windowId}`) as { project: Project } | undefined
-  expect([due(), lsb('local/a'), kept?.project.glyphEdits.o?.lsb, put.mock.calls.length, written()]).toEqual([[], 12, 12, 0, 0])
+  // what the lab has is no longer pending in this browser
+  expect([due(), lsb('local/a'), kept?.project.glyphEdits.o?.lsb, put.mock.calls.map(([p]) => p.glyphEdits.o?.lsb), st().dirty, written()]).toEqual(server === 'online' ? [[], 12, undefined, [12], false, 1] : [[], 12, 12, [], true, 1])
 }))
 
 test('a page that goes with no copy owed writes none', () => onHold(async ({ due }) => {
@@ -494,6 +507,8 @@ test('a page that goes after its copy was written does not write it again', () =
   Object.assign(globalThis, { setTimeout: (f: () => void, ms?: number) => timers.push([f, ms]), clearTimeout: () => {} })
   try {
     const go = startPersistence()
+    // with no lab, no save writes a copy of its own
+    seed(S, { server: 'offline' })
     slip('o', 12)
     timers.find(([, ms]) => ms === 400)![0]()
     await Bun.sleep(5)
@@ -505,20 +520,23 @@ test('a page that goes after its copy was written does not write it again', () =
   } finally { Object.assign(globalThis, had) }
 }))
 
-test('a save under way as the page goes sets no timer for what it did not carry', () => onHold(async ({ due }) => {
-  const gate = Promise.withResolvers<void>(), put = api.putProject
-  api.putProject = (async (...args: Parameters<typeof put>) => (await gate.promise, put(...args))) as typeof put
+for (const again of [false, true]) test(`a save under way as the page goes${again ? ' and starts again' : ''} is followed by what it did not carry, ${again ? 'in a moment' : 'at once'}`, () => onHold(async ({ due }) => {
+  const gate = Promise.withResolvers<void>(), put = api.putProject, sent: unknown[] = []
+  api.putProject = (async (...args: Parameters<typeof put>) => (sent.push(args[0].glyphEdits.n?.lsb), await gate.promise, put(...args))) as typeof put
   const go = startPersistence()
   slip('o', 12)
-  const sent = saveNow()
+  const first = saveNow()
   slip('n', 14)
   go()
+  const second = again && startPersistence()
   gate.resolve()
-  await sent
-  expect([st().dirty, due()]).toEqual([true, []])
+  await first
+  expect([sent, st().dirty, due().includes(900)]).toEqual(again ? [[undefined], true, true] : [[undefined, 14], false, false])
+  if (second) second()
+  await Bun.sleep(5)
 }))
 
-test('an address followed as the page goes is not written after it', () => onHold(async ({ due }) => {
+test('an address followed as the page goes is written with no timer', () => onHold(async ({ due, written }) => {
   const gate = Promise.withResolvers<void>(), get = api.getProject
   api.getProject = (async (...args: Parameters<typeof get>) => (await gate.promise, get(...args))) as typeof get
   Object.assign(globalThis, { location: { hash: '#/?p=b' } })
@@ -526,7 +544,7 @@ test('an address followed as the page goes is not written after it', () => onHol
   go()
   gate.resolve()
   await followed
-  expect([st().project.id, due()]).toEqual(['b', []])
+  expect([st().project.id, due(), written() > 0]).toEqual(['b', [], true])
 }))
 
 const type = (text: string) => lt().edit('Texto', (c) => ({ ...c, text }))
