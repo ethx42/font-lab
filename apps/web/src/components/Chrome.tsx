@@ -10,6 +10,7 @@ import * as Ic from './Icons'
 import { useShallow } from 'zustand/react/shallow'
 import { composeWithFont, saveByHand, unsent, useLettering } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
+import { askRepair, brokenType, useBroken, wayOf } from '../lib/damaged'
 
 /** Said by the status bar, and by «Reintentar» when it cannot be pressed. */
 const CONNECTING = { label: 'Conectando' }
@@ -21,6 +22,7 @@ export const Banner = () => {
   const project = useStore((s) => s.project)
   const unsaved = useStore((s) => s.unsaved)
   const serverRev = useStore((s) => s.serverRev)
+  const broken = useBroken((s) => s.types.find((p) => p.id === project.id))
   // a lab that is asked again is still away until it answers: the warning does not blink at every try
   const gone = useRef(false)
   if (server !== 'connecting') gone.current = server === 'offline'
@@ -40,13 +42,14 @@ export const Banner = () => {
       <div className="banner refused" role="alert">
         <span className="dot" />
         <span className="grow">
-          <b>{unsaved.gone ? 'Sin guardar.' : 'No se guarda.'}</b> {unsaved.why}{' '}
+          <b>{unsaved.gone ? 'Sin guardar.' : 'No se guarda.'}</b> {broken ? `${broken.trouble.why} Tus cambios siguen aquí.` : unsaved.why}{' '}
           {!unsaved.gone && (unsaved.kept ? 'Hay una copia en este navegador.' : 'Este navegador tampoco pudo guardar una copia.')}
         </span>
         {!unsaved.kept && <button className="btn" onClick={() => download(project)}>Descargar copia</button>}
         {!unsaved.gone && <button className="btn" onClick={() => void saveNow()}>Reintentar</button>}
-        {!unsaved.gone && <button className="btn" title="Se puede deshacer" onClick={() => backToSaved()}>Volver a lo último guardado</button>}
-        {!!unsaved.letters.length && <button className="btn primary" title="El resto de tus cambios se guarda" onClick={() => backToSaved(unsaved.letters)}>Deshacer solo {unsaved.letters.length === 1 ? `«${unsaved.letters[0]}»` : `esas ${unsaved.letters.length} letras`}</button>}
+        {broken && <button className="btn primary" onClick={() => askRepair(brokenType(broken))}>{wayOf(broken.trouble)}</button>}
+        {!broken && !unsaved.gone && <button className="btn" title="Se puede deshacer" onClick={() => backToSaved()}>Volver a lo último guardado</button>}
+        {!broken && !!unsaved.letters.length && <button className="btn primary" title="El resto de tus cambios se guarda" onClick={() => backToSaved(unsaved.letters)}>Deshacer solo {unsaved.letters.length === 1 ? `«${unsaved.letters[0]}»` : `esas ${unsaved.letters.length} letras`}</button>}
       </div>
     )
   if (booted && gone.current)

@@ -1,0 +1,337 @@
+/// <reference types="bun" />
+import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
+import { copyFile, mkdtemp, readFile, readdir, rm, truncate, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { newComposition } from '@lab/lettering'
+import { act, createElement } from 'react'
+import { createApp } from '../../../server/src/app'
+import { disk as labDisk } from '../../../server/src/disk'
+import { createLab } from '../../../server/src/lab'
+import { CommandPalette } from '../components/CommandPalette'
+import { Repair } from '../components/Repair'
+import { ProjectMenu } from '../components/TopBar'
+import { EmptyLab, restore, useTrash } from '../components/Trash'
+import { Lettering } from '../modes/Lettering'
+import { api } from './api'
+import { disk, windowId } from './copies'
+import { askRepair, brokenPieces, brokenType, useBroken } from './damaged'
+import { fieldOf, onScreen, type Fake } from './dom.fixture'
+import { listenWith } from './events.fixture'
+import { loadLettering, saveByHand, useLettering } from './lettering'
+import { boot, resolveConflict, saveNow } from './persistence'
+import { lookAgain, repair, startBroken } from './repair'
+import { begin, reset } from './state.fixture'
+import { useStore, withGlyphEdit } from './store'
+
+/** The page and a real lab, with files damaged by hand. */
+const S = useStore, L = useLettering, st = () => S.getState(), realFetch = globalThis.fetch, realDisk = { ...disk }, was = { project: st().project, projects: st().projects, server: st().server }
+const fakes = ['history', 'location'].filter((k) => !(k in globalThis))
+let root: string, lab: ReturnType<typeof createLab>, app: ReturnType<typeof createApp>, hangUp = () => {}, posts: string[] = []
+const at = (...p: string[]) => join(root, ...p)
+const call = async (method: string, path: string, body?: object) => (await app.request(path, { method, headers: { 'Content-Type': 'application/json' }, ...(body && { body: JSON.stringify(body) }) })).json() as Promise<any>
+const held = (id = 'sx') => call('GET', `/api/projects/${id}`)
+const half = async (path: string) => truncate(path, Math.floor((await readFile(path)).length / 2))
+const named = async (id: string, designer: string) => { const p = await held(id); await call('PUT', `/api/projects/${id}`, { project: { ...p, meta: { ...p.meta, designer } }, author: 'designer', message: designer }) }
+/** A typeface with revisions 0 to 2, whose file is cut in half. */
+const broken = async (id: string, family = id) => { await call('POST', '/api/projects', { family, id }); await named(id, 'dos'); await named(id, 'tres'); await half(at(id, 'project.json')) }
+/** Nothing tells whether the last one was saved: its line was lost, and so was the document. */
+const doubtful = async (id: string) => {
+  await call('POST', '/api/projects', { family: id, id })
+  await named(id, 'dos')
+  await named(id, 'tres')
+  const index = at(id, 'history', 'index.jsonl')
+  await writeFile(index, (await readFile(index, 'utf8')).split('\n').filter((l) => l && JSON.parse(l).rev !== 2).map((l) => `${l}\n`).join(''))
+  await writeFile(at(id, 'project.json'), '\0'.repeat(400))
+}
+const ask = async (id: string) => askRepair(brokenType((await api.brokenProjects()).find((p) => p.id === id) as never))
+const asked = async (id: string) => (await ask(id), useBroken.getState().asking!)
+const edit = (lsb: number) => S.setState({ project: withGlyphEdit(st().project, 'o', { lsb }), dirty: true })
+const says = () => st().toasts.map((t) => t.text)
+const button = (screen: Fake, text: string) => { const found = screen.all('BUTTON').find((b) => b.textContent.startsWith(text)); if (!found) throw new Error(`no «${text}» in: ${screen.textContent}`); return fieldOf(() => found) }
+const settled = () => act(async () => { await new Promise((r) => setTimeout(r, 60)) })
+
+beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'fontlab-web-repair-'))
+  lab = createLab({ root })
+  app = createApp(lab)
+  posts = []
+  hangUp = listenWith(class { close() {} addEventListener() {} })
+  Object.assign(globalThis, { history: globalThis.history ?? { replaceState: () => {} }, location: { hash: '#p=sx' } })
+  globalThis.fetch = ((url: string, init: RequestInit = {}) => { const path = url.replace(/^https?:\/\/[^/]+/, ''); if (init.method === 'POST') posts.push(path); return app.request(path, init) }) as never
+  Object.assign(disk, { put: async () => {}, get: async () => undefined, all: async () => [], drop: async () => {}, write: async () => {}, read: async (keys: string[]) => keys.map(() => undefined), alive: async () => new Set([windowId]) })
+  await call('POST', '/api/projects', { family: 'X', id: 'sx' })
+  reset(S, { dirty: false, conflict: null, toasts: [], saving: false, gestureStart: null, saveError: null, unsaved: null, snapshots: [], readOnly: false, startsOpen: false })
+  reset(useBroken, { types: [], asking: null })
+  await boot()
+})
+afterEach(async () => {
+  globalThis.fetch = realFetch
+  Object.assign(disk, realDisk)
+  reset(L, { projectId: null, comp: null, saved: null, list: [], dirty: false, saving: false, conflict: null, failure: null, retrying: false, error: null, serverRev: 0, serverMark: null, gestureStart: null, composeWith: null })
+  reset(S, { ...begin(was.project), projects: was.projects, server: was.server, dirty: false, conflict: null, unsaved: null, saveError: null, toasts: [], snapshots: [], startsOpen: false })
+  reset(useBroken, { types: [], asking: null })
+  reset(useTrash, { entries: [], asking: null, open: false })
+  for (const k of fakes) delete (globalThis as Record<string, unknown>)[k]
+  hangUp()
+  await lab.stop()
+  await rm(root, { recursive: true, force: true })
+})
+
+test('what cannot be opened is never among what can, and is read with its own id and reason', async () => {
+  await broken('rota', 'Rota')
+  expect((await api.listProjects()).map((p) => p.id)).toEqual(['sx'])
+  expect((await api.brokenProjects()).map((p) => [p.id, p.family, p.trouble?.kind, p.trouble?.recover?.rev])).toEqual([['rota', 'Rota', 'damaged', 2]])
+})
+
+test('a damaged one comes back at its last good revision, is opened, and its damaged file stays', async () => {
+  await broken('rota', 'Rota')
+  await ask('rota')
+  await onScreen(createElement(Repair), async (screen) => {
+    expect(screen.textContent).toContain('Vuelve a la revisión 2')
+    expect(screen.textContent).toContain('El archivo dañado no se borra')
+    await button(screen, 'Recuperar la revisión 2').click()
+    await settled()
+  })
+  const kept = (await readdir(at('rota'))).find((f) => f.endsWith('.danado'))!
+  expect([st().project.id, st().project.meta.designer, st().projects.some((p) => p.id === 'rota'), useBroken.getState().types]).toEqual(['rota', 'tres', true, []])
+  expect(says()).toEqual([`«Rota» está de vuelta, como en su revisión 2. El archivo dañado sigue en su carpeta: «${kept}».`])
+})
+
+test('when its files do not tell, nothing is chosen beforehand, and it goes back to the one that is chosen', async () => {
+  await doubtful('duda')
+  await ask('duda')
+  await onScreen(createElement(Repair), async (screen) => {
+    const radios = () => screen.all('INPUT'), go = () => button(screen, 'Recuperar')
+    expect(radios().map((_, i) => fieldOf(() => radios()[i]).prop('checked'))).toEqual([false, false])
+    expect(go().prop('disabled')).toBe(true)
+    expect(screen.textContent).toContain('Puede que no llegara a guardarse.')
+    await fieldOf(() => radios()[1]).put('')
+    await button(screen, 'Recuperar la revisión 1').click()
+    await settled()
+  })
+  expect((await held('duda')).meta.designer).toBe('dos')
+})
+
+test('one from a newer lab, or not understood, is told and never asked to be recovered', async () => {
+  for (const [id, change] of [['nueva', { library: 'nube' }], ['rara', { masters: [] }]] as const) {
+    await call('POST', '/api/projects', { family: id, id })
+    const file = at(id, 'project.json'), text = JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), ...change })
+    await writeFile(file, text)
+    posts = []
+    await ask(id)
+    const { trouble } = useBroken.getState().asking!
+    expect([id, trouble.recover]).toEqual([id, undefined])
+    await onScreen(createElement(Repair), async (screen) => {
+      expect(screen.textContent).toContain(trouble.why)
+      expect(screen.all('BUTTON').some((b) => b.textContent.startsWith('Recuperar'))).toBe(false)
+      expect(screen.all('BUTTON').some((b) => b.textContent === 'Volver a mirar')).toBe(trouble.kind !== 'newer')
+    })
+    expect([posts, await readFile(file, 'utf8')]).toEqual([[], text])
+  }
+})
+
+test('one put right meanwhile opens when it is looked at again; one that is gone is told', async () => {
+  await call('POST', '/api/projects', { family: 'Va', id: 'va' })
+  await copyFile(at('va', 'project.json'), at('copia'))
+  await half(at('va', 'project.json'))
+  const it = await asked('va')
+  expect(await lookAgain(it)).toEqual({ trouble: it.trouble, error: 'Sigue sin poderse abrir.' })
+  await copyFile(at('copia'), at('va', 'project.json'))
+  expect([await lookAgain(it), st().project.id, says().at(-1)]).toEqual([null, 'va', '«Va» ya se puede abrir.'])
+  await rm(at('va'), { recursive: true })
+  await lookAgain(it)
+  expect(says()).toContain('«Va» ya no está en el laboratorio.')
+})
+
+test('a file that changed since it was looked at is not touched: what is offered is what there is now', async () => {
+  await broken('rota')
+  const it = await asked('rota')
+  await writeFile(at('rota', 'project.json'), '{"otra')
+  const next = await repair(it, 2)
+  expect(next!.trouble.digest).not.toBe(it.trouble.digest)
+  expect(next!.error).toContain('cambió después de que lo miraras')
+  expect(await readFile(at('rota', 'project.json'), 'utf8')).toBe('{"otra')
+})
+
+test('a recovery that fails says why, stays open, and can be done again', async () => {
+  await broken('rota')
+  await ask('rota')
+  const { rename } = labDisk, quiet = spyOn(console, 'error').mockImplementation(() => {})
+  labDisk.rename = async (from, to) => { if (to === at('rota', 'project.json')) throw Object.assign(new Error('ENOSPC'), { code: 'ENOSPC' }); return rename(from, to) }
+  try {
+    await onScreen(createElement(Repair), async (screen) => {
+      await button(screen, 'Recuperar la revisión 2').click()
+      await settled()
+      expect(screen.textContent).toContain('el disco está lleno')
+      labDisk.rename = rename
+      await button(screen, 'Recuperar la revisión 2').click()
+      await settled()
+    })
+  } finally {
+    labDisk.rename = rename
+    quiet.mockRestore()
+  }
+  expect(st().project.id).toBe('rota')
+})
+
+test('an answer that never came may be of a recovery that was done: what is there is looked at', async () => {
+  await broken('rota', 'Rota')
+  const it = await asked('rota'), ours = globalThis.fetch
+  globalThis.fetch = (async (url: string, init: RequestInit) => { const r = await ours(url, init); if (init?.method === 'POST') throw new TypeError('Failed to fetch'); return r }) as never
+  expect([await repair(it, 2), st().project.id, says().at(-1)]).toEqual([null, 'rota', '«Rota» ya se puede abrir.'])
+  globalThis.fetch = (async () => { throw new TypeError('Failed to fetch') }) as never
+  expect((await repair(it, 2))!.error).toBe('El laboratorio no respondió. Comprueba que sigue en marcha y vuelve a intentarlo.')
+})
+
+test('the open typeface, with work not saved: recovered where it was, the work is saved over it', async () => {
+  await named('sx', 'dos')
+  await boot()
+  await half(at('sx', 'project.json'))
+  edit(77)
+  expect(await repair(await asked('sx'), 1)).toBeNull()
+  expect([st().project.glyphEdits.o?.lsb, st().conflict, st().dirty, (await held()).glyphEdits.o?.lsb]).toEqual([77, null, false, 77])
+})
+
+test('the open typeface, with work not saved: recovered further back, the designer chooses and nothing is lost', async () => {
+  for (const choice of ['mine', 'theirs'] as const) {
+    const lsb = choice === 'mine' ? 77 : 88
+    await named('sx', 'antes')
+    await named('sx', `luego ${choice}`)
+    await boot()
+    const { rev } = await held()
+    await half(at('sx', 'project.json'))
+    await half(at('sx', 'history', `${rev}.json`))
+    edit(lsb)
+    expect(await repair(await asked('sx'), rev - 1)).toBeNull()
+    expect([st().project.glyphEdits.o?.lsb, st().dirty, !!st().conflict]).toEqual([lsb, true, true])
+    await resolveConflict(choice)
+    if (choice === 'theirs') { expect(st().project.meta.designer).toBe('antes'); st().undo() }
+    await saveNow()
+    expect((await held()).glyphEdits.o?.lsb).toBe(lsb)
+  }
+})
+
+const piece = async (name: string, text: string) => call('PUT', `/api/projects/sx/lettering/${name}`, { composition: { ...newComposition(name, text), rev: (await call('GET', `/api/projects/sx/lettering/${name}`)).rev ?? 0 }, author: 'designer', message: text })
+const pieceAt = (name: string) => at('sx', 'lettering', `${name}.json`)
+const askPiece = async (name: string) => brokenPieces('sx', await api.lettering.list('sx')).find((b) => b.piece === name)!
+
+test('a piece comes back and is put on the table; the list marks it until then, and choosing it asks', async () => {
+  await piece('buena', 'uno')
+  await piece('mala', 'dos')
+  await half(pieceAt('mala'))
+  await loadLettering('sx')
+  await onScreen(createElement(Lettering), async (screen) => {
+    const pick = fieldOf(() => screen.all('SELECT').find((s) => s.attributes.id === 'lt-piece')!)
+    expect(screen.all('OPTGROUP').map((g) => [g.attributes.label, g.textContent])).toEqual([['No se pueden abrir', 'mala']])
+    await pick.put('mala')
+  })
+  expect([L.getState().comp?.name, useBroken.getState().asking?.piece]).toEqual(['buena', 'mala'])
+  expect(await repair(useBroken.getState().asking!, 1)).toBeNull()
+  expect([L.getState().comp?.name, L.getState().comp?.text, L.getState().list.some((x) => x.trouble)]).toEqual(['mala', 'dos', false])
+})
+
+test('the open piece, with work not saved, keeps it: over what came back, or with a choice', async () => {
+  await piece('pz', 'uno')
+  await piece('pz', 'dos')
+  await loadLettering('sx')
+  await half(pieceAt('pz'))
+  L.setState((s) => ({ comp: { ...s.comp!, text: 'mio' }, dirty: true }))
+  expect(await repair(await askPiece('pz'), 2)).toBeNull()
+  await settled()
+  expect([L.getState().comp?.text, L.getState().conflict, (await call('GET', '/api/projects/sx/lettering/pz')).text]).toEqual(['mio', null, 'mio'])
+  const { rev } = await call('GET', '/api/projects/sx/lettering/pz')
+  await half(pieceAt('pz'))
+  await half(at('sx', 'lettering', 'history', 'pz', `${rev}.json`))
+  L.setState((s) => ({ comp: { ...s.comp!, text: 'otro' }, dirty: true }))
+  expect(await repair(await askPiece('pz'), rev - 1)).toBeNull()
+  await settled()
+  expect([L.getState().comp?.text, L.getState().dirty, !!L.getState().conflict]).toEqual(['otro', true, true])
+})
+
+test('a piece whose file breaks while it is open says why, and offers the way back', async () => {
+  await piece('pz', 'uno')
+  await loadLettering('sx')
+  await half(pieceAt('pz'))
+  const stop = startBroken()
+  try {
+    await onScreen(createElement(Lettering), async (screen) => {
+      await act(async () => { L.setState((s) => ({ comp: { ...s.comp!, text: 'mio' }, dirty: true })); await saveByHand() })
+      await settled()
+      expect(screen.textContent).toContain('El archivo de la pieza «pz» está dañado')
+      await button(screen, 'Recuperar…').click()
+    })
+  } finally {
+    stop()
+  }
+  expect([L.getState().comp?.text, useBroken.getState().asking?.piece]).toEqual(['mio', 'pz'])
+})
+
+test('with none that opens, the page says so and lists each with its way', async () => {
+  await half(at('sx', 'project.json'))
+  reset(S, { ...begin(was.project), projects: [] })
+  await onScreen(createElement(EmptyLab), async (screen) => {
+    await settled()
+    expect(screen.all('H1')[0].textContent).toBe('Ninguna tipografía se puede abrir')
+    expect(screen.all('LI').map((l) => l.textContent)).toEqual(['X (no se puede abrir)Recuperar…'])
+    await button(screen, 'Recuperar…').click()
+  })
+  expect(useBroken.getState().asking?.project).toBe('sx')
+})
+
+test('the menu and the palette mark them, and choosing one asks instead of opening it', async () => {
+  await broken('rota', 'Rota')
+  await onScreen(createElement(ProjectMenu), async (screen) => {
+    await fieldOf(() => screen.all('BUTTON')[0]).click()
+    await settled()
+    await button(screen, 'Rota(no se puede abrir) Recuperar…').click()
+  })
+  expect([st().project.id, useBroken.getState().asking?.project]).toEqual(['sx', 'rota'])
+  reset(useBroken, { types: [], asking: null })
+  reset(S, { paletteOpen: true })
+  await onScreen(createElement(CommandPalette), async (screen) => {
+    await settled()
+    expect(screen.textContent).toContain('Rota (no se puede abrir)')
+  })
+  reset(S, { paletteOpen: false })
+})
+
+test('one brought back from the trash that cannot be opened is not opened: its reason is offered', async () => {
+  await broken('rota', 'Rota')
+  await call('DELETE', '/api/projects/rota')
+  const [entry] = await api.trash()
+  expect(entry.trouble?.kind).toBe('damaged')
+  await restore(entry, true)
+  expect([st().project.id, says().at(-1), st().toasts.at(-1)?.action?.label]).toEqual(['sx', '«Rota» salió de la papelera, pero no se puede abrir.', 'Recuperar…'])
+  await st().toasts.at(-1)!.action!.run()
+  expect(useBroken.getState().asking?.project).toBe('rota')
+})
+
+test('the one the page was to open is told when another took its place, also when its file breaks while it is open', async () => {
+  await broken('rota', 'Rota')
+  reset(S, { ...begin(was.project), server: 'connecting' })
+  location.hash = '#p=rota'
+  const stop = startBroken()
+  try {
+    await boot()
+    await settled()
+    expect([st().project.id, says(), st().toasts.at(-1)?.action?.can?.()]).toEqual(['sx', ['«Rota» no se puede abrir, así que se abrió otra tipografía.'], true])
+    await half(at('sx', 'project.json'))
+    edit(5)
+    await saveNow()
+    await settled()
+    expect([!!st().unsaved, st().project.glyphEdits.o?.lsb, useBroken.getState().types.map((t) => t.id).sort()]).toEqual([true, 5, ['rota', 'sx']])
+  } finally {
+    stop()
+  }
+})
+
+test('one of a newer lab stays in the trash, and says why in words for the designer', async () => {
+  await call('POST', '/api/projects', { family: 'Nueva', id: 'nueva' })
+  const file = at('nueva', 'project.json')
+  await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), library: 'nube' }))
+  await call('DELETE', '/api/projects/nueva')
+  const [entry] = await api.trash()
+  await restore(entry, true)
+  expect([says().at(-1), (await api.trash()).length]).toEqual([`«Nueva» sigue en la papelera. ${entry.trouble!.why}`, 1])
+})

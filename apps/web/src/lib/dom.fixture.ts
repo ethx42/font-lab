@@ -41,6 +41,7 @@ export class Fake {
   scrollTop = 0
   get parentElement(): Fake | null { return this.parentNode?.nodeType === 1 ? this.parentNode : null }
   showModal() {}
+  close() {}
   /** A textarea's first text is its value, as in a browser, until something else is written there. */
   private first?: string
   get defaultValue() { return this.first }

@@ -13,6 +13,8 @@ import { KeepKeyboard, Seat } from '../components/Seat'
 import * as Ic from '../components/Icons'
 import { Criadero } from './Criadero'
 import { closeCriadero, openCriadero, useCriadero } from '../lib/criadero'
+import { askRepair, brokenPieces, wayOf } from '../lib/damaged'
+import { BrokenList } from '../components/Broken'
 import { letteringKind } from '../lib/criadero-lettering'
 
 /** Select value of a species: the colon keeps it apart from every project id. */
@@ -44,6 +46,7 @@ const useSize = (ref: React.RefObject<HTMLElement | null>) => {
 }
 
 const Empty = () => {
+  const projectId = useStore((s) => s.project.id)
   const font = useLettering((s) => s.composeWith), list = useLettering((s) => s.list), hasPiece = useLettering((s) => !!s.comp)
   const family = useStore((s) => s.project.meta.family)
   // until it is typed over, the suggestion follows the list, which may still be loading
@@ -74,6 +77,7 @@ const Empty = () => {
         <button className="btn primary" disabled={!valid || creating} title={readOnly ? 'Solo lectura: no se guarda' : undefined} onClick={() => void create()}><Ic.Plus /> Crear</button>
         {font && hasPiece && <button className="btn" disabled={creating} onClick={() => useLettering.setState({ composeWith: null })}>Cancelar</button>}
       </div>
+      <BrokenList all={brokenPieces(projectId, list)} />
     </div>
   )
 }
@@ -97,10 +101,15 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
   const projects = useStore((s) => s.projects)
   const projectId = useStore((s) => s.project.id)
   const server = useStore((s) => s.server)
+  const broken = brokenPieces(projectId, list)
   const [exporting, setExporting] = useState<string | null>(null)
   const preview = useLettering((s) => !!s.previewProposal)
   const selected = useLettering((s) => s.selected)
 
+  const choose = (name: string) => {
+    const shut = broken.find((b) => b.piece === name)
+    return shut ? askRepair(shut) : void choosePiece(name === '+' ? null : name)
+  }
   const [checking, setChecking] = useState(false), { typeface } = speciesOf(comp)
   const exportAs = async (format: 'svg' | 'png' | 'pdf') => {
     setExporting(format)
@@ -124,10 +133,12 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
 
   return (
     <div className="subbar" data-piece>
-      <select id="lt-piece" className="field" value={comp.name} disabled={preview} onChange={(e) => void choosePiece(e.target.value === '+' ? null : e.target.value)} aria-label="Composición">
+      <select id="lt-piece" className="field" value={comp.name} disabled={preview} onChange={(e) => choose(e.target.value)} aria-label="Composición">
         {!list.some((x) => x.name === comp.name) && <option value={comp.name}>{comp.name}</option>}
-        {list.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
+        {list.filter((x) => !x.trouble).map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
         <option value="+">+ Nueva…</option>
+        {/* last: the arrows of the keyboard choose as they pass, and these give the place back */}
+        {broken.length > 0 && <optgroup label="No se pueden abrir">{broken.map((b) => <option key={b.label} value={b.label}>{b.label}</option>)}</optgroup>}
       </select>
       <Seat>
         <DraftField
@@ -356,6 +367,18 @@ const LeftFlag = () => {
   )
 }
 
+/** The file of the piece on the table broke while it was open: the piece stays, and nothing of it is saved until it is recovered. */
+const ShutFlag = () => {
+  const list = useLettering((s) => s.list), name = useLettering((s) => s.comp?.name), project = useStore((s) => s.project.id)
+  const broken = brokenPieces(project, list).find((b) => b.piece === name)
+  return broken && (
+    <div className="proposal-flag" role="alert">
+      <span className="grow">{broken.trouble.why} Lo que tienes en pantalla sigue aquí.</span>
+      <button className="btn sm primary" onClick={() => askRepair(broken)}>{wayOf(broken.trouble)}</button>
+    </div>
+  )
+}
+
 export const Lettering = () => {
   const projectId = useStore((s) => s.project.id)
   const server = useStore((s) => s.server)
@@ -376,6 +399,7 @@ export const Lettering = () => {
     <>
       <KeepKeyboard />
       <LeftFlag />
+      <ShutFlag />
       {conflict && (
         <div className="proposal-flag" role="alert">
           <span className="grow">El servidor tiene la rev {conflict.rev} de “{conflict.name}”, que no incluye tus últimos cambios.</span>

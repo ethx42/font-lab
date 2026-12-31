@@ -1,0 +1,45 @@
+import { useMemo } from 'react'
+import { create } from 'zustand'
+import { api, type LetteringSummary, type ProjectSummary, type Trouble } from './api'
+import { switchProject } from './lettering'
+import { titleOf } from './pair'
+import { useStore } from './store'
+
+/** A typeface that is there and cannot be opened, or a `piece` of it. */
+export type Broken = { project: string; piece?: string; label: string; trouble: Trouble }
+type Shut = ProjectSummary & { trouble: Trouble }
+const isShut = (p: ProjectSummary): p is Shut => !!p.trouble
+
+/** Beside the name of each, in every list. */
+export const SHUT = '(no se puede abrir)'
+/** What its button does: there is a way back, or only a reason. */
+export const wayOf = ({ recover }: Trouble) => (recover ? 'Recuperar…' : 'Por qué…')
+
+/** `types`: apart from `projects`, which holds what can be opened, so that nothing opens one of these by itself. */
+export const useBroken = create<{ types: Shut[]; asking: Broken | null }>()(() => ({ types: [], asking: null }))
+export const askRepair = (asking: Broken) => useBroken.setState({ asking })
+export const brokenType = (p: Shut): Broken => ({ project: p.id, label: titleOf(p), trouble: p.trouble })
+export const brokenPieces = (project: string, list: LetteringSummary[]): Broken[] => list.flatMap(({ name, trouble }) => (trouble ? [{ project, piece: name, label: name, trouble }] : []))
+
+let asked = 0
+/** Read again. The last request wins, and one that fails leaves what was known. */
+export const readBroken = async () => {
+  const mine = ++asked, types = (await api.brokenProjects()).filter(isShut)
+  if (mine === asked) useBroken.setState({ types })
+  return types
+}
+export const loadBroken = () => readBroken().catch(() => null)
+
+/** For a notice, which may be read later: about what it is by then. */
+export const askAgain = ({ id, trouble }: Shut) => {
+  const now = () => useBroken.getState().types.find((t) => t.id === id)
+  return { label: wayOf(trouble), run: () => { const p = now(); if (p) askRepair(brokenType(p)) }, can: () => !!now() }
+}
+
+/** Every typeface of the lab. One that broke since the list was read is told as broken. */
+export const useTypes = () => {
+  const projects = useStore((s) => s.projects), types = useBroken((s) => s.types)
+  return useMemo(() => [...projects.filter((p) => !types.some((t) => t.id === p.id)), ...types], [projects, types])
+}
+/** What choosing a typeface in a list does. */
+export const openType = (p: ProjectSummary) => (isShut(p) ? askRepair(brokenType(p)) : void switchProject(p.id))
