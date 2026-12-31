@@ -507,9 +507,11 @@ test('whoever waited for a QA that was stopped hears which is the last that fini
   await Bun.write(at('antigua', 'build', 'qa.json'), JSON.stringify({ rev: 7, mark: 'm7', ots: [], fontbakery: [] }))
   const run = ask('antigua/qa', 'a1')
   await here
-  expect((await stop('antigua/qa', 'a1')).body.stopped).toBe(true)
-  expect((await run).body).toMatchObject({ stopped: true, kept: { rev: 7, mark: 'm7' } })
+  const stopping = stop('antigua/qa', 'a1')
+  await Bun.sleep(50)
   go()
+  expect((await stopping).body.stopped).toBe(true)
+  expect((await run).body).toMatchObject({ stopped: true, kept: { rev: 7, mark: 'm7' } })
 }, 30_000)
 
 test('it stops only what it names, and says so when there is nothing with that name', async () => {
