@@ -23,14 +23,14 @@ import { fieldOf, onScreen, type Fake } from './dom.fixture'
 import { listenWith } from './events.fixture'
 import { catchUpLettering, lackSays, loadLettering, resolveLetteringConflict, saveByHand, startLetteringAutosave, useLettering } from './lettering'
 import { startPage } from './page'
-import { boot, catchUp, forget, keep, resolveConflict, saveNow, startEvents } from './persistence'
+import { AGAIN, boot, catchUp, forget, keep, resolveConflict, saveNow, startEvents, stopListening } from './persistence'
 import { lookAgain, repair, startBroken } from './repair'
 import { begin, reset } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
 
 /** The page and a real lab, with files damaged by hand. */
 const S = useStore, L = useLettering, st = () => S.getState(), realFetch = globalThis.fetch, realDisk = { ...disk }, was = { project: newProject('local', 'Lab Sans'), projects: st().projects, server: st().server }
-const fakes = ['history', 'location'].filter((k) => !(k in globalThis))
+const wait = AGAIN.ms, fakes = ['history', 'location'].filter((k) => !(k in globalThis))
 let root: string, lab: ReturnType<typeof createLab>, app: ReturnType<typeof createApp>, hangUp = () => {}, posts: string[] = []
 const at = (...p: string[]) => join(root, ...p)
 const call = async (method: string, path: string, body?: object) => (await app.request(path, { method, headers: { 'Content-Type': 'application/json' }, ...(body && { body: JSON.stringify(body) }) })).json() as Promise<any>
@@ -65,6 +65,7 @@ beforeEach(async () => {
   lab = createLab({ root })
   app = createApp(lab)
   posts = []
+  AGAIN.ms = 0
   hangUp = listenWith(class { close() {} addEventListener() {} })
   Object.assign(globalThis, { history: globalThis.history ?? { replaceState: () => {} }, location: { hash: '#p=sx' } })
   globalThis.fetch = ((url: string, init: RequestInit = {}) => { const path = url.replace(/^https?:\/\/[^/]+/, ''); if (init.method === 'POST') posts.push(path); out++; return Promise.resolve(app.request(path, init)).finally(() => { out-- }) }) as never
@@ -75,6 +76,9 @@ beforeEach(async () => {
   await boot()
 })
 afterEach(async () => {
+  // offline, the page would go on looking for this lab, and the run would not end
+  stopListening()
+  AGAIN.ms = wait
   // a list on its way would look for a typeface to open once this lab is gone
   await idle()
   globalThis.fetch = realFetch
@@ -313,10 +317,25 @@ test('one brought back from the trash that cannot be opened is not opened: its r
   await call('DELETE', '/api/projects/rota')
   const [entry] = await api.trash()
   expect(entry.trouble?.kind).toBe('damaged')
+  st().toast({ about: `trash:${entry.entry}`, text: '«Rota» está en la papelera.' })
   await restore(entry, true)
-  expect([st().project.id, says().at(-1), st().toasts.at(-1)?.action?.label]).toEqual(['sx', '«Rota» salió de la papelera, pero no se puede abrir.', 'Recuperar…'])
+  expect([st().project.id, says(), st().toasts.at(-1)?.action?.label]).toEqual(['sx', ['«Rota» salió de la papelera, pero no se puede abrir.'], 'Recuperar…'])
   await st().toasts.at(-1)!.action!.run()
   expect(useBroken.getState().asking?.project).toBe('rota')
+  // recovered, what was said of it is over
+  await repair(useBroken.getState().asking!, 2)
+  expect(says().map((t) => t.split(',')[0])).toEqual(['«Rota» está de vuelta'])
+})
+
+test('one back from the trash is not offered to be opened while it is broken', async () => {
+  await call('POST', '/api/projects', { family: 'Otra', id: 'otra' })
+  await call('DELETE', '/api/projects/otra')
+  await restore((await api.trash())[0], false)
+  const back = st().toasts.at(-1)!
+  expect([back.action?.label, back.action?.can()]).toEqual(['Abrir', true])
+  await half(at('otra', 'project.json'))
+  await loadBroken()
+  expect(back.action?.can()).toBe(false)
 })
 
 test('the one the page was to open is told when another took its place, also when its file breaks while it is open', async () => {
@@ -648,6 +667,7 @@ test('the open typeface breaks with work not saved and the page reconnects: that
     edit(7)
     const { project, serverRev, serverMark } = st()
     await boot()
+    expect(st().server).toBe('online')
     expect([st().project === project, st().dirty, st().serverRev, st().serverMark, st().conflict]).toEqual([true, true, serverRev, serverMark, null])
     expect([st().server, puts, dropped, !!st().unsaved, copies.length > 0]).toEqual(['online', 1, 0, true, true])
     await writeFile(file, whole)
@@ -731,6 +751,13 @@ test('every message about a document names it, with its typeface when it is a pi
   const back = st().toasts.at(-1)!
   expect([back.about, back.action?.label, back.action?.can()]).toEqual(['damaged:rota', 'Abrir', true])
   await boot()
+  expect(back.action?.can()).toBe(true)
+  // it breaks again: it cannot be opened, and is offered again once it can
+  await half(at('rota', 'project.json'))
+  await loadBroken()
+  expect(back.action?.can()).toBe(false)
+  await repair(await asked('rota'), 3, () => false)
+  expect([says().filter((t) => t.includes('está de vuelta')).length, st().toasts.at(-1)?.action?.can()]).toEqual([1, true])
   forget('rota')
   expect(back.action?.can()).toBe(false)
   keep('rota')

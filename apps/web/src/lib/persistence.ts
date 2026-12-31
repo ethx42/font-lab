@@ -107,6 +107,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const GRACE_MS = 8000
 /** Only a restart is worth waiting for: no response, or the dev proxy's 5xx. A 403 or 409 is an answer. */
 const transient = (err: unknown) => !(err instanceof ApiError) || err.status >= 500
+/** Asked once more, by the same rule, by whoever has an answer for a failure. */
+export const AGAIN = { ms: 300 }
+export const twice = <T>(run: () => Promise<T>): Promise<T> => run().catch(async (err) => { if (!transient(err)) throw err; await sleep(AGAIN.ms); return run() })
 const retrying = async <T>(run: () => Promise<T>): Promise<T> => {
   const until = Date.now() + GRACE_MS
   for (let wait = 300; ; wait = Math.min(wait * 1.6, 2000)) {

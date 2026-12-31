@@ -120,7 +120,7 @@ export const StatusBar = () => {
 
 /** What the `can` of an action may read: the typeface, the piece, the bin and the point of comparison. */
 const onDocuments = (changed: () => void) => {
-  const off = [useStore, useLettering, useTrash, useJudge].map((s) => s.subscribe(changed))
+  const off = [useStore, useLettering, useTrash, useJudge, useBroken].map((s) => s.subscribe(changed))
   return () => off.forEach((end) => end())
 }
 

@@ -1,6 +1,6 @@
 import type { Composition } from '@lab/lettering'
 import { api, ApiError, type Trouble } from './api'
-import { aboutOf, askAgain, brokenType, loadBroken, readBroken, useBroken, type Broken } from './damaged'
+import { aboutOf, askAgain, brokenType, isBroken, loadBroken, readBroken, useBroken, type Broken } from './damaged'
 import { inLab, later, type Had } from './later'
 import { adoptSaved, catchUpLettering, choosePiece, keepOnTable, recovery, switchProject, useLettering } from './lettering'
 import { markOf } from './mark'
@@ -78,7 +78,7 @@ const said = (e: unknown) => (e instanceof ApiError && (e.body as { error?: unkn
 export type Next = { trouble: Trouble; error: string } | null
 
 /** The way to it, for whoever closed the dialog. */
-const opening = (broken: Broken, wanted: Wanted) => (wanted() ? undefined : { label: 'Abrir', run: () => open(broken), can: () => !onScreen(broken) && !isGone(broken.project) && (!broken.piece || S.getState().project.id === broken.project) })
+const opening = (broken: Broken, wanted: Wanted) => (wanted() ? undefined : { label: 'Abrir', run: () => open(broken), can: () => !onScreen(broken) && !isGone(broken.project) && !isBroken(broken) && (!broken.piece || S.getState().project.id === broken.project) })
 
 /** Looked at again: it may be put right by now, or have a way back. `error`: what to say when it is as it was. */
 export const lookAgain = async (broken: Broken, wanted: Wanted = () => true, { had = shown(broken), heard = () => {}, error = `«${broken.label}» sigue sin poderse abrir.` }: { had?: Shown | null; heard?: () => void; error?: string } = {}): Promise<Next> => {

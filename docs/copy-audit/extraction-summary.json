@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 45749,
+    "literals": 45828,
     "text": 3864,
     "rows": 3821,
     "skipped": {
@@ -35,8 +35,8 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 23869,
-      "type-position": 1109,
+      "test-file": 23946,
+      "type-position": 1111,
       "url/path": 217
     }
   },
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 18427,
+      "literals": 18506,
       "text": 2027,
       "rows": 1977,
       "skipped": {
@@ -122,8 +122,8 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 10008,
-        "type-position": 353,
+        "test-file": 10085,
+        "type-position": 355,
         "url/path": 51
       },
       "files": {
@@ -841,14 +841,14 @@
           }
         },
         "apps/web/src/lib/damaged.ts": {
-          "literals": 14,
+          "literals": 16,
           "text": 3,
           "rows": 3,
           "skipped": {
             "comparison-operand": 2,
             "identifier": 1,
             "import-specifier": 6,
-            "type-position": 2
+            "type-position": 4
           }
         },
         "apps/web/src/lib/digest.ts": {
@@ -998,11 +998,11 @@
           }
         },
         "apps/web/src/lib/ghost.test.ts": {
-          "literals": 1095,
+          "literals": 1142,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1095
+            "test-file": 1142
           }
         },
         "apps/web/src/lib/history.test.ts": {
@@ -1111,11 +1111,11 @@
           }
         },
         "apps/web/src/lib/lettering.test.ts": {
-          "literals": 744,
+          "literals": 745,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 744
+            "test-file": 745
           }
         },
         "apps/web/src/lib/lettering.ts": {
@@ -1313,11 +1313,11 @@
           }
         },
         "apps/web/src/lib/repair.test.ts": {
-          "literals": 861,
+          "literals": 880,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 861
+            "test-file": 880
           }
         },
         "apps/web/src/lib/repair.ts": {
@@ -1353,11 +1353,19 @@
           }
         },
         "apps/web/src/lib/safety.test.ts": {
-          "literals": 976,
+          "literals": 977,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 976
+            "test-file": 977
+          }
+        },
+        "apps/web/src/lib/saves.fixture.ts": {
+          "literals": 7,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 7
           }
         },
         "apps/web/src/lib/show-note.test.ts": {
@@ -1585,11 +1593,11 @@
           }
         },
         "apps/web/src/modes/Lettering.test.tsx": {
-          "literals": 300,
+          "literals": 301,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 300
+            "test-file": 301
           }
         },
         "apps/web/src/modes/Lettering.tsx": {
@@ -1614,11 +1622,11 @@
           }
         },
         "apps/web/src/modes/LetteringText.test.tsx": {
-          "literals": 1229,
+          "literals": 1230,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1229
+            "test-file": 1230
           }
         },
         "apps/web/src/modes/Release.test.tsx": {
@@ -5268,7 +5276,7 @@
     {
       "rule": "type-position",
       "reason": "a literal inside a type: it does not exist at run time",
-      "count": 1109,
+      "count": 1111,
       "samples": [
         "answered",
         "lost",
@@ -5588,7 +5596,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 23869,
+      "count": 23946,
       "samples": [
         "node:fs",
         "{line}",
@@ -5635,7 +5643,7 @@
     },
     {
       "file": "apps/web/src/components/Trash.tsx",
-      "line": 145,
+      "line": 146,
       "col": 36,
       "code": "toLocaleString('es', …)"
     },
@@ -5787,7 +5795,7 @@
     },
     {
       "file": "apps/web/src/lib/persistence.ts",
-      "line": 594,
+      "line": 597,
       "how": "tells the designer’s own changes from the others by the author (lettering.ts too)",
       "rows": 11
     },

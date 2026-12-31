@@ -6,7 +6,7 @@ import { leavePiece, switchProject } from '../lib/lettering'
 import { forget, isGone, keep, openAnother, settle, syncProjects } from '../lib/persistence'
 import { mateOf, titleOf } from '../lib/pair'
 import { useStore } from '../lib/store'
-import { askAgain, askRepair, brokenType, foreign, loadBroken, SHUT, useBroken, wayOf } from '../lib/damaged'
+import { aboutOf, askAgain, askRepair, brokenType, foreign, isBroken, loadBroken, SHUT, useBroken, wayOf } from '../lib/damaged'
 import { BrokenList } from './Broken'
 
 /** `both`: asked from the line of a family with its two halves. */
@@ -28,13 +28,14 @@ export const restore = async (gone: TrashEntry, reopen: boolean) => {
     keep(id)
     if (trouble) {
       await Promise.all([loadBroken(), loadTrash()])
-      return toast({ about: `trash:${entry}`, text: `«${family}» salió de la papelera, pero no se puede abrir.`, tone: 'error', action: askAgain({ ...gone, id, trouble }) })
+      useStore.getState().settle(`trash:${entry}`)
+      return toast({ about: aboutOf({ project: id }), text: `«${family}» salió de la papelera, pero no se puede abrir.`, tone: 'error', action: askAgain({ ...gone, id, trouble }) })
     }
     await Promise.all([syncProjects(), loadTrash()])
     if (reopen) await switchProject(id)
     const here = useStore.getState().project.id === id
     if (here) useTrash.setState({ open: false })
-    toast({ about: `trash:${entry}`, text: id === gone.id ? `«${family}» está de vuelta.` : `«${family}» está de vuelta como ${id}, porque otra tipografía usa ${gone.id}.`, ...(!here && { action: { label: 'Abrir', can: () => useStore.getState().project.id !== id && !isGone(id), run: () => void switchProject(id) } }) })
+    toast({ about: `trash:${entry}`, text: id === gone.id ? `«${family}» está de vuelta.` : `«${family}» está de vuelta como ${id}, porque otra tipografía usa ${gone.id}.`, ...(!here && { action: { label: 'Abrir', can: () => useStore.getState().project.id !== id && !isGone(id) && !isBroken({ project: id }), run: () => void switchProject(id) } }) })
   } catch (e) {
     void loadTrash()
     if (e instanceof ApiError && e.status === 404) return toast({ about: `trash:${entry}`, text: `«${family}» ya no está en la papelera.` })

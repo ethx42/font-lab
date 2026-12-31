@@ -13,16 +13,18 @@ import { letteringKind } from '../lib/criadero-lettering'
 import { forgetFont, loadLettering, useLettering, type StageRender } from '../lib/lettering'
 import { useStore } from '../lib/store'
 import { onLetteringEvent } from '../lib/lettering'
+import { keepsItsSaves } from '../lib/saves.fixture'
 import { catchUp } from '../lib/persistence'
 import { Lettering, LetteringView } from './Lettering'
 
 const stores = [useStore, useLettering, useCriadero] as unknown as { getState: () => object; getInitialState: () => object; setState: (s: object, replace: true) => void }[]
 const untouched = stores.map((s) => ({ state: s.getState(), initial: { ...s.getInitialState() } }))
-const { getProject } = api, { history } = api.lettering
+const { getProject } = api
+let forgetSaves = () => {}
 // no typeface is ever read here: the reads this file starts are dropped with it
-beforeAll(() => { api.getProject = () => new Promise(() => {}); api.lettering.history = async () => [] })
+beforeAll(() => { api.getProject = () => new Promise(() => {}); forgetSaves = keepsItsSaves() })
 afterEach(() => stores.forEach((s, i) => (Object.assign(s.getInitialState(), untouched[i].initial), s.setState(untouched[i].state, true))))
-afterAll(() => (Object.assign(api, { getProject }), Object.assign(api.lettering, { history }), ['demo', 'espina'].forEach(forgetFont)))
+afterAll(() => (Object.assign(api, { getProject }), forgetSaves(), ['demo', 'espina'].forEach(forgetFont)))
 
 /** The markup of the piece on screen, in a lab that lists `listed` (none: the list is not read yet) with «espina» open. */
 const show = (comp: Composition, listed: string[], element: ReactElement = createElement(LetteringView, { comp })) => {

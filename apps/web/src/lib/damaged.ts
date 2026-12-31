@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
 import { api, type LetteringSummary, type ProjectSummary, type Trouble } from './api'
-import { switchProject } from './lettering'
+import { switchProject, useLettering } from './lettering'
 import { titleOf } from './pair'
 import { useStore } from './store'
 
@@ -35,6 +35,10 @@ export const readBroken = async () => {
   return types
 }
 export const loadBroken = () => readBroken().catch(() => null)
+
+/** As far as this page knows: in the list of its kind with its `trouble`. */
+export const isBroken = ({ project, piece }: Pick<Broken, 'project' | 'piece'>) =>
+  piece ? useLettering.getState().projectId === project && useLettering.getState().list.some((x) => x.name === piece && x.trouble) : useBroken.getState().types.some((t) => t.id === project)
 
 /** For a notice, which may be read later: about what it is by then. */
 export const askAgain = ({ id, trouble }: Shut) => {

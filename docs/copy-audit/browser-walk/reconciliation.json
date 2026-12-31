@@ -98,7 +98,7 @@
    "where": [
     "div#root > dialog.fitness.trash > div.trash-body > p"
    ],
-   "source": "apps/web/src/components/Trash.tsx:129"
+   "source": "apps/web/src/components/Trash.tsx:130"
   },
   {
    "text": "pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas",
@@ -111,7 +111,7 @@
    "where": [
     "div#root > dialog.fitness.trash > div.trash-body > p"
    ],
-   "source": "apps/web/src/components/Trash.tsx:129"
+   "source": "apps/web/src/components/Trash.tsx:130"
   }
  ],
  "fromFragments": [
@@ -3308,7 +3308,7 @@
   {
    "key": "web:components/Trash.tsx:2c54d1aa",
    "text": "«{family}» salió de la papelera, pero no se puede abrir.",
-   "at": "apps/web/src/components/Trash.tsx:31",
+   "at": "apps/web/src/components/Trash.tsx:32",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -3317,7 +3317,7 @@
   {
    "key": "web:components/Trash.tsx:bb2d7405",
    "text": "«{family}» está de vuelta como {id}, porque otra tipografía usa {id2}.",
-   "at": "apps/web/src/components/Trash.tsx:37",
+   "at": "apps/web/src/components/Trash.tsx:38",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -3326,7 +3326,7 @@
   {
    "key": "web:components/Trash.tsx:8c3febfd",
    "text": "«{family}» sigue en la papelera. {why}",
-   "at": "apps/web/src/components/Trash.tsx:42",
+   "at": "apps/web/src/components/Trash.tsx:43",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -3335,7 +3335,7 @@
   {
    "key": "web:components/Trash.tsx:88579d3e",
    "text": "pasa a la papelera con su historial, sus propuestas y sus piezas. No podrás recuperarla hasta que el laboratorio pueda abrirla.",
-   "at": "apps/web/src/components/Trash.tsx:129",
+   "at": "apps/web/src/components/Trash.tsx:130",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -3344,7 +3344,7 @@
   {
    "key": "web:components/Trash.tsx:90f00b66",
    "text": "Ninguna tipografía se puede abrir",
-   "at": "apps/web/src/components/Trash.tsx:224",
+   "at": "apps/web/src/components/Trash.tsx:225",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -3353,7 +3353,7 @@
   {
    "key": "web:components/Trash.tsx:23bebb94",
    "text": "No se pudo comprobar qué tipografías hay",
-   "at": "apps/web/src/components/Trash.tsx:224",
+   "at": "apps/web/src/components/Trash.tsx:225",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -3992,7 +3992,7 @@
   {
    "key": "web:lib/persistence.ts:c35d89be",
    "text": "El laboratorio tiene ahora otra versión de «{family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas.",
-   "at": "apps/web/src/lib/persistence.ts:144",
+   "at": "apps/web/src/lib/persistence.ts:147",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -4001,7 +4001,7 @@
   {
    "key": "web:lib/persistence.ts:f5afb20a",
    "text": "[font-lab] offline:",
-   "at": "apps/web/src/lib/persistence.ts:227",
+   "at": "apps/web/src/lib/persistence.ts:230",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "log",
@@ -4010,7 +4010,7 @@
   {
    "key": "web:lib/persistence.ts:b15d1dcd",
    "text": "No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana.",
-   "at": "apps/web/src/lib/persistence.ts:270",
+   "at": "apps/web/src/lib/persistence.ts:273",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -4019,7 +4019,7 @@
   {
    "key": "web:lib/persistence.ts:ef441353",
    "text": "no projects on a read-only server",
-   "at": "apps/web/src/lib/persistence.ts:318",
+   "at": "apps/web/src/lib/persistence.ts:321",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -4028,7 +4028,7 @@
   {
    "key": "web:lib/persistence.ts:c55303d3",
    "text": "Edición del diseñador",
-   "at": "apps/web/src/lib/persistence.ts:350",
+   "at": "apps/web/src/lib/persistence.ts:353",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -4037,7 +4037,7 @@
   {
    "key": "web:lib/persistence.ts:68a366eb",
    "text": "Conflicto de revisión",
-   "at": "apps/web/src/lib/persistence.ts:382",
+   "at": "apps/web/src/lib/persistence.ts:385",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -4046,7 +4046,7 @@
   {
    "key": "web:lib/persistence.ts:4776ca08",
    "text": "[font-lab] save refused:",
-   "at": "apps/web/src/lib/persistence.ts:388",
+   "at": "apps/web/src/lib/persistence.ts:391",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "log",
@@ -4055,7 +4055,7 @@
   {
    "key": "web:lib/persistence.ts:69efb810",
    "text": "save failed",
-   "at": "apps/web/src/lib/persistence.ts:393",
+   "at": "apps/web/src/lib/persistence.ts:396",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "log",
@@ -4064,7 +4064,7 @@
   {
    "key": "web:lib/persistence.ts:d145d2d5",
    "text": "Antes de eliminarse",
-   "at": "apps/web/src/lib/persistence.ts:475",
+   "at": "apps/web/src/lib/persistence.ts:478",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -4073,7 +4073,7 @@
   {
    "key": "web:lib/persistence.ts:52a3d6a7",
    "text": "Un agente",
-   "at": "apps/web/src/lib/persistence.ts:562",
+   "at": "apps/web/src/lib/persistence.ts:565",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -21331,7 +21331,7 @@
   {
    "key": "web:components/Trash.tsx:6ec2488b",
    "text": "«{family}» está de vuelta.",
-   "at": "apps/web/src/components/Trash.tsx:37",
+   "at": "apps/web/src/components/Trash.tsx:38",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -21344,7 +21344,7 @@
   {
    "key": "web:components/Trash.tsx:bf763df7",
    "text": "Abrir",
-   "at": "apps/web/src/components/Trash.tsx:37",
+   "at": "apps/web/src/components/Trash.tsx:38",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21359,7 +21359,7 @@
   {
    "key": "web:components/Trash.tsx:9e35aed0",
    "text": "«{family}» ya no está en la papelera.",
-   "at": "apps/web/src/components/Trash.tsx:40",
+   "at": "apps/web/src/components/Trash.tsx:41",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -21370,7 +21370,7 @@
   {
    "key": "web:components/Trash.tsx:663fc76c",
    "text": "No se pudo recuperar «{family}»",
-   "at": "apps/web/src/components/Trash.tsx:42",
+   "at": "apps/web/src/components/Trash.tsx:43",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -21381,7 +21381,7 @@
   {
    "key": "web:components/Trash.tsx:e2e18e5a",
    "text": "«{family}» está en la papelera.",
-   "at": "apps/web/src/components/Trash.tsx:59",
+   "at": "apps/web/src/components/Trash.tsx:60",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "toast",
@@ -21394,7 +21394,7 @@
   {
    "key": "web:components/Trash.tsx:26060e2b",
    "text": "Deshacer",
-   "at": "apps/web/src/components/Trash.tsx:59",
+   "at": "apps/web/src/components/Trash.tsx:60",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21409,7 +21409,7 @@
   {
    "key": "web:components/Trash.tsx:4b0816bb",
    "text": "Cerrar",
-   "at": "apps/web/src/components/Trash.tsx:74",
+   "at": "apps/web/src/components/Trash.tsx:75",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21424,7 +21424,7 @@
   {
    "key": "web:components/Trash.tsx:55ecc471",
    "text": "Una pieza de otro proyecto usa sus letras y se quedará sin ellas",
-   "at": "apps/web/src/components/Trash.tsx:83",
+   "at": "apps/web/src/components/Trash.tsx:84",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21436,7 +21436,7 @@
   {
    "key": "web:components/Trash.tsx:100659a7",
    "text": "{length} piezas de otros proyectos usan sus letras y se quedarán sin ellas",
-   "at": "apps/web/src/components/Trash.tsx:83",
+   "at": "apps/web/src/components/Trash.tsx:84",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21447,7 +21447,7 @@
   {
    "key": "web:components/Trash.tsx:d1712c4e",
    "text": " para siempre",
-   "at": "apps/web/src/components/Trash.tsx:83",
+   "at": "apps/web/src/components/Trash.tsx:84",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21458,7 +21458,7 @@
   {
    "key": "web:components/Trash.tsx:030ec455",
    "text": " mientras esté en la papelera",
-   "at": "apps/web/src/components/Trash.tsx:83",
+   "at": "apps/web/src/components/Trash.tsx:84",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21469,7 +21469,7 @@
   {
    "key": "web:components/Trash.tsx:071bd1a7",
    "text": "{0}{1}:",
-   "at": "apps/web/src/components/Trash.tsx:83",
+   "at": "apps/web/src/components/Trash.tsx:84",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21484,7 +21484,7 @@
   {
    "key": "web:components/Trash.tsx:556698d0",
    "text": "«{name}»",
-   "at": "apps/web/src/components/Trash.tsx:84",
+   "at": "apps/web/src/components/Trash.tsx:85",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21495,7 +21495,7 @@
   {
    "key": "web:components/Trash.tsx:d36e500c",
    "text": "en {family}",
-   "at": "apps/web/src/components/Trash.tsx:84",
+   "at": "apps/web/src/components/Trash.tsx:85",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21506,7 +21506,7 @@
   {
    "key": "web:components/Trash.tsx:7bbf271d",
    "text": "y {0} más",
-   "at": "apps/web/src/components/Trash.tsx:84",
+   "at": "apps/web/src/components/Trash.tsx:85",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21521,7 +21521,7 @@
   {
    "key": "web:components/Trash.tsx:bb090c5d",
    "text": "{family}, redonda y cursiva",
-   "at": "apps/web/src/components/Trash.tsx:98",
+   "at": "apps/web/src/components/Trash.tsx:99",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "label",
@@ -21532,7 +21532,7 @@
   {
    "key": "web:components/Trash.tsx:ffa177d2",
    "text": "No se pudo eliminar",
-   "at": "apps/web/src/components/Trash.tsx:116",
+   "at": "apps/web/src/components/Trash.tsx:117",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "error",
@@ -21544,7 +21544,7 @@
   {
    "key": "web:components/Trash.tsx:469f28aa",
    "text": "Eliminar tipografía",
-   "at": "apps/web/src/components/Trash.tsx:121",
+   "at": "apps/web/src/components/Trash.tsx:122",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21559,7 +21559,7 @@
   {
    "key": "web:components/Trash.tsx:cd8228db",
    "text": "Qué eliminar",
-   "at": "apps/web/src/components/Trash.tsx:125",
+   "at": "apps/web/src/components/Trash.tsx:126",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "aria-label",
@@ -21570,7 +21570,7 @@
   {
    "key": "web:components/Trash.tsx:cdc6f9a2",
    "text": "Las dos",
-   "at": "apps/web/src/components/Trash.tsx:126",
+   "at": "apps/web/src/components/Trash.tsx:127",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "label",
@@ -21583,7 +21583,7 @@
   {
    "key": "web:components/Trash.tsx:3f3f060d",
    "text": "Solo la redonda",
-   "at": "apps/web/src/components/Trash.tsx:126",
+   "at": "apps/web/src/components/Trash.tsx:127",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "label",
@@ -21594,7 +21594,7 @@
   {
    "key": "web:components/Trash.tsx:d0664619",
    "text": "Solo la cursiva",
-   "at": "apps/web/src/components/Trash.tsx:126",
+   "at": "apps/web/src/components/Trash.tsx:127",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "label",
@@ -21605,7 +21605,7 @@
   {
    "key": "web:components/Trash.tsx:ccbd18e5",
    "text": "«{named}»",
-   "at": "apps/web/src/components/Trash.tsx:129",
+   "at": "apps/web/src/components/Trash.tsx:130",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21616,7 +21616,7 @@
   {
    "key": "web:components/Trash.tsx:6a7c5565",
    "text": "pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas cuando quieras.",
-   "at": "apps/web/src/components/Trash.tsx:129",
+   "at": "apps/web/src/components/Trash.tsx:130",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21627,7 +21627,7 @@
   {
    "key": "web:components/Trash.tsx:abe38d67",
    "text": "pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla cuando quieras.",
-   "at": "apps/web/src/components/Trash.tsx:129",
+   "at": "apps/web/src/components/Trash.tsx:130",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21642,7 +21642,7 @@
   {
    "key": "web:components/Trash.tsx:5a6b0f3f",
    "text": "No se pudo comprobar si otras piezas usan sus letras.",
-   "at": "apps/web/src/components/Trash.tsx:130",
+   "at": "apps/web/src/components/Trash.tsx:131",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21655,7 +21655,7 @@
   {
    "key": "web:components/Trash.tsx:870238e0",
    "text": "Su {0} se queda, y saldrá sola en el release hasta que recuperes esta.",
-   "at": "apps/web/src/components/Trash.tsx:131",
+   "at": "apps/web/src/components/Trash.tsx:132",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21667,7 +21667,7 @@
   {
    "key": "web:components/Trash.tsx:9223b212",
    "text": "cursiva",
-   "at": "apps/web/src/components/Trash.tsx:131",
+   "at": "apps/web/src/components/Trash.tsx:132",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21681,7 +21681,7 @@
   {
    "key": "web:components/Trash.tsx:a8c82843",
    "text": "redonda",
-   "at": "apps/web/src/components/Trash.tsx:131",
+   "at": "apps/web/src/components/Trash.tsx:132",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21696,7 +21696,7 @@
   {
    "key": "web:components/Trash.tsx:c8012254",
    "text": "Es la única que tienes: después podrás empezar otra.",
-   "at": "apps/web/src/components/Trash.tsx:132",
+   "at": "apps/web/src/components/Trash.tsx:133",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21707,7 +21707,7 @@
   {
    "key": "web:components/Trash.tsx:c111e0ab",
    "text": "Cancelar",
-   "at": "apps/web/src/components/Trash.tsx:137",
+   "at": "apps/web/src/components/Trash.tsx:138",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21722,7 +21722,7 @@
   {
    "key": "web:components/Trash.tsx:c1360712",
    "text": "Eliminar «{named}»",
-   "at": "apps/web/src/components/Trash.tsx:138",
+   "at": "apps/web/src/components/Trash.tsx:139",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21737,7 +21737,7 @@
   {
    "key": "web:components/Trash.tsx:50aab517",
    "text": "No se pudo eliminar «{titleOf}»",
-   "at": "apps/web/src/components/Trash.tsx:163",
+   "at": "apps/web/src/components/Trash.tsx:164",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "error",
@@ -21748,7 +21748,7 @@
   {
    "key": "web:components/Trash.tsx:aafdc74b",
    "text": "«{titleOf}»",
-   "at": "apps/web/src/components/Trash.tsx:175",
+   "at": "apps/web/src/components/Trash.tsx:176",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21759,7 +21759,7 @@
   {
    "key": "web:components/Trash.tsx:0daec73b",
    "text": "se borra del disco con su historial, sus propuestas y sus piezas. No se puede deshacer.",
-   "at": "apps/web/src/components/Trash.tsx:175",
+   "at": "apps/web/src/components/Trash.tsx:176",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21771,7 +21771,7 @@
   {
    "key": "web:components/Trash.tsx:496f87c5",
    "text": "Estas {length} tipografías se borran del disco con su historial, sus propuestas y sus piezas. No se puede deshacer.",
-   "at": "apps/web/src/components/Trash.tsx:176",
+   "at": "apps/web/src/components/Trash.tsx:177",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "description",
@@ -21782,7 +21782,7 @@
   {
    "key": "web:components/Trash.tsx:5a6b0f3f~1",
    "text": "No se pudo comprobar si otras piezas usan sus letras.",
-   "at": "apps/web/src/components/Trash.tsx:179",
+   "at": "apps/web/src/components/Trash.tsx:180",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21795,7 +21795,7 @@
   {
    "key": "web:components/Trash.tsx:c111e0ab~1",
    "text": "Cancelar",
-   "at": "apps/web/src/components/Trash.tsx:184",
+   "at": "apps/web/src/components/Trash.tsx:185",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21810,7 +21810,7 @@
   {
    "key": "web:components/Trash.tsx:82eb17e2",
    "text": "Eliminar «{titleOf}» para siempre",
-   "at": "apps/web/src/components/Trash.tsx:185",
+   "at": "apps/web/src/components/Trash.tsx:186",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21825,7 +21825,7 @@
   {
    "key": "web:components/Trash.tsx:39c6eeea",
    "text": "Eliminar las {length} para siempre",
-   "at": "apps/web/src/components/Trash.tsx:185",
+   "at": "apps/web/src/components/Trash.tsx:186",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21836,7 +21836,7 @@
   {
    "key": "web:components/Trash.tsx:d3ed0175",
    "text": "Papelera",
-   "at": "apps/web/src/components/Trash.tsx:193",
+   "at": "apps/web/src/components/Trash.tsx:194",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21851,7 +21851,7 @@
   {
    "key": "web:components/Trash.tsx:8fb25386",
    "text": "Eliminar para siempre",
-   "at": "apps/web/src/components/Trash.tsx:193",
+   "at": "apps/web/src/components/Trash.tsx:194",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21863,7 +21863,7 @@
   {
    "key": "web:components/Trash.tsx:da0939c2",
    "text": "Vaciar papelera",
-   "at": "apps/web/src/components/Trash.tsx:193",
+   "at": "apps/web/src/components/Trash.tsx:194",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21874,7 +21874,7 @@
   {
    "key": "web:components/Trash.tsx:10a29621",
    "text": "{wayOf} «{titleOf}»",
-   "at": "apps/web/src/components/Trash.tsx:203",
+   "at": "apps/web/src/components/Trash.tsx:204",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "aria-label",
@@ -21885,7 +21885,7 @@
   {
    "key": "web:components/Trash.tsx:78d7c1e2",
    "text": "Recuperar «{titleOf}»",
-   "at": "apps/web/src/components/Trash.tsx:204",
+   "at": "apps/web/src/components/Trash.tsx:205",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "aria-label",
@@ -21896,7 +21896,7 @@
   {
    "key": "web:components/Trash.tsx:fd8fe561",
    "text": "Recuperar",
-   "at": "apps/web/src/components/Trash.tsx:204",
+   "at": "apps/web/src/components/Trash.tsx:205",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21911,7 +21911,7 @@
   {
    "key": "web:components/Trash.tsx:24de869e",
    "text": "Eliminar «{titleOf}» para siempre…",
-   "at": "apps/web/src/components/Trash.tsx:205",
+   "at": "apps/web/src/components/Trash.tsx:206",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "aria-label",
@@ -21926,7 +21926,7 @@
   {
    "key": "web:components/Trash.tsx:c2623866",
    "text": "Eliminar para siempre…",
-   "at": "apps/web/src/components/Trash.tsx:205",
+   "at": "apps/web/src/components/Trash.tsx:206",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21939,7 +21939,7 @@
   {
    "key": "web:components/Trash.tsx:19c6c292",
    "text": "No hay nada en la papelera.",
-   "at": "apps/web/src/components/Trash.tsx:208",
+   "at": "apps/web/src/components/Trash.tsx:209",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "hint",
@@ -21951,7 +21951,7 @@
   {
    "key": "web:components/Trash.tsx:a4c57758",
    "text": "Vaciar papelera…",
-   "at": "apps/web/src/components/Trash.tsx:210",
+   "at": "apps/web/src/components/Trash.tsx:211",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21964,7 +21964,7 @@
   {
    "key": "web:components/Trash.tsx:aaa1db70",
    "text": "No hay ninguna tipografía",
-   "at": "apps/web/src/components/Trash.tsx:224",
+   "at": "apps/web/src/components/Trash.tsx:225",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "heading",
@@ -21975,7 +21975,7 @@
   {
    "key": "web:components/Trash.tsx:adec7b4f",
    "text": "Reintentar",
-   "at": "apps/web/src/components/Trash.tsx:227",
+   "at": "apps/web/src/components/Trash.tsx:228",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -21990,7 +21990,7 @@
   {
    "key": "web:components/Trash.tsx:8d87a767",
    "text": "Nueva tipografía…",
-   "at": "apps/web/src/components/Trash.tsx:228",
+   "at": "apps/web/src/components/Trash.tsx:229",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -22005,7 +22005,7 @@
   {
    "key": "web:components/Trash.tsx:b659d687",
    "text": "Papelera ({trashed})",
-   "at": "apps/web/src/components/Trash.tsx:229",
+   "at": "apps/web/src/components/Trash.tsx:230",
    "package": "web",
    "surface": "Trash dialog",
    "kind": "button",
@@ -24659,7 +24659,7 @@
   {
    "key": "web:lib/persistence.ts:c4b5e582",
    "text": "La instantánea dura lo que esta ventana: este navegador no pudo guardarla.",
-   "at": "apps/web/src/lib/persistence.ts:189",
+   "at": "apps/web/src/lib/persistence.ts:192",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -24671,7 +24671,7 @@
   {
    "key": "web:lib/persistence.ts:4cbbf348",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/persistence.ts:189",
+   "at": "apps/web/src/lib/persistence.ts:192",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -24685,7 +24685,7 @@
   {
    "key": "web:lib/persistence.ts:906deada",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/persistence.ts:217",
+   "at": "apps/web/src/lib/persistence.ts:220",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "generated-project-data",
@@ -24700,7 +24700,7 @@
   {
    "key": "web:lib/persistence.ts:0f638d9d",
    "text": "Trabajo sin conexión",
-   "at": "apps/web/src/lib/persistence.ts:221",
+   "at": "apps/web/src/lib/persistence.ts:224",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -24711,7 +24711,7 @@
   {
    "key": "web:lib/persistence.ts:2f5ab07e",
    "text": "Servidor disponible: reconectado.",
-   "at": "apps/web/src/lib/persistence.ts:240",
+   "at": "apps/web/src/lib/persistence.ts:243",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -24723,7 +24723,7 @@
   {
    "key": "web:lib/persistence.ts:0f638d9d~1",
    "text": "Trabajo sin conexión",
-   "at": "apps/web/src/lib/persistence.ts:270",
+   "at": "apps/web/src/lib/persistence.ts:273",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -24734,7 +24734,7 @@
   {
    "key": "web:lib/persistence.ts:2271883b",
    "text": "Lo que hiciste sin conexión no pertenece a ninguna tipografía del laboratorio. Descárgalo si quieres conservarlo.",
-   "at": "apps/web/src/lib/persistence.ts:271",
+   "at": "apps/web/src/lib/persistence.ts:274",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -24745,7 +24745,7 @@
   {
    "key": "web:lib/persistence.ts:906deada~1",
    "text": "Lab Sans",
-   "at": "apps/web/src/lib/persistence.ts:296",
+   "at": "apps/web/src/lib/persistence.ts:299",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "generated-project-data",
@@ -24760,7 +24760,7 @@
   {
    "key": "web:lib/persistence.ts:297ee07a",
    "text": "Solo lectura — demo pública: tus cambios se quedan en este navegador.",
-   "at": "apps/web/src/lib/persistence.ts:365",
+   "at": "apps/web/src/lib/persistence.ts:368",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -24771,7 +24771,7 @@
   {
    "key": "web:lib/persistence.ts:a720f957",
    "text": "el laboratorio falló",
-   "at": "apps/web/src/lib/persistence.ts:390",
+   "at": "apps/web/src/lib/persistence.ts:393",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24782,7 +24782,7 @@
   {
    "key": "web:lib/persistence.ts:b061d27f",
    "text": "el laboratorio no aceptó el cambio",
-   "at": "apps/web/src/lib/persistence.ts:390",
+   "at": "apps/web/src/lib/persistence.ts:393",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24797,7 +24797,7 @@
   {
    "key": "web:lib/persistence.ts:2c4b7706",
    "text": "Sin conexión con el servidor",
-   "at": "apps/web/src/lib/persistence.ts:392",
+   "at": "apps/web/src/lib/persistence.ts:395",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24808,7 +24808,7 @@
   {
    "key": "web:lib/persistence.ts:c8b4b659",
    "text": "El laboratorio falló al guardar. Tus cambios siguen aquí.",
-   "at": "apps/web/src/lib/persistence.ts:407",
+   "at": "apps/web/src/lib/persistence.ts:410",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24819,7 +24819,7 @@
   {
    "key": "web:lib/persistence.ts:c3910b5c",
    "text": "El laboratorio no aceptó el último cambio de «{changed}».",
-   "at": "apps/web/src/lib/persistence.ts:412",
+   "at": "apps/web/src/lib/persistence.ts:415",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24830,7 +24830,7 @@
   {
    "key": "web:lib/persistence.ts:dfb3eb77",
    "text": "El laboratorio no aceptó los últimos cambios{0}.",
-   "at": "apps/web/src/lib/persistence.ts:412",
+   "at": "apps/web/src/lib/persistence.ts:415",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24845,7 +24845,7 @@
   {
    "key": "web:lib/persistence.ts:95171726",
    "text": " ({changed}{0})",
-   "at": "apps/web/src/lib/persistence.ts:412",
+   "at": "apps/web/src/lib/persistence.ts:415",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24857,7 +24857,7 @@
   {
    "key": "web:lib/persistence.ts:163484a7",
    "text": "«{n}»",
-   "at": "apps/web/src/lib/persistence.ts:412",
+   "at": "apps/web/src/lib/persistence.ts:415",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24868,7 +24868,7 @@
   {
    "key": "web:lib/persistence.ts:df316e17",
    "text": "…",
-   "at": "apps/web/src/lib/persistence.ts:412",
+   "at": "apps/web/src/lib/persistence.ts:415",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24883,7 +24883,7 @@
   {
    "key": "web:lib/persistence.ts:551473ce",
    "text": "Volver a lo guardado: {letters}",
-   "at": "apps/web/src/lib/persistence.ts:417",
+   "at": "apps/web/src/lib/persistence.ts:420",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -24894,7 +24894,7 @@
   {
    "key": "web:lib/persistence.ts:07a27532",
    "text": "Volver a lo último guardado",
-   "at": "apps/web/src/lib/persistence.ts:417",
+   "at": "apps/web/src/lib/persistence.ts:420",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -24909,7 +24909,7 @@
   {
    "key": "web:lib/persistence.ts:4cbbf348~1",
    "text": "Descargar copia",
-   "at": "apps/web/src/lib/persistence.ts:424",
+   "at": "apps/web/src/lib/persistence.ts:427",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "button",
@@ -24923,7 +24923,7 @@
   {
    "key": "web:lib/persistence.ts:aa47d2b1",
    "text": "No se puede dejar «{family}»: lo último no está guardado ni en el laboratorio ni en este navegador.",
-   "at": "apps/web/src/lib/persistence.ts:425",
+   "at": "apps/web/src/lib/persistence.ts:428",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -24934,7 +24934,7 @@
   {
    "key": "web:lib/persistence.ts:57673eec",
    "text": "Lo último de «{family}» no se pudo guardar en el laboratorio. Está en sus instantáneas, en este navegador.",
-   "at": "apps/web/src/lib/persistence.ts:446",
+   "at": "apps/web/src/lib/persistence.ts:449",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -24947,7 +24947,7 @@
   {
    "key": "web:lib/persistence.ts:3ef06a62",
    "text": "«{family}» se eliminó desde otra ventana, y lo último que hiciste solo está aquí.",
-   "at": "apps/web/src/lib/persistence.ts:476",
+   "at": "apps/web/src/lib/persistence.ts:479",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "error",
@@ -24958,7 +24958,7 @@
   {
    "key": "web:lib/persistence.ts:4924d6ab",
    "text": "«{family}» se eliminó desde otra ventana. Está en la papelera.",
-   "at": "apps/web/src/lib/persistence.ts:484",
+   "at": "apps/web/src/lib/persistence.ts:487",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -24969,7 +24969,7 @@
   {
    "key": "web:lib/persistence.ts:6153a527",
    "text": "Usar versión del servidor (rev {rev})",
-   "at": "apps/web/src/lib/persistence.ts:524",
+   "at": "apps/web/src/lib/persistence.ts:527",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -24980,7 +24980,7 @@
   {
    "key": "web:lib/persistence.ts:0406fea9",
    "text": "Cambio remoto ({author})",
-   "at": "apps/web/src/lib/persistence.ts:560",
+   "at": "apps/web/src/lib/persistence.ts:563",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -24991,7 +24991,7 @@
   {
    "key": "web:lib/persistence.ts:168fedf2",
    "text": "agente",
-   "at": "apps/web/src/lib/persistence.ts:560",
+   "at": "apps/web/src/lib/persistence.ts:563",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "history-message",
@@ -25002,7 +25002,7 @@
   {
    "key": "web:lib/persistence.ts:81f7e272",
    "text": "{author} actualizó el proyecto (rev {rev}).",
-   "at": "apps/web/src/lib/persistence.ts:562",
+   "at": "apps/web/src/lib/persistence.ts:565",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "toast",
@@ -25014,7 +25014,7 @@
   {
    "key": "web:lib/persistence.ts:7cbc8028",
    "text": "{String} empezó: {String2}",
-   "at": "apps/web/src/lib/persistence.ts:633",
+   "at": "apps/web/src/lib/persistence.ts:636",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -25026,7 +25026,7 @@
   {
    "key": "web:lib/persistence.ts:168fedf2~1",
    "text": "agente",
-   "at": "apps/web/src/lib/persistence.ts:633",
+   "at": "apps/web/src/lib/persistence.ts:636",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "label",
@@ -25037,7 +25037,7 @@
   {
    "key": "web:lib/persistence.ts:0137e654",
    "text": "Error del agente",
-   "at": "apps/web/src/lib/persistence.ts:637",
+   "at": "apps/web/src/lib/persistence.ts:640",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -25048,7 +25048,7 @@
   {
    "key": "web:lib/persistence.ts:7a8f9938",
    "text": "Detenido.",
-   "at": "apps/web/src/lib/persistence.ts:637",
+   "at": "apps/web/src/lib/persistence.ts:640",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",
@@ -25059,7 +25059,7 @@
   {
    "key": "web:lib/persistence.ts:894609e7",
    "text": "Terminado.",
-   "at": "apps/web/src/lib/persistence.ts:637",
+   "at": "apps/web/src/lib/persistence.ts:640",
    "package": "web",
    "surface": "Saving and opening",
    "kind": "status",

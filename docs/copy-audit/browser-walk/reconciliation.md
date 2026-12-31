@@ -79,8 +79,8 @@ Data rules:
 | --- | --- | --- | --- |
 | Usa el mismo terminal/serif en todos los masters. | text | font-faults | not found |
 | cuando quieras. | text | delete-one | apps/server/src/release.ts:216 |
-| pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla | text | delete-one | apps/web/src/components/Trash.tsx:129 |
-| pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas | text | delete-pair | apps/web/src/components/Trash.tsx:129 |
+| pasa a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarla | text | delete-one | apps/web/src/components/Trash.tsx:130 |
+| pasan a la papelera con su historial, sus propuestas y sus piezas. Puedes recuperarlas | text | delete-pair | apps/web/src/components/Trash.tsx:130 |
 
 ## Inventory rows a person can meet
 
@@ -237,9 +237,9 @@ Data rules:
 | save retry scheduled | apps/web/src/lib/lettering.ts:538 |
 | save gave up | apps/web/src/lib/lettering.ts:539 |
 | [font-lab] unreadable copy of a piece: {projectId}/{window} | apps/web/src/lib/lettering.ts:645 |
-| [font-lab] offline: | apps/web/src/lib/persistence.ts:227 |
-| [font-lab] save refused: | apps/web/src/lib/persistence.ts:388 |
-| save failed | apps/web/src/lib/persistence.ts:393 |
+| [font-lab] offline: | apps/web/src/lib/persistence.ts:230 |
+| [font-lab] save refused: | apps/web/src/lib/persistence.ts:391 |
+| save failed | apps/web/src/lib/persistence.ts:396 |
 | [font-lab] font worker: | apps/web/src/lib/warm.ts:31 |
 | [font-lab] font worker failed | apps/web/src/lib/warm.ts:35 |
 | [font-lab] release: {e} | apps/server/src/builds.ts:105 |
@@ -316,11 +316,11 @@ Data rules:
 | Entendido | apps/web/src/components/Repair.tsx:59 |
 | Recuperar la revisión {picked} | apps/web/src/components/Repair.tsx:61 |
 | Comprobar otra vez | apps/web/src/components/Repair.tsx:63 |
-| «{family}» salió de la papelera, pero no se puede abrir. | apps/web/src/components/Trash.tsx:31 |
-| «{family}» sigue en la papelera. {why} | apps/web/src/components/Trash.tsx:42 |
-| pasa a la papelera con su historial, sus propuestas y sus piezas. No podrás recuperarla hasta que el laboratorio pueda abrirla. | apps/web/src/components/Trash.tsx:129 |
-| Ninguna tipografía se puede abrir | apps/web/src/components/Trash.tsx:224 |
-| No se pudo comprobar qué tipografías hay | apps/web/src/components/Trash.tsx:224 |
+| «{family}» salió de la papelera, pero no se puede abrir. | apps/web/src/components/Trash.tsx:32 |
+| «{family}» sigue en la papelera. {why} | apps/web/src/components/Trash.tsx:43 |
+| pasa a la papelera con su historial, sus propuestas y sus piezas. No podrás recuperarla hasta que el laboratorio pueda abrirla. | apps/web/src/components/Trash.tsx:130 |
+| Ninguna tipografía se puede abrir | apps/web/src/components/Trash.tsx:225 |
+| No se pudo comprobar qué tipografías hay | apps/web/src/components/Trash.tsx:225 |
 | (no se puede abrir) | apps/web/src/lib/damaged.ts:14 |
 | Por qué… | apps/web/src/lib/damaged.ts:16 |
 | El pie de esta pieza usa “{id}”, que no se puede abrir. En el menú de tipografías pone por qué. | apps/web/src/lib/lettering.ts:962 |
@@ -864,14 +864,14 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| El laboratorio tiene ahora otra versión de «{family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas. | apps/web/src/lib/persistence.ts:144 |
+| El laboratorio tiene ahora otra versión de «{family}». La que tenías aquí está entre las instantáneas de este navegador, que solo guarda las 20 últimas. | apps/web/src/lib/persistence.ts:147 |
 | Lo que tenías aquí, {hour} | apps/web/src/lib/store.ts:47 |
 
 #### not-reached: fallback for a save with no author; the server always names one (2)
 
 | Text | Source |
 | --- | --- |
-| Un agente | apps/web/src/lib/persistence.ts:562 |
+| Un agente | apps/web/src/lib/persistence.ts:565 |
 | Un agente | apps/web/src/lib/proposals.ts:152 |
 
 #### needs-external-failure: the breeding worker stops (2)
@@ -1077,7 +1077,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| «{family}» está de vuelta como {id}, porque otra tipografía usa {id2}. | apps/web/src/components/Trash.tsx:37 |
+| «{family}» está de vuelta como {id}, porque otra tipografía usa {id2}. | apps/web/src/components/Trash.tsx:38 |
 
 #### needs-data: a new piece refused by mark until its tries run out: its name, and each one it takes next, held by a piece file with no `rev` (1)
 
@@ -1293,31 +1293,31 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana. | apps/web/src/lib/persistence.ts:270 |
+| No se cambió de tipografía: lo que hiciste sin conexión solo está en esta ventana. | apps/web/src/lib/persistence.ts:273 |
 
 #### needs-data: a read-only server with no typefaces (1)
 
 | Text | Source |
 | --- | --- |
-| no projects on a read-only server | apps/web/src/lib/persistence.ts:318 |
+| no projects on a read-only server | apps/web/src/lib/persistence.ts:321 |
 
 #### not-reached: fallback message of a save without a label, sent to the server (1)
 
 | Text | Source |
 | --- | --- |
-| Edición del diseñador | apps/web/src/lib/persistence.ts:350 |
+| Edición del diseñador | apps/web/src/lib/persistence.ts:353 |
 
 #### not-reached: needs a 409 with no project in it and a second request that fails too (1)
 
 | Text | Source |
 | --- | --- |
-| Conflicto de revisión | apps/web/src/lib/persistence.ts:382 |
+| Conflicto de revisión | apps/web/src/lib/persistence.ts:385 |
 
 #### not-reached: name of a local copy; shows in the list of copies only after another window deletes a font with unsaved changes (1)
 
 | Text | Source |
 | --- | --- |
-| Antes de eliminarse | apps/web/src/lib/persistence.ts:475 |
+| Antes de eliminarse | apps/web/src/lib/persistence.ts:478 |
 
 #### needs-data: a proposal that rewrites the edit of a letter without changing anything (1)
 

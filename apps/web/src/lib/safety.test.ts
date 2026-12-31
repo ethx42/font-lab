@@ -1,4 +1,5 @@
 /// <reference types="bun" />
+import { keepsItsSaves } from './saves.fixture'
 import { afterAll, afterEach, beforeEach, expect, setSystemTime, spyOn, test } from 'bun:test'
 import { newProject, type Project } from '@lab/engine'
 import { api, ApiError, SILENCE } from './api'
@@ -17,7 +18,7 @@ import { Lettering } from '../modes/Lettering'
 const S = useStore, st = () => flat(S.getState())
 const real = { ...api }, realDisk = { ...disk }, hadLocation = 'location' in globalThis
 Object.assign(globalThis, { history: globalThis.history ?? { replaceState: () => {} } })
-let hangUp = () => {}
+let hangUp = () => {}, forgetSaves = () => {}
 let held = new Map<string, unknown>()
 const lab = (over: Partial<Record<string, Project>> = {}) => {
   const all: Record<string, Project | undefined> = { a: { ...newProject('a', 'Alfa'), rev: 1 }, b: { ...newProject('b', 'Beta'), rev: 1 }, ...over }
@@ -50,15 +51,15 @@ beforeEach(async () => {
   })
   if (!hadLocation) Object.assign(globalThis, { location: { hash: '' } })
   lab()
-  // a lab that keeps no history of its pieces: nothing says that one went back
-  api.lettering.history = async () => []
+  forgetSaves()
+  forgetSaves = keepsItsSaves()
   api.proposals = async () => []
   seed(S, (s) => ({ project: s.saved, server: 'online', readOnly: false, conflict: null, dirty: false, saving: false, booted: true, toasts: [], snapshots: [], unsaved: null, gestureStart: null }))
   seed(useLettering, { comp: null, saved: null, serverRev: 0, serverMark: null, gestureStart: null, dirty: false, saving: false, error: null, conflict: null })
   await openProject('a')
 })
 // no retry may fire during the next file: a save clears the pending one (the autosave's own timers go with its stop)
-afterAll(() => (Object.assign(api.lettering, realLettering), saveLettering()))
+afterAll(() => (forgetSaves(), saveLettering()))
 afterEach(() => {
   Object.assign(api, real)
   Object.assign(disk, realDisk)

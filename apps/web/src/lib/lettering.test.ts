@@ -3,6 +3,7 @@ import { markOf, marked } from './mark'
 import { afterEach, beforeEach, expect, setSystemTime, spyOn, test } from 'bun:test'
 import { compose, fontSource, formPiece, liquidSource, newComposition, parseComposition, shownChars, speciesOf, undrawn, type Composition } from '@lab/lettering'
 import { newProject, type Project } from '@lab/engine'
+import { keepsItsSaves } from './saves.fixture'
 import { api, ApiError, TimeoutError } from './api'
 import * as lettering from './lettering'
 import { ACCEPT_HOLD, SAVE_RETRY, acceptLetteringProposal, acceptNoteId, catchUpLettering, forgetFont, fontsFor, leavePiece, loadLettering, onLetteringEvent, freeName, missingChars, missingMarks, openComposition, outdated, resolveLetteringConflict, saveLettering, startLetteringAutosave, useFullRender, useLettering, useStageRender } from './lettering'
@@ -32,16 +33,17 @@ type Spy = { mock: { calls: unknown[][] }; mockClear: () => void; mockRestore: (
 let log: Record<'error' | 'warn' | 'debug', Spy>
 const said = (level: keyof typeof log) => log[level].mock.calls.map((c) => String(c[0]))
 
+let forgetSaves = () => {}
 beforeEach(() => {
   log = { error: spyOn(console, 'error').mockImplementation(() => {}), warn: spyOn(console, 'warn').mockImplementation(() => {}), debug: spyOn(console, 'debug').mockImplementation(() => {}) }
   seed(useStore, { server: 'online', readOnly: false })
   seed(useLettering, { projectId: 'espina', list: [], proposals: [], comp: piece, saved: piece, serverRev: 3, dirty: false, saving: false, error: null, conflict: null, gestureStart: null, lastLabel: '' })
-  // a lab that keeps no history: nothing says that it went back
-  api.lettering.history = async () => []
+  forgetSaves = keepsItsSaves()
   SAVE_RETRY.ms = 5
   rested()
 })
 afterEach(async () => {
+  forgetSaves()
   Object.assign(api.lettering, real)
   globalThis.fetch = real.fetch
   AbortSignal.timeout = real.timeout
