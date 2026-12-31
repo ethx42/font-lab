@@ -1,5 +1,10 @@
 import type { Toast } from './store'
 
+/** What a message is about: a key that is only compared, never shown. */
+export type About = 'undo' | 'lab' | `${'saves' | 'trash' | 'proposal' | 'copy' | 'reference' | 'breed' | 'sketch' | 'open' | 'leave' | 'export' | 'order'}:${string}`
+/** For an offer that nothing can end. */
+export const always = () => true
+
 /** Whether a message waits when another takes its place. One that nobody has seen always does (`arrange`); once on show, a notice says what is so now, and goes. What this does not know waits. */
 export const waits = (t: Toast) => t.tone === 'error' || !!t.action || !!t.keep || !(t.tone === undefined || t.tone === 'info' || t.tone === 'agent')
 /** Whether there is something to press in it now. An offer that no longer holds is a notice. */
