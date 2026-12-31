@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import * as engine from './index'
 import { newProject, placeAt, probesOf, projectProblem, projectToIR, sameAt, wholePlaces, type Project } from './index'
 
 const x = newProject('x', 'X'), grow = { tag: 'GROW', name: 'Grow', min: 0, default: 0, max: 100 }
@@ -17,6 +18,36 @@ test('a master takes the name and the weight class of the instance at its place,
 test('what goes to the compiler says every axis of each instance, and no other: it asks for them all', () => {
   const dead = { ...p, instances: [...p.instances, { name: 'Dead', location: { wght: 700, GONE: 5 }, weightClass: 700 }] }
   expect(projectToIR(dead).instances!.map((i) => i.location)).toEqual([{ wght: 400, GROW: 0 }, { wght: 700, GROW: 0 }])
+})
+
+test('what goes to the compiler says every axis of each master, and no other', () => {
+  // one is whole and names a tag that is no axis; the other leaves the second axis out, and nothing has completed it on the way
+  const handed = moved(moved(p, 'regular0', { wght: 400, GROW: 0, GONE: 5 }), 'bold0', { wght: 800 })
+  expect(projectToIR(handed).masters.map((m) => m.location)).toEqual([300, 400, 800].flatMap((wght) => [0, 100].map((GROW) => ({ wght, GROW }))))
+})
+
+test('a master that leaves an axis out goes to the compiler in the order and with the weight of the place that is written there', () => {
+  // the default is no 400, which is the weight of a place that says none
+  const q = { ...x, axes: [{ ...x.axes[0]!, default: 500 }], masters: x.masters.map((m) => ({ ...m })), instances: [] }
+  const handed = { ...q, masters: [q.masters[2]!, { ...q.masters[1]!, location: {} }, q.masters[0]!] as unknown as Project['masters'] }
+  expect(projectToIR(handed).masters.map((m) => [m.location, m.weightClass])).toEqual([300, 500, 800].map((wght) => [{ wght }, wght]))
+})
+
+test('a weight that a typeface with no such axis writes in its places is still the weight of each master', () => {
+  const q = { ...x, axes: [grow], masters: x.masters.map((m, GROW) => ({ ...m, location: { ...m.location, GROW } })), instances: [] }
+  expect(projectToIR(q).masters.map((m) => [m.location, m.weightClass])).toEqual([300, 400, 800].map((w, GROW) => [{ GROW }, w]))
+})
+
+test('the masters go to the compiler in the order of the first axis, whichever it is, and one with no weight said anywhere is a Regular', () => {
+  const [a, b, c] = x.masters as [Project['masters'][number], Project['masters'][number], Project['masters'][number]]
+  const q = { ...x, axes: [grow, ...x.axes], masters: [{ ...a, location: { GROW: 100, wght: 300 } }, { ...b, location: { GROW: 0, wght: 800 } }], instances: [] }
+  expect(projectToIR(q).masters.map((m) => m.location.GROW)).toEqual([0, 100])
+  expect(projectToIR({ ...q, axes: [grow], masters: [{ ...c, location: { GROW: 0 } }] }).masters[0]!.weightClass).toBe(400)
+})
+
+test('a typeface with no axes keeps the place of each master as written: completed by none, all would stand at one', () => {
+  const still = { ...x, axes: [] }
+  expect(projectToIR(still).masters.map((m) => m.location)).toEqual([{ wght: 300 }, { wght: 400 }, { wght: 800 }])
 })
 
 test('a place says every axis of the typeface and no other, and two places are compared so', () => {
@@ -153,4 +184,33 @@ test('a default that changes after the places were written moves neither a maste
   const w = wholePlaces(moved(moved(corners(), 'regular12', { wght: 400 }), 'Bold', { wght: 700 }))
   const later = wholePlaces({ ...w, axes: [w.axes[0]!, { ...size, default: 40 }] })
   expect([at(later, 'regular12'), at(later, 'Bold')]).toEqual([{ wght: 400, opsz: 12 }, { wght: 700, opsz: 12 }])
+})
+
+test('the places alone are asked about in the words of the door, and nothing else is', () => {
+  const { placesProblem } = engine, whole = corners()
+  const heavy = { ...whole, masters: whole.masters.map((m, i) => (i ? m : { ...m, params: { ...m.params, weight: 401 } })) }
+  expect([placesProblem(whole), placesProblem(heavy)]).toEqual([null, null])
+  for (const [who, location] of [['regular12', { wght: 400, opzs: 12 }], ['regular72', { wght: 400 }], ['Bold', { wgth: 700 }]] as const) {
+    const q = moved(heavy, who, location), alone = moved(whole, who, location)
+    expect([placesProblem(q), placesProblem(alone)]).toEqual(Array(2).fill(projectProblem(alone)))
+    expect(placesProblem(q)).toContain(`"${who}" has no place on the axis`)
+  }
+})
+
+test('of two places nobody knows, the one named is the one that the door names: a master before an instance', () => {
+  const q = moved(moved(corners(), 'regular12', { wght: 400, opzs: 12 }), 'Bold', { wgth: 700 }), why = engine.placesProblem(q)
+  expect(why).toStartWith('master "regular12"')
+  expect(why).toBe(projectProblem(q))
+})
+
+test('the question of the places reads what nobody has checked: with no places to read it has nothing to say', () => {
+  const { placesProblem } = engine, q = corners(), odd = (over: object) => ({ ...q, ...over }) as Project
+  expect([odd({ axes: undefined }), odd({ axes: [null] }), odd({ masters: undefined }), odd({ masters: [{ id: 'a' }, ...q.masters] }), odd({ masters: [null] }), odd({ instances: undefined }), odd({ instances: [{ name: 'A' }] })].map(placesProblem)).toEqual(Array(7).fill(null))
+})
+
+test('of two faults the door names the one of the first master, its parameter before the place of the next', () => {
+  const q = moved(corners(), 'regular12', { wght: 400, opzs: 12 })
+  const both = { ...q, masters: q.masters.map((m, i) => (i ? m : { ...m, params: { ...m.params, weight: 401 } })) }
+  expect(both.masters[0]!.id).not.toBe('regular12')
+  expect(projectProblem(both)).toBe('master "light12": weight is 401, out of range (1 to 400)')
 })
