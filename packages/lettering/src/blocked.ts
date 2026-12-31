@@ -1,4 +1,4 @@
-import type { PlaceNote } from '@lab/engine'
+import type { PlaceNote } from './engine-adapter'
 
 /** The release that was there before, of the typeface that was asked for: nothing touched it, whichever half stops this one. */
 export type Earlier = { rev: number }
