@@ -5805,7 +5805,7 @@
   {
    "key": "server:store.ts:c6c8aa5a",
    "text": "{message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo, cambia el nombre de ese archivo a «pair.json».",
-   "at": "apps/server/src/store.ts:165",
+   "at": "apps/server/src/store.ts:167",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5814,7 +5814,7 @@
   {
    "key": "server:store.ts:2531c822",
    "text": "No se guardó.",
-   "at": "apps/server/src/store.ts:165",
+   "at": "apps/server/src/store.ts:167",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5823,7 +5823,7 @@
   {
    "key": "server:store.ts:2f542f80",
    "text": "invalid project id \"{base}\"",
-   "at": "apps/server/src/store.ts:185",
+   "at": "apps/server/src/store.ts:187",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5832,7 +5832,7 @@
   {
    "key": "server:store.ts:86d3f365",
    "text": "invalid project id \"{id}\"",
-   "at": "apps/server/src/store.ts:189",
+   "at": "apps/server/src/store.ts:191",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5841,7 +5841,7 @@
   {
    "key": "server:store.ts:3a52738a",
    "text": "Una familia no puede ser su propia pareja.",
-   "at": "apps/server/src/store.ts:222",
+   "at": "apps/server/src/store.ts:224",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5850,7 +5850,7 @@
   {
    "key": "server:store.ts:53019bde",
    "text": "Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no.",
-   "at": "apps/server/src/store.ts:224",
+   "at": "apps/server/src/store.ts:226",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5859,7 +5859,7 @@
   {
    "key": "server:store.ts:d4ae3fbb",
    "text": "changes what is drawn",
-   "at": "apps/server/src/store.ts:354",
+   "at": "apps/server/src/store.ts:359",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5868,7 +5868,7 @@
   {
    "key": "server:store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:365",
+   "at": "apps/server/src/store.ts:370",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5877,7 +5877,7 @@
   {
    "key": "server:store.ts:1cdb66a3~1",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:381",
+   "at": "apps/server/src/store.ts:386",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5922,7 +5922,7 @@
   {
    "key": "server:trash.ts:40b75433",
    "text": "Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo.",
-   "at": "apps/server/src/trash.ts:42",
+   "at": "apps/server/src/trash.ts:49",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5931,7 +5931,7 @@
   {
    "key": "server:trash.ts:a43861f9",
    "text": "The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that folder, then try again.",
-   "at": "apps/server/src/trash.ts:101",
+   "at": "apps/server/src/trash.ts:110",
    "package": "server",
    "surface": "Trash API",
    "kind": "other",
@@ -5940,7 +5940,7 @@
   {
    "key": "server:trash.ts:01823e52",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:113",
+   "at": "apps/server/src/trash.ts:124",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5949,7 +5949,7 @@
   {
    "key": "server:trash.ts:52bd2113",
    "text": "«{family}» no se puede abrir, y otra tipografía ocupa su sitio, «{id}». Manda la otra a la papelera y vuelve a intentarlo.",
-   "at": "apps/server/src/trash.ts:118",
+   "at": "apps/server/src/trash.ts:129",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5958,7 +5958,7 @@
   {
    "key": "server:trash.ts:fa98c1fc",
    "text": "not restored",
-   "at": "apps/server/src/trash.ts:122",
+   "at": "apps/server/src/trash.ts:133",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5967,7 +5967,7 @@
   {
    "key": "server:trash.ts:01823e52~1",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:142",
+   "at": "apps/server/src/trash.ts:155",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -5976,7 +5976,7 @@
   {
    "key": "server:trash.ts:4b31af7f",
    "text": "Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause}",
-   "at": "apps/server/src/trash.ts:159",
+   "at": "apps/server/src/trash.ts:172",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -34056,7 +34056,7 @@
   {
    "key": "server:store.ts:4eab06da",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:63",
+   "at": "apps/server/src/store.ts:65",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34067,7 +34067,7 @@
   {
    "key": "server:store.ts:4eab06da~1",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:64",
+   "at": "apps/server/src/store.ts:66",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34078,7 +34078,7 @@
   {
    "key": "server:store.ts:4eab06da~2",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:71",
+   "at": "apps/server/src/store.ts:73",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34089,7 +34089,7 @@
   {
    "key": "server:store.ts:ae60d245",
    "text": "«{family}» ya tiene {0}.",
-   "at": "apps/server/src/store.ts:143",
+   "at": "apps/server/src/store.ts:145",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34100,7 +34100,7 @@
   {
    "key": "server:store.ts:9223b212",
    "text": "cursiva",
-   "at": "apps/server/src/store.ts:143",
+   "at": "apps/server/src/store.ts:145",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34114,7 +34114,7 @@
   {
    "key": "server:store.ts:a8c82843",
    "text": "redonda",
-   "at": "apps/server/src/store.ts:143",
+   "at": "apps/server/src/store.ts:145",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34129,7 +34129,7 @@
   {
    "key": "server:store.ts:d9a0f704",
    "text": "«{f}»",
-   "at": "apps/server/src/store.ts:165",
+   "at": "apps/server/src/store.ts:167",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34140,7 +34140,7 @@
   {
    "key": "server:store.ts:95cb0bfd",
    "text": " y ",
-   "at": "apps/server/src/store.ts:165",
+   "at": "apps/server/src/store.ts:167",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34155,7 +34155,7 @@
   {
    "key": "server:store.ts:accf40c8",
    "text": "Created",
-   "at": "apps/server/src/store.ts:182",
+   "at": "apps/server/src/store.ts:184",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34166,7 +34166,7 @@
   {
    "key": "server:store.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/store.ts:182",
+   "at": "apps/server/src/store.ts:184",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34181,7 +34181,7 @@
   {
    "key": "server:store.ts:325ff846",
    "text": "{id}-italica",
-   "at": "apps/server/src/store.ts:218",
+   "at": "apps/server/src/store.ts:220",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34195,7 +34195,7 @@
   {
    "key": "server:store.ts:1ec1e366~1",
    "text": "designer",
-   "at": "apps/server/src/store.ts:218",
+   "at": "apps/server/src/store.ts:220",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34210,7 +34210,7 @@
   {
    "key": "server:store.ts:a889144d",
    "text": "Cursiva de «{family}» (rev {rev})",
-   "at": "apps/server/src/store.ts:218",
+   "at": "apps/server/src/store.ts:220",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34225,7 +34225,7 @@
   {
    "key": "server:store.ts:4eab06da~3",
    "text": "project \"{id}\"",
-   "at": "apps/server/src/store.ts:278",
+   "at": "apps/server/src/store.ts:283",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34236,7 +34236,7 @@
   {
    "key": "server:store.ts:ca10da2e",
    "text": "rev {rev} of \"{id}\"",
-   "at": "apps/server/src/store.ts:298",
+   "at": "apps/server/src/store.ts:303",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34251,7 +34251,7 @@
   {
    "key": "server:store.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/server/src/store.ts:303",
+   "at": "apps/server/src/store.ts:308",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34266,7 +34266,7 @@
   {
    "key": "server:store.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/store.ts:305",
+   "at": "apps/server/src/store.ts:310",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34277,7 +34277,7 @@
   {
    "key": "server:store.ts:4f11db2a",
    "text": "proposal \"{pid}\"",
-   "at": "apps/server/src/store.ts:335",
+   "at": "apps/server/src/store.ts:340",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34288,7 +34288,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:371",
+   "at": "apps/server/src/store.ts:376",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
