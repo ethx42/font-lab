@@ -40,12 +40,14 @@ export const useJob = <K extends 'qa' | 'release'>(k: K) => {
 export const runQa = () => run('qa', () => api.qa(useStore.getState().project.id))
 export const runRelease = () => run('release', () => api.release(useStore.getState().project.id))
 
-export const copyText = async (text: string, what: string) => {
+/** `of`: the typeface what is copied belongs to, the open one unless said; null for what belongs to no document. */
+export const copyText = async (text: string, what: string, of: string | null = useStore.getState().project.id) => {
+  const about = of === null ? (`copy:${what}` as const) : (`copy:${what}:${of}` as const)
   try {
     await navigator.clipboard.writeText(text)
-    useStore.getState().toast({ about: `copy:${what}`, text: `${what} copiado al portapapeles.` })
+    useStore.getState().toast({ about, text: `${what} copiado al portapapeles.` })
   } catch {
-    useStore.getState().toast({ about: `copy:${what}`, text: `No se pudo copiar ${what.toLowerCase()}.`, tone: 'error' })
+    useStore.getState().toast({ about, text: `No se pudo copiar ${what.toLowerCase()}.`, tone: 'error' })
   }
 }
 
