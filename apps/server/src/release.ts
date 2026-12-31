@@ -321,7 +321,11 @@ export const createReleaser = (store: Store, worker: Worker, bus?: Bus) => {
     }
   }
   /** What the last whole QA found. `earlier`: the files it checked have been replaced since, by others that nobody has checked even if they are of the same document. */
-  const resultOf = (id: string) => readBuilt(store.dir(id), 'qa.json').then((x) => x && JSON.parse(new TextDecoder().decode(x))).catch(() => undefined)
+  const savedOf = async (id: string) => {
+    const bytes = await readBuilt(store.dir(id), 'qa.json')
+    try { return bytes && JSON.parse(new TextDecoder().decode(bytes)) } catch { return undefined }
+  }
+  const resultOf = (id: string) => savedOf(id).catch(() => undefined)
 
   /** The result there is after a QA that gave none, which is of an earlier one: whoever still shows one can tell whether it is this, and of which document. `earlier`: not of the files there are, either. */
   const keptOf = (id: string): Promise<{ kept?: { rev: number; mark: string; earlier?: true } }> => resultOf(id).then((x) => (x ? { kept: { rev: x.rev, mark: x.mark, ...(x.earlier && { earlier: true as const }) } } : {}))
@@ -389,8 +393,8 @@ export const createReleaser = (store: Store, worker: Worker, bus?: Bus) => {
     }
     // where the files will be, not where they are being made
     await write(() => writeJson(join(outDir, 'release.json'), { ...release, paths: raw.map((f) => join(store.dir(p.id), 'build', f.name)) }, true, true))
-    // the list of failures stays with whoever is mending them
-    const checked = await orStop(signal, resultOf(p.id))
+    // the list of failures stays with whoever is mending them: one that may not be read is not lost without a word
+    const checked = await orStop(signal, savedOf(p.id))
     if (checked) await write(() => writeJson(join(outDir, 'qa.json'), { ...checked, earlier: true }, true, true))
     return { release, files }
   }

@@ -105,6 +105,10 @@ test('a new release keeps the failures of the QA before it, told as of files tha
   expect((await runTool({ lab: its, projectId: 'remiendo', mode: 'propose', author: 'agent' }, 'run_qa', {})).text).toContain('OTS: 1/1 pass')
   expect(await told()).toMatchObject({ ots: [{ pass: true }] })
   expect(await told()).not.toHaveProperty('earlier')
+  // one that is not whole is nothing to keep, and stops no release
+  await Bun.write(join(root, 'remiendo', 'build', 'qa.json'), '{"rev":')
+  expect((await ask('release')).files).toHaveLength(3)
+  expect(await told()).toBeUndefined()
 }, 30_000)
 
 test('what is told is of one moment: a QA that ends while the files are being read is told with its result', async () => {

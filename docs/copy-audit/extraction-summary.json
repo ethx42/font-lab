@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 45328,
+    "literals": 45334,
     "text": 3845,
     "rows": 3803,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 23565,
+      "test-file": 23571,
       "type-position": 1109,
       "url/path": 215
     }
@@ -1792,7 +1792,7 @@
       }
     },
     "server": {
-      "literals": 11808,
+      "literals": 11814,
       "text": 612,
       "rows": 619,
       "skipped": {
@@ -1817,7 +1817,7 @@
         "storage-key": 10,
         "string-operation": 29,
         "svg-path-data": 4,
-        "test-file": 9544,
+        "test-file": 9550,
         "type-position": 113,
         "url/path": 156
       },
@@ -2124,11 +2124,11 @@
           }
         },
         "apps/server/src/full-disk.test.ts": {
-          "literals": 582,
+          "literals": 583,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 582
+            "test-file": 583
           }
         },
         "apps/server/src/gate.ts": {
@@ -2536,11 +2536,11 @@
           }
         },
         "apps/server/src/running.test.ts": {
-          "literals": 166,
+          "literals": 171,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 166
+            "test-file": 171
           }
         },
         "apps/server/src/server.test.ts": {
@@ -5530,7 +5530,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 23565,
+      "count": 23571,
       "samples": [
         "node:fs",
         "{line}",
@@ -5547,7 +5547,7 @@
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 422,
+      "line": 426,
       "col": 112,
       "code": "Intl.ListFormat('es')"
     },
@@ -5651,7 +5651,7 @@
     },
     {
       "file": "apps/server/src/release.ts",
-      "line": 372,
+      "line": 376,
       "how": "finds the main font of the family by the style in its file name",
       "rows": 20
     },

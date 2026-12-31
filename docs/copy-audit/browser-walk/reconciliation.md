@@ -252,7 +252,7 @@ Data rules:
 | [lettering] rasterizer exited {code}: {err} | apps/server/src/lettering/raster.ts:50 |
 | encargos: {0} | apps/server/src/lettering/store.ts:111 |
 | [font-lab] {folder}: {message} | apps/server/src/names.ts:9 |
-| [font-lab] release of {id}: {e} | apps/server/src/release.ts:461 |
+| [font-lab] release of {id}: {e} | apps/server/src/release.ts:465 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:254 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:343 |
 | [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:67 |
@@ -552,8 +552,8 @@ Data rules:
 | No se guardó: {cause} | apps/server/src/errors.ts:103 |
 | La propuesta se aplicó (revisión {rev}), pero no se pudo anotar como aceptada: {cause} No se aplicará dos veces. | apps/server/src/errors.ts:108 |
 | No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo. | apps/server/src/errors.ts:114 |
-| El QA no se terminó: {cause} | apps/server/src/release.ts:424 |
-| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:453 |
+| El QA no se terminó: {cause} | apps/server/src/release.ts:428 |
+| El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:457 |
 | {message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:167 |
 | No se guardó. | apps/server/src/store.ts:167 |
 | Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:172 |
@@ -587,7 +587,7 @@ Data rules:
 | local({JSON}) | apps/server/src/release.ts:109 |
 | {0}. Vuelve a intentarlo; si se repite, deshaz el último cambio. | apps/server/src/release.ts:209 |
 | el compilador falló | apps/server/src/release.ts:209 |
-| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:422 |
+| no se pudieron hacer todas las comprobaciones{0}, así que no hay resultado nuevo. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor. | apps/server/src/release.ts:426 |
 |  featureNames { name "Encadenado"; }; | packages/engine/src/styles/elastic/features.ts:65 |
 |  featureNames { name "Relieve"; }; | packages/engine/src/styles/fractura/index.ts:107 |
 |  featureNames { name "Simetr\00eda"; }; | packages/engine/src/styles/organic/index.ts:117 |
@@ -1563,13 +1563,13 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| El release no se terminó: {causeOf}{intact} | apps/server/src/release.ts:356 |
+| El release no se terminó: {causeOf}{intact} | apps/server/src/release.ts:360 |
 
 #### needs-external-failure: a compile that ends well without a file (1)
 
 | Text | Source |
 | --- | --- |
-| release produced no static TTF | apps/server/src/release.ts:373 |
+| release produced no static TTF | apps/server/src/release.ts:377 |
 
 #### needs-external-failure: a projects folder that the server cannot read (1)
 
