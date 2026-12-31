@@ -467,7 +467,7 @@ Data rules:
 |  o la  | apps/server/src/repair.ts:316 |
 | La revisión {chosen} no es una de las que se pueden recuperar. No se cambió nada. | apps/server/src/repair.ts:318 |
 | Recuperada de la revisión {rev} | apps/server/src/repair.ts:336 |
-| «{family}» no se puede abrir, y otra tipografía ocupa su sitio, «{id}». Manda la otra a la papelera y vuelve a intentarlo. | apps/server/src/trash.ts:118 |
+| «{family}» no se puede abrir, y otra tipografía ocupa su sitio, «{id}». Manda la otra a la papelera y vuelve a intentarlo. | apps/server/src/trash.ts:129 |
 
 #### needs-data: the reason a completed letter falls back to the knobs: needs an alphabet whose drawn letters have this very flaw (28)
 
@@ -553,9 +553,9 @@ Data rules:
 | No se guardó: «{file}», dentro de la carpeta de proyectos, está dañado y no se puede leer. Repón una copia de seguridad de ese archivo y vuelve a intentarlo. | apps/server/src/errors.ts:114 |
 | El QA no se terminó: {cause} | apps/server/src/release.ts:386 |
 | El QA se terminó, pero su resultado no se guardó: {cause} | apps/server/src/release.ts:411 |
-| {message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:165 |
-| No se guardó. | apps/server/src/store.ts:165 |
-| Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:159 |
+| {message} Tampoco se pudo reponer el enlace que había antes entre una redonda y su cursiva. Está en {lost}, dentro de la carpeta de proyectos: para recuperarlo,… | apps/server/src/store.ts:167 |
+| No se guardó. | apps/server/src/store.ts:167 |
+| Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause} | apps/server/src/trash.ts:172 |
 
 #### agent-only-path: the message of a change in the project history, which list_history reads and the dashboard never asks for (16)
 
@@ -678,9 +678,9 @@ Data rules:
 | with: a project id | apps/server/src/app.ts:193 |
 | trash entry "{entry}" | apps/server/src/app.ts:213 |
 | basedOn: {z} | apps/server/src/mark.ts:13 |
-| invalid project id "{base}" | apps/server/src/store.ts:185 |
-| trash entry "{entry}" | apps/server/src/trash.ts:113 |
-| trash entry "{entry}" | apps/server/src/trash.ts:142 |
+| invalid project id "{base}" | apps/server/src/store.ts:187 |
+| trash entry "{entry}" | apps/server/src/trash.ts:124 |
+| trash entry "{entry}" | apps/server/src/trash.ts:155 |
 | no control characters | packages/lettering/src/liquid/style.ts:12 |
 
 #### export-only: names of the axes, instances and description that go into the compiled font of the elastic library (10)
@@ -1435,55 +1435,55 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| invalid project id "{id}" | apps/server/src/store.ts:189 |
+| invalid project id "{id}" | apps/server/src/store.ts:191 |
 
 #### agent-only-path: POST /pair with the same family twice; the dashboard offers only other families (1)
 
 | Text | Source |
 | --- | --- |
-| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:222 |
+| Una familia no puede ser su propia pareja. | apps/server/src/store.ts:224 |
 
 #### agent-only-path: POST /pair with two uprights or two italics; the dashboard offers only the right half (1)
 
 | Text | Source |
 | --- | --- |
-| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:224 |
+| Una pareja son una redonda y una cursiva: una de las dos tiene que estar inclinada, y la otra no. | apps/server/src/store.ts:226 |
 
 #### agent-only-path: kept inside the server: the auto mode of the agents catches it (1)
 
 | Text | Source |
 | --- | --- |
-| changes what is drawn | apps/server/src/store.ts:354 |
+| changes what is drawn | apps/server/src/store.ts:359 |
 
 #### not-reached: needs a proposal resolved elsewhere at the moment of the click (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:365 |
+| proposal already {status} | apps/server/src/store.ts:370 |
 
 #### needs-external-failure: rejecting a proposal that was applied when the lab stopped before noting it (1)
 
 | Text | Source |
 | --- | --- |
-| proposal already {status} | apps/server/src/store.ts:381 |
+| proposal already {status} | apps/server/src/store.ts:386 |
 
 #### needs-external-failure: a folder another program holds open (Windows) (1)
 
 | Text | Source |
 | --- | --- |
-| Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo. | apps/server/src/trash.ts:42 |
+| Otro programa tiene abierta la carpeta del proyecto. Ciérralo y vuelve a intentarlo. | apps/server/src/trash.ts:49 |
 
 #### needs-external-failure: a _papelera folder that the server cannot read (1)
 
 | Text | Source |
 | --- | --- |
-| The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that f… | apps/server/src/trash.ts:101 |
+| The trash (_papelera, in the projects folder) cannot be read, so no id can be given out without risking one that it holds. Check that the server may read that f… | apps/server/src/trash.ts:110 |
 
 #### needs-external-failure: a folder that cannot be moved back from the trash (1)
 
 | Text | Source |
 | --- | --- |
-| not restored | apps/server/src/trash.ts:122 |
+| not restored | apps/server/src/trash.ts:133 |
 
 #### needs-external-failure: a process that the system does not let end; written after the walk, which has not been recorded again (1)
 
