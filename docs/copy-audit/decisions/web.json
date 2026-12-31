@@ -13876,6 +13876,13 @@
     "es": "No se pudo aceptar: el laboratorio tenía otra versión de {kind, select, piece {esta pieza} other {esta tipografía}}. Ya está en pantalla: mírala y vuelve a aceptar.",
     "note": "An accept refused because the lab had another document, which is now on screen. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. New wording, approved by the owner on 2026-12-27."
   },
+  "web:lib/store.ts:34dff896": {
+    "id": "proposals.acceptChooseFirst.toast",
+    "decision": "change",
+    "en": "The proposal was not accepted because there are two versions of {kind, select, piece {this piece} other {this typeface}}. First choose which one to keep, then accept again.",
+    "es": "La propuesta no se aceptó porque hay dos versiones de {kind, select, piece {esta pieza} other {esta tipografía}}. Elige primero cuál conservar y acepta otra vez.",
+    "note": "Toast when Accept is pressed while the notice with the two versions is up. {kind}: what the proposal was for (typeface, piece); the code passes it, and the words are in the select. lettering.proposal.notSaved.error stays for a piece that could not be saved. New wording, waiting for the owner."
+  },
   "web:components/Inspector.tsx:5fff0e87": {
     "id": "engine.knob.edge.classic.label",
     "decision": "keep",

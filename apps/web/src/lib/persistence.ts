@@ -69,7 +69,7 @@ const adopt = (p: Project) => {
 }
 
 /** The work itself, without what every save changes. */
-const work = ({ rev: _, updatedAt: __, ...p }: Project) => JSON.stringify(p)
+export const work = ({ rev: _, updatedAt: __, ...p }: Project) => JSON.stringify(p)
 /** Puts a kept copy back as one more edit: undoing it returns to what there was. */
 export const recoverSnapshot = (snap: Snapshot) => {
   closeGesture()
@@ -577,7 +577,7 @@ const compare = async (remote: Project, how: How): Promise<Met> => {
 }
 /** Which document of the lab is here. */
 const place = () => { const { project, serverRev, serverMark } = S.getState(); return `${project.id} ${serverRev} ${serverMark}` }
-const here = asking(place)
+export const here = asking(place)
 let meeting: Promise<unknown> = Promise.resolve()
 /** One at a time: two events in a row are two questions about the same place. `still`: whether the place `remote` was asked for is here. If it is another when its turn comes, what was read says nothing any more. */
 const meet = (remote: Project, still: () => boolean, how: How): Promise<Met> => {
