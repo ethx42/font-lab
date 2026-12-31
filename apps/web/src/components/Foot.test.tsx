@@ -159,6 +159,56 @@ test('of the notices that came while the row was in use the four newest wait, an
     expect(told).toEqual([6, 5, 4, 3].map((n) => `Aviso ${n}.`).concat([4, 3, 2, 1].map((n) => `Oferta ${n}.`)))
   }))
 
+test('an offer that stopped holding before anyone saw it is a notice: it has the time of one, and is counted with them', () =>
+  messages(async (screen) => {
+    let last = 0
+    const save = (n: number) => (last = n, say(`Rev ${n}.`, { tone: 'agent', action: { ...offer.action, can: () => last === n } }))
+    await say('Una.', offer)
+    await say('Otra.', offer)
+    await way.pointer.enter(screen)
+    await say('Aviso.')
+    for (const n of [2, 3, 4, 5, 6]) await save(n)
+    await way.pointer.leave(screen)
+    expect([shown(screen), buttons(screen).length]).toEqual([['Rev 6.'], 2])
+    await pass(8900)
+    expect(shown(screen)).toEqual(['Rev 6.'])
+    await pass(200)
+    // the four newest of what has no button, and no more: «Aviso.» is the fifth
+    for (const n of [5, 4, 3, 2]) {
+      expect([shown(screen), buttons(screen).length]).toEqual([[`Rev ${n}.`], 1])
+      await pass(4600)
+    }
+    // and none of them took the place of an offer that holds
+    expect(shown(screen)).toEqual(['Otra.'])
+    await closeOne()
+    expect(shown(screen)).toEqual(['Una.'])
+  }))
+
+test('what nobody has seen and is said twice while the row is in use is told once after it', () =>
+  messages(async (screen) => {
+    await say('Una.', offer)
+    await way.pointer.enter(screen)
+    for (const text of ['Copiado.', 'Otro aviso.', 'Copiado.', 'El último.']) await say(text)
+    await way.pointer.leave(screen)
+    const told: string[] = []
+    for (; seen(screen).length; await closeShown(screen)) told.push(...shown(screen))
+    expect(told).toEqual(['El último.', 'Copiado.', 'Otro aviso.', 'Una.'])
+  }))
+
+test('the row remembers what was on show only while it is on the page', () =>
+  messages(async (screen) => {
+    // the store never gives a number twice: here it does, to see what the row still knows
+    const put = (id: number, text: string, more: object = {}) => act(async () => useStore.setState({ toasts: [...S().toasts, { id, text, ...more }] }))
+    await put(-2, 'Un aviso.')
+    await closeOne()
+    await put(-1, 'Una.', offer)
+    await way.pointer.enter(screen)
+    await put(-2, 'Otro aviso.')
+    expect(shown(screen)).toEqual(['Una.'])
+    await way.pointer.leave(screen)
+    expect(shown(screen)).toEqual(['Otro aviso.'])
+  }))
+
 test('what a message starts, it ends: its time, the half second, the watch on its size and on the page being in sight', async () => {
   const page = globalThis as unknown as { document?: object }, had = page.document, on = new Set<unknown>(), watched = new Set<unknown>()
   try {
