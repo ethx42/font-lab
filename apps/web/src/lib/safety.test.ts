@@ -484,6 +484,22 @@ test('a page that goes with no copy owed writes none', () => onHold(async ({ due
   expect([due(), held.size]).toEqual([[], 0])
 }))
 
+test('a page that goes after its copy was written does not write it again', () => inPage(async () => {
+  const had = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout }, timers: [() => void, number | undefined][] = []
+  Object.assign(globalThis, { setTimeout: (f: () => void, ms?: number) => timers.push([f, ms]), clearTimeout: () => {} })
+  try {
+    const go = startPersistence()
+    slip('o', 12)
+    timers.find(([, ms]) => ms === 400)![0]()
+    await Bun.sleep(5)
+    expect(held.has('local/a')).toBe(true)
+    held.clear()
+    go()
+    await Bun.sleep(5)
+    expect(held.size).toBe(0)
+  } finally { Object.assign(globalThis, had) }
+}))
+
 test('a save under way as the page goes sets no timer for what it did not carry', () => onHold(async ({ due }) => {
   const gate = Promise.withResolvers<void>(), put = api.putProject
   api.putProject = (async (...args: Parameters<typeof put>) => (await gate.promise, put(...args))) as typeof put
