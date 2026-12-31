@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 43387,
+    "literals": 43414,
     "text": 3814,
     "rows": 3772,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 21838,
+      "test-file": 21865,
       "type-position": 1071,
       "url/path": 213
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 16581,
+      "literals": 16608,
       "text": 1978,
       "rows": 1929,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 8452,
+        "test-file": 8479,
         "type-position": 330,
         "url/path": 47
       },
@@ -349,11 +349,11 @@
           }
         },
         "apps/web/src/components/Foot.test.tsx": {
-          "literals": 338,
+          "literals": 365,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 338
+            "test-file": 365
           }
         },
         "apps/web/src/components/FormStrip.tsx": {
@@ -5436,7 +5436,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 21838,
+      "count": 21865,
       "samples": [
         "node:fs",
         "{line}",
