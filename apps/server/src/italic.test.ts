@@ -129,10 +129,26 @@ test('an italic is born with the skin of its upright, and a skin that breaks the
 
 test('halves whose files would share a name do not go out', async () => {
   const id = (await mate('romana'))!, p: Project = (await call('GET', `/api/projects/${id}`)).body
-  await call('PUT', `/api/projects/${id}`, { project: { ...p, masters: p.masters.map((m, i) => (i ? m : { ...m, params: { ...m.params, slant: 0 } })) } })
-  const r = await call('POST', '/api/projects/romana/release', {})
-  expect([r.status, r.body.error, r.body.code, r.body.data]).toEqual([409, expect.stringContaining('cursiva'), 'italic-upright', { earlier: { rev: expect.any(Number) } }])
-  await call('POST', `/api/projects/${id}/restore`, { rev: p.rev })
+  try {
+    await call('PUT', `/api/projects/${id}`, { project: { ...p, masters: p.masters.map((m, i) => (i ? m : { ...m, params: { ...m.params, slant: 0 } })) } })
+    const r = await call('POST', '/api/projects/romana/release', {})
+    expect([r.status, r.body.error, r.body.code, r.body.data]).toEqual([409, expect.stringContaining('cursiva'), 'italic-upright', { earlier: { rev: expect.any(Number) } }])
+  } finally {
+    await call('POST', `/api/projects/${id}/restore`, { rev: p.rev })
+  }
+})
+
+test('an upright with a slanted master does not go out with its italic', async () => {
+  const p: Project = (await call('GET', '/api/projects/romana')).body
+  try {
+    const put = await call('PUT', '/api/projects/romana', { project: { ...p, masters: p.masters.map((m, i) => (i ? m : { ...m, params: { ...m.params, slant: 8 } })) } })
+    expect(put.status).toBe(200)
+    const r = await call('POST', '/api/projects/romana/release', {})
+    const sentence = /^Release bloqueado: la redonda tiene algún master inclinado, y sus archivos se llamarían como los de la cursiva\. Ponlos rectos\. El release anterior \(rev \d+\) sigue intacto\.$/
+    expect([r.status, r.body]).toEqual([409, { error: expect.stringMatching(sentence), code: 'upright-slanted', data: { earlier: { rev: expect.any(Number) } } }])
+  } finally {
+    await call('POST', '/api/projects/romana/restore', { rev: p.rev })
+  }
 })
 
 test('an italic alone still goes out, and QA says what it misses', async () => {

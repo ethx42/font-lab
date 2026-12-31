@@ -415,6 +415,23 @@ test('what stops a release is said as data too: the place, the half, the glyphs,
   expect(await body('hueca')).toEqual({ error: expect.any(String), code: 'canvas-empty', data: { earlier: { rev: 0 } } })
 }, 60_000)
 
+test('the letters a release owes are said as characters, with the release there was when there was one', async () => {
+  const whole = outerLibrary('menguante')!, short = { ...whole, glyphs: () => whole.glyphs().filter((g) => g.unicode !== 0xf1 && g.unicode !== 0xe9) }
+  await lab.store.create('merma', 'merma', () => startOf('menguante')!.make('merma', 'Merma'))
+  const stopped = async () => { const r = await call('POST', '/api/projects/merma/release', {}); return [r.status, r.body] }
+  const owed = 'Release bloqueado: faltan 2 letras por dibujar (é ñ)', data = { letters: ['é', 'ñ'] }
+  try {
+    registerLibrary('menguante', short)
+    expect(await stopped()).toEqual([409, { error: owed, code: 'letters-missing', data }])
+    registerLibrary('menguante', whole)
+    expect((await released('merma', works)).status).toBe(200)
+    registerLibrary('menguante', short)
+    expect(await stopped()).toEqual([409, { error: `${owed}. El release anterior (rev 0) sigue intacto.`, code: 'letters-missing', data: { ...data, earlier: { rev: 0 } } }])
+  } finally {
+    registerLibrary('menguante', whole)
+  }
+}, 60_000)
+
 // what is not a place that nobody knows goes on as before
 
 /** What the compiler was given to build, of a release of `id` that stops there. */
