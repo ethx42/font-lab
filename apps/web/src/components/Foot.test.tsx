@@ -6,6 +6,7 @@ import { App } from '../App'
 import { Fake, onScreen } from '../lib/dom.fixture'
 import { disk } from '../lib/copies'
 import { useLettering } from '../lib/lettering'
+import { always } from '../lib/messages'
 import { recover } from '../lib/persistence'
 import { useStore } from '../lib/store'
 import { wayBack } from '../lib/way-back'
@@ -16,7 +17,7 @@ beforeEach(() => void useStore.setState({ toasts: [] }))
 afterEach(() => void jest.useRealTimers())
 
 const say = (text: string, more: object = {}) => act(async () => S().toast({ text, ...more }))
-const offer = { action: { label: 'Deshacer', run: () => false } }, error = { tone: 'error' as const }
+const offer = { action: { label: 'Deshacer', can: always, run: () => false } }, error = { tone: 'error' as const }
 const byClass = (screen: Fake, name: string) => ['DIV', 'SPAN'].flatMap((tag) => screen.all(tag)).filter((n) => (n.attributes.class ?? '').split(' ').includes(name))
 /** The messages on the page: one that is covered is not there. */
 const seen = (screen: Fake) => byClass(screen, 'toast')
@@ -140,7 +141,7 @@ for (const how of ['pointer', 'keyboard'] as const)
     messages(async (screen) => {
       const { promise, resolve } = Promise.withResolvers<void>()
       await say('Alfa.', offer)
-      await say('Beta.', { action: { label: 'Deshacer', run: () => void promise.then(() => S().toast({ text: 'Beta ya no está.' })) } })
+      await say('Beta.', { action: { label: 'Deshacer', can: always, run: () => void promise.then(() => S().toast({ text: 'Beta ya no está.' })) } })
       await way[how].enter(screen)
       await pass(600)
       await press(screen, 'Deshacer')
@@ -384,7 +385,7 @@ for (const how of ['pointer', 'keyboard'] as const) {
   const { enter, leave } = way[how]
   test(`with the ${how} on the row what is on show stays, whatever comes and however much`, () =>
     messages(async (screen) => {
-      await say('Se deshizo: Remate.', { latest: true })
+      await say('Se deshizo: Remate.', { about: 'undo' })
       await enter(screen)
       for (const n of [1, 2, 3, 4, 5, 6]) await say(`Oferta ${n}.`, offer)
       await say('Falló.', error)
@@ -413,11 +414,11 @@ for (const how of ['pointer', 'keyboard'] as const) {
 
 test('each undo is told while the row is in use, though the store takes the one before away', () =>
   messages(async (screen) => {
-    await say('Se deshizo: Uno.', { latest: true })
+    await say('Se deshizo: Uno.', { about: 'undo' })
     await way.pointer.enter(screen)
-    await say('Se deshizo: Dos.', { latest: true })
+    await say('Se deshizo: Dos.', { about: 'undo' })
     expect(shown(screen)).toEqual(['Se deshizo: Dos.'])
-    await say('Se deshizo: Tres.', { latest: true })
+    await say('Se deshizo: Tres.', { about: 'undo' })
     expect([shown(screen), seen(screen)[0]!.attributes['data-settled']]).toEqual([['Se deshizo: Tres.'], 'false'])
   }))
 
@@ -573,7 +574,7 @@ test('when a message goes with the keyboard on it, the focus passes to the next 
 
 test('a message that has just come up takes no press, and does not look as if it did', () =>
   messages(async (screen) => {
-    const ran: string[] = [], undo = (text: string) => say(text, { action: { label: 'Deshacer', run: () => void ran.push(text) } })
+    const ran: string[] = [], undo = (text: string) => say(text, { action: { label: 'Deshacer', can: always, run: () => void ran.push(text) } })
     const settled = () => seen(screen)[0]!.attributes['data-settled']
     await undo('Quebrada')
     // long enough on show to be pressed, then covered

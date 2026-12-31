@@ -315,7 +315,7 @@ test('the message of an agent’s save keeps its «Deshacer» while that save is
         expect(has()).toEqual([true, false])
       }
       // one of another kind does not depend on the steps
-      useStore.getState().toast({ text: 'Creada.', action: { label: 'Ver', run: () => {} } })
+      useStore.getState().toast({ text: 'Creada.', action: { label: 'Ver', can: () => true, run: () => {} } })
       await drained()
       expect(screen.all('BUTTON').some((b) => b.textContent === 'Ver')).toBe(true)
     } finally {

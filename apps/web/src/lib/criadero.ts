@@ -41,10 +41,10 @@ export type Kind<G> = {
   /** a word on one child's tile, when it carries something the tile does not show */
   mark?: (g: G) => { text: string; title: string } | undefined
   /** creates the proposal, a patch of the genome alone, and says how to look at it */
-  propose: (g: G, steps: Steps) => Promise<{ id: string; show?: () => void }>
+  propose: (g: G, steps: Steps) => Promise<{ id: string; show?: { run: () => void; can: () => boolean } }>
   /** the designer's own pick: the same patch, applied to the piece as one undoable edit called `label`; throws when the piece is
    * not the one bred. `undo` takes back that edit while it is still the last. Only this screen calls it: agents propose. */
-  apply?: (g: G, label: string) => { undo: () => boolean }
+  apply?: (g: G, label: string) => { undo: () => boolean; can: () => boolean }
 }
 
 /** One generation: its parents, the slots picked in the previous one, how it is drawn, and the current picks (ids of children). */
@@ -233,11 +233,12 @@ export const applyCriadero = () => {
   const { genome } = kids[slots[0]], label = lineage(stepsTo(s.gens, s.at, slots[0]))
   if (s.at === 0 && kind.breed.key(genome) === kind.breed.key(kind.root)) return useStore.getState().toast({ text: 'Esa ya es la pieza actual.' })
   try {
-    const { undo } = kind.apply(genome, label)
+    const { undo, can } = kind.apply(genome, label)
     applied = { undo, label, from: s.root }
-    useStore.getState().toast({ text: `${label}: aplicada a la pieza.`, action: { label: 'Deshacer', run: () => void ((applied = null), undo()) } })
+    useStore.getState().settle('breed:apply')
+    useStore.getState().toast({ text: `${label}: aplicada a la pieza.`, action: { label: 'Deshacer', can, run: () => void ((applied = null), undo()) } })
   } catch (e) {
-    useStore.getState().toast({ text: e instanceof Error ? e.message : String(e), tone: 'error' })
+    useStore.getState().toast({ about: 'breed:apply', text: e instanceof Error ? e.message : String(e), tone: 'error' })
   }
 }
 /** Takes back the last applied child, from the first generation of the session that grew from it; false when there is none (the
@@ -263,9 +264,10 @@ export const saveCriadero = async () => {
     const { id, show } = await kind.propose(genome, stepsTo(s.gens, s.at, slots[0]))
     // the mark belongs to the session it was saved from, not to one opened meanwhile
     if (C.getState().root === root) C.setState({ saved: { key: kind.breed.key(genome), id } })
-    useStore.getState().toast({ text: `Propuesta ${id} creada. Acéptala o recházala en Propuestas.`, ...(show && { action: { label: 'Ver', run: show } }) })
+    useStore.getState().settle('breed:propose')
+    useStore.getState().toast({ about: `proposal:${id}`, text: `Propuesta ${id} creada. Acéptala o recházala en Propuestas.`, ...(show && { action: { label: 'Ver', ...show } }) })
   } catch (e) {
-    useStore.getState().toast({ text: e instanceof Error ? e.message : String(e), tone: 'error' })
+    useStore.getState().toast({ about: 'breed:propose', text: e instanceof Error ? e.message : String(e), tone: 'error' })
   } finally {
     C.setState({ saving: false })
   }

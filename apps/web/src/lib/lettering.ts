@@ -8,6 +8,7 @@ import { type Basis, asking, markOf, marked } from './mark'
 import { isGone, openProject, settle } from './persistence'
 import { acceptRefused, goToType, useStore, threeTries } from './store'
 import { wayBack } from './way-back'
+import { always, type About } from './messages'
 
 type Entry = { comp: Composition; label: string }
 
@@ -149,7 +150,7 @@ const backAtSaved = () => {
 /** Whether this state of the piece still has to be saved. A save on its way, or one that failed without an answer, may have left another on the server. */
 const unsaved = (comp: Composition) => ((s) => comp !== s.saved || s.saving || !!s.error || !!s.conflict)(L.getState())
 useStore.subscribe((s, was) => { if (s.mode !== was.mode) L.getState().endGesture() })
-const toast = (text: string, tone?: 'error' | 'agent') => useStore.getState().toast({ text, tone })
+const toast = (text: string, tone?: 'error' | 'agent', about?: About) => useStore.getState().toast({ text, tone, about })
 /** Which piece is here, and which document of the lab it is. */
 const place = () => { const { projectId, comp, serverRev, serverMark } = L.getState(); return `${projectId} ${comp?.name} ${serverRev} ${serverMark}` }
 const here = asking(place)
@@ -225,8 +226,9 @@ export const leavePiece = async () => {
   // with something to choose nothing is sent, so there is nothing to try
   await threeTries(() => ((s) => !!s.comp && (s.saving || ((s.dirty || midway(s)) && !s.conflict)))(L.getState()), () => L.getState().saving ? saveLanded() : saveHeld())
   const s = L.getState(), { comp, dirty, saving, conflict } = s
-  if (!comp || !(dirty || saving || conflict || midway(s))) return true
-  useStore.getState().toast({ text: `«${comp.name}» tiene cambios sin guardar: sigue abierta para no perderlos.`, tone: 'error' })
+  const about = `leave:${comp?.name}` as const
+  if (!comp || !(dirty || saving || conflict || midway(s))) return useStore.getState().settle(about), true
+  useStore.getState().toast({ about, text: `«${comp.name}» tiene cambios sin guardar: sigue abierta para no perderlos.`, tone: 'error' })
   return false
 }
 
@@ -248,9 +250,11 @@ export const switchProject = async (id: string) => {
     if (!(await leavePiece())) return false
     // an edit of the last second is not saved yet
     if (!isGone(useStore.getState().project.id) && (await settle()) === 'lost') return false
-    return await openProject(id)
+    const opened = await openProject(id)
+    if (opened) useStore.getState().settle(`open:${id}`)
+    return opened
   } catch (e) {
-    useStore.getState().toast({ text: `No se pudo abrir el proyecto: ${why(e)}.`, tone: 'error' })
+    useStore.getState().toast({ about: `open:${id}`, text: `No se pudo abrir el proyecto: ${why(e)}.`, tone: 'error' })
     return false
   }
 }
@@ -337,7 +341,7 @@ const adoptSaved = async (name: string, rev: number, author = '', mark?: string,
     return { past: [...past, ...redone, { comp: last.comp, label: BACK_FROM_UNDONE }] }
   })
   replacePiece(theirs, `Cambio remoto (${author || 'agente'})`)
-  if (!hushed) useStore.getState().toast({ text: `${author || 'Un agente'} actualizó la pieza (rev ${now}).`, tone: 'agent', action: wayBack(L, whose) })
+  if (!hushed) useStore.getState().toast({ about: `saves:${whose(L.getState())}`, text: `${author || 'Un agente'} actualizó la pieza (rev ${now}).`, tone: 'agent', action: wayBack(L, whose) })
 }
 
 /** The last request wins: a slow old answer never replaces a newer one, nor lands on another project. */
@@ -608,7 +612,7 @@ export const keepPlaceholderPiece = async () => {
   const { projectId, comp } = L.getState()
   if (projectId !== 'local' || !comp || (await backUpPiece())) return true
   const run = () => download(new Blob([JSON.stringify(comp, null, 1)], { type: 'application/json' }), `${comp.name}.json`)
-  useStore.getState().toast({ text: `No se cambió de tipografía: la pieza «${comp.name}» solo está en esta ventana.`, tone: 'error', action: { label: 'Descargar copia', run } })
+  useStore.getState().toast({ text: `No se cambió de tipografía: la pieza «${comp.name}» solo está en esta ventana.`, tone: 'error', action: { label: 'Descargar copia', can: always, run } })
   return false
 }
 
@@ -771,11 +775,11 @@ export const acceptLetteringProposal = async (pid: string) => {
   if (preparing || accepting || Date.now() - ACCEPT_HOLD.at < ACCEPT_HOLD.ms) return
   preparing = true
   try {
-    if (!(await leavePiece())) return toast(NOT_SAVED, 'error')
+    if (!(await leavePiece())) return toast(NOT_SAVED, 'error', `proposal:${pid}`)
     if (L.getState().comp?.name !== prop.name && L.getState().list.some((x) => x.name === prop.name)) {
       await openComposition(prop.name)
       // nobody has looked at what was saved since: the piece is shown as saved, and accepting takes another click
-      if (L.getState().comp?.name === prop.name && outdated(prop, L.getState())) return (ACCEPT_HOLD.at = Date.now()), toast(ACCEPT_OUTDATED, 'error')
+      if (L.getState().comp?.name === prop.name && outdated(prop, L.getState())) return (ACCEPT_HOLD.at = Date.now()), toast(ACCEPT_OUTDATED, 'error', `proposal:${pid}`)
     }
   } finally {
     preparing = false
@@ -789,7 +793,7 @@ export const acceptLetteringProposal = async (pid: string) => {
   const still = here()
   try {
     const { composition } = await api.lettering.accept(pid, open ? serverRev : 0, open ? serverMark ?? undefined : null), now = L.getState()
-    toast('Propuesta de lettering aceptada.')
+    toast('Propuesta de lettering aceptada.', undefined, `proposal:${pid}`)
     // still on the table: another piece opened meanwhile, or this one opened again, is not replaced
     const same = open ? still() : now.comp === comp && !now.dirty && !now.gestureStart
     if (now.projectId !== projectId || !same) return
@@ -798,14 +802,14 @@ export const acceptLetteringProposal = async (pid: string) => {
   } catch (e) {
     // another piece in the place of the one seen, told by its mark or by its number
     refused = isReplaced(e) || (e instanceof ApiError && e.status === 409 && e.message === ACCEPT_OUTDATED)
-    if (!refused) toast(errText(e), 'error')
+    if (!refused) toast(errText(e), 'error', `proposal:${pid}`)
   } finally {
     accepting = false
     // from the answer: that is when the proposal's row leaves the list
     ACCEPT_HOLD.at = Date.now()
     hushed = refused
     try {
-      if (refused) await meetRefused(projectId!, prop.name, comp)
+      if (refused) await meetRefused(projectId!, prop.name, comp, pid)
       await catchUpLettering()
     } finally {
       hushed = false
@@ -814,7 +818,7 @@ export const acceptLetteringProposal = async (pid: string) => {
 }
 
 /** After a refused accept: the lab's piece is read and put on the table, and only then said. `on`: what was on it when the accept was sent. */
-const meetRefused = async (projectId: string, name: string, on: Composition | null) => {
+const meetRefused = async (projectId: string, name: string, on: Composition | null, pid: string) => {
   const open = on?.name === name
   const onTable = () => ((s) => s.projectId === projectId && (open ? s.comp?.name === name : s.comp === on))(L.getState())
   let still: () => boolean, read: Composition | null
@@ -824,19 +828,19 @@ const meetRefused = async (projectId: string, name: string, on: Composition | nu
     read = await api.lettering.get(projectId, name).catch(() => null)
     if (!onTable()) return
   } while (read && open && !still())
-  if (!read) return acceptRefused('piece', 'unread')
+  if (!read) return acceptRefused('piece', 'unread', pid)
   // not opened, or a choice to make: that is on screen already
-  if (!open) return void ((await openComposition(name)) && !L.getState().conflict && acceptRefused('piece', 'changed'))
+  if (!open) return void ((await openComposition(name)) && !L.getState().conflict && acceptRefused('piece', 'changed', pid))
   await adoptSaved(name, read.rev ?? 0, '', markOf(read) ?? undefined, read)
   const s = L.getState()
   if (s.projectId !== projectId || s.comp?.name !== name) return
   // edited meanwhile: the edit stays, and which of the two is the designer's choice
   if (!s.saved || !sameContent(read, s.saved)) return void L.setState({ conflict: read })
-  acceptRefused('piece', 'changed')
+  acceptRefused('piece', 'changed', pid)
 }
 
 export const rejectLetteringProposal = async (pid: string) => {
-  await api.lettering.reject(pid).catch((e) => toast(errText(e), 'error'))
+  await api.lettering.reject(pid).then(() => useStore.getState().settle(`proposal:${pid}`), (e) => toast(errText(e), 'error', `proposal:${pid}`))
   const { projectId, previewProposal } = L.getState()
   if (previewProposal === pid) L.setState({ previewProposal: null })
   if (projectId) await refreshProposals(projectId)

@@ -103,6 +103,7 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
 
   const [checking, setChecking] = useState(false), { typeface } = speciesOf(comp)
   const exportAs = async (format: 'svg' | 'png' | 'pdf') => {
+    const about = `export:${comp.name}.${format}` as const, save = (blob: Blob) => (download(blob, `${comp.name}.${format}`), useStore.getState().settle(about))
     setExporting(format)
     try {
       if (server !== 'online') {
@@ -111,12 +112,12 @@ const Bar = ({ comp, localMs, heavy }: { comp: Composition; localMs?: number; he
         const src = sourceFor(comp)
         const r = src && renderLocal(comp, src, false)
         if (!r || 'error' in r) throw new Error(r ? r.error : 'Fuente aún no cargada')
-        return download(new Blob([r.svg], { type: 'image/svg+xml' }), `${comp.name}.svg`)
+        return save(new Blob([r.svg], { type: 'image/svg+xml' }))
       }
       const { blob } = await api.lettering.render(projectId, { composition: comp, format }, undefined)
-      download(blob, `${comp.name}.${format}`)
+      save(blob)
     } catch (e) {
-      useStore.getState().toast({ text: e instanceof Error ? e.message : String(e), tone: 'error' })
+      useStore.getState().toast({ about, text: e instanceof Error ? e.message : String(e), tone: 'error' })
     } finally {
       setExporting(null)
     }

@@ -6,7 +6,7 @@ import { NO_STEPS, reopened, settled, viewStep } from './view'
 type Way = 'undo' | 'redo'
 
 /** Says what was undone or redone, with the name of the step: it is often out of view. */
-export const tell = (way: Way, done: string) => useStore.getState().toast({ text: way === 'undo' ? `Se deshizo: ${done}.` : `Se rehízo: ${done}.`, latest: true })
+export const tell = (way: Way, done: string) => useStore.getState().toast({ text: way === 'undo' ? `Se deshizo: ${done}.` : `Se rehízo: ${done}.`, about: 'undo' })
 
 /** Undo and redo as a person asks for them, by the keys, the buttons or the palette: the last thing done here goes back. A value of the view, which no document holds,
  * goes back on screen, where it is seen; a step of the document is told. They follow the mode, since lettering keeps its own history. */

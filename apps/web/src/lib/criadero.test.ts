@@ -224,11 +224,11 @@ describe('Criadero session', () => {
     seed(useStore, { ...begin(p), past: [], future: [], gestureStart: null })
     const k = fontKind(p, 'Hamburgesa', [])
     if (typeof k === 'string') throw new Error(k)
-    const way = k.apply!(breedLitter(fontBreed(p), { parents: [FONT_ROOT], generation: 0, seed: 2, level: 'mas', locks: new Set() }).children[3].genome, 'Criadero G0 #4') as { undo: () => boolean; can?: () => boolean }
+    const way = k.apply!(breedLitter(fontBreed(p), { parents: [FONT_ROOT], generation: 0, seed: 2, level: 'mas', locks: new Set() }).children[3].genome, 'Criadero G0 #4')
     useStore.setState({ gestureStart: useStore.getState().project })
-    expect(way.can?.()).toBe(true)
+    expect(way.can()).toBe(true)
     useStore.getState().endGesture('nada')
-    expect(way.can?.()).toBe(true)
+    expect(way.can()).toBe(true)
   })
 
   test('the font: an applied child is taken back after its save too', async () => {

@@ -128,9 +128,10 @@ const NO_ROOM = 'Este navegador no pudo guardar el punto de comparación: dura l
 /** Moves the point of comparison, and offers the way back: the notices it takes away are not undone with the drawing. */
 const move = (next: Reference, says: string) => {
   const { toast } = useStore.getState(), was = J.getState().reference, id = next.project.id
-  const keep = (r: Reference) => (r.pinned ? disk.put(`ref/${id}`, { project: r.project, at: r.at }).catch(() => toast({ text: NO_ROOM, tone: 'error' })) : disk.drop(`ref/${id}`).catch(() => {}))
+  const keep = (r: Reference) => (r.pinned ? disk.put(`ref/${id}`, { project: r.project, at: r.at }).catch(() => toast({ about: `reference:${id}`, text: NO_ROOM, tone: 'error' })) : disk.drop(`ref/${id}`).catch(() => {}))
   refer(next)
-  toast({ text: says, ...(was && { action: { label: 'Deshacer', run: () => { if (useStore.getState().project.id === id) (refer(was), void keep(was)) } } }) })
+  const can = () => useStore.getState().project.id === id && J.getState().reference === next
+  toast({ about: `reference:${id}`, text: says, ...(was && { action: { label: 'Deshacer', can, run: () => { if (can()) (refer(was), void keep(was)) } } }) })
   return keep(next)
 }
 /** Compare from here on with the font as it is now. It outlives the window. */

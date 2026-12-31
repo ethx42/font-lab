@@ -132,3 +132,9 @@ test('messages at random: never two about one thing but a failure after what is 
     }
   }
 })
+
+test('an offer must say whether it can still do its work: leaving `can` out is an error of types', () => {
+  // @ts-expect-error `always` is the word for one that nothing can end
+  const without: Toast['action'] = { label: 'Deshacer', run: () => {} }
+  expect(without).toBeDefined()
+})
