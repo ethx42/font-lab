@@ -302,8 +302,8 @@ export const createReleaser = (store: Store, worker: Worker) => {
   const build = async (p: Project, mate: { project: Project; half: Half } | undefined, { signal }: Job): Promise<Release> => {
     const lead = mate?.half === 'upright' ? mate.project : p, italic = !mate ? undefined : mate.half === 'italic' ? mate.project : p
     const why = releaseProblem(p) ?? (mate && releaseProblem(mate.project)?.replace('Release bloqueado:', `Release bloqueado por la ${mate.half === 'italic' ? 'cursiva' : 'redonda'}:`)) ?? (italic && pairProblem(lead, italic))
-    if (why) throw new HttpError(409, why)
     try {
+      if (why) throw new HttpError(409, why)
       return (await replaceBuild(store.dir(p.id), (outDir, write) => fill(p, lead, italic, mate, outDir, write, signal), (run) => store.under(p.id, run), leaveOf(p.id, signal))).release
     } catch (e) {
       if (signal.aborted && e === signal.reason) throw e
