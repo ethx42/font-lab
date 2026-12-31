@@ -58,6 +58,20 @@ unix('a program of somebody else that looks at the folder goes on, and so does t
   expect([await gone(child), alive(other.pid), existsSync(dir), existsSync(record)]).toEqual([true, true, true, true])
 })
 
+test('a record that is cut, or is not one, is said and left, and the others are cleared all the same', async () => {
+  const place = mkdtempSync(join(tmpdir(), 'fontlab-records-')), owner = { pid: 1, started: 'Thu Dec 31 18:00:00 2026', command: 'x' }
+  places.push(place)
+  const bad = ['', '{"owner":', 'null', '3', '[]', '{}', JSON.stringify({ owner }), JSON.stringify({ dirs: [] }), JSON.stringify({ owner, dirs: [1] }), JSON.stringify({ owner, dirs: 'x' }), JSON.stringify({ owner: { ...owner, started: 'x' }, dirs: [] })]
+  bad.forEach((text, i) => writeFileSync(join(place, `fontlab-e2e-${i}.json`), text))
+  expect(clearLeftovers(place).sort()).toEqual(bad.map((_, i) => `the record of an earlier run cannot be used, so nothing of it is touched: ${join(place, `fontlab-e2e-${i}.json`)}`).sort())
+  expect(readdirSync(place)).toHaveLength(bad.length)
+  if (process.platform === 'win32') return
+  const { record, child } = await run()
+  writeFileSync(join(place, 'fontlab-e2e-99.json'), readFileSync(record))
+  expect(clearLeftovers(place)).toHaveLength(bad.length + 1)
+  expect([await gone(child), readdirSync(place).length]).toEqual([true, bad.length])
+})
+
 unix('a program started before the run is not of the run', async () => {
   const { place, child, record } = await run(), was = JSON.parse(readFileSync(record, 'utf8'))
   writeFileSync(record, JSON.stringify({ ...was, owner: { ...was.owner, started: 'Fri Jan  1 00:00:00 2100' } }))

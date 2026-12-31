@@ -138,6 +138,23 @@ const inked = async (area: string, what: string, least = 0.5) => {
   await until(async () => (ink = (await look(area)).ink) > least, () => `${what} is blank: ${ink.toFixed(2)} % of it stands out`)
   if (process.env.E2E_INK) console.log(`        ${what}: ${ink.toFixed(2)} %`)
 }
+const TEXT = `[...document.querySelectorAll('main.canvas > .scroll div')].find((e) => !e.children.length && e.textContent === 'Handgloves Hamburgefonstiv' && getComputedStyle(e).fontFamily.includes('LabPreview'))`
+/** The Tester changes to the compiled font by itself, and the browser says that each letter is drawn with it. Gives back how heavy it is. */
+const compiled = async (when: string) => {
+  await until(holds(`${TEXT} && document.querySelector('.topbar .compile')?.textContent.startsWith('Fuente real')`), () => `${when}: the Tester never shows the compiled font`)
+  await page.send('DOM.enable')
+  await page.send('CSS.enable')
+  await page.send('DOM.getDocument')
+  const { nodeId } = await page.send('DOM.requestNode', { objectId: (await page.send('Runtime.evaluate', { expression: TEXT })).result.objectId })
+  const { fonts } = await page.send('CSS.getPlatformFontsForNode', { nodeId }) as { fonts: { familyName: string; isCustomFont: boolean; glyphCount: number }[] }
+  if (!fonts.length || fonts.some((f) => !f.isCustomFont)) throw new Error(`${when}: the Tester draws its text with ${q(fonts.map((f) => f.familyName))}, not with the compiled font`)
+  return page.evaluate<number>(`(() => {
+    const c = new OffscreenCanvas(400, 200).getContext('2d', { willReadFrequently: true })
+    c.font = '150px ' + getComputedStyle(${TEXT}).fontFamily.split(',')[0]
+    c.fillText('nHo', 5, 150)
+    return c.getImageData(0, 0, 400, 200).data.reduce((n, v, j) => n + (j % 4 === 3 && v > 128 ? 1 : 0), 0)
+  })()`)
+}
 const STAGE = `document.querySelector('main.canvas > .scroll, main.canvas > .masters-strip, main.canvas .rhythm')`, CANVAS = `document.querySelector('.lt-canvas')`
 const shows = (v: number, when: string) => until(async () => (await shown()) === v, async () => `${when}: the knob shows ${await shown()}, not ${v}`)
 /** Off the knob, where the shortcuts of the lab listen. */
@@ -273,7 +290,7 @@ page.on('Fetch.requestPaused', ({ requestId, request }) => {
 /** Lines of a lab that is not there: the dashboard goes with it, or outlives it for a moment. */
 const AWAY = /net::ERR_(CONNECTION|INCOMPLETE|EMPTY|SOCKET)|status of 50\d|status=(network|50\d)/
 
-let one = '', two = '', first = 0, now = 0, lost = 0, plain = '', bold = ''
+let one = '', two = '', first = 0, now = 0, lost = 0, light = 0, plain = '', bold = ''
 const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
   ['a new lab opens', async () => {
     await page.goto(lab.web)
@@ -287,6 +304,7 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     first = await shown()
     equal(await weight(one), first, 'the file and the knob start apart')
     plain = await redraws('', 'after creating it')
+    light = await compiled('after creating it')
     await inked(STAGE, 'the text to try the typeface')
   }],
   ['turns a knob with the keyboard, and it saves itself', async () => {
@@ -295,6 +313,8 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     await stored(one, now, 'after the knob')
     // read once it is saved: the letters of the steps on the way are drawn too
     bold = await redraws(plain, 'after the knob')
+    const heavy = await compiled('after the knob')
+    if (heavy <= light) throw new Error(`the compiled font did not follow the knob: ${heavy} pixels of ink, and ${light} before`)
     await copied(one, null, 'after saving')
   }],
   ['undoes and redoes from the keyboard, and the file follows', async () => {
@@ -467,25 +487,31 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     if (before.length || !files.length) throw new Error(before.length ? `a stopped release left ${before.join(', ')}` : 'the release has no files')
     for (const f of files) equal([Bun.file(file(two, 'build', f.name)).size, await says(f.name)], [f.bytes, true], `${f.name}, on the disk and on the page`)
     // each as a person gets it from its link: a font that the browser takes, and that draws, heavier with the weight
-    const inks = await page.evaluate<Record<string, number | string>>(`(async () => {
+    const inks = await page.evaluate<Record<string, number[] | string>>(`(async () => {
       const links = [...${seen('section.card', 'Release web')}.querySelectorAll('a[href]')].filter((a) => /\\.(ttf|woff2)$/.test(a.textContent.trim())), out = {}
       for (const [i, a] of links.entries()) {
         const name = a.textContent.trim()
         try {
-          const face = await new FontFace('e2e' + i, await (await fetch(a.href)).arrayBuffer()).load(), c = new OffscreenCanvas(400, 200).getContext('2d', { willReadFrequently: true })
+          const face = await new FontFace('e2e' + i, await (await fetch(a.href)).arrayBuffer(), { weight: name.includes('[wght]') ? '300 800' : '400' }).load(), c = new OffscreenCanvas(400, 200).getContext('2d', { willReadFrequently: true })
           document.fonts.add(face)
-          c.font = '150px e2e' + i
-          c.fillText('nHo', 5, 150)
+          // a variable one at three weights
+          out[name] = (name.includes('[wght]') ? [300, 400, 800] : [400]).map((w) => {
+            c.clearRect(0, 0, 400, 200)
+            c.font = w + ' 150px e2e' + i
+            c.fillText('nHo', 5, 150)
+            return c.getImageData(0, 0, 400, 200).data.reduce((n, v, j) => n + (j % 4 === 3 && v > 128 ? 1 : 0), 0)
+          })
           document.fonts.delete(face)
-          out[name] = c.getImageData(0, 0, 400, 200).data.reduce((n, v, j) => n + (j % 4 === 3 && v > 128 ? 1 : 0), 0)
         } catch (e) { out[name] = String(e) }
       }
       return out
     })()`)
-    const fonts = files.filter((f) => /\.(ttf|woff2)$/.test(f.name)).map((f) => f.name), of = (weight: string) => Number(inks[`static/Vuelta-${weight}.ttf`])
-    const bad = fonts.filter((name) => !(Number(inks[name]) > 500))
+    const fonts = files.filter((f) => /\.(ttf|woff2)$/.test(f.name)).map((f) => f.name), of = (weight: string) => Number(inks[`static/Vuelta-${weight}.ttf`]?.[0]), grows = ([a, b, c]: number[]) => a! < b! && b! < c!
+    const bad = fonts.filter((name) => !(Number(inks[name]?.[0]) > 500))
     if (bad.length || !fonts.length) throw new Error(`fonts of the release that do not draw: ${bad.map((n) => `${n} (${inks[n]})`).join(', ')}`)
-    if (!(of('Light') < of('Regular') && of('Regular') < of('ExtraBold'))) throw new Error(`the weights of the release do not grow: ${q(inks)}`)
+    if (!grows([of('Light'), of('Regular'), of('ExtraBold')])) throw new Error(`the weights of the release do not grow: ${q(inks)}`)
+    const variable = fonts.filter((name) => name.includes('[wght]')), flat = variable.filter((name) => !grows(inks[name] as number[]))
+    if (!variable.length || flat.length) throw new Error(`the variable font does not grow with its weight: ${flat.map((name) => `${name} ${q(inks[name])}`).join(', ') || 'there is none'}`)
   }],
   ['a last reload finds the last work of both, and the snapshot of the knob that could not be saved comes back', async () => {
     await reload()

@@ -29,12 +29,19 @@ export const keepRecord = (place = tmpdir()) => {
   process.on('exit', () => [path, `${path}.new`].forEach((p) => rmSync(p, { force: true })))
 }
 
+const whole = (r: unknown): r is Record => {
+  const { owner, dirs } = (r ?? {}) as Partial<Record>
+  return Number.isInteger(owner?.pid) && typeof owner?.command === 'string' && !Number.isNaN(Date.parse(owner.started)) && Array.isArray(dirs) && dirs.every((d) => typeof d === 'string')
+}
+
 /** Ends and erases what runs that are gone wrote down; says what it did, and what it left because it is not certain whose it is. */
 export const clearLeftovers = (place = tmpdir()): string[] =>
   readdirSync(place).filter((name) => NAME.test(name)).flatMap((name) => {
     const path = join(place, name)
-    let left: Record
-    try { left = JSON.parse(readFileSync(path, 'utf8')) } catch { return [] }
+    let left: unknown
+    // gone since the folder was read: that run has just ended by itself
+    try { left = JSON.parse(readFileSync(path, 'utf8')) } catch (e) { if ((e as { code?: string }).code === 'ENOENT') return [] }
+    if (!whole(left)) return [`the record of an earlier run cannot be used, so nothing of it is touched: ${path}`]
     const all = programs(), { owner } = left
     if (!all.length || all.some((p) => p.pid === owner.pid && p.started === owner.started && p.command === owner.command)) return []
     const dirs = left.dirs.filter((d) => dirname(d) === tmpdir().replace(/\/$/, '') && OURS.test(d.split('/').at(-1)!))
