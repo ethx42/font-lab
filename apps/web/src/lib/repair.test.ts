@@ -22,6 +22,7 @@ import { askRepair, brokenPieces, brokenType, loadBroken, useBroken } from './da
 import { fieldOf, onScreen, type Fake } from './dom.fixture'
 import { listenWith } from './events.fixture'
 import { loadLettering, saveByHand, useLettering } from './lettering'
+import { markOf } from './mark'
 import { boot, resolveConflict, saveNow, startEvents } from './persistence'
 import { lookAgain, repair, startBroken } from './repair'
 import { begin, reset } from './state.fixture'
@@ -358,6 +359,25 @@ test('what is on screen, saved at a revision the lab lost, is not replaced by an
   await lateRev((r) => at('sx', 'lettering', 'history', 'pz', `${r}.json`), pieceAt('pz'), 2)
   await repair(await askPiece('pz'), 1)
   expect([L.getState().comp?.text, L.getState().conflict?.text, L.getState().dirty]).toEqual(['dos', 'uno', true])
+})
+
+test('a piece somebody else saves while it is recovered is not covered by the one that was here', async () => {
+  await piece('pz', 'uno')
+  await piece('pz', 'dos')
+  await loadLettering('sx')
+  await lateRev((r) => at('sx', 'lettering', 'history', 'pz', `${r}.json`), pieceAt('pz'), 2)
+  const it = await askPiece('pz'), { get } = api.lettering
+  // read, and then another save is heard and taken before the answer is used
+  api.lettering.get = (async (...a: Parameters<typeof get>) => {
+    const read = await get(...a)
+    api.lettering.get = get
+    await piece('pz', 'de otro')
+    const now = await get('sx', 'pz')
+    L.setState({ comp: now, saved: now, serverRev: now.rev, serverMark: markOf(now) })
+    return read
+  }) as never
+  try { await repair(it, 1) } finally { api.lettering.get = get }
+  expect([L.getState().comp?.text, L.getState().conflict]).toEqual(['de otro', null])
 })
 
 test('the echo of the recovery is not told as somebody else saving', async () => {

@@ -1,6 +1,7 @@
 import { api, ApiError, type Trouble } from './api'
 import { askAgain, brokenType, loadBroken, readBroken, type Broken } from './damaged'
 import { catchUpLettering, choosePiece, switchProject, useLettering } from './lettering'
+import { markOf } from './mark'
 import { expect, look, readUrl, saveNow, syncProjects } from './persistence'
 import { ls, useStore } from './store'
 
@@ -25,7 +26,9 @@ const bring = async (broken: Broken, wanted: Wanted, had?: ReturnType<typeof L.g
     if (L.getState().projectId !== project) return
     if (had && !L.getState().dirty) {
       const conflict = await api.lettering.get(project, piece).catch(() => null)
-      if (conflict && onScreen(broken) && !L.getState().dirty) L.setState({ comp: had.comp, conflict, dirty: true })
+      const { comp, dirty, gestureStart, serverMark } = L.getState()
+      // still the piece that was here, or what its recovery put in its place: anything else came later, and stays
+      if (conflict && onScreen(broken) && !dirty && !gestureStart && (comp === had.comp || serverMark === markOf(conflict))) L.setState({ comp: had.comp, conflict, dirty: true })
     }
     await catchUpLettering()
   } else await Promise.all([syncProjects(), loadBroken()])

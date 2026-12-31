@@ -4118,7 +4118,7 @@
   {
    "key": "web:lib/repair.ts:a2e8156a",
    "text": "El laboratorio no respondió. Comprueba que sigue en marcha y vuelve a intentarlo.",
-   "at": "apps/web/src/lib/repair.ts:44",
+   "at": "apps/web/src/lib/repair.ts:47",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -4127,7 +4127,7 @@
   {
    "key": "web:lib/repair.ts:085ac549",
    "text": "«{label}» sigue sin poderse abrir.",
-   "at": "apps/web/src/lib/repair.ts:55",
+   "at": "apps/web/src/lib/repair.ts:58",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -4136,7 +4136,7 @@
   {
    "key": "web:lib/repair.ts:93365198",
    "text": "«{label}» ya se puede abrir.",
-   "at": "apps/web/src/lib/repair.ts:64",
+   "at": "apps/web/src/lib/repair.ts:67",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -4145,7 +4145,7 @@
   {
    "key": "web:lib/repair.ts:227ba592",
    "text": "«{label}» ya no está en el laboratorio.",
-   "at": "apps/web/src/lib/repair.ts:64",
+   "at": "apps/web/src/lib/repair.ts:67",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -4154,7 +4154,7 @@
   {
    "key": "web:lib/repair.ts:f4471c10",
    "text": "«{label}» está de vuelta, como en su revisión {from}.{0}",
-   "at": "apps/web/src/lib/repair.ts:79",
+   "at": "apps/web/src/lib/repair.ts:82",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -4163,7 +4163,7 @@
   {
    "key": "web:lib/repair.ts:5fabf10e",
    "text": " El archivo dañado sigue en su carpeta: «{kept}».",
-   "at": "apps/web/src/lib/repair.ts:79",
+   "at": "apps/web/src/lib/repair.ts:82",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -4172,7 +4172,7 @@
   {
    "key": "web:lib/repair.ts:76656505",
    "text": "«{label}» no se puede abrir, así que se abrió otra tipografía.",
-   "at": "apps/web/src/lib/repair.ts:101",
+   "at": "apps/web/src/lib/repair.ts:104",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -25507,7 +25507,7 @@
   {
    "key": "web:lib/repair.ts:bf763df7",
    "text": "Abrir",
-   "at": "apps/web/src/lib/repair.ts:52",
+   "at": "apps/web/src/lib/repair.ts:55",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",

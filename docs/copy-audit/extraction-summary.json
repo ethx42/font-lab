@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 44625,
+    "literals": 44646,
     "text": 3860,
     "rows": 3817,
     "skipped": {
@@ -16,7 +16,7 @@
       "html-attribute": 12,
       "http-header": 72,
       "identifier": 643,
-      "import-specifier": 1583,
+      "import-specifier": 1584,
       "jsx-whitespace": 1606,
       "known-key": 69,
       "literal-union": 3607,
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 22845,
+      "test-file": 22865,
       "type-position": 1091,
       "url/path": 216
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 17382,
+      "literals": 17403,
       "text": 2023,
       "rows": 1973,
       "skipped": {
@@ -111,7 +111,7 @@
         "html-attribute": 12,
         "http-header": 35,
         "identifier": 274,
-        "import-specifier": 588,
+        "import-specifier": 589,
         "jsx-whitespace": 1606,
         "known-key": 30,
         "literal-union": 412,
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 9062,
+        "test-file": 9082,
         "type-position": 335,
         "url/path": 50
       },
@@ -987,11 +987,11 @@
           }
         },
         "apps/web/src/lib/ghost.test.ts": {
-          "literals": 1086,
+          "literals": 1087,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1086
+            "test-file": 1087
           }
         },
         "apps/web/src/lib/history.test.ts": {
@@ -1268,21 +1268,21 @@
           }
         },
         "apps/web/src/lib/repair.test.ts": {
-          "literals": 431,
+          "literals": 450,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 431
+            "test-file": 450
           }
         },
         "apps/web/src/lib/repair.ts": {
-          "literals": 23,
+          "literals": 24,
           "text": 8,
           "rows": 8,
           "skipped": {
             "comparison-operand": 5,
             "identifier": 1,
-            "import-specifier": 5,
+            "import-specifier": 6,
             "literal-union": 1,
             "no-letters": 3
           }
@@ -5198,7 +5198,7 @@
     {
       "rule": "import-specifier",
       "reason": "names a module, package or worker file",
-      "count": 1583,
+      "count": 1584,
       "samples": [
         "node:path",
         "@modelcontextprotocol/server",
@@ -5528,7 +5528,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 22845,
+      "count": 22865,
       "samples": [
         "node:fs",
         "{line}",

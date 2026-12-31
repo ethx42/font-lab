@@ -1090,7 +1090,7 @@ test('nothing else puts a document of the lab, or its number and mark, in the pl
   // a conflict carries a document, and says what may take the place of the one here
   expect([...conflicts].sort()).toEqual([
     'lib/lettering.ts: meetRefused', 'lib/lettering.ts: putBack', 'lib/lettering.ts: saveLettering', 'lib/persistence.ts: compare',
-    'lib/persistence.ts: recoverSnapshot', 'lib/persistence.ts: saveNow',
+    'lib/persistence.ts: recoverSnapshot', 'lib/persistence.ts: saveNow', 'lib/repair.ts: bring',
   ])
   // one that ends a save also sends what waited behind it
   expect([...savings].sort()).toEqual(['lib/lettering.ts: saveLettering', 'lib/lettering.ts: saveRenamed', 'lib/persistence.ts: saveNow'])

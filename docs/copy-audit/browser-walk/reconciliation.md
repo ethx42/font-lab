@@ -325,13 +325,13 @@ Data rules:
 | Por qué… | apps/web/src/lib/damaged.ts:16 |
 | Su cursiva no se puede abrir… | apps/web/src/lib/pair.ts:29 |
 | Su redonda no se puede abrir… | apps/web/src/lib/pair.ts:29 |
-| El laboratorio no respondió. Comprueba que sigue en marcha y vuelve a intentarlo. | apps/web/src/lib/repair.ts:44 |
-| «{label}» sigue sin poderse abrir. | apps/web/src/lib/repair.ts:55 |
-| «{label}» ya se puede abrir. | apps/web/src/lib/repair.ts:64 |
-| «{label}» ya no está en el laboratorio. | apps/web/src/lib/repair.ts:64 |
-| «{label}» está de vuelta, como en su revisión {from}.{0} | apps/web/src/lib/repair.ts:79 |
-|  El archivo dañado sigue en su carpeta: «{kept}». | apps/web/src/lib/repair.ts:79 |
-| «{label}» no se puede abrir, así que se abrió otra tipografía. | apps/web/src/lib/repair.ts:101 |
+| El laboratorio no respondió. Comprueba que sigue en marcha y vuelve a intentarlo. | apps/web/src/lib/repair.ts:47 |
+| «{label}» sigue sin poderse abrir. | apps/web/src/lib/repair.ts:58 |
+| «{label}» ya se puede abrir. | apps/web/src/lib/repair.ts:67 |
+| «{label}» ya no está en el laboratorio. | apps/web/src/lib/repair.ts:67 |
+| «{label}» está de vuelta, como en su revisión {from}.{0} | apps/web/src/lib/repair.ts:82 |
+|  El archivo dañado sigue en su carpeta: «{kept}». | apps/web/src/lib/repair.ts:82 |
+| «{label}» no se puede abrir, así que se abrió otra tipografía. | apps/web/src/lib/repair.ts:104 |
 | No se pueden abrir | apps/web/src/modes/Lettering.tsx:141 |
 | {why} Lo que tienes en pantalla sigue aquí. | apps/web/src/modes/Lettering.tsx:376 |
 | Otro laboratorio abierto sobre esta misma carpeta está recuperando un archivo de esta tipografía. Espera a que termine y vuelve a mirarlo. | apps/server/src/builds.ts:143 |
