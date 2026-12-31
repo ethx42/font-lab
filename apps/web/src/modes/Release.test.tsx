@@ -51,6 +51,8 @@ test('only what runs in this project has a button to stop it', () => {
   expect(page({})).not.toContain('Detener')
   const running = page({ qa: { status: 'running', key: 'k' } })
   expect([running.includes('Detener el QA'), running.includes('Detener el release')]).toEqual([true, false])
+  // the one that asks for it stays where the keyboard is
+  expect(running).toMatch(/<button class="btn primary" aria-disabled="true">.{0,400}Ejecutar QA/)
   expect(page({ release: { status: 'running', key: 'k', stopping: true } })).toMatch(/aria-disabled="true">.*Deteniendo…/)
 })
 

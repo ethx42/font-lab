@@ -110,6 +110,8 @@ test('without the opt-in of the server (FONTLAB_ALLOW_AUTO) a run asked for in a
       expect((await agents.status()).auto).toBe(allowAuto)
       expect((await agents.start({ projectId: 'demo', goal: 'x', mode: 'auto' })).mode).toBe(mode)
       expect(await told.promise).toContain(`Mode: ${mode} (`)
+      // it asks the model for more until it ends
+      while (agents.list().some((r) => r.status === 'running')) await Bun.sleep(5)
     } finally { await model.stop(true) }
   }
 })

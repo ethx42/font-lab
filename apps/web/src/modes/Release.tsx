@@ -99,15 +99,15 @@ const Ask = ({ work, icon, label, run }: { work: Work; icon: React.ReactNode; la
   const running = useJob(work).status === 'running', online = useStore((s) => s.server === 'online' && !s.readOnly), asks = useRef<HTMLButtonElement>(null)
   return (
     <>
-      <button ref={asks} className="btn primary" disabled={!online || running} onClick={() => void run()}>{icon} {label}</button>
+      <button ref={asks} className="btn primary" disabled={!online} aria-disabled={running} onClick={() => void run()}>{icon} {label}</button>
       {running && <Stop work={work} back={() => asks.current?.focus()} />}
     </>
   )
 }
 const Stop = ({ work, back }: { work: Work; back: () => void }) => {
   const { stopping } = useJob(work), button = useRef<HTMLButtonElement>(null)
-  // it goes away with the keyboard on it: the one beside it takes it, once it can
-  useLayoutEffect(() => { const mine = button.current; return () => { if (mine && document.activeElement === mine) queueMicrotask(back) } }, [])
+  // it goes away with the keyboard on it: the one beside it takes it
+  useLayoutEffect(() => { const mine = button.current; return () => { if (mine && document.activeElement === mine) back() } }, [])
   return <button ref={button} className="btn" aria-disabled={!!stopping} onClick={() => void stopWork(work)}><Ic.Pause /> {stopping ? 'Deteniendo…' : work === 'qa' ? 'Detener el QA' : 'Detener el release'}</button>
 }
 /** What the last one asked for came to, in words. */
