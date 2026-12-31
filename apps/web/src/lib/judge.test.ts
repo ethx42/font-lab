@@ -4,6 +4,7 @@ import { newProject, type Finding, type Project } from '@lab/engine'
 import { disk } from './copies'
 import { pinReference, retry, sort, startJudge, unpinReference, useJudge, wantIt, watchIt } from './judge'
 import type { JudgeJob, JudgeReply } from './judge.worker'
+import { offers } from './messages'
 import { normalizeProposal } from './proposals'
 import { useStore, withGlyphEdit } from './store'
 
@@ -110,6 +111,39 @@ test('an answer overtaken by later changes never shows', () => {
   answer({ findings: [found('last')] })
   off()
   expect([ids(), J().status, asked(), [...new Set(seen)]]).toEqual([['last'], 'idle', 2, ['last']])
+})
+
+test('«Fijado» and then «Suelto» are one message, and its way back is the last one’s', async () => {
+  const p = open()
+  to(moved(p, 10))
+  await pinReference()
+  await unpinReference()
+  expect(st().toasts.map((t) => t.text)).toEqual(['Suelto: los avisos comparan desde que la abriste.'])
+  st().toasts[0]!.action!.run()
+  expect([J().reference?.pinned, J().reference?.project]).toEqual([true, st().project])
+})
+
+test('the way back to the pin before is there after a visit to another typeface, though the point of comparison was read again', async () => {
+  const p = open()
+  await tick()
+  to(moved(p, 10))
+  await pinReference()
+  const first = J().reference!
+  await tick()
+  to(moved(p, 20))
+  await pinReference()
+  const offer = st().toasts.at(-1)!, second = J().reference!, mine = st().project
+  to(fresh())
+  await tick()
+  to(mine)
+  await tick()
+  // the second pin, as this browser kept it: equal, and not the same object
+  expect([J().reference === second, J().reference?.at, J().reference?.project]).toEqual([false, second.at, second.project])
+  expect([offer.action?.label, offers(offer)]).toEqual(['Deshacer', true])
+  offer.action!.run()
+  expect([J().reference?.at, J().reference?.project]).toEqual([first.at, first.project])
+  // the point has moved: that way back is over
+  expect(offers(offer)).toBe(false)
 })
 
 for (const [how, fail] of [['an error answer', () => answer({ error: 'no' })], ['a worker that dies', crash]] as const)

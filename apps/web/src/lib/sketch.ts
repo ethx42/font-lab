@@ -17,7 +17,7 @@ const ask = async <T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBReq
 }
 
 export const useSketch = create<{ key: string; sketch: Sketch | null }>()(() => ({ key: '', sketch: null }))
-const failed = (e: unknown) => useStore.getState().toast({ text: `No se pudo guardar el boceto en este navegador: ${e instanceof Error ? e.message : e}`, tone: 'error' })
+const failed = (key: string) => (e: unknown) => useStore.getState().toast({ about: `sketch:${key}`, text: `No se pudo guardar el boceto en este navegador: ${e instanceof Error ? e.message : e}`, tone: 'error' })
 
 export const openSketch = async (project: string, glyph: string) => {
   const key = `${project}/${glyph}`
@@ -28,7 +28,7 @@ export const openSketch = async (project: string, glyph: string) => {
 }
 export const keepSketch = () => {
   const { key, sketch } = useSketch.getState()
-  void ask<unknown>('readwrite', (s) => (sketch ? s.put(sketch, key) : s.delete(key)) as IDBRequest<unknown>).catch(failed)
+  void ask<unknown>('readwrite', (s) => (sketch ? s.put(sketch, key) : s.delete(key)) as IDBRequest<unknown>).then(() => useStore.getState().settle(`sketch:${key}`), failed(key))
 }
 export const setSketch = (patch: Partial<Sketch> | null, keep = true) => {
   const { sketch } = useSketch.getState()

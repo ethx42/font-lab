@@ -129,7 +129,7 @@ describe('any order', () => {
 })
 
 test('only an offer that was not up before excuses refused work', () => {
-  const offer = { id: 1, text: 'no', action: { label: 'Descargar copia', run: () => {} } }, plain = { id: 2, text: 'reconectado' }
+  const offer = { id: 1, text: 'no', action: { label: 'Descargar copia', can: () => true, run: () => {} } }, plain = { id: 2, text: 'reconectado' }
   expect(offersCopy([offer], [])).toBe(true)
   expect(offersCopy([plain, offer], [plain])).toBe(true)
   // a newer toast goes away and leaves the older offer last: nothing was said of what was refused since

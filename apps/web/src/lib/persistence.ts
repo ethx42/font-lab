@@ -7,6 +7,7 @@ import { backUpPiece, catchUpLettering, forgetFailure, forgetFont, forgetFontsBu
 import { useStore, closeGesture, letGo, threeTries, ls, hour, newSnapshot, snapshotName, type Conflict, type Snapshot, type TesterState, type Mode } from './store'
 import { normalizeProposal } from './proposals'
 import { wayBack } from './way-back'
+import { always } from './messages'
 
 const S = useStore
 
@@ -96,7 +97,7 @@ export const recover = async (id: string) => {
     if (offered.has(snap.id)) continue
     offered.add(snap.id)
     S.setState((x) => ({ snapshots: [snap, ...x.snapshots.filter((y) => y.id !== snap.id)] }))
-    S.getState().toast({ text: `Hay cambios de las ${hour(at)} que no llegaron a guardarse. Están en las instantáneas del Tester.`, action: { label: 'Recuperar', run: () => { if (S.getState().project.id === id) recoverSnapshot(snap) } } })
+    S.getState().toast({ text: `Hay cambios de las ${hour(at)} que no llegaron a guardarse. Están en las instantáneas del Tester.`, keep: true, action: { label: 'Recuperar', can: () => S.getState().project.id === id, run: () => { if (S.getState().project.id === id) recoverSnapshot(snap) } } })
   }
 }
 
@@ -184,7 +185,7 @@ const readAndOpen = async (id: string): Promise<boolean> => {
   // not in the browser yet: this window has it in its list
   if (due) S.setState((s) => ({ snapshots: [due, ...s.snapshots] }))
   if (snap && kept) sayReplaced(left!.was)
-  else if (snap) S.getState().toast({ text: 'La instantánea dura lo que esta ventana: este navegador no pudo guardarla.', tone: 'error', action: { label: 'Descargar copia', run: () => download(snap.project) } })
+  else if (snap) S.getState().toast({ text: 'La instantánea dura lo que esta ventana: este navegador no pudo guardarla.', tone: 'error', action: { label: 'Descargar copia', can: always, run: () => download(snap.project) } })
   void recover(id)
   await loadProposals(id)
   return true
@@ -221,6 +222,7 @@ export const goOffline = async (reason?: string) => {
     }
   }
   S.setState({ server: 'offline', booted: true, preview: { status: 'offline' } })
+  S.getState().settle('lab')
   if (reason) console.info('[font-lab] offline:', reason)
   clearInterval(healthTimer)
   healthTimer = undefined
@@ -234,7 +236,7 @@ export const goOffline = async (reason?: string) => {
       healthTimer = undefined
       await reconnect()
       // an answer to /health is not a lab: said once it is back, and a reconnection that failed has gone offline again by itself
-      if (S.getState().server === 'online') S.getState().toast({ text: 'Servidor disponible: reconectado.' })
+      if (S.getState().server === 'online') S.getState().toast({ about: 'lab', text: 'Servidor disponible: reconectado.' })
     } catch {
       /* still offline */
     }
@@ -415,7 +417,7 @@ export const backToSaved = (letters?: string[]) => {
   if (!letters) void dropPending(project.id)
 }
 
-export const offerCopy = (text: string) => { const { project, toast } = S.getState(); toast({ text, tone: 'error', action: { label: 'Descargar copia', run: () => download(project) } }) }
+export const offerCopy = (text: string) => { const { project, toast } = S.getState(); toast({ text, tone: 'error', action: { label: 'Descargar copia', can: always, run: () => download(project) } }) }
 const onlyHere = (p: Project) => `No se puede dejar «${p.meta.family}»: lo último no está guardado ni en el laboratorio ni en este navegador.`
 let stashed: Project | null = null
 /** The open project into a snapshot of this browser. */
@@ -553,7 +555,7 @@ const compare = async (remote: Project, how: How): Promise<Met> => {
   if (then.project !== s.project || then.dirty || then.gestureStart || then.serverRev !== s.serverRev || then.serverMark !== s.serverMark) return 'stale'
   then.replaceProject(now, `Cambio remoto (${how.author || 'agente'})`, { serverRev: now.rev })
   if (snap) return S.setState({ snapshots: [snap, ...then.snapshots] }), sayReplaced(s.project), 'replaced'
-  if (!expect.quiet) then.toast({ text: `${how.author || 'Un agente'} actualizó el proyecto (rev ${now.rev}).`, tone: 'agent', action: wayBack(S, (s) => s.project.id) })
+  if (!expect.quiet) then.toast({ about: `saves:${now.id}`, text: `${how.author || 'Un agente'} actualizó el proyecto (rev ${now.rev}).`, tone: 'agent', action: wayBack(S, (s) => s.project.id) })
   return 'forward'
 }
 /** Which document of the lab is here. */

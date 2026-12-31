@@ -40,12 +40,14 @@ export const useJob = <K extends 'qa' | 'release'>(k: K) => {
 export const runQa = () => run('qa', () => api.qa(useStore.getState().project.id))
 export const runRelease = () => run('release', () => api.release(useStore.getState().project.id))
 
-export const copyText = async (text: string, what: string) => {
+/** `of`: the typeface what is copied belongs to, the open one unless said; null for what belongs to no document. */
+export const copyText = async (text: string, what: string, of: string | null = useStore.getState().project.id) => {
+  const about = of === null ? (`copy:${what}` as const) : (`copy:${what}:${of}` as const)
   try {
     await navigator.clipboard.writeText(text)
-    useStore.getState().toast({ text: `${what} copiado al portapapeles.` })
+    useStore.getState().toast({ about, text: `${what} copiado al portapapeles.` })
   } catch {
-    useStore.getState().toast({ text: `No se pudo copiar ${what.toLowerCase()}.`, tone: 'error' })
+    useStore.getState().toast({ about, text: `No se pudo copiar ${what.toLowerCase()}.`, tone: 'error' })
   }
 }
 
@@ -110,8 +112,8 @@ const acceptOn = async (project: string, id: string) => {
       const met = await look(project, { reason: '409' })
       if (met === 'replaced' || met === 'refused' || met === 'conflict' || met === 'gone' || useStore.getState().project.id !== project) return null
       // `stale`: it was still changing after every try to read it
-      if (!met || met === 'stale') return acceptRefused('typeface', 'unread'), null
-      if (again) return acceptRefused('typeface', 'changed'), null
+      if (!met || met === 'stale') return acceptRefused('typeface', 'unread', id), null
+      if (again) return acceptRefused('typeface', 'changed', id), null
     }
   }
 }
@@ -125,9 +127,10 @@ export const acceptProposal = async (id: string) => {
     const res = await acceptOn(s.project.id, id)
     if (!res) return
     resolveLocal(id, 'accepted')
+    useStore.getState().settle(`proposal:${id}`)
     if (res?.project && useStore.getState().project.id === s.project.id) useStore.getState().replaceProject(sanitize(res.project), `Aceptar: ${pr?.title ?? 'propuesta'}`, { serverRev: res.project.rev })
   } catch (e) {
-    s.toast({ text: `No se pudo aceptar: ${(e as Error).message}`, tone: 'error' })
+    s.toast({ about: `proposal:${id}`, text: `No se pudo aceptar: ${(e as Error).message}`, tone: 'error' })
   } finally {
     expect.accepting = expect.quiet = false
   }
@@ -138,8 +141,9 @@ export const rejectProposal = async (id: string) => {
   try {
     await api.reject(id)
     resolveLocal(id, 'rejected')
+    useStore.getState().settle(`proposal:${id}`)
   } catch (e) {
-    useStore.getState().toast({ text: `No se pudo rechazar: ${(e as Error).message}`, tone: 'error' })
+    useStore.getState().toast({ about: `proposal:${id}`, text: `No se pudo rechazar: ${(e as Error).message}`, tone: 'error' })
   }
 }
 
