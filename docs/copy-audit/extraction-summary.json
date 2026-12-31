@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 43960,
+    "literals": 43995,
     "text": 3815,
     "rows": 3773,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 101,
       "svg-path-data": 137,
-      "test-file": 22370,
+      "test-file": 22405,
       "type-position": 1086,
       "url/path": 213
     }
@@ -1743,7 +1743,7 @@
       }
     },
     "server": {
-      "literals": 11484,
+      "literals": 11504,
       "text": 610,
       "rows": 617,
       "skipped": {
@@ -1768,7 +1768,7 @@
         "storage-key": 10,
         "string-operation": 29,
         "svg-path-data": 4,
-        "test-file": 9237,
+        "test-file": 9257,
         "type-position": 112,
         "url/path": 154
       },
@@ -2146,11 +2146,11 @@
           }
         },
         "apps/server/src/italic.test.ts": {
-          "literals": 196,
+          "literals": 203,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 196
+            "test-file": 203
           }
         },
         "apps/server/src/lab.ts": {
@@ -2393,11 +2393,11 @@
           }
         },
         "apps/server/src/places.test.ts": {
-          "literals": 481,
+          "literals": 494,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 481
+            "test-file": 494
           }
         },
         "apps/server/src/preview.ts": {
@@ -2798,7 +2798,7 @@
       }
     },
     "engine": {
-      "literals": 9448,
+      "literals": 9463,
       "text": 715,
       "rows": 715,
       "skipped": {
@@ -2816,7 +2816,7 @@
         "seed-name": 1,
         "string-operation": 46,
         "svg-path-data": 17,
-        "test-file": 2271,
+        "test-file": 2286,
         "type-position": 454
       },
       "files": {
@@ -3538,11 +3538,11 @@
           }
         },
         "packages/engine/src/places.test.ts": {
-          "literals": 156,
+          "literals": 171,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 156
+            "test-file": 171
           }
         },
         "packages/engine/src/problems.test.ts": {
@@ -5472,7 +5472,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 22370,
+      "count": 22405,
       "samples": [
         "node:fs",
         "{line}",

@@ -350,15 +350,15 @@ Data rules:
 | {why} on master "{id}" | packages/engine/src/problems.ts:99 |
 | the seed of the skin is {shown}, not a whole number from 0 to {SEED} | packages/engine/src/problems.ts:106 |
 | the knob {k} of the skin | packages/engine/src/problems.ts:107 |
-| instance "{name}" | packages/engine/src/problems.ts:127 |
-| {who} has no place on the axis {tag} | packages/engine/src/problems.ts:132 |
-| {who} has no place on the axis {tag}, and it names {stray}, which is no axis of this typeface | packages/engine/src/problems.ts:133 |
-| {who} has no place on the axis {tag}, and at the default it would stand where master "{id}" does | packages/engine/src/problems.ts:134 |
-| the drawings add up to more than {chars} characters of path data | packages/engine/src/problems.ts:157 |
-| glyph "{name}": {why} | packages/engine/src/problems.ts:158 |
-| own glyph "{name}": use a name like a.ss01, f_i or a.sc | packages/engine/src/problems.ts:163 |
-| own glyph "{name}" is already in this typeface: draw that one, or give yours another name | packages/engine/src/problems.ts:164 |
-| own glyph "{name}": "{String}" already belongs to "{taken}" | packages/engine/src/problems.ts:166 |
+| instance "{name}" | packages/engine/src/problems.ts:128 |
+| {who} has no place on the axis {tag} | packages/engine/src/problems.ts:133 |
+| {who} has no place on the axis {tag}, and it names {stray}, which is no axis of this typeface | packages/engine/src/problems.ts:134 |
+| {who} has no place on the axis {tag}, and at the default it would stand where master "{id}" does | packages/engine/src/problems.ts:135 |
+| the drawings add up to more than {chars} characters of path data | packages/engine/src/problems.ts:158 |
+| glyph "{name}": {why} | packages/engine/src/problems.ts:159 |
+| own glyph "{name}": use a name like a.ss01, f_i or a.sc | packages/engine/src/problems.ts:164 |
+| own glyph "{name}" is already in this typeface: draw that one, or give yours another name | packages/engine/src/problems.ts:165 |
+| own glyph "{name}": "{String}" already belongs to "{taken}" | packages/engine/src/problems.ts:167 |
 | Unknown glyph library "{library}" | packages/engine/src/project.ts:113 |
 | {key}: a knob needs a number with a range | packages/lettering/src/knobs.ts:18 |
 | colour must be #rrggbb | packages/lettering/src/schema.ts:14 |
