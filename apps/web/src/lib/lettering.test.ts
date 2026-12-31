@@ -489,16 +489,47 @@ test('a proposal for a piece that fails to open is not sent', async () => {
   expect(s().error).toStartWith('No se pudo abrir «otra»')
 })
 
-test('a gesture in course when the accept is answered is its own undo step, under the accept', async () => {
+test('a gesture in course when the accept is answered stays in the hand, and the designer chooses: the accepted one goes over it as a step of its own', async () => {
   const s = () => useLettering.getState()
   const { proposed } = proposing(async () => {
     s().edit('Tracking', (c) => ({ ...c, text: 'arrastrando' }), { transient: true })
     return { composition: { ...proposed, rev: 4 } }
   })
   await acceptLetteringProposal('espina~L1')
-  expect([s().comp?.text, s().gestureStart, s().past.map((e) => [e.label, e.comp.text])]).toEqual(['propuesta', null, [['Tracking', 'araña'], ['Aceptar: Más aire', 'arrastrando']]])
+  expect([s().comp?.text, s().gestureStart?.text, s().conflict?.text]).toEqual(['arrastrando', 'araña', 'propuesta'])
+  resolveLetteringConflict('theirs')
+  expect([s().comp?.text, s().gestureStart, s().conflict, s().past.map((e) => [e.label, e.comp.text])]).toEqual(['propuesta', null, null, [['Tracking', 'araña'], ['Usar versión del servidor (rev 4)', 'arrastrando']]])
   seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
 })
+
+test('a drag that changed nothing, still held when the accept is answered, is no work: nothing is asked', async () => {
+  const s = () => useLettering.getState()
+  const { proposed } = proposing(async () => {
+    s().edit('Tracking', (c) => ({ ...c }), { transient: true })
+    return { composition: { ...proposed, rev: 4 } }
+  })
+  await acceptLetteringProposal('espina~L1')
+  expect([s().comp?.text, s().conflict, s().dirty]).toEqual(['propuesta', null, false])
+  seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
+})
+
+for (const keep of ['mine', 'theirs'] as const)
+  test(`an edit made while the accept is answered stays on the table, unsent, until the designer chooses: ${keep}`, async () => {
+    const s = () => useLettering.getState(), sent: [string, number?][] = []
+    const { proposed } = proposing(async () => {
+      s().edit('Texto', (c) => ({ ...c, text: 'mía' }))
+      return { composition: { ...proposed, rev: 4 } }
+    })
+    api.lettering.put = (async (_: string, c: Composition) => (sent.push([c.text, c.rev]), { ...c, rev: c.rev! + 1 })) as never
+    await acceptLetteringProposal('espina~L1')
+    await sleep(5)
+    expect([s().comp?.text, s().dirty, s().conflict?.text, s().proposals, sent]).toEqual(['mía', true, 'propuesta', [], []])
+    resolveLetteringConflict(keep)
+    await sleep(5)
+    expect([s().comp?.text, s().dirty, s().conflict, sent]).toEqual(keep === 'mine' ? ['mía', false, null, [['mía', 4]]] : ['propuesta', false, null, []])
+    if (keep === 'theirs') s().undo(), expect(s().comp?.text).toBe('mía')
+    seed(useLettering, (s) => ({ saved: s.comp, dirty: false, past: [], future: [] }))
+  })
 
 test('a proposal is not sent once another typeface has taken the place of its own', async () => {
   const { calls } = proposing(async () => ({ composition: piece }))
@@ -581,6 +612,8 @@ test('the note beside Accept is shown once, and only where a piece is replaced',
   expect([note(p), note(fresh), note(p, { list: [] }), note(p, { comp: null })]).toEqual(['accept-note-espina~L1', undefined, 'accept-note-espina~L1', 'accept-note-espina~L1'])
   // in preview the strip over the canvas has it
   expect([note(p, { previewProposal: p.id }), note(fresh, { previewProposal: fresh.id })]).toEqual(['accept-note', undefined])
+  // with something to choose, accepting replaces nothing
+  expect([note(p, { conflict: piece }), note(p, { conflict: piece, previewProposal: p.id })]).toEqual([undefined, undefined])
   // behind the «Componer con…» form there is no strip
   expect(note(p, { previewProposal: p.id, composeWith: 'demo' })).toBe('accept-note-espina~L1')
 })

@@ -55,10 +55,10 @@ type Entry = { project: Project; label: string }
 
 /** The words of each kind of document a proposal is accepted on, with their demonstrative: the sentences take them as they are, so another gender needs no other sentence. */
 const KINDS = { typeface: 'esta tipografía', piece: 'esta pieza' }
-/** A proposal was not accepted because the lab has another document in the place of the one seen. `unread`: that one did not get here, and nothing is claimed of the screen. `changed`: it is on screen. Neither says when the other one got there, nor that it differs. */
-export const acceptRefused = (kind: keyof typeof KINDS, why: 'unread' | 'changed', id: string) => {
+/** A proposal was not accepted because the lab has another document in the place of the one seen. `unread`: that one did not get here, and nothing is claimed of the screen. `changed`: it is on screen. Neither says when the other one got there, nor that it differs. `choose`: nothing was asked of the lab, for the band with both versions is up. */
+export const acceptRefused = (kind: keyof typeof KINDS, why: 'unread' | 'changed' | 'choose', id: string) => {
   const of = KINDS[kind]
-  useStore.getState().toast({ about: `proposal:${id}`, text: why === 'unread' ? `No se pudo aceptar: el laboratorio tiene otra versión de ${of} y no se pudo traer aquí. Vuelve a intentarlo.` : `No se pudo aceptar: el laboratorio tenía otra versión de ${of}. Ya está en pantalla: mírala y vuelve a aceptar.`, tone: 'error' })
+  useStore.getState().toast({ about: `proposal:${id}`, text: why === 'choose' ? `La propuesta no se aceptó porque hay dos versiones de ${of}. Elige primero cuál conservar y acepta otra vez.` : why === 'unread' ? `No se pudo aceptar: el laboratorio tiene otra versión de ${of} y no se pudo traer aquí. Vuelve a intentarlo.` : `No se pudo aceptar: el laboratorio tenía otra versión de ${of}. Ya está en pantalla: mírala y vuelve a aceptar.`, tone: 'error' })
 }
 
 export type Conflict = { remote: Project; author?: string; reason: '409' | 'remote' }

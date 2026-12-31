@@ -50,10 +50,9 @@ const LISTS: Record<string, { steps: string[]; shows: Rule[] }> = {
   'refused by the lab and by a full browser, and the page says so': { steps: ['full', 'refuse', 'edit', 'save', 'crash'], shows: [] },
   // FAULT (L0h-2), not wanted: «Recuperar» puts the recovered work over unsaved work that is kept nowhere else
   'S9, a fault: «Recuperar» over unsaved work': { steps: ['twin', 'refuse', 'close', 'edit', 'recover 0', 'wait 1000', 'close'], shows: [2] },
-  // FAULT (L0h-2), not wanted: an edit made while an accept is answered is covered over
-  'S10, a fault: an edit while an accept is answered': { steps: ['slow post', 'accept', 'edit', 'let post', 'close'], shows: [2] },
-  // FAULT (L0h-2), not wanted: the same with a drag in hand
-  'S10, a fault: a drag while an accept is answered': { steps: ['slow post', 'accept', 'drag', 'let post', 'close'], shows: [2] },
+  // the two meet, and the designer chooses
+  'S10: an edit while an accept is answered': { steps: ['slow post', 'accept', 'edit', 'let post', 'close'], shows: [] },
+  'S10: a drag while an accept is answered': { steps: ['slow post', 'accept', 'drag', 'let post', 'close'], shows: [] },
   // FAULT (L0h-2), not wanted: a drag in hand when the typeface is read again is covered over
   'S11, a fault: a drag while the typeface is opened again': { steps: ['slow get', 'plain a', 'drag', 'let get'], shows: [2] },
   // FAULT (L0h-3), not wanted: a band stays over the very document that is on screen
