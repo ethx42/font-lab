@@ -1,7 +1,7 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 47495,
+    "literals": 47556,
     "text": 3908,
     "rows": 3865,
     "skipped": {
@@ -35,7 +35,7 @@
       "storage-key": 50,
       "string-operation": 102,
       "svg-path-data": 137,
-      "test-file": 25438,
+      "test-file": 25499,
       "type-position": 1132,
       "url/path": 219
     }
@@ -98,7 +98,7 @@
   },
   "packages": {
     "web": {
-      "literals": 19600,
+      "literals": 19661,
       "text": 2055,
       "rows": 2005,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 40,
         "string-operation": 20,
         "svg-path-data": 108,
-        "test-file": 11071,
+        "test-file": 11132,
         "type-position": 364,
         "url/path": 52
       },
@@ -1023,11 +1023,11 @@
           }
         },
         "apps/web/src/lib/ghost.test.ts": {
-          "literals": 1145,
+          "literals": 1146,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1145
+            "test-file": 1146
           }
         },
         "apps/web/src/lib/history.test.ts": {
@@ -1378,11 +1378,11 @@
           }
         },
         "apps/web/src/lib/safety.test.ts": {
-          "literals": 1018,
+          "literals": 1078,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 1018
+            "test-file": 1078
           }
         },
         "apps/web/src/lib/saves.fixture.ts": {
@@ -5696,7 +5696,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 25438,
+      "count": 25499,
       "samples": [
         "node:fs",
         "{line}",
@@ -5895,7 +5895,7 @@
     },
     {
       "file": "apps/web/src/lib/persistence.ts",
-      "line": 605,
+      "line": 607,
       "how": "tells the designer’s own changes from the others by the author (lettering.ts too)",
       "rows": 11
     },

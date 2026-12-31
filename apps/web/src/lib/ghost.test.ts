@@ -1102,7 +1102,7 @@ test('nothing else puts a document of the lab, or its number and mark, in the pl
     let where = ''
     for (const line of (await Bun.file(`${root}/${f}`).text()).split('\n')) {
       where = /^(?:export )?(?:const|function|async function) (\w+)/.exec(line)?.[1] ?? where
-      if (/\bserverMark(: (?!Basis)|,? *\}\))|\.\.\.held\(|\breplace(Project|Piece)\(/.test(line) && /setState|replace|serverMark: /.test(line)) found.add(`${f.replaceAll('\\', '/')}: ${where}`)
+      if (/\bserverMark(: (?!Basis)|,? *\}\))|\.\.\.held\(|\breplace(Project|Piece)\(/.test(line) && /setState|replace|serverMark: /.test(line) || /\.\.\.back\?\.on\b/.test(line)) found.add(`${f.replaceAll('\\', '/')}: ${where}`)
       if (!/setState|\bset\(/.test(line)) continue
       if (/(?<!: )\bconflict(: (?!null\b)|,| \})/.test(line)) conflicts.add(`${f.replaceAll('\\', '/')}: ${where}`)
       // the two stores that save a document: `S` and `L`
@@ -1113,8 +1113,8 @@ test('nothing else puts a document of the lab, or its number and mark, in the pl
   // Being listed proves nothing about that: the list only makes a new writer be looked at
   expect([...found].sort()).toEqual([
     'lib/actions.ts: acceptProposal', 'lib/lettering.ts: BARE', 'lib/lettering.ts: acceptLetteringProposal', 'lib/lettering.ts: adoptSaved', 'lib/lettering.ts: createComposition',
-    'lib/lettering.ts: openComposition', 'lib/lettering.ts: openLeft', 'lib/lettering.ts: putBack', 'lib/lettering.ts: recoverLeft',
-    'lib/lettering.ts: replacePiece', 'lib/lettering.ts: resolveLetteringConflict', 'lib/lettering.ts: saveLettering', 'lib/lettering.ts: useLettering',
+    'lib/lettering.ts: openComposition', 'lib/lettering.ts: openLeft', 'lib/lettering.ts: putBack', 'lib/lettering.ts: putDown',
+    'lib/lettering.ts: replacePiece', 'lib/lettering.ts: resolveLetteringConflict', 'lib/lettering.ts: saveLettering', 'lib/lettering.ts: turnTo', 'lib/lettering.ts: useLettering',
     'lib/persistence.ts: adopt', 'lib/persistence.ts: compare', 'lib/persistence.ts: goOffline', 'lib/persistence.ts: held',
     'lib/persistence.ts: recoverSnapshot', 'lib/persistence.ts: resolveConflict', 'lib/persistence.ts: saveNow', 'lib/persistence.ts: takeTheirs', 'lib/store.ts: useStore',
   ])

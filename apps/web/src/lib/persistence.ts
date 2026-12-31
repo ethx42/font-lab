@@ -184,6 +184,8 @@ const readAndOpen = async (id: string): Promise<boolean> => {
   if (!kept && left!.shown) return offerCopy(onlyHere(left!.was)), false
   // an edit made while it was loading
   if (S.getState().dirty && !isGone(S.getState().project.id) && (await settle()) === 'lost') return false
+  // nor a piece of no typeface that is only in this window: it has none to come back to
+  if (!(await keepPlaceholderPiece())) return false
   if (turn !== opening) return false
   // the same one, saved or replaced while it was read
   if (S.getState().project.id === id && !still()) return openProject(id)

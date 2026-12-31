@@ -826,6 +826,122 @@ test('a piece made before any typeface was open stays when one opens with no lab
   expect([lt().projectId, lt().comp?.text, lt().dirty]).toEqual(['local', 'antes', true])
 }))
 
+/** Ways from `a` to `b` that `leavePiece` does not stop: it is asked before the wait, or not at all. `last` is the last thing done to the piece. */
+const elsewhere: Record<string, (last: () => void) => Promise<unknown>> = {
+  'an edit made while another typeface is read': async (last) => {
+    const read = api.getProject
+    api.getProject = async (id) => { if (id === 'b') last(); return read(id) }
+    expect(await switchProject('b')).toBe(true)
+  },
+  'the same by the address': async (last) => {
+    const read = api.getProject, had = location.hash
+    api.getProject = async (id) => { if (id === 'b') last(); return read(id) }
+    location.hash = '#/p=b'
+    await followUrl()
+    location.hash = had
+  },
+  'the typeface deleted elsewhere': async (last) => {
+    last()
+    lab({ a: undefined })
+    await syncProjects()
+  },
+  'a reconnection that finds the typeface gone': async (last) => {
+    last()
+    lab({ a: undefined })
+    const { put } = api.lettering
+    api.lettering.put = async () => { throw new ApiError(404, null, 'gone') }
+    await reconnect()
+    api.lettering.put = put
+  },
+}
+for (const [way, go] of Object.entries(elsewhere)) for (const theirs of ['the same', 'a later'] as const)
+  test(`work this browser cannot copy is not lost when its typeface goes: ${way}, with ${theirs} version in the lab`, () => withPiece(async (leave) => {
+    const { put } = disk, sent: string[] = [], { list, get, put: send } = api.lettering
+    let now: Composition | null = null
+    Object.assign(api.lettering, {
+      list: async (id: string) => (id === 'a' ? [{ name: 'antes', rev: 1 }, ...(await list(id))] : []),
+      get: async (id: string, name: string) => now ?? get(id, name),
+      put: async (id: string, c: Composition, ...rest: [string]) => (sent.push(`${id}: ${c.text}`), send(id, c, ...rest)),
+    })
+    full()
+    seed(S, { server: 'offline' })
+    await go(() => type('solo aquí'))
+    expect(st().project.id).toBe('b')
+    await loadLettering('b')
+    await Bun.sleep(5)
+    expect([lt().comp, leave()]).toEqual([null, true])
+    seed(S, { server: 'online' })
+    await loadLettering('b')
+    await Bun.sleep(5)
+    expect([lt().comp, leave(), sent]).toEqual([null, true, []])
+    // its own again
+    lab()
+    if (theirs === 'a later') now = { ...piece, text: 'de otra', rev: 5 }
+    await openProject('a')
+    await loadLettering('a')
+    await Bun.sleep(5)
+    if (theirs === 'a later') {
+      expect([lt().comp?.text, lt().conflict?.text, sent, leave()]).toEqual(['solo aquí', 'de otra', [], true])
+      resolveLetteringConflict('theirs')
+    } else expect([lt().comp?.text, lt().dirty, sent]).toEqual(['solo aquí', false, ['a: solo aquí']])
+    expect(leave()).toBe(false)
+    disk.put = put
+  }))
+
+test('one never saved, whose name another took meanwhile, comes back under a name of its own', () => withPiece(async (leave) => {
+  const { put } = disk
+  full()
+  seed(S, { server: 'offline' })
+  seed(L, { comp: { ...piece, text: 'nueva', rev: 0 }, saved: null, serverRev: 0, serverMark: null, dirty: true })
+  await loadLettering('b')
+  seed(S, { server: 'online' })
+  await loadLettering('b')
+  await loadLettering('a')
+  await Bun.sleep(5)
+  expect([lt().comp?.name, lt().comp?.text, lt().dirty, leave(), (await api.lettering.get('a', 'logo')).text]).toEqual(['logo-2', 'nueva', false, false, 'nasqa'])
+  disk.put = put
+}))
+
+test('a copy that this browser takes at last is all that is needed: the page goes with no warning, and it is offered as any other', () => withPiece(async (leave) => {
+  const { put } = disk
+  full()
+  type('solo aquí')
+  seed(S, { server: 'offline' })
+  await loadLettering('b')
+  await Bun.sleep(5)
+  disk.put = put
+  expect(leave()).toBe(true)
+  await Bun.sleep(5)
+  expect([leave(), texts()]).toEqual([false, [`logo/${windowId}: solo aquí`]])
+}))
+
+test('a save on its way when its typeface was left makes that work safe', () => withPiece(async (leave) => {
+  const { put } = disk, { put: send } = api.lettering, { promise, resolve } = Promise.withResolvers<void>()
+  full()
+  Object.assign(api.lettering, { put: async (id: string, c: Composition, ...rest: [string]) => { await promise; return send(id, c, ...rest) } })
+  type('en camino')
+  const saving = saveLettering()
+  await loadLettering('b')
+  await Bun.sleep(5)
+  expect(leave()).toBe(true)
+  resolve()
+  await saving
+  expect(leave()).toBe(false)
+  disk.put = put
+}))
+
+test('a piece of no typeface that cannot be copied stays, also when one appears in the lab', () => withPiece(async () => {
+  const { put } = disk
+  full()
+  seed(S, { ...begin(newProject('local', 'Lab Sans')), dirty: false })
+  seed(L, { projectId: 'local', comp: { ...piece, text: 'suelta', rev: 0 }, saved: null, serverRev: 0, serverMark: null, dirty: true })
+  await syncProjects()
+  expect([st().project.id, lt().comp?.text, said()]).toEqual(['local', 'suelta', 'No se cambió de tipografía: la pieza «logo» solo está en esta ventana. [Descargar copia]'])
+  disk.put = put
+  await syncProjects()
+  expect(st().project.id).toBe('a')
+}))
+
 test('back in the typeface with the lab still away, its piece is there as it was, with its steps', () => withPiece(async () => {
   seed(S, { server: 'offline' })
   type('uno')
