@@ -130,7 +130,7 @@ button { cursor: pointer; }
   white-space: nowrap; transition: background var(--t-fast);
 }
 .btn:hover { background: var(--active); }
-.btn:disabled { opacity: 0.45; cursor: default; }
+.btn:disabled, .btn[aria-disabled='true'] { opacity: 0.45; cursor: default; }
 .btn.primary { background: var(--text); color: var(--app); border-color: transparent; font-weight: 600; }
 .btn.danger { background: var(--red-soft); color: var(--red); border-color: transparent; font-weight: 600; }
 .btn.danger:hover:not(:disabled) { filter: brightness(1.12); }

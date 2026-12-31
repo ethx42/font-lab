@@ -101,8 +101,15 @@ test('agent run without a key is a clear 503', async () => {
   await expect(agents.start({ projectId: 'demo', goal: 'x' })).rejects.toMatchObject({ status: 503 })
 })
 
-test('agent runs refuse auto mode without the server-side opt-in (FONTLAB_ALLOW_AUTO)', async () => {
-  const agents = createAgents(lab, { key: async () => 'test-key', allowAuto: false })
-  await expect(agents.start({ projectId: 'demo', goal: 'x', mode: 'auto' })).rejects.toMatchObject({ status: 403 })
-  expect(agents.list()).toHaveLength(0)
+test('without the opt-in of the server (FONTLAB_ALLOW_AUTO) a run asked for in auto mode proposes, the model is told so, and the status says it before', async () => {
+  for (const [allowAuto, mode] of [[false, 'propose'], [true, 'auto']] as const) {
+    const told = Promise.withResolvers<string>()
+    const model = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: async (r) => { told.resolve(((await r.json()) as { messages: { content: string }[] }).messages[1]!.content); return Response.json({ choices: [{ message: { role: 'assistant', content: 'Listo.' }, finish_reason: 'stop' }] }) } })
+    try {
+      const agents = createAgents(lab, { provider: async () => ({ name: 'openai-compatible', api: 'chat', model: 'x', apiKey: 'test-key', baseUrl: `http://127.0.0.1:${model.port}`, vision: false }) as never, allowAuto })
+      expect((await agents.status()).auto).toBe(allowAuto)
+      expect((await agents.start({ projectId: 'demo', goal: 'x', mode: 'auto' })).mode).toBe(mode)
+      expect(await told.promise).toContain(`Mode: ${mode} (`)
+    } finally { await model.stop(true) }
+  }
 })

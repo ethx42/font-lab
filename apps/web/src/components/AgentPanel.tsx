@@ -119,6 +119,12 @@ const McpHelp = ({ reason, detail }: { reason: 'offline' | 'nokey'; detail?: str
   )
 }
 
+/** What «Autónomo» does in this lab. */
+const autoHint = (allowed?: boolean) =>
+  allowed ? 'Aplica los cambios directamente, cada uno como una revisión nueva. Los dibujos de letras siguen siendo propuestas.'
+  : allowed === false ? 'Este laboratorio no deja que un agente aplique cambios: dejará propuestas para que las revises. Para permitirlo, arranca el laboratorio con FONTLAB_ALLOW_AUTO=1.'
+  : 'Aplica los cambios directamente si este laboratorio lo permite. Si no, deja propuestas.'
+
 export const AgentPanel = () => {
   const open = useStore((s) => s.agentOpen)
   const proposals = useStore((s) => s.proposals)
@@ -143,7 +149,8 @@ export const AgentPanel = () => {
         setInfo(st)
         if (st?.roles?.length) setRoles(st.roles)
       })
-  }, [server, open])
+    // chosen again, asked again: the lab may have started another way since
+  }, [server, open, mode])
   // in braces: scrolling in recent Chrome returns a promise, which React would call as a cleanup
   useEffect(() => { logEnd.current?.scrollIntoView({ block: 'nearest' }) }, [log.length])
 
@@ -192,9 +199,10 @@ export const AgentPanel = () => {
             </select>
             <div className="seg" role="group" aria-label="Modo del agente">
               <button aria-pressed={mode === 'propose'} onClick={() => setMode('propose')} title="Crea propuestas que revisas aquí">Proponer</button>
-              <button aria-pressed={mode === 'auto'} onClick={() => setMode('auto')} title="Aplica cambios directamente como nuevas revisiones">Autónomo</button>
+              <button aria-pressed={mode === 'auto'} onClick={() => setMode('auto')} title={autoHint(info?.auto)}>Autónomo</button>
             </div>
           </div>
+          {mode === 'auto' && <p className="muted" role="status" style={{ margin: 0 }}>{autoHint(info?.auto)}</p>}
           <div className="row">
             <span className="muted" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={info?.model ? `${info.provider} · ${info.model}` : undefined}>
               {MOD}↵ para lanzar{info?.available && info.model ? ` · ${info.provider} · ${info.model}` : ''}
