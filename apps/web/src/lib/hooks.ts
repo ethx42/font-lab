@@ -5,6 +5,13 @@ import { useDressed } from './dress'
 import { bareOf, fontAt } from './engine'
 import { proposedProject } from './proposals'
 
+/** Whether the component is still there, for an answer that comes later. */
+export const useHere = () => {
+  const here = useRef(true)
+  useEffect(() => { here.current = true; return () => { here.current = false } }, [])
+  return here
+}
+
 /** The gesture is over, whoever ended it (another letter, the window left behind): a hand still down must not go on from its old start. */
 export const useGestureEnd = (drop: () => void) => {
   const live = useRef(drop)

@@ -1,14 +1,15 @@
 import { newProject, defaultMaster, wholePlaces, type Project } from '@lab/engine'
-import { api, ApiError, connectEvents, isTroubled } from './api'
+import { api, ApiError, connectEvents, isTroubled, type ProjectSummary } from './api'
 import { download, dropLocal, dropPending, dropReferences, keepLocal, keepPending, keepSnapshot, localOf, orphans, pendingOf, signIn, snapshotsOf } from './copies'
 import { type Basis, asking, fromLab, markOf, marked, ofThisBrowser } from './mark'
 import { letterReason, refusal, wrongLetters } from './limits'
 import { backUpPiece, catchUpLettering, forgetFailure, forgetFont, forgetFontsBut, guardPiece, keepPlaceholderPiece, onLetteringEvent, switchProject } from './lettering'
 import { attempt } from './attempt'
 import { useStore, closeGesture, letGo, threeTries, ls, hour, newSnapshot, snapshotName, type Conflict, type Snapshot, type TesterState, type Mode } from './store'
-import { normalizeProposal } from './proposals'
+import { normalizeProposal, type Proposal } from './proposals'
 import { wayBack } from './way-back'
 import { always } from './messages'
+import { inOrder, inOrderOf } from './turns'
 import { askWork, forgetWork } from './work'
 
 const S = useStore
@@ -23,10 +24,12 @@ export const sanitize = (p: Project): Project => marked(wholePlaces({
   features: p.features ?? { extra: '' },
 }), markOf(p))
 
+export const proposalsInOrder = inOrderOf<Proposal[]>()
 const loadProposals = async (id: string) => {
+  const { take } = proposalsInOrder(id).ask()
   try {
-    const raw = await api.proposals(id)
-    if (S.getState().project.id === id) S.setState({ proposals: raw.map(normalizeProposal).reverse() })
+    const raw = await api.proposals(id), proposals = S.getState().project.id === id && take(raw.map(normalizeProposal).reverse())
+    if (proposals) S.setState({ proposals })
   } catch {
     /* endpoint not ready yet */
   }
@@ -57,6 +60,7 @@ const adopt = (p: Project) => {
     glyph: urlState.glyph && project ? urlState.glyph : S.getState().glyph,
     // a preview belongs to the project it was opened in
     previewProposal: null,
+    ...(project.id !== S.getState().project.id && { proposals: [] }),
   })
   S.getState().replaceProject(project, 'Abrir proyecto', { asBaseline: true, serverRev: project.rev, history: false })
   // the offline placeholder must not become the project to reopen
@@ -180,6 +184,8 @@ const readAndOpen = async (id: string): Promise<boolean> => {
   if (!kept && left!.shown) return offerCopy(onlyHere(left!.was)), false
   // an edit made while it was loading
   if (S.getState().dirty && !isGone(S.getState().project.id) && (await settle()) === 'lost') return false
+  // nor a piece of no typeface that is only in this window: it has none to come back to
+  if (!(await keepPlaceholderPiece())) return false
   if (turn !== opening) return false
   // the same one, saved or replaced while it was read
   if (S.getState().project.id === id && !still()) return openProject(id)
@@ -248,19 +254,21 @@ export const goOffline = async (reason?: string) => {
   }, 2500)
 }
 
-// Lists may answer in another order than they were asked for, and an older one must not undo what a newer one told.
-let listsAsked = 0, listApplied = 0
-/** Taken as a list is asked for. It takes the answer: false, and nothing is done, when one asked for later is already in; else what
- * was read of typeface copies under the older list is dropped, and the caller publishes this one. */
+const projectsInOrder = inOrder<ProjectSummary[]>()
+/** Taken as a list is asked for. It takes the answer: null, and nothing is done, when one asked for later is already in; else what
+ * was read of typeface copies under the older list is dropped, and the caller publishes the one given back. */
 const listTurn = () => {
-  const turn = ++listsAsked
-  return (list: { id: string; updatedAt?: string }[]) => {
-    if (turn < listApplied) return false
-    listApplied = turn
-    forgetFontsBut(list)
-    return true
+  const { take } = projectsInOrder.ask()
+  return (answer: ProjectSummary[]) => {
+    const list = take(answer)
+    if (list) forgetFontsBut(list)
+    return list
   }
 }
+const listed = (change: (all: ProjectSummary[]) => ProjectSummary[]) => S.setState((s) => ({ projects: projectsInOrder.did(change)(s.projects) }))
+/** A typeface made or brought back here, or deleted from here. */
+export const enlist = (made: ProjectSummary) => listed((all) => [...all.filter((p) => p.id !== made.id), made])
+export const delist = (id: string) => listed((all) => all.filter((p) => p.id !== id))
 
 /** Stays booted: a failed retry must not swap the open project for a local fallback. */
 export const reconnect = () => (listening = true, comeBack())
@@ -284,7 +292,7 @@ const resume = async (id: string) => {
   try {
     let take!: ReturnType<typeof listTurn>
     const [answered, health, remote] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null), api.getProject(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; if (isTroubled(e)) return undefined; throw e })])))
-    const readOnly = !!health?.readOnly, mine = S.getState(), projects = take(answered) ? answered : mine.projects
+    const readOnly = !!health?.readOnly, projects = take(answered) ?? S.getState().projects
     S.setState({ projects, server: 'online', readOnly, saveError: null })
     if (remote && (await meet(remote, still, { reason: '409' })) === 'stale') await look(id, { reason: '409' })
     if (!readOnly) listen()
@@ -313,7 +321,7 @@ const start = async (): Promise<void> => {
   try {
     let take!: ReturnType<typeof listTurn>
     const [answered, health] = await retrying(() => (take = listTurn(), Promise.all([api.listProjects(), api.health().catch(() => null)])))
-    const readOnly = !!health?.readOnly, list = take(answered) ? answered : S.getState().projects
+    const readOnly = !!health?.readOnly, list = take(answered) ?? S.getState().projects
     S.setState({ projects: list, server: 'online', readOnly })
     const want = readUrl().project ?? ls.get<string | null>('fontlab:lastProject', null)
     const id = list.find((p) => p.id === want)?.id ?? list[0]?.id
@@ -454,7 +462,8 @@ export const settle = async (): Promise<'saved' | 'kept' | 'lost'> => {
 /** Another typeface in the place of one that is gone: the next in the list, or the gallery when none is left. */
 export const openAnother = async (id: string) => {
   const { projects } = S.getState(), i = projects.findIndex((p) => p.id === id), rest = projects.filter((p) => p.id !== id)
-  S.setState({ projects: rest, conflict: null })
+  delist(id)
+  S.setState({ conflict: null })
   const next = rest[Math.min(Math.max(i, 0), rest.length - 1)]
   S.setState({ dirty: false })
   // a boot under way may be what brought us here: waiting for another from inside it would be waiting for itself
@@ -465,8 +474,8 @@ export const openAnother = async (id: string) => {
 export const syncProjects = async () => {
   // a lone failure would leave a typeface that is there marked missing until the next event: read through a short one, then give up
   let take!: ReturnType<typeof listTurn>
-  const list = await retrying(() => (take = listTurn(), api.listProjects())).catch(() => null)
-  if (!list || !take(list)) return
+  const answer = await retrying(() => (take = listTurn(), api.listProjects())).catch(() => null), list = answer && take(answer)
+  if (!list) return
   S.setState({ projects: list })
   const { id, meta } = S.getState().project
   if (gone.has(id) || list.some((p) => p.id === id)) return
@@ -620,7 +629,7 @@ export const startEvents = () =>
       if (type === 'project:updated' && s.projects.some((p) => p.id === data.id)) {
         // the list is not read here: a failed read of this typeface for a piece is dropped by hand
         forgetFailure(String(data.id))
-        S.setState({ projects: s.projects.map((p) => (p.id === data.id ? { ...p, rev: Number(data.rev), fixed: data.fixed === true } : p)) })
+        listed((all) => all.map((p) => (p.id === data.id ? { ...p, rev: Number(data.rev), fixed: data.fixed === true } : p)))
         return void applyRemote(String(data.id ?? data.projectId), Number(data.rev), String(data.author ?? ''), typeof data.mark === 'string' ? { mark: data.mark, from: typeof data.from === 'string' ? data.from : null } : undefined)
       }
       if (type === 'work:changed') return void (pid === s.project.id && askWork(pid))

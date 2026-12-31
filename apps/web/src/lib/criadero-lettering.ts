@@ -3,7 +3,7 @@ import { hash, mergeComposition, speciesOf, type Composition } from '@lab/letter
 import { api } from './api'
 import type { Drawn, Kind } from './criadero'
 import type { TileJob } from './criadero.worker'
-import { lacking, lackSays, projectFor, saveByHand, useLettering } from './lettering'
+import { lacking, lackSays, projectFor, refreshProposals, saveByHand, useLettering } from './lettering'
 import { useStore } from './store'
 import { wayBack } from './way-back'
 
@@ -30,7 +30,7 @@ const propose = async (piece: string, input: (comp: Composition) => Parameters<t
   const { projectId, comp, dirty, conflict } = useLettering.getState()
   if (!projectId || !comp || dirty || conflict) throw new Error('El lettering tiene cambios sin guardar: guárdalos y vuelve a intentarlo.')
   const id = (await api.lettering.propose(projectId, input(comp))).data?.proposalId ?? ''
-  useLettering.setState({ proposals: await api.lettering.proposals(projectId).catch(() => useLettering.getState().proposals) })
+  await refreshProposals(projectId)
   return { id, show: { can: () => useLettering.getState().proposals.some((p) => p.id === id), run: () => useLettering.setState({ previewProposal: id }) } }
 }
 

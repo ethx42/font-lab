@@ -3,10 +3,10 @@ import { keepsItsSaves } from './saves.fixture'
 import { afterAll, afterEach, beforeEach, expect, setSystemTime, spyOn, test } from 'bun:test'
 import { newProject, type Project } from '@lab/engine'
 import { api, ApiError, SILENCE } from './api'
-import { disk, windowId } from './copies'
+import { disk, dropPiece, heldPieces, windowId } from './copies'
 import { markOf, marked } from './mark'
 import { newComposition, type Composition } from '@lab/lettering'
-import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
+import { ACCEPT_HOLD, SAVE_RETRY, backUpPiece, choosePiece, createComposition, discardLeft, leavePiece, loadLettering, onLetteringEvent, openComposition, recoverLeft, resolveLetteringConflict, saveLettering, startLetteringAutosave, switchProject, useLettering } from './lettering'
 import { backToSaved, backUp, boot, catchUp, followUrl, goOffline, openAnother, openProject, reconnect, recover, recoverSnapshot, saveNow, startPersistence, syncProjects } from './persistence'
 import { listenWith } from './events.fixture'
 import { begin, flat, noRefusal, reset, seed } from './state.fixture'
@@ -48,6 +48,7 @@ beforeEach(async () => {
     drop: async (k: string) => void held.delete(k),
     write: async (all: Record<string, unknown>) => { for (const [k, v] of Object.entries(all)) await (v === undefined ? disk.drop(k) : disk.put(k, v)) }, read: async (keys: string[]) => Promise.all(keys.map((k) => disk.get(k))),
     alive: async () => new Set([windowId]),
+    move: async (from: string, to: string) => { const v = held.get(from); if (v === undefined) return [v, true]; try { await disk.put(to, v) } catch { return [v, false] } if (held.get(from) === v) held.delete(from); return [v, true] },
   })
   if (!hadLocation) Object.assign(globalThis, { location: { hash: '' } })
   lab()
@@ -312,6 +313,7 @@ const withPiece = async (run: (leave: () => boolean) => Promise<void>, over: Par
     try {
       stops.forEach((stop) => stop())
       Object.assign(api.lettering, realLettering)
+      heldPieces().forEach((c) => void dropPiece(c.project, c.comp.name, c.window))
       reset(L, { projectId: null, comp: null, saved: null, serverRev: 0, serverMark: null, list: [], past: [], future: [], gestureStart: null, dirty: false, saving: false, conflict: null, error: null })
       await Bun.sleep(5)
     } finally {
@@ -780,6 +782,276 @@ test('a piece made with no typeface at all is offered in the one that opens, and
   await recoverLeft(lt().left[0])
   await Bun.sleep(5)
   expect([lt().comp?.name, lt().comp?.text, lt().dirty, copies(), lt().list.map((x) => x.name)]).toEqual(['logo-2', 'suelta', false, [], ['logo', 'logo-2']])
+}))
+
+test('another typeface opened while the lab is away: no edit or undo of the piece that was open goes to it, and that work is kept for its own', () => withPiece(async () => {
+  const sent: string[] = [], { list, get, put } = api.lettering
+  Object.assign(api.lettering, {
+    list: async (id: string) => (id === 'a' ? list(id) : [{ name: 'logo', rev: 1 }]),
+    get: async (id: string, name: string) => (id === 'a' ? get(id, name) : { ...piece, text: 'de b' }),
+    put: async (id: string, c: Composition, ...rest: [string]) => (sent.push(`${id}: ${c.text}`), id === 'a' ? put(id, c, ...rest) : { ...c, rev: 2 }),
+  })
+  for (const away of ['connecting', 'offline'] as const) {
+    held.clear()
+    await loadLettering('a')
+    seed(S, { server: away })
+    type(`mía ${away}`)
+    await loadLettering('b')
+    await Bun.sleep(5)
+    expect([lt().projectId, lt().comp, lt().past.length, lt().dirty, texts().map((t) => t.replace(/[^/]+:\d+:/, 'n:'))]).toEqual(['b', null, 0, false, [`logo/n: mía ${away}`]])
+    type('en b')
+    lt().undo()
+    seed(S, { server: 'online' })
+    await loadLettering('b')
+    await Bun.sleep(5)
+    expect([lt().comp?.text, sent]).toEqual(['de b', []])
+    type('otra')
+    lt().undo()
+    await saveLettering()
+    expect(sent.filter((x) => !x.startsWith('b: '))).toEqual([])
+    sent.length = 0
+    // back in its own, it is offered, and is saved there
+    await loadLettering('a')
+    expect(offers()).toEqual([`a/logo: mía ${away}`])
+    rested()
+    await recoverLeft(lt().left[0]!)
+    await Bun.sleep(5)
+    expect(lt().comp?.text).toBe(`mía ${away}`)
+    await saveLettering()
+    expect([sent.every((x) => x === `a: mía ${away}`), sent.length > 0, lt().dirty]).toEqual([true, true, false])
+    sent.length = 0
+  }
+}))
+
+test('a piece made before any typeface was open stays when one opens with no lab', () => withPiece(async () => {
+  seed(S, { server: 'offline' })
+  reset(L, { projectId: null, comp: null, saved: null, serverRev: 0, serverMark: null, past: [], future: [], dirty: false })
+  await createComposition('logo', 'antes')
+  await loadLettering('local')
+  expect([lt().projectId, lt().comp?.text, lt().dirty]).toEqual(['local', 'antes', true])
+}))
+
+/** Ways from `a` to `b` that `leavePiece` does not stop: it is asked before the wait, or not at all. `last` is the last thing done to the piece. */
+const elsewhere: Record<string, (last: () => void) => Promise<unknown>> = {
+  'an edit made while another typeface is read': async (last) => {
+    const read = api.getProject
+    api.getProject = async (id) => { if (id === 'b') last(); return read(id) }
+    expect(await switchProject('b')).toBe(true)
+  },
+  'the same by the address': async (last) => {
+    const read = api.getProject, had = location.hash
+    api.getProject = async (id) => { if (id === 'b') last(); return read(id) }
+    location.hash = '#/p=b'
+    await followUrl()
+    location.hash = had
+  },
+  'the typeface deleted elsewhere': async (last) => {
+    last()
+    lab({ a: undefined })
+    await syncProjects()
+  },
+  'a reconnection that finds the typeface gone': async (last) => {
+    last()
+    lab({ a: undefined })
+    const { put } = api.lettering
+    api.lettering.put = async () => { throw new ApiError(404, null, 'gone') }
+    await reconnect()
+    api.lettering.put = put
+  },
+}
+for (const [way, go] of Object.entries(elsewhere)) for (const theirs of ['the same', 'a later'] as const)
+  test(`work this browser cannot copy is not lost when its typeface goes: ${way}, with ${theirs} version in the lab`, () => withPiece(async (leave) => {
+    const { put } = disk, sent: string[] = [], { list, get, put: send } = api.lettering
+    let now: Composition | null = null
+    Object.assign(api.lettering, {
+      list: async (id: string) => (id === 'a' ? [{ name: 'antes', rev: 1 }, ...(await list(id))] : []),
+      get: async (id: string, name: string) => now ?? get(id, name),
+      put: async (id: string, c: Composition, ...rest: [string]) => (sent.push(`${id}: ${c.text}`), send(id, c, ...rest)),
+    })
+    full()
+    seed(S, { server: 'offline' })
+    await go(() => type('solo aquí'))
+    expect(st().project.id).toBe('b')
+    await loadLettering('b')
+    await Bun.sleep(5)
+    expect([lt().comp, leave()]).toEqual([null, true])
+    seed(S, { server: 'online' })
+    await loadLettering('b')
+    await Bun.sleep(5)
+    expect([lt().comp, leave(), sent]).toEqual([null, true, []])
+    // its own again
+    lab()
+    if (theirs === 'a later') now = { ...piece, text: 'de otra', rev: 5 }
+    await openProject('a')
+    await loadLettering('a')
+    await Bun.sleep(5)
+    // offered as any copy is, and nothing of it is on the table or sent before the answer
+    expect([offers(), lt().comp?.text, lt().dirty, sent, leave()]).toEqual([['a/logo: solo aquí'], theirs === 'a later' ? 'de otra' : undefined, false, [], true])
+    rested()
+    await recoverLeft(lt().left[0]!)
+    await Bun.sleep(5)
+    if (theirs === 'a later') {
+      expect([lt().comp?.text, lt().conflict?.text, sent, leave()]).toEqual(['solo aquí', 'de otra', [], true])
+      resolveLetteringConflict('theirs')
+    } else expect([lt().comp?.text, lt().dirty, sent, offers()]).toEqual(['solo aquí', false, ['a: solo aquí'], []])
+    expect(leave()).toBe(false)
+    disk.put = put
+  }))
+
+test('one never saved, whose name another took meanwhile, comes back under a name of its own', () => withPiece(async (leave) => {
+  const { put } = disk
+  full()
+  seed(S, { server: 'offline' })
+  seed(L, { comp: { ...piece, text: 'nueva', rev: 0 }, saved: null, serverRev: 0, serverMark: null, dirty: true })
+  await loadLettering('b')
+  seed(S, { server: 'online' })
+  await loadLettering('b')
+  await loadLettering('a')
+  expect([lt().comp?.text, offers()]).toEqual(['nasqa', ['a/logo: nueva']])
+  rested()
+  await recoverLeft(lt().left[0]!)
+  await Bun.sleep(5)
+  expect([lt().comp?.name, lt().comp?.text, lt().dirty, leave(), (await api.lettering.get('a', 'logo')).text]).toEqual(['logo-2', 'nueva', false, false, 'nasqa'])
+  disk.put = put
+}))
+
+test('a copy that this browser takes at last is all that is needed: the page goes with no warning, and it is offered as any other', () => withPiece(async (leave) => {
+  const { put } = disk
+  full()
+  type('solo aquí')
+  seed(S, { server: 'offline' })
+  await loadLettering('b')
+  await Bun.sleep(5)
+  disk.put = put
+  expect(leave()).toBe(true)
+  await Bun.sleep(5)
+  expect([leave(), texts().map((t) => t.replace(/:\d+:/, ':n:'))]).toEqual([false, [`logo/${windowId}:n: solo aquí`]])
+  seed(S, { server: 'online' })
+  await loadLettering('a')
+  expect(offers()).toEqual(['a/logo: solo aquí'])
+  rested()
+  await discardLeft(lt().left[0]!)
+  expect([offers(), copies()]).toEqual([[], []])
+}))
+
+for (const [browser, refuses] of [['refuses copies', true], ['takes copies', false]] as const) {
+  test(`two pieces of one name, made while the lab was not there to tell: both are kept, and neither goes over the other, in a browser that ${browser}`, () => withPiece(async (leave) => {
+    const { put } = disk, { list } = api.lettering
+    if (refuses) full()
+    seed(S, { server: 'offline' })
+    await loadLettering('b')
+    await loadLettering('a')
+    await choosePiece(null)
+    await createComposition('otra', 'primera')
+    await loadLettering('b')
+    await Bun.sleep(5)
+    api.lettering.list = async () => { throw new ApiError(400, null, 'no') }
+    seed(S, { server: 'online' })
+    await loadLettering('b')
+    await loadLettering('a')
+    expect(lt().comp).toBe(null)
+    seed(S, { readOnly: false })
+    const { put: send } = api.lettering
+    api.lettering.put = async () => { throw new ApiError(400, null, 'no') }
+    await createComposition('otra', 'segunda')
+    await loadLettering('b')
+    await Bun.sleep(5)
+    expect(leave()).toBe(refuses)
+    // the second one is taken out first, and saved
+    Object.assign(api.lettering, { list, put: send })
+    await loadLettering('a')
+    expect([lt().comp?.text, offers()]).toEqual(['nasqa', ['a/otra: segunda']])
+    rested()
+    await recoverLeft(lt().left[0]!)
+    await Bun.sleep(5)
+    expect([(await api.lettering.get('a', 'otra')).text, offers()]).toEqual(['segunda', ['a/otra: primera']])
+    await openComposition('otra')
+    expect([lt().comp?.text, lt().dirty, lt().conflict]).toEqual(['segunda', false, null])
+    rested()
+    await recoverLeft(lt().left[0]!)
+    await Bun.sleep(5)
+    expect([(await api.lettering.get('a', 'otra')).text, lt().comp?.name, lt().comp?.text, lt().dirty, offers(), leave()]).toEqual(['segunda', 'otra-2', 'primera', false, [], false])
+    disk.put = put
+  }))
+}
+
+test('the last of what was done is what comes back with the lab gone during the load, though the browser has a copy of before', () => withPiece(async (leave) => {
+  const { put } = disk, { list } = api.lettering, { promise, resolve } = Promise.withResolvers<void>()
+  seed(S, { server: 'offline' })
+  type('uno')
+  await backUpPiece()
+  full()
+  type('dos')
+  await loadLettering('b')
+  seed(S, { server: 'online' })
+  api.lettering.list = async (id: string) => { await promise; return list(id) }
+  const loading = loadLettering('a')
+  seed(S, { server: 'offline' })
+  await loadLettering('a')
+  resolve()
+  await loading
+  expect(lt().comp?.text).toBe('dos')
+  await loadLettering('b')
+  await Bun.sleep(5)
+  expect([heldPieces().map((c) => c.comp.text), leave()]).toEqual([['dos'], true])
+  disk.put = put
+}))
+
+test('work of a typeface that is another by now is offered there, not put on the table nor sent', () => withPiece(async () => {
+  const { put } = disk, sent: string[] = [], { put: send } = api.lettering
+  api.lettering.put = async (id, c, ...rest) => (sent.push(c.text), send(id, c, ...rest))
+  full()
+  seed(S, { server: 'offline' })
+  type('de la de antes')
+  await loadLettering('b')
+  seed(S, { server: 'online' })
+  Object.assign(api.lettering, { list: async () => [], get: async () => { throw new ApiError(404, null, 'gone') } })
+  await loadLettering('a')
+  await Bun.sleep(5)
+  expect([lt().comp, offers(), sent]).toEqual([null, ['a/logo: de la de antes'], []])
+  disk.put = put
+}))
+
+test('a save on its way when its typeface was left makes that work safe', () => withPiece(async (leave) => {
+  const { put } = disk, { put: send } = api.lettering, { promise, resolve } = Promise.withResolvers<void>()
+  full()
+  Object.assign(api.lettering, { put: async (id: string, c: Composition, ...rest: [string]) => { await promise; return send(id, c, ...rest) } })
+  type('en camino')
+  const saving = saveLettering()
+  await loadLettering('b')
+  await Bun.sleep(5)
+  expect(leave()).toBe(true)
+  resolve()
+  await saving
+  expect(leave()).toBe(false)
+  disk.put = put
+}))
+
+test('a piece of no typeface that cannot be copied stays, also when one appears in the lab', () => withPiece(async () => {
+  const { put } = disk
+  full()
+  seed(S, { ...begin(newProject('local', 'Lab Sans')), dirty: false })
+  seed(L, { projectId: 'local', comp: { ...piece, text: 'suelta', rev: 0 }, saved: null, serverRev: 0, serverMark: null, dirty: true })
+  await syncProjects()
+  expect([st().project.id, lt().comp?.text, said()]).toEqual(['local', 'suelta', 'No se cambió de tipografía: la pieza «logo» solo está en esta ventana. [Descargar copia]'])
+  disk.put = put
+  await syncProjects()
+  expect(st().project.id).toBe('a')
+}))
+
+test('back in the typeface with the lab still away, its piece is there as it was, with its steps', () => withPiece(async () => {
+  seed(S, { server: 'offline' })
+  type('uno')
+  type('dos')
+  await loadLettering('b')
+  await loadLettering('a')
+  expect([lt().comp?.text, lt().past.length, lt().dirty, offers()]).toEqual(['dos', 2, true, []])
+  lt().undo()
+  expect(lt().comp?.text).toBe('uno')
+  seed(S, { server: 'online' })
+  await loadLettering('a')
+  await Bun.sleep(5)
+  expect([lt().comp?.text, lt().dirty, copies()]).toEqual(['uno', false, []])
 }))
 
 // ---------- what the offer and the copy of a piece never do ----------
@@ -1777,6 +2049,152 @@ test('a refused save leaves the window on the number of what is saved', async ()
   await saveNow()
   expect([st().dirty, st().serverRev]).toEqual([true, st().saved.rev!])
 })
+
+test('the offer says where the work is: in this browser, or only in this window until the browser takes it', () => withPiece(async (leave) => {
+  const { put } = disk
+  const IN_BROWSER = 'Hay una copia en este navegador.', IN_MEMORY = 'Este navegador no pudo guardar una copia: si cierras o recargas la página, se pierden.'
+  const flag = (screen: { all: (tag: string) => Fake[] }) => screen.all('DIV').filter((n) => n.attributes.class === 'proposal-flag' && n.textContent.includes('no llegaron a guardarse')).map((n) => n.textContent.replace(/\(.*?\)/, '()'))
+  const offer = (where: string) => [`«logo» tiene cambios que no llegaron a guardarse (). ${where}DescartarRecuperar`]
+  full()
+  type('solo aquí')
+  seed(S, { server: 'offline', mode: 'lettering' })
+  await loadLettering('b')
+  await Bun.sleep(5)
+  seed(S, { server: 'online' })
+  await loadLettering('a')
+  await onScreen(createElement(Lettering), async (screen) => {
+    expect([offers(), flag(screen)]).toEqual([['a/logo: solo aquí'], offer(IN_MEMORY)])
+    disk.put = put
+    // the same offer, not looked for again
+    const { left } = lt()
+    await act(async () => { leave(); await Bun.sleep(5) })
+    expect([lt().left === left, copies().length, flag(screen)]).toEqual([true, 1, offer(IN_BROWSER)])
+  })
+}))
+
+test('the offer of what a window that is gone left says that the browser has it', () => withPiece(async () => {
+  die()
+  held.set('pieza/a/logo/muerta', { at: 1, comp: { ...piece, text: 'perdida' } })
+  await loadLettering('a')
+  seed(S, { mode: 'lettering' })
+  await onScreen(createElement(Lettering), async (screen) => {
+    const said = screen.all('SPAN').map((n) => n.textContent).filter((t) => t.includes('no llegaron a guardarse'))
+    expect([said.length, said[0]?.endsWith('). Hay una copia en este navegador.')]).toEqual([1, true])
+  })
+}))
+
+/** `a` has the piece and `b` none, in a lab that sends marks. `late`: how long this browser takes with each thing asked of it, one after another. */
+const twoTypefaces = (run: (now: () => Composition | null, leave: () => boolean, sent: string[]) => Promise<void>, late = 0) => {
+  let now: Composition | null = null
+  const sent: string[] = [], kept = (c: Composition) => (now = c, marked(structuredClone(c), `mark ${c.rev} ${c.text}`))
+  return withPiece(async (leave) => {
+    let last: Promise<unknown> = Promise.resolve()
+    const { get, put, drop, all, move } = disk, inTurn = <A extends unknown[], R>(f: (...a: A) => Promise<R>) => (...a: A) => { const done = last.then(() => Bun.sleep(late)).then(() => f(...a)); last = done.catch(() => {}); return done }
+    if (late) Object.assign(disk, { get: inTurn(get), put: inTurn(put), drop: inTurn(drop), all: inTurn(all), move: inTurn(move) })
+    await run(() => now, leave, sent)
+  }, {
+    list: async (id) => (id === 'a' ? [{ name: 'logo', text: '', source: piece.source, finish: 'mono', rev: (now ?? piece).rev ?? 0 }] : []) as never,
+    get: async (id) => { if (id !== 'a') throw new ApiError(404, null, 'gone'); return kept(now ?? piece) },
+    put: async (_, c) => { if (c.rev !== (now ?? piece).rev) throw new ApiError(409, null, 'rev'); sent.push(c.text); return kept({ ...c, rev: c.rev! + 1 }) },
+  })
+}
+for (const ms of [0, 200, 600]) for (const late of [0, 60])
+  test(`an edit made ${ms} ms before another typeface opens is back on return, and saved, with nothing to answer, in a browser that is ${late ? 'slow' : 'quick'}`, () => twoTypefaces(async (now, leave, sent) => {
+    type('última')
+    await Bun.sleep(ms)
+    await loadLettering('b')
+    await loadLettering('a')
+    expect([lt().comp?.text, offers(), lt().conflict]).toEqual(['última', [], null])
+    await Bun.sleep(late * 8 + 5)
+    expect([now()?.text, sent, lt().dirty, offers(), copies(), heldPieces().length, leave()]).toEqual(['última', ['última'], false, [], [], 0, false])
+  }, late))
+
+test('leaving again and again a piece the lab does not take keeps one copy of it, the last', () => twoTypefaces(async (_, leave) => {
+  api.lettering.put = async () => { throw new ApiError(400, null, 'no') }
+  for (let i = 1; i <= 12; i++) {
+    type(`v${i}`)
+    if (i % 3 === 0) await backUpPiece()
+    if (i % 4 === 0) type(`v${i}`)
+    await loadLettering('b')
+    await Bun.sleep(1)
+    expect([texts().length + heldPieces().length, leave()]).toEqual([1, false])
+    await loadLettering('a')
+    expect([lt().comp?.text, offers()]).toEqual([`v${i}`, []])
+    await Bun.sleep(1)
+    expect(texts().length + heldPieces().length).toBe(1)
+  }
+}))
+
+test('what is typed over a save on its way comes back on what that save left', () => twoTypefaces(async (now) => {
+  const { put } = api.lettering, { promise, resolve } = Promise.withResolvers<void>()
+  api.lettering.put = async (...all) => { await promise; return put(...all) }
+  type('uno')
+  const saving = saveLettering()
+  type('dos')
+  await loadLettering('b')
+  resolve()
+  await saving
+  await loadLettering('a')
+  expect([lt().comp?.text, lt().conflict, offers()]).toEqual(['dos', null, []])
+  await Bun.sleep(5)
+  expect([now()?.text, copies(), offers()]).toEqual(['dos', [], []])
+}))
+
+test('a save on its way says nothing of what is left in another typeface, though both pieces have one name', () => twoTypefaces(async (now) => {
+  const { get, put } = api.lettering, { promise, resolve } = Promise.withResolvers<void>()
+  let other = { ...piece, text: 'de b', rev: 7 }
+  const inB = () => marked(structuredClone(other), `b ${other.rev}`)
+  api.lettering.get = async (id, ...rest) => (id === 'b' ? inB() : get(id, ...rest))
+  api.lettering.put = async (id, c, ...rest) => { if (id === 'b') return other = { ...c, rev: c.rev! + 1 } as typeof other, inB(); await promise; return put(id, c, ...rest) }
+  type('de a')
+  const saving = saveLettering()
+  await loadLettering('b')
+  await openComposition('logo')
+  type('mía en b')
+  await loadLettering('c')
+  resolve()
+  await saving
+  await loadLettering('b')
+  await openComposition('logo')
+  expect([lt().comp?.text, lt().conflict, offers()]).toEqual(['mía en b', null, []])
+  await saveLettering()
+  expect([lt().comp?.text, lt().conflict, offers(), other.text, other.rev, now()?.text]).toEqual(['mía en b', null, [], 'mía en b', 8, 'de a'])
+}))
+
+test('what this window left on another version than the lab has now is offered, and nothing of it is sent', () => twoTypefaces(async (now, _, sent) => {
+  const { get } = api.lettering
+  type('mía')
+  await loadLettering('b')
+  await Bun.sleep(5)
+  api.lettering.get = async () => marked({ ...piece, text: 'suya', rev: 2 }, 'theirs')
+  await loadLettering('a')
+  await Bun.sleep(5)
+  expect([lt().comp?.text, lt().dirty, offers(), sent]).toEqual(['suya', false, ['a/logo: mía'], []])
+  // the same number in a typeface made again is another version too
+  api.lettering.get = async () => marked({ ...piece, text: 'otra', rev: 1 }, 'remade')
+  await loadLettering('b')
+  await loadLettering('a')
+  await Bun.sleep(5)
+  expect([lt().comp?.text, lt().dirty, offers(), sent, now()]).toEqual(['otra', false, ['a/logo: mía'], [], piece])
+  api.lettering.get = get
+}))
+
+for (const [browser, readOnly] of [['', false], [', read-only', true]] as const)
+  test(`a piece is created though this browser never answers${browser}, and work it had of that name goes to a place of its own first`, () => twoTypefaces(async () => {
+    held.set(`pieza/a/otra/${windowId}`, { at: 1, comp: { ...piece, name: 'otra', text: 'primera', rev: 0 } })
+    const { move, put, all, get } = disk, { promise, resolve } = Promise.withResolvers<void>(), stuck = <A extends unknown[], R>(f: (...a: A) => Promise<R>) => (...a: A) => promise.then(() => f(...a))
+    Object.assign(disk, { move: stuck(move), put: stuck(put), all: stuck(all), get: stuck(get) })
+    api.lettering.put = async () => { throw new ApiError(400, null, 'no') }
+    seed(S, { readOnly })
+    void createComposition('otra', 'segunda')
+    await Bun.sleep(readOnly ? 1100 : 5)
+    expect([lt().comp?.name, lt().comp?.text]).toEqual(['otra', 'segunda'])
+    void backUpPiece()
+    resolve()
+    await Bun.sleep(5)
+    expect(texts().map((t) => t.split(': ')[1]).sort()).toEqual(['primera', 'segunda'])
+    Object.assign(disk, { move, put, all, get })
+  }))
 
 /** A lab that sends marks: each document it gives says which one it is. */
 const [A, B, C] = ['a', 'b', 'c'].map((x) => x.repeat(32))

@@ -3,10 +3,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { create } from 'zustand'
 import { api, ApiError, type TrashEntry, type Use } from '../lib/api'
 import { leavePiece, switchProject } from '../lib/lettering'
-import { forget, isGone, keep, openAnother, settle, syncProjects } from '../lib/persistence'
+import { delist, enlist, forget, isGone, keep, openAnother, settle, syncProjects } from '../lib/persistence'
 import { mateOf, titleOf } from '../lib/pair'
 import { useStore } from '../lib/store'
-import { aboutOf, askAgain, askRepair, brokenType, foreign, isBroken, loadBroken, SHUT, useBroken, wayOf } from '../lib/damaged'
+import { inOrder } from '../lib/turns'
+import { aboutOf, askAgain, askRepair, brokenType, foreign, isBroken, known, loadBroken, SHUT, useBroken, wayOf } from '../lib/damaged'
 import { BrokenList } from './Broken'
 
 /** `both`: asked from the line of a family with its two halves. */
@@ -14,8 +15,19 @@ type Family = { id: string; family: string; both?: boolean }
 export const useTrash = create<{ entries: TrashEntry[]; asking: Family | null; open: boolean }>()(() => ({ entries: [], asking: null, open: false }))
 export const askDelete = (asking: Family) => useTrash.setState({ asking })
 export const openTrash = () => (useTrash.setState({ open: true }), void loadTrash())
+const order = inOrder<TrashEntry[]>()
+const but = (all: TrashEntry[], these: TrashEntry[]) => all.filter((e) => !these.some((t) => t.entry === e.entry))
+/** Put in the trash, taken out of it or erased from here, once the lab has done it. */
+export const inTrash = (change: (all: TrashEntry[]) => TrashEntry[]) => useTrash.setState((s) => ({ entries: order.did(change)(s.entries) }))
 /** False when the list could not be read: it stays as it was. */
-export const loadTrash = () => api.trash().then((entries) => (useTrash.setState({ entries }), true), () => false)
+export const loadTrash = () => {
+  const { take } = order.ask()
+  return api.trash().then((answer) => {
+    const entries = take(answer)
+    if (entries) useTrash.setState({ entries })
+    return true
+  }, () => false)
+}
 
 const { toast } = useStore.getState(), why = (e: unknown) => (e instanceof Error ? e.message : String(e))
 /** A 409 already says in plain Spanish what is in the way. */
@@ -26,11 +38,14 @@ export const restore = async (gone: TrashEntry, reopen: boolean) => {
   try {
     const { id, trouble } = await api.untrash(entry)
     keep(id)
+    inTrash((all) => but(all, [gone]))
     if (trouble) {
+      known(id, { ...gone, id, trouble })
       await Promise.all([loadBroken(), loadTrash()])
       useStore.getState().settle(`trash:${entry}`)
       return toast({ about: aboutOf({ project: id }), text: `«${family}» salió de la papelera, pero no se puede abrir.`, tone: 'error', action: askAgain({ ...gone, id, trouble }) })
     }
+    enlist({ ...gone, id })
     await Promise.all([syncProjects(), loadTrash()])
     if (reopen) await switchProject(id)
     const here = useStore.getState().project.id === id
@@ -53,10 +68,10 @@ const remove = async ({ id, family }: Family) => {
   try {
     const gone = await api.deleteProject(id)
     dropReferences(id)
-    if (here) await openAnother(id)
-    const [, , read] = await Promise.all([syncProjects(), loadBroken(), loadTrash()])
-    // the list could not be read: what is known is that it went in
-    if (!read) useTrash.setState((s) => (s.entries.some((e) => e.entry === gone.entry) ? s : { entries: [gone, ...s.entries] }))
+    inTrash((all) => [gone, ...but(all, [gone])])
+    known(id)
+    await (here ? openAnother(id) : delist(id))
+    await Promise.all([syncProjects(), loadBroken(), loadTrash()])
     toast({ about: `trash:${gone.entry}`, text: `«${family}» está en la papelera.`, ...(!foreign(gone.trouble) && { action: { label: 'Deshacer', can: () => useTrash.getState().entries.some((e) => e.entry === gone.entry), run: () => void restore(gone, here) } }) })
   } catch (e) {
     keep(id)
@@ -162,7 +177,7 @@ const Erase = ({ gone, onDone }: { gone: TrashEntry[]; onDone: () => void }) => 
     for (const e of gone) {
       try {
         await api.erase(e.entry).catch((x) => { if (!(x instanceof ApiError && x.status === 404)) throw x })
-        useTrash.setState((s) => ({ entries: s.entries.filter((x) => x.entry !== e.entry) }))
+        inTrash((all) => but(all, [e]))
         useStore.getState().settle(`trash:${e.entry}`)
       } catch (x) {
         failed.push(failure(`No se pudo eliminar «${titleOf(e)}»`, x))

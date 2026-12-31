@@ -4,6 +4,7 @@ import { api, type LetteringSummary, type ProjectSummary, type Trouble } from '.
 import { switchProject, useLettering } from './lettering'
 import { titleOf } from './pair'
 import { useStore } from './store'
+import { inOrder } from './turns'
 
 /** A typeface that is there and cannot be opened, or a `piece` of it. `trashed`: it is in the trash, and stays there. */
 export type Broken = { project: string; piece?: string; label: string; trouble: Trouble; trashed?: boolean }
@@ -27,12 +28,14 @@ export const brokenPieces = (project: string, list: LetteringSummary[]): Broken[
 /** What a message says of one: whether it can be opened, and whatever is found of that later. */
 export const aboutOf = ({ project, piece }: Pick<Broken, 'project' | 'piece'>) => `damaged:${piece ? JSON.stringify([project, piece]) : project}` as const
 
-let asked = 0
-/** Read again. The last request wins, and one that fails leaves what was known. */
+const typesInOrder = inOrder<Shut[]>()
+/** One that was put in the trash, or opens again; or that came out of it and does not open. */
+export const known = (id: string, shut?: Shut) => useBroken.setState((s) => ({ types: typesInOrder.did((all) => [...all.filter((t) => t.id !== id), ...(shut ? [shut] : [])])(s.types) }))
+/** Read again, and what is known by then. One that fails leaves what was known. */
 export const readBroken = async () => {
-  const mine = ++asked, types = (await api.brokenProjects()).filter(isShut)
-  if (mine === asked) useBroken.setState({ types })
-  return types
+  const { take } = typesInOrder.ask(), types = take((await api.brokenProjects()).filter(isShut))
+  if (types) useBroken.setState({ types })
+  return useBroken.getState().types
 }
 export const loadBroken = () => readBroken().catch(() => null)
 

@@ -13660,6 +13660,13 @@
     "es": "«{piece}» tiene cambios que no llegaron a guardarse ({when, dateTime}). Hay una copia en este navegador.",
     "note": "A notice that stays until it is answered. {piece} = name of the piece; {when} = moment of the copy, printed by the locale (today {hour}). Made of tester.snapshot.unsavedFound.toast and app.unsaved.copyKept (L1, B007). New wording, not seen by the reviewers."
   },
+  "web:modes/Lettering.tsx:42ae31d3": {
+    "id": "lettering.unsavedFound.memoryOnly.message",
+    "decision": "change",
+    "en": "“{piece}” has changes that were never saved ({when, dateTime}). This browser could not keep a copy: if you close or reload the page, they are lost.",
+    "es": "«{piece}» tiene cambios que no llegaron a guardarse ({when, dateTime}). Este navegador no pudo guardar una copia: si cierras o recargas la página, se pierden.",
+    "note": "lettering.unsavedFound.message for work that is only in this window's memory; it turns into that one once the browser takes the copy. Same buttons. {piece} = name of the piece; {when} = moment of the copy, printed by the locale (today {hour}). New wording, waiting for the owner."
+  },
   "web:modes/Lettering.tsx:ef87a3cc": {
     "id": "lettering.new.offline.kept.notice",
     "decision": "change",
