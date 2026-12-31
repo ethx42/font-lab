@@ -235,3 +235,9 @@ test('equal lines with other texts between are told apart by them, and a use add
   const { code, errors } = await checked(await at(added, [propose, apply, open, decided('breeding.new', 'New.')]), { base })
   expect([code, errors.match(/is another row's/g)?.length]).toEqual([1, 3])
 })
+
+test('what a message is about is a key, and its text beside it is still a text', async () => {
+  const body = 'const toast = (t: { about: string; text: string }) => t\nconst settle = (about: string) => about\nexport const say = (id: string) => (toast({ about: `proposal:${id}`, text: \'Aceptada.\' }), settle(`proposal:${id}`), settle(\'lab\'))\n'
+  const { rows, problems } = await extracted(body, {})
+  expect([rows.map((r) => r.text), problems]).toEqual([['Aceptada.'], []])
+})
