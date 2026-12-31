@@ -340,9 +340,7 @@ const served = async (dir: string, readOnly = false) => {
 }
 const face = '/api/projects/servida', piece = '/api/projects/servida/lettering/rotulo'
 
-// Today's answers, pinned on purpose: a sentence for a damaged revision is new text on screen and comes in a pull request of its own,
-// which changes what this expects.
-test('opening or restoring a damaged revision answers as it did before documents were written whole', async () => {
+test('opening or restoring a damaged revision is refused with its number, and what is no file is not there', async () => {
   const dir = await mkdtemp(join(root, 'danada-')), { lab, ask, fill } = await served(dir), error = spyOn(console, 'error').mockImplementation(() => {})
   try {
     await fill()
@@ -351,16 +349,14 @@ test('opening or restoring a damaged revision answers as it did before documents
       for (const f of files) await Bun.write(f, text)
       return [await ask(`${face}/history/1`), await ask(`${face}/restore`, { rev: 1 }), await ask(`${piece}/history/1`)]
     }
-    const internal: [number, unknown] = [500, { error: 'Internal server error (see the server log)' }]
-    for (const cut of ['{"rev":1,"auth', '']) expect(await asked(cut)).toEqual([internal, internal, internal])
-    // one that reads well and says nothing is handed over as it is, and refused by whoever needs the project in it
-    const [opened, restored, openedPiece] = await asked('{}')
-    expect([opened, openedPiece, restored![0], restored![1].error.startsWith('invalid project: ')]).toEqual([[200, {}], [200, {}], 400, true])
+    const damaged = [422, expect.objectContaining({ error: expect.stringMatching(/^La revisión 1 de la .+ está dañada/), code: 'save-unopenable' })]
+    for (const cut of ['{"rev":1,"auth', '', '{}']) expect(await asked(cut)).toEqual([damaged, damaged, damaged] as never)
+    expect(error).not.toHaveBeenCalled()
     expect((await lab.store.get('servida')).rev).toBe(1)
     // a folder where the save should be is no save, and a release file with a name too long for the system is not there
     for (const f of files) await rm(f), await mkdir(f)
-    const none = (of: string) => [404, { error: `rev 1 of "${of}" not found` }]
-    expect([await ask(`${face}/history/1`), await ask(`${face}/restore`, { rev: 1 }), await ask(`${piece}/history/1`)]).toEqual([none('servida'), none('servida'), none('rotulo')] as never)
+    const none = (of: string) => [404, expect.objectContaining({ error: expect.stringMatching(new RegExp(`^Falta el archivo de la revisión 1 de la .+ «${of}»`)) })]
+    expect([await ask(`${face}/history/1`), await ask(`${face}/restore`, { rev: 1 }), await ask(`${piece}/history/1`)]).toEqual([none('Servida'), none('Servida'), none('rotulo')] as never)
     await mkdir(join(dir, 'servida', 'build'), { recursive: true })
     expect(await ask(`/files/servida/build/${'n'.repeat(300)}`)).toEqual([404, { error: 'file not found' }])
   } finally {

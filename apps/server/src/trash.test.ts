@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { existsSync } from 'node:fs'
 import * as fs from 'node:fs/promises'
-import { cp, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { newProject, type Project } from '@lab/engine'
@@ -607,4 +607,58 @@ describe('a folder that another program holds for a moment', () => {
       } finally { go.resolve(); disk.open = open }
     }
   }, 20_000)
+})
+
+test('one that this lab does not understand is not restored: it says what the list says, and stays as it was', async () => {
+  await lab.store.create('Futura', 'futura')
+  const path = join(root, 'futura', 'project.json'), was = JSON.parse(await readFile(path, 'utf8'))
+  for (const [change, kind] of [[{ library: 'nube' }, 'newer'], [{ skin: { id: 'escarcha', seed: 1, knobs: {} } }, 'newer'], [{ masters: [] }, 'unclear']] as const) {
+    await writeFile(path, JSON.stringify({ ...was, ...change }))
+    const { entry } = await lab.store.remove('futura'), kept = join(root, '_papelera', entry), file = await readFile(join(kept, 'project.json'), 'utf8')
+    const listed = (await lab.store.trashed()).find((e) => e.entry === entry)!
+    const r = await call('POST', `/api/trash/${entry}/restore`)
+    expect([kind, r.status, r.body]).toEqual([kind, 422, { error: `${listed.trouble!.why} Sigue en la papelera.`, trouble: listed.trouble }])
+    expect(listed.trouble!.kind).toBe(kind)
+    expect([(await lab.store.trashed()).find((e) => e.entry === entry), await readFile(join(kept, 'project.json'), 'utf8')]).toEqual([listed, file])
+    // it was moved by hand, as the designer would after updating the lab
+    await rename(kept, join(root, 'futura'))
+  }
+})
+
+test('one that opened comes back as it was, byte for byte, with all it holds, whatever it lacks; only under another id does it have to be understood', async () => {
+  await lab.store.create('Coja', 'coja')
+  await piece('coja', 'rotulo', 'coja')
+  const italic = await lab.store.createItalic('coja'), all = async (id: string) => Promise.all((await readdir(at(id), { recursive: true, withFileTypes: true })).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort().map(async (f) => [f, await readFile(f, 'utf8')]))
+  for (const id of ['coja', italic.id]) for (const key of ['kerning', 'glyphEdits', 'instances', 'axes']) {
+    const path = at(id, 'project.json'), was = await readFile(path, 'utf8'), { [key]: _, ...rest } = JSON.parse(was)
+    // not as the lab writes it, so that writing it again would show
+    await writeFile(path, JSON.stringify(rest))
+    const before = await all(id), opened = (await call('GET', `/api/projects/${id}`)).status
+    const { entry } = (await call('DELETE', `/api/projects/${id}`)).body, listed = (await lab.store.trashed()).find((e) => e.entry === entry)!
+    expect([id, key, opened, listed.trouble]).toEqual([id, key, 200, undefined])
+    expect([id, key, (await call('POST', `/api/trash/${entry}/restore`)).status, await all(id)]).toEqual([id, key, 200, before])
+    // the other half finds it, and its piece is there
+    expect((await call('GET', '/api/projects?all=1')).body.filter((p: any) => ['coja', italic.id].includes(p.id)).map((p: any) => !!p.pair)).toEqual([true, true])
+    if (id === 'coja') expect((await call('GET', '/api/projects/coja/lettering/rotulo')).status).toBe(200)
+    await writeFile(path, was)
+  }
+  const path = at('coja', 'project.json'), { kerning: _, ...rest } = JSON.parse(await readFile(path, 'utf8'))
+  await writeFile(path, JSON.stringify(rest))
+  const { entry } = (await call('DELETE', '/api/projects/coja')).body, kept = await all(join('_papelera', entry))
+  await squat('coja', 'Otra')
+  const r = await call('POST', `/api/trash/${entry}/restore`)
+  expect([r.status, r.body.error]).toEqual([409, 'El sitio de «Coja», «coja», está ocupado, y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «kerning». Manda a la papelera la que lo ocupa, o quita su carpeta si está vacía, y vuelve a intentarlo. «Coja» sigue en la papelera.'])
+  expect(await all(join('_papelera', entry))).toEqual(kept)
+  // the way out that it gives
+  await call('DELETE', '/api/projects/coja')
+  expect((await call('POST', `/api/trash/${entry}/restore`)).status).toBe(200)
+})
+
+test('one whose file has another id than its folder is written again to come back, so it has to be understood', async () => {
+  await lab.store.create('Copia', 'copia')
+  const path = at('copia', 'project.json'), { kerning: _, ...rest } = JSON.parse(await readFile(path, 'utf8'))
+  await writeFile(path, JSON.stringify({ ...rest, id: 'original' }))
+  const { entry } = await lab.store.remove('copia'), r = await call('POST', `/api/trash/${entry}/restore`)
+  expect([r.status, r.body.error]).toEqual([409, 'El archivo de «Copia» dice que es «original», y para devolverla a su sitio, «copia», este laboratorio tendría que entenderlo todo: no le encaja «kerning». Prueba a actualizar el laboratorio. «Copia» sigue en la papelera.'])
+  expect((await lab.store.trashed()).some((e) => e.entry === entry)).toBe(true)
 })

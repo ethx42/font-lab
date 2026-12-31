@@ -2998,5 +2998,75 @@
     "en": "You can’t export yet: a master of the upright is slanted, so its files would be named like the italic’s. Set its “Slant” to 0.",
     "es": "Todavía no puedes exportar: un máster de la redonda está inclinado, y sus archivos se llamarían como los de la cursiva. Pon su «Inclinación» a 0.",
     "note": "L340 and L738. Chosen by its code, `upright-slanted`"
+  },
+  "lettering:saves.ts:3af9df3f": {
+    "id": "save.place",
+    "decision": "keep",
+    "en": "“{file}”, in the projects folder",
+    "es": "«{file}», dentro de la carpeta de proyectos",
+    "note": "part of one message. Wording given by the coordinator of the work, not yet seen by the owner."
+  },
+  "lettering:saves.ts:23f508ef": {
+    "id": "save.copy.proposal",
+    "decision": "keep",
+    "en": "Put back a backup copy of {place}.",
+    "es": "Repón una copia de seguridad de {place}.",
+    "note": "part of one message. When a proposal asks for the revision, so there is no other to choose. Wording given by the coordinator of the work, not yet seen by the owner."
+  },
+  "lettering:saves.ts:9bb4c359": {
+    "id": "save.copy",
+    "decision": "keep",
+    "en": "Try another revision, or put back a backup copy of {place}.",
+    "es": "Prueba con otra revisión, o repón una copia de seguridad de {place}.",
+    "note": "part of one message. Wording given by the coordinator of the work, not yet seen by the owner."
+  },
+  "lettering:saves.ts:c7187303": {
+    "id": "server.error.save.damaged",
+    "decision": "keep",
+    "en": "{which} is damaged and cannot be opened. Nothing was changed. {copy}",
+    "es": "La {which} está dañada y no se puede abrir. No se ha cambiado nada. {copy}",
+    "note": "{which}: save.which. Wording given by the coordinator of the work, not yet seen by the owner."
+  },
+  "lettering:saves.ts:700583ba": {
+    "id": "server.error.save.lost",
+    "decision": "keep",
+    "en": "The file of {which} is missing, though its history lists it. Nothing was changed. {copy}",
+    "es": "Falta el archivo de la {which}, aunque su historial la nombra. No se ha cambiado nada. {copy}",
+    "note": "{which}: save.which. New wording, not yet seen by the owner."
+  },
+  "lettering:saves.ts:7f641800": {
+    "id": "server.error.save.locked",
+    "decision": "keep",
+    "en": "The lab may not read {which}. Nothing was changed: let it read {place}, and its folder, and try again.",
+    "es": "El laboratorio no tiene permiso para leer la {which}. No se ha cambiado nada: da permiso de lectura a {place}, y a su carpeta, y vuelve a intentarlo.",
+    "note": "{which}: save.which; {place}: save.place. Wording given by the coordinator of the work, not yet seen by the owner."
+  },
+  "lettering:saves.ts:5e12c8a8": {
+    "id": "server.error.save.newer",
+    "decision": "keep",
+    "en": "{which} cannot be opened: {needs}. Nothing was changed: update the lab to open it.",
+    "es": "La {which} {needs}. No se ha cambiado nada: actualiza el laboratorio para abrirla.",
+    "note": "{needs}: what it asks for, one of repair.why. Wording given by the coordinator of the work, not yet seen by the owner."
+  },
+  "lettering:saves.ts:7c10880e": {
+    "id": "server.error.save.unclear",
+    "decision": "keep",
+    "en": "This lab does not understand {which}: “{field}” does not fit. Nothing was changed: try updating the lab.",
+    "es": "Este laboratorio no entiende la {which}: no le encaja «{field}». No se ha cambiado nada: prueba a actualizar el laboratorio.",
+    "note": "{field}: the part of the file that does not fit. Wording given by the coordinator of the work, not yet seen by the owner."
+  },
+  "lettering:saves.ts:3298066c": {
+    "id": "save.which",
+    "decision": "keep",
+    "en": "revision {rev} of {whose}",
+    "es": "revisión {rev} de {whose}",
+    "note": "part of one message. {whose}: the typeface or the piece. Wording given by the coordinator of the work, not yet seen by the owner."
+  },
+  "lettering:saves.ts:7067ffd4": {
+    "id": "save.proposal",
+    "decision": "keep",
+    "en": " If it cannot be mended, reject the proposal.",
+    "es": " Si no se puede arreglar, rechaza la propuesta.",
+    "note": "part of one message. Wording given by the coordinator of the work, not yet seen by the owner."
   }
 }

@@ -150,7 +150,8 @@ test('a revision whose short master would land on another is not restored, and b
   await movedOn('crowd')
   await edit(revision('crowd'), (s) => set('regular72', { wght: 400 })(s.project))
   const r = await call('POST', '/api/projects/crowd/restore', { rev: 0 })
-  expect([r.status, r.body.error]).toEqual([400, expect.stringMatching(/regular72.*regular12/)])
+  expect([r.status, r.body.error]).toEqual([422, expect.stringContaining('no le encaja «masters.regular72»')])
+  expect(r.body.data.reason).toMatch(/regular72.*regular12/)
 })
 
 test('a damaged file goes back to a revision that leaves an axis out, and it is written whole', async () => {
@@ -165,17 +166,15 @@ test('a damaged file goes back to a revision that leaves an axis out, and it is 
   expect(at(await onDisk(file('mend')), 'regular12')).toEqual(WHOLE)
 })
 
-test('a revision that holds no typeface is answered without one', async () => {
+test('a revision that holds no typeface, or whose file holds nothing, is refused and named', async () => {
   await byHand('empty', () => {})
   await edit(revision('empty'), (s) => { delete s.project })
-  expect(Object.keys((await call('GET', '/api/projects/empty/history/0')).body)).not.toContain('project')
-})
-
-test('a revision whose file holds nothing is answered as it is', async () => {
   await byHand('nothing', () => {})
   await writeFile(revision('nothing'), 'null')
-  const r = await call('GET', '/api/projects/nothing/history/0')
-  expect([r.status, r.body]).toEqual([200, null])
+  for (const id of ['empty', 'nothing']) {
+    const r = await call('GET', `/api/projects/${id}/history/0`)
+    expect([id, r.status, r.body.data]).toEqual([id, 422, expect.objectContaining({ rev: 0, kind: 'damaged' })])
+  }
 })
 
 // ---------- the bin ----------
@@ -187,11 +186,16 @@ test('a typeface edited by hand goes to the bin and comes back, read whole', asy
   expect(back).toEqual(WHOLE)
 })
 
-test('one with a master under a mistyped tag stays in the bin, and the tag is named', async () => {
+test('one with a master under a mistyped tag comes back as it was; under another id it would have to be written again, so it stays, and the tag is named', async () => {
   await byHand('lost', set('regular12', { wght: 400, opzs: 12 }))
-  const gone = await lab.store.remove('lost')
-  expect(await said(lab.store.recover(gone.entry))).toMatch(/regular12.*opzs/)
+  const before = await readFile(file('lost'), 'utf8'), gone = await lab.store.remove('lost')
+  await byHand('lost', () => {})
+  const r = await call('POST', `/api/trash/${gone.entry}/restore`)
+  expect([r.status, r.body.error, r.body.reason]).toEqual([409, expect.stringContaining('no le encaja «masters.regular12»'), expect.stringMatching(/regular12.*opzs/)])
   expect((await lab.store.trashed()).map((x) => x.entry)).toContain(gone.entry)
+  await lab.store.remove('lost')
+  await lab.store.recover(gone.entry)
+  expect(await readFile(file('lost'), 'utf8')).toBe(before)
 })
 
 // ---------- the door ----------

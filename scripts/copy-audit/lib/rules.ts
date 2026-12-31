@@ -135,8 +135,9 @@ const OWN: Rule[] = [
   [/^call:default#0 < prop:(lead|lines|text)\b/, text('generated-project-data'), /liquid\/style\.ts$/],
   // the release: messages, then what the specimen page and the stylesheet say
   [/^var:ALONE/, text('error'), /server\/src\/release\.ts$/],
-  // that file holds the sentences of a blocked release and nothing else: any text of it is an error
-  [/./, text('error'), /lettering\/src\/blocked\.ts$/],
+  [/^prop:code\b/, skip('identifier'), /lettering\/src\/saves\.ts$/, /^[a-z-]+$/],
+  // those files hold the sentences of a blocked release, and of a save that cannot be opened, and nothing else: any text of them is an error
+  [/./, text('error'), /lettering\/src\/(blocked|saves)\.ts$/],
   [/./, text('export'), /server\/src\/release\.ts$/, /\/\*/],
   [/./, skip('markup'), /server\/src\/release\.ts$/, /^ checked$/],
   [/./, skip('css-value'), /server\/src\/release\.ts$/, /^[\s;]*(@font-face|\}|src:|font-[\w-]+:|body:has)|, sans-serif$| Fallback$|^\{cssStr/],
@@ -414,7 +415,7 @@ const AUDIENCE: [file: RegExp, kinds: Kind[] | null, who: Audience][] = [
   [/^packages\/engine/, null, 'both'], // the same finding is on the card and in `run_checks`; labels and hints are in the specs
   [/lettering\/src\/(starts|skins\/|osario\/|menguante\/|sanitize|schema|liquid\/style|breed)/, ['error', 'hint', 'description', 'option', 'agent-result'], 'both'],
   [/lettering\/src\/skins\//, null, 'both'],
-  [/lettering\/src\/(compose|layout|knobs|blocked)/, ['error'], 'both'],
+  [/lettering\/src\/(compose|layout|knobs|blocked|saves)/, ['error'], 'both'],
   [/^packages\/lettering/, null, 'person'],
 ]
 export const audienceOf = (l: Lit, kind: Kind): Audience => kind === 'history-message' && !persistedOf(l, kind) ? 'person' : AUDIENCE.find(([f, k]) => f.test(l.file) && (!k || k.includes(kind)))![2]

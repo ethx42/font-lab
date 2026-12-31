@@ -301,7 +301,10 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   app.post('/api/projects/:id/proposals', async (c) => {
     const parsed = ProposalBody.safeParse(await body(c))
     if (!parsed.success) throw badRequest(z.prettifyError(parsed.error))
-    return c.json(await store.propose(c.req.param('id'), parsed.data as Parameters<typeof store.propose>[1]), 201)
+    const id = c.req.param('id'), rev = parsed.data.patch?.restore
+    // nobody could accept one of a save that cannot be used
+    if (rev !== undefined) await store.snapshot(id, rev, { use: true })
+    return c.json(await store.propose(id, parsed.data as Parameters<typeof store.propose>[1]), 201)
   })
 
   app.post('/api/proposals/:pid/accept', async (c) => {

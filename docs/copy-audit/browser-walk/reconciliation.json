@@ -5,9 +5,9 @@
    "inventory": 7561,
    "data:glyph-name": 6420,
    "data:punctuation": 1547,
-   "fragments": 698,
+   "fragments": 694,
    "data:quantity": 452,
-   "composition": 436,
+   "composition": 440,
    "data:character": 266,
    "data:project-names": 163,
    "data:project-ids": 118,
@@ -38,12 +38,12 @@
    "data:signature": 1
   },
   "unexplained": 3,
-  "rows": 3466,
-  "seen": 2807,
+  "rows": 3479,
+  "seen": 2812,
   "unseenBy": {
-   "agent-only-path": 171,
+   "agent-only-path": 170,
    "needs-data": 129,
-   "needs-external-failure": 120,
+   "needs-external-failure": 129,
    "not-reached": 90,
    "log-only": 80,
    "export-only": 26,
@@ -1112,22 +1112,6 @@
   {
    "text": "La a se acerca al gris de las demás en Bold.",
    "state": "judge"
-  },
-  {
-   "text": "La e queda más oscura que las demás en Bold.",
-   "state": "judge-family"
-  },
-  {
-   "text": "La e queda más oscura que las demás en Regular.",
-   "state": "judge-family"
-  },
-  {
-   "text": "La e se acerca al gris de las demás en Bold.",
-   "state": "judge"
-  },
-  {
-   "text": "La e se acerca al gris de las demás en Regular.",
-   "state": "judge-family"
   },
   {
    "text": "La f se acerca al gris de las demás en Bold.",
@@ -4635,7 +4619,7 @@
   {
    "key": "server:app.ts:fd334feb",
    "text": "agent:claude-code",
-   "at": "apps/server/src/app.ts:323",
+   "at": "apps/server/src/app.ts:326",
    "package": "server",
    "surface": "HTTP API",
    "kind": "other",
@@ -4644,7 +4628,7 @@
   {
    "key": "server:app.ts:971c419d",
    "text": "file",
-   "at": "apps/server/src/app.ts:352",
+   "at": "apps/server/src/app.ts:355",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -4653,7 +4637,7 @@
   {
    "key": "server:app.ts:971c419d~1",
    "text": "file",
-   "at": "apps/server/src/app.ts:358",
+   "at": "apps/server/src/app.ts:361",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -5038,18 +5022,9 @@
    "reason": "not-reached: SQL that takes a lock, never printed; not copy"
   },
   {
-   "key": "server:gate.ts:102d5e4b",
-   "text": "species.style: {z}",
-   "at": "apps/server/src/gate.ts:11",
-   "package": "server",
-   "surface": "Project validation",
-   "kind": "error",
-   "reason": "agent-only-path: refusal of a malformed request; the dashboard tells why in its own words (limits.ts)"
-  },
-  {
    "key": "server:gate.ts:1679255f",
    "text": "invalid project",
-   "at": "apps/server/src/gate.ts:15",
+   "at": "apps/server/src/gate.ts:23",
    "package": "server",
    "surface": "Project validation",
    "kind": "error",
@@ -5526,7 +5501,7 @@
   {
    "key": "server:repair.ts:a6e36efe",
    "text": "es de la versión {schemaVersion} del formato, y este laboratorio entiende hasta la {SCHEMA_VERSION}",
-   "at": "apps/server/src/repair.ts:50",
+   "at": "apps/server/src/repair.ts:46",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5535,7 +5510,7 @@
   {
    "key": "server:repair.ts:15df0e7c",
    "text": "usa {shown} en {path}, que este laboratorio no tiene",
-   "at": "apps/server/src/repair.ts:56",
+   "at": "apps/server/src/repair.ts:52",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5751,7 +5726,7 @@
   {
    "key": "server:repair.ts:7d36b70b",
    "text": "Ya se puede abrir {doc}: no hace falta recuperarla.",
-   "at": "apps/server/src/repair.ts:309",
+   "at": "apps/server/src/repair.ts:341",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5760,7 +5735,7 @@
   {
    "key": "server:repair.ts:e22e9ed4",
    "text": "No se sabe cuál fue la última revisión que se guardó: puede ser la {choices}. No se cambió nada.",
-   "at": "apps/server/src/repair.ts:316",
+   "at": "apps/server/src/repair.ts:348",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5769,7 +5744,7 @@
   {
    "key": "server:repair.ts:1d9ff8c0",
    "text": " o la ",
-   "at": "apps/server/src/repair.ts:316",
+   "at": "apps/server/src/repair.ts:348",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5778,7 +5753,7 @@
   {
    "key": "server:repair.ts:67f608ed",
    "text": "La revisión {chosen} no es una de las que se pueden recuperar. No se cambió nada.",
-   "at": "apps/server/src/repair.ts:318",
+   "at": "apps/server/src/repair.ts:350",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -5787,7 +5762,7 @@
   {
    "key": "server:repair.ts:10bdb5dd",
    "text": "Recuperada de la revisión {rev}",
-   "at": "apps/server/src/repair.ts:336",
+   "at": "apps/server/src/repair.ts:368",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "history-message",
@@ -5796,7 +5771,7 @@
   {
    "key": "server:repair.ts:721e5e9e",
    "text": "[font-lab] {to}: {x}",
-   "at": "apps/server/src/repair.ts:343",
+   "at": "apps/server/src/repair.ts:375",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5904,7 +5879,7 @@
   {
    "key": "server:store.ts:d4ae3fbb",
    "text": "changes what is drawn",
-   "at": "apps/server/src/store.ts:359",
+   "at": "apps/server/src/store.ts:358",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5913,7 +5888,7 @@
   {
    "key": "server:store.ts:1cdb66a3",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:370",
+   "at": "apps/server/src/store.ts:369",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5922,7 +5897,7 @@
   {
    "key": "server:store.ts:1cdb66a3~1",
    "text": "proposal already {status}",
-   "at": "apps/server/src/store.ts:386",
+   "at": "apps/server/src/store.ts:385",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -5931,7 +5906,7 @@
   {
    "key": "server:tools.ts:96e1f30b",
    "text": "proposal {id} is for the lettering piece \"{name}\": look at it with render_lettering {\"proposalId\": \"{id}\"}",
-   "at": "apps/server/src/tools.ts:42",
+   "at": "apps/server/src/tools.ts:41",
    "package": "server",
    "surface": "Tool answers",
    "kind": "error",
@@ -5940,7 +5915,7 @@
   {
    "key": "server:tools.ts:986b458e",
    "text": "proposal {id} belongs to {projectId}",
-   "at": "apps/server/src/tools.ts:44",
+   "at": "apps/server/src/tools.ts:43",
    "package": "server",
    "surface": "Tool answers",
    "kind": "error",
@@ -5949,7 +5924,7 @@
   {
    "key": "server:tools.ts:69557f58",
    "text": "invalid specimen options: {z}",
-   "at": "apps/server/src/tools.ts:51",
+   "at": "apps/server/src/tools.ts:50",
    "package": "server",
    "surface": "Tool answers",
    "kind": "error",
@@ -5958,7 +5933,7 @@
   {
    "key": "server:tools.ts:03db43d5",
    "text": "Brief: {describeChange}",
-   "at": "apps/server/src/tools.ts:199",
+   "at": "apps/server/src/tools.ts:198",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -5992,27 +5967,45 @@
    "reason": "agent-only-path: the dashboard never sends a request this malformed; only another client of the API gets it"
   },
   {
+   "key": "server:trash.ts:36441ec6",
+   "text": "{why} Sigue en la papelera.",
+   "at": "apps/server/src/trash.ts:126",
+   "package": "server",
+   "surface": "Trash API",
+   "kind": "error",
+   "reason": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
    "key": "server:trash.ts:52bd2113",
    "text": "«{family}» no se puede abrir, y otra tipografía ocupa su sitio, «{id}». Manda la otra a la papelera y vuelve a intentarlo.",
-   "at": "apps/server/src/trash.ts:129",
+   "at": "apps/server/src/trash.ts:130",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
    "reason": "needs-external-failure: a file that is damaged, lost, of a newer lab or not readable, and the dashboard has no way to recover one yet; written after the walk, which has not been recorded again"
   },
   {
-   "key": "server:trash.ts:fa98c1fc",
-   "text": "not restored",
-   "at": "apps/server/src/trash.ts:133",
+   "key": "server:trash.ts:ea1c7e32",
+   "text": "El sitio de «{family}», «{id}», está ocupado, y para volver con otro nombre este laboratorio tendría que entender todo su archivo: no le encaja «{fields}». Manda a la papelera la que lo ocupa, o quita su carpeta si está vacía, y vuelve a intentarlo. «{family}» sigue en la papelera.",
+   "at": "apps/server/src/trash.ts:138",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
-   "reason": "needs-external-failure: a folder that cannot be moved back from the trash"
+   "reason": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "server:trash.ts:69f0bd63",
+   "text": "El archivo de «{family}» dice que es «{inside}», y para devolverla a su sitio, «{id}», este laboratorio tendría que entenderlo todo: no le encaja «{fields}». Prueba a actualizar el laboratorio. «{family}» sigue en la papelera.",
+   "at": "apps/server/src/trash.ts:139",
+   "package": "server",
+   "surface": "Trash API",
+   "kind": "error",
+   "reason": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "server:trash.ts:01823e52~1",
    "text": "trash entry \"{entry}\"",
-   "at": "apps/server/src/trash.ts:155",
+   "at": "apps/server/src/trash.ts:162",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -6021,7 +6014,7 @@
   {
    "key": "server:trash.ts:4b31af7f",
    "text": "Ya no está en la papelera ni se puede recuperar, pero parte de sus archivos sigue en el disco: {cause}",
-   "at": "apps/server/src/trash.ts:172",
+   "at": "apps/server/src/trash.ts:179",
    "package": "server",
    "surface": "Trash API",
    "kind": "error",
@@ -7236,7 +7229,7 @@
   {
    "key": "engine:problems.ts:e373eab3",
    "text": "the drawings add up to more than {chars} characters of path data",
-   "at": "packages/engine/src/problems.ts:158",
+   "at": "packages/engine/src/problems.ts:159",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -7245,7 +7238,7 @@
   {
    "key": "engine:problems.ts:e5b2c3b0",
    "text": "glyph \"{name}\": {why}",
-   "at": "packages/engine/src/problems.ts:159",
+   "at": "packages/engine/src/problems.ts:160",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -7254,7 +7247,7 @@
   {
    "key": "engine:problems.ts:6b7e7e4c",
    "text": "own glyph \"{name}\": use a name like a.ss01, f_i or a.sc",
-   "at": "packages/engine/src/problems.ts:164",
+   "at": "packages/engine/src/problems.ts:166",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -7263,7 +7256,7 @@
   {
    "key": "engine:problems.ts:cfdd20d9",
    "text": "own glyph \"{name}\" is already in this typeface: draw that one, or give yours another name",
-   "at": "packages/engine/src/problems.ts:165",
+   "at": "packages/engine/src/problems.ts:167",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -7272,7 +7265,7 @@
   {
    "key": "engine:problems.ts:0d0a6b69",
    "text": "own glyph \"{name}\": \"{String}\" already belongs to \"{taken}\"",
-   "at": "packages/engine/src/problems.ts:167",
+   "at": "packages/engine/src/problems.ts:169",
    "package": "engine",
    "surface": "Project validation",
    "kind": "error",
@@ -8384,6 +8377,69 @@
    "surface": "SVG safety check",
    "kind": "error",
    "reason": "needs-external-failure: a render that carries forbidden SVG, which the lab never draws"
+  },
+  {
+   "key": "lettering:saves.ts:3af9df3f",
+   "text": "«{file}», dentro de la carpeta de proyectos",
+   "at": "packages/lettering/src/saves.ts:17",
+   "package": "lettering",
+   "surface": "Lettering engine",
+   "kind": "error",
+   "reason": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "lettering:saves.ts:23f508ef",
+   "text": "Repón una copia de seguridad de {place}.",
+   "at": "packages/lettering/src/saves.ts:17",
+   "package": "lettering",
+   "surface": "Lettering engine",
+   "kind": "error",
+   "reason": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "lettering:saves.ts:9bb4c359",
+   "text": "Prueba con otra revisión, o repón una copia de seguridad de {place}.",
+   "at": "packages/lettering/src/saves.ts:17",
+   "package": "lettering",
+   "surface": "Lettering engine",
+   "kind": "error",
+   "reason": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "lettering:saves.ts:700583ba",
+   "text": "Falta el archivo de la {which}, aunque su historial la nombra. No se ha cambiado nada. {copy}",
+   "at": "packages/lettering/src/saves.ts:20",
+   "package": "lettering",
+   "surface": "Lettering engine",
+   "kind": "error",
+   "reason": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "lettering:saves.ts:7f641800",
+   "text": "El laboratorio no tiene permiso para leer la {which}. No se ha cambiado nada: da permiso de lectura a {place}, y a su carpeta, y vuelve a intentarlo.",
+   "at": "packages/lettering/src/saves.ts:21",
+   "package": "lettering",
+   "surface": "Lettering engine",
+   "kind": "error",
+   "reason": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "lettering:saves.ts:7c10880e",
+   "text": "Este laboratorio no entiende la {which}: no le encaja «{field}». No se ha cambiado nada: prueba a actualizar el laboratorio.",
+   "at": "packages/lettering/src/saves.ts:23",
+   "package": "lettering",
+   "surface": "Lettering engine",
+   "kind": "error",
+   "reason": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again"
+  },
+  {
+   "key": "lettering:saves.ts:7067ffd4",
+   "text": " Si no se puede arreglar, rechaza la propuesta.",
+   "at": "packages/lettering/src/saves.ts:28",
+   "package": "lettering",
+   "surface": "Lettering engine",
+   "kind": "error",
+   "reason": "needs-external-failure: a save of a history that is damaged, missing, of a newer lab or not readable; written after the walk, which has not been recorded again"
   },
   {
    "key": "lettering:schema.ts:1763e592",
@@ -33215,7 +33271,7 @@
   {
    "key": "server:app.ts:838f4f8a",
    "text": "projectId is required",
-   "at": "apps/server/src/app.ts:322",
+   "at": "apps/server/src/app.ts:325",
    "package": "server",
    "surface": "HTTP API",
    "kind": "error",
@@ -33469,7 +33525,7 @@
   {
    "key": "server:gate.ts:a286671c",
    "text": "{what}: {why}",
-   "at": "apps/server/src/gate.ts:17",
+   "at": "apps/server/src/gate.ts:25",
    "package": "server",
    "surface": "Project validation",
    "kind": "error",
@@ -34052,9 +34108,36 @@
    ]
   },
   {
+   "key": "server:repair.ts:0ad2a45b",
+   "text": "El disco no dejó leer la revisión {rev} de {whose}{0}. No se ha cambiado nada: comprueba que el disco está conectado y vuelve a intentarlo.",
+   "at": "apps/server/src/repair.ts:307",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "seen": [
+    "blank-canvas",
+    "breeding-notes",
+    "complete",
+    "criadero-font",
+    "criadero-lettering"
+   ]
+  },
+  {
+   "key": "server:repair.ts:b04a1d5d~1",
+   "text": " ({code})",
+   "at": "apps/server/src/repair.ts:307",
+   "package": "server",
+   "surface": "Drawing processes",
+   "kind": "error",
+   "seen": [
+    "complete",
+    "topbar"
+   ]
+  },
+  {
    "key": "server:repair.ts:1ec1e366",
    "text": "designer",
-   "at": "apps/server/src/repair.ts:336",
+   "at": "apps/server/src/repair.ts:368",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -34069,7 +34152,7 @@
   {
    "key": "server:repair.ts:a097d1a2",
    "text": "No se pudo recuperar {doc}: {cause}",
-   "at": "apps/server/src/repair.ts:345",
+   "at": "apps/server/src/repair.ts:377",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -34320,7 +34403,7 @@
   {
    "key": "server:store.ts:1ec1e366~2",
    "text": "designer",
-   "at": "apps/server/src/store.ts:308",
+   "at": "apps/server/src/store.ts:307",
    "package": "server",
    "surface": "Projects and history",
    "kind": "other",
@@ -34335,7 +34418,7 @@
   {
    "key": "server:store.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/store.ts:310",
+   "at": "apps/server/src/store.ts:309",
    "package": "server",
    "surface": "Projects and history",
    "kind": "history-message",
@@ -34346,7 +34429,7 @@
   {
    "key": "server:store.ts:4f11db2a",
    "text": "proposal \"{pid}\"",
-   "at": "apps/server/src/store.ts:340",
+   "at": "apps/server/src/store.ts:339",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34357,7 +34440,7 @@
   {
    "key": "server:store.ts:44cc6d24",
    "text": "La propuesta ya no encaja en el proyecto, que cambió desde entonces: {message}",
-   "at": "apps/server/src/store.ts:376",
+   "at": "apps/server/src/store.ts:375",
    "package": "server",
    "surface": "Projects and history",
    "kind": "error",
@@ -34368,7 +34451,7 @@
   {
    "key": "server:tools.ts:a11ef20e",
    "text": "DNA {master}: {describeChange}",
-   "at": "apps/server/src/tools.ts:204",
+   "at": "apps/server/src/tools.ts:203",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34379,7 +34462,7 @@
   {
    "key": "server:tools.ts:87d570e8",
    "text": "Dibujo de {glyph}",
-   "at": "apps/server/src/tools.ts:235",
+   "at": "apps/server/src/tools.ts:234",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34390,7 +34473,7 @@
   {
    "key": "server:tools.ts:4df1a9c9",
    "text": "Glifo propio {name}",
-   "at": "apps/server/src/tools.ts:240",
+   "at": "apps/server/src/tools.ts:239",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34401,7 +34484,7 @@
   {
    "key": "server:tools.ts:a6f32224",
    "text": "Completar el alfabeto",
-   "at": "apps/server/src/tools.ts:243",
+   "at": "apps/server/src/tools.ts:242",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34412,7 +34495,7 @@
   {
    "key": "server:tools.ts:174f686e",
    "text": "{title}: {label}",
-   "at": "apps/server/src/tools.ts:246",
+   "at": "apps/server/src/tools.ts:245",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34423,7 +34506,7 @@
   {
    "key": "server:tools.ts:10739061",
    "text": "Glyph {glyph}: {0}",
-   "at": "apps/server/src/tools.ts:252",
+   "at": "apps/server/src/tools.ts:251",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34434,7 +34517,7 @@
   {
    "key": "server:tools.ts:2f355d36",
    "text": "clear edit",
-   "at": "apps/server/src/tools.ts:252",
+   "at": "apps/server/src/tools.ts:251",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34445,7 +34528,7 @@
   {
    "key": "server:tools.ts:add962fc",
    "text": "Kerning: {0}{1}{2}",
-   "at": "apps/server/src/tools.ts:269",
+   "at": "apps/server/src/tools.ts:268",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34456,7 +34539,7 @@
   {
    "key": "server:tools.ts:c1d6f1bb",
    "text": "{length} pairs",
-   "at": "apps/server/src/tools.ts:269",
+   "at": "apps/server/src/tools.ts:268",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34467,7 +34550,7 @@
   {
    "key": "server:tools.ts:f8230c7c",
    "text": " auto {auto}",
-   "at": "apps/server/src/tools.ts:269",
+   "at": "apps/server/src/tools.ts:268",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34478,7 +34561,7 @@
   {
    "key": "server:tools.ts:18f4af79",
    "text": " strength {strength}",
-   "at": "apps/server/src/tools.ts:269",
+   "at": "apps/server/src/tools.ts:268",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34489,7 +34572,7 @@
   {
    "key": "server:tools.ts:8dd7f2bc",
    "text": "Meta: {describeChange}",
-   "at": "apps/server/src/tools.ts:296",
+   "at": "apps/server/src/tools.ts:295",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34500,7 +34583,7 @@
   {
    "key": "server:tools.ts:b4786d49",
    "text": "the project wears no skin: there is nothing to take off",
-   "at": "apps/server/src/tools.ts:305",
+   "at": "apps/server/src/tools.ts:304",
    "package": "server",
    "surface": "Tool answers",
    "kind": "error",
@@ -34511,7 +34594,7 @@
   {
    "key": "server:tools.ts:0dcd9cfb",
    "text": "Quitar la piel",
-   "at": "apps/server/src/tools.ts:306",
+   "at": "apps/server/src/tools.ts:305",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34526,7 +34609,7 @@
   {
    "key": "server:tools.ts:e36cc41b",
    "text": "Piel: {label}{0}",
-   "at": "apps/server/src/tools.ts:313",
+   "at": "apps/server/src/tools.ts:312",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34537,7 +34620,7 @@
   {
    "key": "server:tools.ts:27b99447",
    "text": " ({describeChange})",
-   "at": "apps/server/src/tools.ts:313",
+   "at": "apps/server/src/tools.ts:312",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34549,7 +34632,7 @@
   {
    "key": "server:tools.ts:41685bc8",
    "text": "OpenType features",
-   "at": "apps/server/src/tools.ts:324",
+   "at": "apps/server/src/tools.ts:323",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34560,7 +34643,7 @@
   {
    "key": "server:tools.ts:95699476",
    "text": "Restore rev {rev}",
-   "at": "apps/server/src/tools.ts:397",
+   "at": "apps/server/src/tools.ts:396",
    "package": "server",
    "surface": "Tool answers",
    "kind": "history-message",
@@ -34571,7 +34654,7 @@
   {
    "key": "server:tools.ts:cd5db2f5",
    "text": "invalid input for {name}: {z}",
-   "at": "apps/server/src/tools.ts:408",
+   "at": "apps/server/src/tools.ts:407",
    "package": "server",
    "surface": "Tool answers",
    "kind": "error",
@@ -43311,6 +43394,51 @@
     "agents-running",
     "bin",
     "blank-canvas"
+   ]
+  },
+  {
+   "key": "lettering:saves.ts:c7187303",
+   "text": "La {which} está dañada y no se puede abrir. No se ha cambiado nada. {copy}",
+   "at": "packages/lettering/src/saves.ts:19",
+   "package": "lettering",
+   "surface": "Lettering engine",
+   "kind": "error",
+   "seen": [
+    "font-faults",
+    "glyph-notes",
+    "inspector-knobs",
+    "judge",
+    "judge-family"
+   ]
+  },
+  {
+   "key": "lettering:saves.ts:5e12c8a8",
+   "text": "La {which} {needs}. No se ha cambiado nada: actualiza el laboratorio para abrirla.",
+   "at": "packages/lettering/src/saves.ts:22",
+   "package": "lettering",
+   "surface": "Lettering engine",
+   "kind": "error",
+   "seen": [
+    "font-faults",
+    "glyph-notes",
+    "inspector-knobs",
+    "judge",
+    "judge-family"
+   ]
+  },
+  {
+   "key": "lettering:saves.ts:3298066c",
+   "text": "revisión {rev} de {whose}",
+   "at": "packages/lettering/src/saves.ts:28",
+   "package": "lettering",
+   "surface": "Lettering engine",
+   "kind": "error",
+   "seen": [
+    "blank-canvas",
+    "breeding-notes",
+    "complete",
+    "criadero-font",
+    "criadero-lettering"
    ]
   },
   {

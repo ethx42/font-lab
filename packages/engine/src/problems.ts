@@ -147,25 +147,28 @@ const said = (note: PlaceNote | null) => note && sayPlace(note)
 export const placesProblem = (p: Project): PlaceNote | null =>
   !hasPlaces(p) ? null : first(p.masters, (m) => ofMaster(p, m)) ?? (placed(p.instances) ? first(p.instances, (i) => ofInstance(p, i)) : null)
 
-/** Why this project cannot be stored or drawn, before anything is built from it; null when it can. */
-export const projectProblem = (p: Project): string | null => {
-  const member = first(p.masters, (m) => said(ofMaster(p, m)) ?? paramsProblem(p, masterParams(m), whoIs(theMaster(m))))
-    ?? first(p.instances, (i) => said(ofInstance(p, i)))
+/** Why this project cannot be stored or drawn, before anything is built from it, and the part of it that does not fit, as its file names it; null when it can. */
+export const projectFault = (p: Project): { field: string; why: string } | null => {
+  const at = (field: string, why: string | null | undefined) => (why ? { field, why } : null)
+  const member = first(p.masters, (m) => at(`masters.${m.id}`, said(ofMaster(p, m)) ?? paramsProblem(p, masterParams(m), whoIs(theMaster(m)))))
+    ?? first(p.instances, (i) => at(`instances.${i.name}`, said(ofInstance(p, i))))
   if (member) return member
-  const worn = p.skin && skinProblem(p.skin)
+  const worn = at('skin', p.skin && skinProblem(p.skin))
   if (worn) return worn
   const names = Object.keys(p.glyphEdits), chars = names.reduce((n, name) => { const dr = p.glyphEdits[name].drawing; return n + (dr ? pathsOf(dr).reduce((k, d) => k + d.length, 0) : 0) }, 0)
-  if (chars > L.chars) return `the drawings add up to more than ${L.chars} characters of path data`
-  const letters = first(names, (name) => { const why = letterProblem(p, name); return why && `glyph "${name}": ${why}` })
+  if (chars > L.chars) return at('glyphEdits', `the drawings add up to more than ${L.chars} characters of path data`)
+  const letters = first(names, (name) => { const why = letterProblem(p, name); return at(`glyphEdits.${name}`, why && `glyph "${name}": ${why}`) })
   if (letters || !p.extra?.length) return letters
   // an own glyph on a character of the set would take it over in the font
   const library = glyphDefs(p.charset, p.library), own = new Set(library.map((d) => d.name)), taken = new Map(library.flatMap((d) => glyphCodepoints(d).map((u) => [u, d.name] as const)))
   return first(p.extra, (o) => {
-    if (!OWN_NAME.test(o.name)) return `own glyph "${o.name.slice(0, 40)}": use a name like a.ss01, f_i or a.sc`
-    if (own.has(o.name)) return `own glyph "${o.name}" is already in this typeface: draw that one, or give yours another name`
+    const odd = (why: string) => at(`extra.${o.name.slice(0, 40)}`, why)
+    if (!OWN_NAME.test(o.name)) return odd(`own glyph "${o.name.slice(0, 40)}": use a name like a.ss01, f_i or a.sc`)
+    if (own.has(o.name)) return odd(`own glyph "${o.name}" is already in this typeface: draw that one, or give yours another name`)
     if (o.unicode === undefined) return null
-    if (taken.has(o.unicode)) return `own glyph "${o.name}": "${String.fromCodePoint(o.unicode)}" already belongs to "${taken.get(o.unicode)}"`
+    if (taken.has(o.unicode)) return odd(`own glyph "${o.name}": "${String.fromCodePoint(o.unicode)}" already belongs to "${taken.get(o.unicode)}"`)
     taken.set(o.unicode, o.name)
     return null
   })
 }
+export const projectProblem = (p: Project): string | null => projectFault(p)?.why ?? null
