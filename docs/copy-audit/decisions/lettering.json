@@ -2941,7 +2941,7 @@
     "decision": "change",
     "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}}",
     "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}",
-    "note": "part of one message. words of L340, structure of L736. Chosen by its code, `letters-missing`. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30, today {owed}; the list formatter adds … when there are more"
+    "note": "part of one message. words of L340, structure of L736. Chosen by its code, `letters-missing`. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30 of the field `letters`, today {owed}; the list formatter adds … when there are more"
   },
   "lettering:blocked.ts:9cacfc82": {
     "id": "export.blocked.emptyDrawing.error",
@@ -2969,7 +2969,7 @@
     "decision": "change",
     "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}}",
     "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}",
-    "note": "part of one message. words of L340, structure of L736. Chosen by its code, `letters-missing`. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30, today {owed}; the list formatter adds … when there are more"
+    "note": "part of one message. words of L340, structure of L736. Chosen by its code, `letters-missing`. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30 of the field `letters`, today {owed}; the list formatter adds … when there are more"
   },
   "lettering:blocked.ts:7c8c7aa6": {
     "id": "export.blocked.emptyDrawing.error",
@@ -2983,7 +2983,7 @@
     "decision": "change",
     "en": "{count, plural, =0 {You can’t export yet: no letter is drawn. Draw at least one.} one {You can’t export yet: # letter is missing ({glyphs, list, quoted}). Draw it or use “Complete the alphabet”.} other {You can’t export yet: # letters are missing ({glyphs, list, quoted}). Draw them or use “Complete the alphabet”.}}",
     "es": "{count, plural, =0 {Todavía no puedes exportar: no hay ninguna letra dibujada. Dibuja al menos una.} one {Todavía no puedes exportar: falta # letra ({glyphs, list, quoted}). Dibújala o usa «Completar el alfabeto».} other {Todavía no puedes exportar: faltan # letras ({glyphs, list, quoted}). Dibújalas o usa «Completar el alfabeto».}}",
-    "note": "part of one message. words of L340, structure of L736. Chosen by its code, `canvas-empty`. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30, today {owed}; the list formatter adds … when there are more"
+    "note": "part of one message. words of L340, structure of L736. Chosen by its code, `canvas-empty`. {count}: letters still undrawn (today {length}); 0 = blank typeface with nothing drawn; {glyphs}: the first 30 of the field `letters`, today {owed}; the list formatter adds … when there are more"
   },
   "lettering:blocked.ts:d40b3cb7": {
     "id": "export.blocked.italicUpright.error",

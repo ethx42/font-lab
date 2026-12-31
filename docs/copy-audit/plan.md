@@ -260,7 +260,7 @@ test('a release stopped by the other half says which half, as data and in words'
   const put = await call('PUT', `/api/projects/${id}`, { project: { ...p, glyphEdits: { ...p.glyphEdits, n: { drawing: empty } } } })
   expect(put.status).toBe(200)
   const r = await call('POST', '/api/projects/romana/release', {})
-  expect([r.status, r.body]).toEqual([409, { error: 'Release bloqueado por la cursiva: esta letra tiene el dibujo vacío: n. Dibújalas o quita su dibujo.', code: 'release.empty', data: { half: 'italic', letters: ['n'] } }])
+  expect([r.status, r.body]).toEqual([409, { error: 'Release bloqueado por la cursiva: esta letra tiene el dibujo vacío: n. Dibújalas o quita su dibujo.', code: 'drawings-empty', data: { half: 'italic', glyphs: ['n'] } }])
   await call('POST', `/api/projects/${id}/restore`, { rev: p.rev })
 })
 ```
@@ -273,11 +273,14 @@ Run `bun test apps/server/src/italic.test.ts -t "the italic is a new project|sto
 
 | `code` | `data` | When |
 | --- | --- | --- |
-| `release.missing` | `{ letters, half? }` | letters not drawn yet |
-| `release.empty` | `{ letters, half? }` | drawings with nothing in them |
-| `release.blank` | `{ half? }` | an empty canvas with no letter drawn |
-| `release.uprightMaster` | `{}` | the italic has a master without slant |
-| `release.slantedMaster` | `{}` | the upright has a slanted master |
+| `letters-missing` | `{ letters, half?, earlier? }` | letters not drawn yet |
+| `drawings-empty` | `{ glyphs, half?, earlier? }` | drawings with nothing in them |
+| `canvas-empty` | `{ half?, earlier? }` | an empty canvas with no letter drawn |
+| `italic-upright` | `{ earlier? }` | the italic has a master without slant |
+| `upright-slanted` | `{ earlier? }` | the upright has a slanted master |
+| `place-missing` | `{ kind, id?, name?, axis, half?, earlier? }` | a master or an instance has no place on an axis |
+| `place-unknown-axis` | `{ kind, id?, name?, axis, stray, half?, earlier? }` | the same, and it names a tag that is no axis |
+| `place-taken` | `{ kind, id?, name?, axis, other, half?, earlier? }` | the same, and a master already stands at the default |
 
 - `releaseProblem` and `pairProblem` return `Problem | null`. `letters` holds all of them; only the sentence stops at thirty.
 - `sayProblem(problem)` writes the sentence. It has a constant `head`: «Release bloqueado por la cursiva:» or «por la redonda:» with a `half`, «Release bloqueado:» without. Each of its five cases returns `${head}` and the rest of today's sentence.
