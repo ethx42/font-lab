@@ -442,18 +442,38 @@ test('the banner of a save refused by a broken file says its reason and has the 
   expect(useBroken.getState().asking?.project).toBe('sx')
 })
 
-test('the page itself: with nothing that opens, the list and its dialog', async () => {
-  await half(at('sx', 'project.json'))
-  reset(S, { ...begin(was.project), projects: [], booted: false })
+/** The whole page, from its start. */
+const page = async (run: (screen: Fake) => Promise<void>) => {
+  // nothing is drawn: the lab goes before its drawings are done
+  const ours = globalThis.fetch
+  globalThis.fetch = (async (url: string, init?: RequestInit) => { if (init?.method === 'POST') throw new TypeError('Failed to fetch'); return ours(url, init) }) as never
   Object.assign(globalThis, { document: { documentElement: { dataset: {} }, addEventListener() {}, removeEventListener() {}, visibilityState: 'visible' } })
   try {
-    await onScreen(createElement(App), async (screen) => {
-      await until(() => screen.textContent.includes('Ninguna tipografía se puede abrir'))
-      await until(() => screen.all('LI').length > 0)
-      await button(screen, 'Recuperar…').click()
-      expect(screen.textContent).toContain('Recuperar tipografía')
-    })
+    await onScreen(createElement(App), run)
   } finally {
     Reflect.deleteProperty(globalThis, 'document')
   }
+}
+
+test('the page itself: with nothing that opens, the list and its dialog', async () => {
+  await half(at('sx', 'project.json'))
+  reset(S, { ...begin(was.project), projects: [], booted: false })
+  await page(async (screen) => {
+    await until(() => screen.all('LI').length > 0)
+    expect(screen.textContent).toContain('Ninguna tipografía se puede abrir')
+    await button(screen, 'Recuperar…').click()
+    expect(screen.textContent).toContain('Recuperar tipografía')
+  })
+})
+
+test('the page itself: another in its place is said, and an empty list does not cover the typeface in hand', async () => {
+  await broken('rota', 'Rota')
+  reset(S, { ...begin(was.project), projects: [], booted: false, server: 'connecting' })
+  location.hash = '#p=rota'
+  await page(async (screen) => {
+    await until(() => says().some((t) => t.includes('se abrió otra tipografía')))
+    await act(async () => S.setState({ projects: [] }))
+    expect(screen.textContent).not.toContain('Ninguna tipografía se puede abrir')
+    expect(screen.all('H1').length).toBe(0)
+  })
 })
