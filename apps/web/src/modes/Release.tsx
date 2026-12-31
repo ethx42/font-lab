@@ -9,6 +9,7 @@ import * as Ic from '../components/Icons'
 import { goToPair, usePair } from '../components/Italic'
 import { Review } from '../components/Review'
 import { loadTrash } from '../components/Trash'
+import { useHere } from '../lib/hooks'
 import { titleOf } from '../lib/pair'
 
 const SEV_ORDER = ['FATAL', 'ERROR', 'FAIL', 'WARN', 'INFO', 'SKIP', 'PASS']
@@ -174,9 +175,9 @@ export default function Release() {
   const id = useStore((s) => s.project.id), events = useStore((s) => s.events)
   // `events`: some may have been missed until the line opened
   useEffect(() => { if (server === 'online') void askWork(id) }, [server, id, events])
-  const [qaRole, setQaRole] = useState<string>()
+  const [qaRole, setQaRole] = useState<string>(), here = useHere()
   useEffect(() => {
-    if (online) void checkAgent().then((st) => st?.available && setQaRole(st.roles.find((r) => r.id === 'qa')?.id ?? st.roles[0]?.id))
+    if (online) void checkAgent().then((st) => here.current && st?.available && setQaRole(st.roles.find((r) => r.id === 'qa')?.id ?? st.roles[0]?.id))
   }, [online])
   const pair = usePair(), mate = pair?.kind === 'mate' ? pair.mate : undefined, project = useStore((s) => s.project), fixed = filesOf(project, mate)
   const stale = (job: { status: string; result?: { mark?: string; companion?: { id: string; rev: number } } }) =>

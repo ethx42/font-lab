@@ -1,7 +1,8 @@
-import { ApiError, api, isReplaced } from './api'
+import { ApiError, api, isReplaced, type AgentStatus } from './api'
 import { acceptRefused, useStore, threeTries } from './store'
 import { expect, look, sanitize, saveNow } from './persistence'
 import { normalizeProposal } from './proposals'
+import { inOrder } from './turns'
 import { askWork, jobOf, mark, NAMED, pageOf, seenOf, setPage, taken, unasked, type Work } from './work'
 
 /** True (and tells the visitor) when the server is a read-only public demo. */
@@ -68,15 +69,13 @@ export const copyText = async (text: string, what: string, of: string | null = u
 
 export type AgentMode = 'propose' | 'auto'
 
+const statusOrder = inOrder()
+let status: AgentStatus | null = null
+/** How the lab's agents are, as far as is known by then; null when it did not say. */
 export const checkAgent = async () => {
-  try {
-    const st = await api.agentStatus()
-    useStore.setState({ agentAvailable: !!st.available })
-    return st
-  } catch {
-    useStore.setState({ agentAvailable: false })
-    return null
-  }
+  const take = statusOrder(), st = await api.agentStatus().catch(() => null)
+  if (take(!!st)) useStore.setState({ agentAvailable: !!(status = st)?.available })
+  return status
 }
 
 const log = (text: string, tone: 'agent' | 'error' = 'agent') => useStore.setState({ agentLog: [...useStore.getState().agentLog, { at: Date.now(), text, tone }].slice(-80) })

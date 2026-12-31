@@ -4,7 +4,7 @@ import { useStore } from '../lib/store'
 import { proposedProject, diffProjects, fmtVal, type Proposal, type Change } from '../lib/proposals'
 import { runAgent, stopAgent, checkAgent, acceptProposal, rejectProposal, copyText, type AgentMode } from '../lib/actions'
 import type { AgentStatus } from '../lib/api'
-import { MOD } from '../lib/hooks'
+import { MOD, useHere } from '../lib/hooks'
 import { useComparison } from '../lib/judge'
 import { DrawnLetters } from './DrawnLetters'
 import { Effects } from './Judge'
@@ -139,13 +139,14 @@ export const AgentPanel = () => {
   const [showDone, setShowDone] = useState(false)
   const [roles, setRoles] = useState(ROLES)
   const [info, setInfo] = useState<AgentStatus | null>(null)
-  const logEnd = useRef<HTMLDivElement>(null)
+  const logEnd = useRef<HTMLDivElement>(null), here = useHere()
   const pending = proposals.filter((p) => p.status === 'pending')
   const done = proposals.filter((p) => p.status !== 'pending')
 
   useEffect(() => {
     if (server === 'online' && !readOnly && open)
       void checkAgent().then((st) => {
+        if (!here.current) return
         setInfo(st)
         if (st?.roles?.length) setRoles(st.roles)
       })

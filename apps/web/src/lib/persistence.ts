@@ -9,6 +9,7 @@ import { useStore, closeGesture, letGo, threeTries, ls, hour, newSnapshot, snaps
 import { normalizeProposal } from './proposals'
 import { wayBack } from './way-back'
 import { always } from './messages'
+import { inOrder } from './turns'
 import { askWork, forgetWork } from './work'
 
 const S = useStore
@@ -248,15 +249,13 @@ export const goOffline = async (reason?: string) => {
   }, 2500)
 }
 
-// Lists may answer in another order than they were asked for, and an older one must not undo what a newer one told.
-let listsAsked = 0, listApplied = 0
+const listOrder = inOrder()
 /** Taken as a list is asked for. It takes the answer: false, and nothing is done, when one asked for later is already in; else what
  * was read of typeface copies under the older list is dropped, and the caller publishes this one. */
 const listTurn = () => {
-  const turn = ++listsAsked
+  const take = listOrder()
   return (list: { id: string; updatedAt?: string }[]) => {
-    if (turn < listApplied) return false
-    listApplied = turn
+    if (!take()) return false
     forgetFontsBut(list)
     return true
   }

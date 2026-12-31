@@ -6,6 +6,7 @@ import { leavePiece, switchProject } from '../lib/lettering'
 import { forget, isGone, keep, openAnother, settle, syncProjects } from '../lib/persistence'
 import { mateOf, titleOf } from '../lib/pair'
 import { useStore } from '../lib/store'
+import { inOrder } from '../lib/turns'
 import { aboutOf, askAgain, askRepair, brokenType, foreign, isBroken, loadBroken, SHUT, useBroken, wayOf } from '../lib/damaged'
 import { BrokenList } from './Broken'
 
@@ -14,8 +15,15 @@ type Family = { id: string; family: string; both?: boolean }
 export const useTrash = create<{ entries: TrashEntry[]; asking: Family | null; open: boolean }>()(() => ({ entries: [], asking: null, open: false }))
 export const askDelete = (asking: Family) => useTrash.setState({ asking })
 export const openTrash = () => (useTrash.setState({ open: true }), void loadTrash())
+const order = inOrder()
+let listed: TrashEntry[]
+// what was deleted or erased from here is newer than any list asked for before it
+useTrash.subscribe((s, was) => void (s.entries !== was.entries && s.entries !== listed && order()()))
 /** False when the list could not be read: it stays as it was. */
-export const loadTrash = () => api.trash().then((entries) => (useTrash.setState({ entries }), true), () => false)
+export const loadTrash = () => {
+  const take = order()
+  return api.trash().then((entries) => (take() && useTrash.setState({ entries: (listed = entries) }), true), () => false)
+}
 
 const { toast } = useStore.getState(), why = (e: unknown) => (e instanceof Error ? e.message : String(e))
 /** A 409 already says in plain Spanish what is in the way. */
