@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
 import { copyFile, mkdtemp, readFile, readdir, rm, truncate, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { newProject } from '@lab/engine'
 import { newComposition } from '@lab/lettering'
 import { act, createElement } from 'react'
 import { createApp } from '../../../server/src/app'
@@ -25,7 +26,7 @@ import { begin, reset } from './state.fixture'
 import { useStore, withGlyphEdit } from './store'
 
 /** The page and a real lab, with files damaged by hand. */
-const S = useStore, L = useLettering, st = () => S.getState(), realFetch = globalThis.fetch, realDisk = { ...disk }, was = { project: st().project, projects: st().projects, server: st().server }
+const S = useStore, L = useLettering, st = () => S.getState(), realFetch = globalThis.fetch, realDisk = { ...disk }, was = { project: newProject('local', 'Lab Sans'), projects: st().projects, server: st().server }
 const fakes = ['history', 'location'].filter((k) => !(k in globalThis))
 let root: string, lab: ReturnType<typeof createLab>, app: ReturnType<typeof createApp>, hangUp = () => {}, posts: string[] = []
 const at = (...p: string[]) => join(root, ...p)
@@ -49,7 +50,8 @@ const asked = async (id: string) => (await ask(id), useBroken.getState().asking!
 const edit = (lsb: number) => S.setState({ project: withGlyphEdit(st().project, 'o', { lsb }), dirty: true })
 const says = () => st().toasts.map((t) => t.text)
 const button = (screen: Fake, text: string) => { const found = screen.all('BUTTON').find((b) => b.textContent.startsWith(text)); if (!found) throw new Error(`no «${text}» in: ${screen.textContent}`); return fieldOf(() => found) }
-const settled = () => act(async () => { await new Promise((r) => setTimeout(r, 60)) })
+/** What is under way, however long this machine takes. */
+const until = async (done: () => boolean) => { for (let i = 0; !done(); i++) { if (i > 300) throw new Error(`never came: ${done}`); await act(async () => { await new Promise((r) => setTimeout(r, 10)) }) } }
 
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'fontlab-web-repair-'))
@@ -91,7 +93,7 @@ test('a damaged one comes back at its last good revision, is opened, and its dam
     expect(screen.textContent).toContain('Vuelve a la revisión 2')
     expect(screen.textContent).toContain('El archivo dañado no se borra')
     await button(screen, 'Recuperar la revisión 2').click()
-    await settled()
+    await until(() => says().length > 0 && st().project.id === 'rota')
   })
   const kept = (await readdir(at('rota'))).find((f) => f.endsWith('.danado'))!
   expect([st().project.id, st().project.meta.designer, st().projects.some((p) => p.id === 'rota'), useBroken.getState().types]).toEqual(['rota', 'tres', true, []])
@@ -108,7 +110,7 @@ test('when its files do not tell, nothing is chosen beforehand, and it goes back
     expect(screen.textContent).toContain('Puede que no llegara a guardarse.')
     await fieldOf(() => radios()[1]).put('')
     await button(screen, 'Recuperar la revisión 1').click()
-    await settled()
+    await until(() => st().project.id === 'duda')
   })
   expect((await held('duda')).meta.designer).toBe('dos')
 })
@@ -162,11 +164,11 @@ test('a recovery that fails says why, stays open, and can be done again', async 
   try {
     await onScreen(createElement(Repair), async (screen) => {
       await button(screen, 'Recuperar la revisión 2').click()
-      await settled()
+      await until(() => screen.textContent.includes('el disco está lleno'))
       expect(screen.textContent).toContain('el disco está lleno')
       labDisk.rename = rename
       await button(screen, 'Recuperar la revisión 2').click()
-      await settled()
+      await until(() => st().project.id === 'rota')
     })
   } finally {
     labDisk.rename = rename
@@ -238,14 +240,14 @@ test('the open piece, with work not saved, keeps it: over what came back, or wit
   await half(pieceAt('pz'))
   L.setState((s) => ({ comp: { ...s.comp!, text: 'mio' }, dirty: true }))
   expect(await repair(await askPiece('pz'), 2)).toBeNull()
-  await settled()
+  await until(() => !L.getState().dirty)
   expect([L.getState().comp?.text, L.getState().conflict, (await call('GET', '/api/projects/sx/lettering/pz')).text]).toEqual(['mio', null, 'mio'])
   const { rev } = await call('GET', '/api/projects/sx/lettering/pz')
   await half(pieceAt('pz'))
   await half(at('sx', 'lettering', 'history', 'pz', `${rev}.json`))
   L.setState((s) => ({ comp: { ...s.comp!, text: 'otro' }, dirty: true }))
   expect(await repair(await askPiece('pz'), rev - 1)).toBeNull()
-  await settled()
+  await until(() => !!L.getState().conflict)
   expect([L.getState().comp?.text, L.getState().dirty, !!L.getState().conflict]).toEqual(['otro', true, true])
 })
 
@@ -257,7 +259,7 @@ test('a piece whose file breaks while it is open says why, and offers the way ba
   try {
     await onScreen(createElement(Lettering), async (screen) => {
       await act(async () => { L.setState((s) => ({ comp: { ...s.comp!, text: 'mio' }, dirty: true })); await saveByHand() })
-      await settled()
+      await until(() => screen.textContent.includes('está dañado'))
       expect(screen.textContent).toContain('El archivo de la pieza «pz» está dañado')
       await button(screen, 'Recuperar…').click()
     })
@@ -271,7 +273,7 @@ test('with none that opens, the page says so and lists each with its way', async
   await half(at('sx', 'project.json'))
   reset(S, { ...begin(was.project), projects: [] })
   await onScreen(createElement(EmptyLab), async (screen) => {
-    await settled()
+    await until(() => screen.all('LI').length > 0)
     expect(screen.all('H1')[0].textContent).toBe('Ninguna tipografía se puede abrir')
     expect(screen.all('LI').map((l) => l.textContent)).toEqual(['X (no se puede abrir)Recuperar…'])
     await button(screen, 'Recuperar…').click()
@@ -283,14 +285,14 @@ test('the menu and the palette mark them, and choosing one asks instead of openi
   await broken('rota', 'Rota')
   await onScreen(createElement(ProjectMenu), async (screen) => {
     await fieldOf(() => screen.all('BUTTON')[0]).click()
-    await settled()
+    await until(() => screen.textContent.includes('Recuperar…'))
     await button(screen, 'Rota(no se puede abrir) Recuperar…').click()
   })
   expect([st().project.id, useBroken.getState().asking?.project]).toEqual(['sx', 'rota'])
   reset(useBroken, { types: [], asking: null })
   reset(S, { paletteOpen: true })
   await onScreen(createElement(CommandPalette), async (screen) => {
-    await settled()
+    await until(() => screen.textContent.includes('Recuperar…'))
     expect(screen.textContent).toContain('Rota (no se puede abrir)')
   })
   reset(S, { paletteOpen: false })
@@ -314,12 +316,12 @@ test('the one the page was to open is told when another took its place, also whe
   const stop = startBroken()
   try {
     await boot()
-    await settled()
+    await until(() => says().length > 0)
     expect([st().project.id, says(), st().toasts.at(-1)?.action?.can?.()]).toEqual(['sx', ['«Rota» no se puede abrir, así que se abrió otra tipografía.'], true])
     await half(at('sx', 'project.json'))
     edit(5)
     await saveNow()
-    await settled()
+    await until(() => useBroken.getState().types.length > 1)
     expect([!!st().unsaved, st().project.glyphEdits.o?.lsb, useBroken.getState().types.map((t) => t.id).sort()]).toEqual([true, 5, ['rota', 'sx']])
   } finally {
     stop()
