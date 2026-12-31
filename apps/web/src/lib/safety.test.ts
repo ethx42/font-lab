@@ -453,6 +453,61 @@ test('a reconnection asked for after the page went opens its line, and the next 
   expect(lines()).toBe(0)
 }))
 
+/** A page whose timers are held by hand: `due` are the waits of the page's own still to come, its address, its copy and its save; `written`, the times the address was. */
+const onHold = async (run: (page: { due: () => number[]; written: () => number }) => Promise<void>) => {
+  const had = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, history: globalThis.history }
+  const timers = new Map<unknown, number | undefined>()
+  let n = 0, written = 0
+  await inPage(async () => {
+    Object.assign(globalThis, { setTimeout: (_: unknown, ms?: number) => (timers.set(++n, ms), n), clearTimeout: (id: number) => void timers.delete(id), history: { replaceState: () => void written++ } })
+    try { await run({ due: () => [...timers.values()].filter((ms) => ms === 250 || ms === 400 || ms === 900).sort((a, b) => a! - b!) as number[], written: () => written }) } finally { Object.assign(globalThis, had) }
+  })
+}
+
+test('a page that goes leaves none of its timers to fire: the copy it owes is written as it goes, the save and the address are left', () => onHold(async ({ due, written }) => {
+  const put = spyOn(api, 'putProject'), go = startPersistence()
+  held.clear()
+  slip('o', 12)
+  seed(S, { glyph: 'o' })
+  expect([due(), held.size]).toEqual([[250, 400, 900], 0])
+  go()
+  await Bun.sleep(5)
+  const lsb = (key: string) => (held.get(key) as Project | undefined)?.glyphEdits.o?.lsb, kept = held.get(`open/a/${windowId}`) as { project: Project } | undefined
+  expect([due(), lsb('local/a'), kept?.project.glyphEdits.o?.lsb, put.mock.calls.length, written()]).toEqual([[], 12, 12, 0, 0])
+}))
+
+test('a page that goes with no copy owed writes none', () => onHold(async ({ due }) => {
+  const go = startPersistence()
+  held.clear()
+  go()
+  await Bun.sleep(5)
+  expect([due(), held.size]).toEqual([[], 0])
+}))
+
+test('a save under way as the page goes sets no timer for what it did not carry', () => onHold(async ({ due }) => {
+  const gate = Promise.withResolvers<void>(), put = api.putProject
+  api.putProject = (async (...args: Parameters<typeof put>) => (await gate.promise, put(...args))) as typeof put
+  const go = startPersistence()
+  slip('o', 12)
+  const sent = saveNow()
+  slip('n', 14)
+  go()
+  gate.resolve()
+  await sent
+  expect([st().dirty, due()]).toEqual([true, []])
+}))
+
+test('an address followed as the page goes is not written after it', () => onHold(async ({ due }) => {
+  const gate = Promise.withResolvers<void>(), get = api.getProject
+  api.getProject = (async (...args: Parameters<typeof get>) => (await gate.promise, get(...args))) as typeof get
+  Object.assign(globalThis, { location: { hash: '#/?p=b' } })
+  const go = startPersistence(), followed = followUrl()
+  go()
+  gate.resolve()
+  await followed
+  expect([st().project.id, due()]).toEqual(['b', []])
+}))
+
 const type = (text: string) => lt().edit('Texto', (c) => ({ ...c, text }))
 const copies = () => [...held.keys()].filter((k) => k.startsWith('pieza/'))
 
