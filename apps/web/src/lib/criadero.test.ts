@@ -269,9 +269,9 @@ describe('Criadero session', () => {
   })
 
   test('a piece: «Deshacer» of an applied child does not come back once the step was undone', () => {
-    const c = parseComposition({ schemaVersion: 1, name: 'naswa', text: 'nasqa', seed: 5, source: { kind: 'organic' }, canvas: { width: 600, height: 300 }, rev: 1 })
+    const c = liquid({ rev: 1 })
     seed(useStore, { server: 'online', readOnly: false, toasts: [] })
-    seed(useLettering, { projectId: 'demo', comp: c, saved: c, list: [{ name: 'naswa' }] as never, past: [], future: [], dirty: false, saving: false, conflict: null, serverRev: 1, gestureStart: null })
+    seed(useLettering, { projectId: 'demo', comp: c, saved: c, list: [{ name: c.name }] as never, past: [], future: [], dirty: false, saving: false, conflict: null, serverRev: 1, gestureStart: null })
     bred(kindOf(c))
     applyCriadero()
     const offer = said().at(-1)!
