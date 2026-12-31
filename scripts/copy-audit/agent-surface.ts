@@ -315,7 +315,7 @@ const walk = async (api: string, mcp: Mcp, auto: Mcp) => {
   await demo('demo', 'set_meta', { meta: { designer: 'Audit' }, rationale: why })
   await refuse('bad-version', 'set_meta', { meta: { version: 'two' }, rationale: why })
   await demo('demo', 'set_features', { extra: '# audit', rationale: why })
-  await demo('include', 'set_features', { extra: 'include(x.fea);', rationale: why })
+  await refuse('include', 'set_features', { extra: 'include(x.fea);', rationale: why })
   await demo('demo', 'restore', { rev: 0, rationale: why })
   await refuse('unknown-rev', 'restore', { rev: 99, rationale: why })
 
@@ -515,7 +515,6 @@ const report = (all: Entry[], tools: Json[], offered: string[]) => {
     '',
     '- `list_commissions` with a project that does not exist answers normally (the project is ignored).',
     '- `set_kerning` with glyph names that do not exist creates a proposal, with no warning.',
-    '- `set_features` with `include()` creates a proposal although the description says it is not allowed; only the release compiler refuses it.',
     '- `solve_spacing` with an unknown master answers "Internal server error (see the server log)": nothing says how to fix the call.',
     '',
     '- A body that is not JSON answers "projectId is required": it is read as an empty object.',

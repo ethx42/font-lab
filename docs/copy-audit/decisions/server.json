@@ -2167,12 +2167,12 @@
     "es": "Completa el alfabeto con el estilo de las letras que dibujó quien diseña (primero n o H O). Deduce de ellas los parámetros, construye las letras que comparten sus partes (h m u r b d p q, E F L T, C D G Q…) y dibuja el resto con esos parámetros. Nunca toca una letra dibujada. Crea una propuesta para los parámetros, con las letras que salen de ellos, y otra por cada tipo de letra hecha con partes; quien diseña puede aceptar o rechazar cada una, en cualquier orden. Devuelve una imagen de todas las letras (dibujadas, hechas con partes, hechas con los parámetros) y cómo y por qué se hizo cada una. Con dryRun no crea propuestas.",
     "note": "agent-facing: English only under the current rule"
   },
-  "server:specs.ts:41307526": {
+  "server:specs.ts:28ba7e65": {
     "id": "server.tool.setFeatures.description",
     "decision": "change",
-    "en": "Replace all the additional OpenType feature code (AFDKO .fea syntax, placed after kern): send again what you want to keep. Do not use include(): the export refuses it.",
-    "es": "Reemplaza todo el código adicional de funciones OpenType (sintaxis .fea de AFDKO, va después de kern): vuelve a enviar lo que quieras conservar. No uses include(): la exportación lo rechaza.",
-    "note": "The tool itself accepts include() today (B055). agent-facing: English only under the current rule"
+    "en": "Replace all the additional OpenType feature code (AFDKO .fea syntax, placed after kern): send again what you want to keep. Do not use include(). Code that does not compile, or that names a glyph the typeface does not have, is refused with the line and the reason.",
+    "es": "Reemplaza todo el código adicional de funciones OpenType (sintaxis .fea de AFDKO, va después de kern): vuelve a enviar lo que quieras conservar. No uses include(). El código que no compila, o que nombra un glifo que la tipografía no tiene, se rechaza con la línea y el motivo.",
+    "note": "The tool refuses include() since it asks the compiler (B055, its half about set_features). agent-facing: English only under the current rule. New wording, waiting for the owner."
   },
   "server:specs.ts:432ed2af": {
     "id": "server.prompt.drawing.review",
@@ -4383,5 +4383,173 @@
     "en": "{cause, select, diskFull {The export did not finish: the disk is full. Free some space and try again.} noPermission {The export did not finish: the lab may not write in the folder “{folder}” of this typeface. Allow it and try again.} compiler {The export did not finish: the font compiler failed. Try again; if it happens again, undo the last change.} other {The export did not finish: the lab failed. Try again; if it happens again, undo the last change.}} {kept, select, yes {The previous export (revision {rev}) is intact.} other {}}",
     "es": "{cause, select, diskFull {La exportación no se terminó: el disco está lleno. Libera espacio y vuelve a intentarlo.} noPermission {La exportación no se terminó: el laboratorio no puede escribir en la carpeta «{folder}» de esta tipografía. Dale permiso y vuelve a intentarlo.} compiler {La exportación no se terminó: el compilador de fuentes falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.} other {La exportación no se terminó: el laboratorio falló. Vuelve a intentarlo; si se repite, deshaz el último cambio.}} {kept, select, yes {La exportación anterior (revisión {rev}) sigue intacta.} other {}}",
     "note": "part of one message. The frame. New wording, approved by the owner."
+  },
+  "server:features.ts:4e4d04a1": {
+    "id": "server.features.why",
+    "decision": "change",
+    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
+    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
+    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
+  },
+  "server:features.ts:90e1c4b9": {
+    "id": "server.features.why",
+    "decision": "change",
+    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
+    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
+    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
+  },
+  "server:features.ts:0f40f997": {
+    "id": "server.features.why",
+    "decision": "change",
+    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
+    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
+    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
+  },
+  "server:features.ts:df316e17": {
+    "id": "server.features.why",
+    "decision": "change",
+    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
+    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
+    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
+  },
+  "server:features.ts:7501c4db": {
+    "id": "server.features.why",
+    "decision": "change",
+    "en": "{line, select, none {} other {on line {line} of their code, }}{cause, select, glyphs {they name glyphs the typeface does not have: {glyphs, list}} other {the compiler says “{detail}”}}.",
+    "es": "{line, select, none {} other {en la línea {line} de su código, }}{cause, select, glyphs {nombran glifos que la tipografía no tiene: {glyphs, list}} other {el compilador dice «{detail}»}}.",
+    "note": "part of one message. The end of a sentence that goes on after a colon, inside proposals.accept.featuresBroken.error and engine.check.features.compile. {line}: of the code of the project, “none” when the compiler does not say it; {cause}: glyphs when the code names some that are missing; {detail}: the words of fontTools, in English. New wording, waiting for the owner."
+  },
+  "server:features.ts:523f13f6": {
+    "id": "server.features.compilerClosed.reason",
+    "decision": "keep",
+    "en": "The compiler closed. Try again.",
+    "es": "El compilador se cerró. Vuelve a intentarlo.",
+    "note": "{why} of the two messages about features that could not be checked, and the detail of that notice. New wording, waiting for the owner."
+  },
+  "server:features.ts:d3eb4fa0": {
+    "id": "server.features.compilerFailed.reason",
+    "decision": "keep",
+    "en": "The compiler failed. Try again; if it happens again, the reason is in the server log.",
+    "es": "El compilador falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.",
+    "note": "{why} of the two messages about features that could not be checked, and the detail of that notice. New wording, waiting for the owner."
+  },
+  "server:features.ts:c3240e33": {
+    "id": "proposals.accept.featuresUnchecked.error",
+    "decision": "keep",
+    "en": "The lab could not check whether the OpenType features of the proposal compile. {why}",
+    "es": "No se pudo comprobar si las funciones OpenType de la propuesta compilan. {why}",
+    "note": "503 with its code. {why}: a sentence, server.features.*.reason or what the lab says of a compiler that is missing or took too long. The dashboard says “No se pudo aceptar:” before it. New wording, waiting for the owner."
+  },
+  "server:features.ts:26b0803a": {
+    "id": "server.tool.features.unchecked.error",
+    "decision": "change",
+    "en": "The lab could not check whether the OpenType features compile, so this change was not proposed or applied. {again, select, yes {Call it again in a moment.} other {Tell the user why, in the words of the lab: {why}}}",
+    "es": "El laboratorio no pudo comprobar si las funciones OpenType compilan, así que este cambio no se propuso ni se aplicó. {again, select, yes {Vuelve a llamar en un momento.} other {Dile a la persona el motivo, con las palabras del laboratorio: {why}}}",
+    "note": "part of one message. 503 with its code. {why}: a sentence of the lab, such as server.features.compilerFailed.reason. agent-facing: English only under the current rule. New wording, waiting for the owner."
+  },
+  "server:features.ts:62db132c": {
+    "id": "server.tool.features.unchecked.error",
+    "decision": "change",
+    "en": "The lab could not check whether the OpenType features compile, so this change was not proposed or applied. {again, select, yes {Call it again in a moment.} other {Tell the user why, in the words of the lab: {why}}}",
+    "es": "El laboratorio no pudo comprobar si las funciones OpenType compilan, así que este cambio no se propuso ni se aplicó. {again, select, yes {Vuelve a llamar en un momento.} other {Dile a la persona el motivo, con las palabras del laboratorio: {why}}}",
+    "note": "part of one message. 503 with its code. {why}: a sentence of the lab, such as server.features.compilerFailed.reason. agent-facing: English only under the current rule. New wording, waiting for the owner."
+  },
+  "server:features.ts:18ca7c93": {
+    "id": "server.tool.features.unchecked.error",
+    "decision": "change",
+    "en": "The lab could not check whether the OpenType features compile, so this change was not proposed or applied. {again, select, yes {Call it again in a moment.} other {Tell the user why, in the words of the lab: {why}}}",
+    "es": "El laboratorio no pudo comprobar si las funciones OpenType compilan, así que este cambio no se propuso ni se aplicó. {again, select, yes {Vuelve a llamar en un momento.} other {Dile a la persona el motivo, con las palabras del laboratorio: {why}}}",
+    "note": "part of one message. 503 with its code. {why}: a sentence of the lab, such as server.features.compilerFailed.reason. agent-facing: English only under the current rule. New wording, waiting for the owner."
+  },
+  "server:features.ts:8874ee04": {
+    "id": "server.log.featuresUnchecked",
+    "decision": "keep",
+    "en": "[font-lab] OpenType features not checked: {0}",
+    "es": "[font-lab] OpenType features not checked: {0}",
+    "note": "Server console: a change of the letters went on without the answer of the compiler. {0}: the message of the error."
+  },
+  "server:features.ts:316cde14": {
+    "id": "proposals.accept.featuresBroken.error",
+    "decision": "change",
+    "en": "With this proposal the typeface would be left with no preview and no export. Its OpenType features would not compile: {why} Reject it and ask for another that fixes this.",
+    "es": "Con esta propuesta la tipografía se quedaría sin vista previa ni exportación. Sus funciones OpenType no compilarían: {why} Recházala y pide otra que lo corrija.",
+    "note": "409. {why} (today {whyOf}) = server.features.why, which ends in a full stop. The dashboard says “No se pudo aceptar:” before it. New wording, waiting for the owner."
+  },
+  "server:features.ts:89518fe6": {
+    "id": "server.tool.features.where",
+    "decision": "change",
+    "en": "{line, select, none {The compiler says} other {Line {line} of the code}}: {detail}.",
+    "es": "{line, select, none {El compilador dice} other {Línea {line} del código}}: {detail}.",
+    "note": "part of one message: {where} of the two refusals of a change. {detail}: the words of fontTools. agent-facing: English only under the current rule. New wording, waiting for the owner."
+  },
+  "server:features.ts:f0ac46a2": {
+    "id": "server.tool.features.where",
+    "decision": "change",
+    "en": "{line, select, none {The compiler says} other {Line {line} of the code}}: {detail}.",
+    "es": "{line, select, none {El compilador dice} other {Línea {line} del código}}: {detail}.",
+    "note": "part of one message: {where} of the two refusals of a change. {detail}: the words of fontTools. agent-facing: English only under the current rule. New wording, waiting for the owner."
+  },
+  "server:features.ts:822bfb0f": {
+    "id": "server.tool.features.where",
+    "decision": "change",
+    "en": "{line, select, none {The compiler says} other {Line {line} of the code}}: {detail}.",
+    "es": "{line, select, none {El compilador dice} other {Línea {line} del código}}: {detail}.",
+    "note": "part of one message: {where} of the two refusals of a change. {detail}: the words of fontTools. agent-facing: English only under the current rule. New wording, waiting for the owner."
+  },
+  "server:features.ts:24fefb41": {
+    "id": "server.tool.features.brokenByLetters.error",
+    "decision": "keep",
+    "en": "This change would leave the OpenType features of the font not compiling, so it was not proposed or applied. {where} Keep the glyphs that they name, or change the features first with set_features and send this once the designer accepts it.",
+    "es": "Este cambio dejaría sin compilar las funciones OpenType de la tipografía, así que no se propuso ni se aplicó. {where} Conserva los glifos que nombran, o cambia antes las funciones con set_features y envía esto cuando quien diseña lo acepte.",
+    "note": "400. {where} = server.tool.features.where. agent-facing: English only under the current rule. New wording, waiting for the owner."
+  },
+  "server:features.ts:b9181359": {
+    "id": "server.tool.features.broken.error",
+    "decision": "keep",
+    "en": "The OpenType features would not compile, so this change was not proposed or applied. {where} Fix the code and send it whole again. It is AFDKO .fea syntax: every statement ends in “;” (the line given is where the reading stopped, so the fault may be just before it) and every block with its own tag (“'} liga;'”). include() is not allowed. It can only name glyphs that the font has: get_project lists them under “glyphs”, and one still in a proposal counts once it is accepted. For restore, choose a revision whose features compile.",
+    "es": "Las funciones OpenType no compilarían, así que este cambio no se propuso ni se aplicó. {where} Corrige el código y envíalo otra vez entero. Es sintaxis .fea de AFDKO: cada instrucción termina en “;” (la línea indicada es donde se detuvo la lectura, así que el fallo puede estar justo antes) y cada bloque, en su propia etiqueta (“'} liga;'”). include() no está permitido. Solo puede nombrar glifos que la tipografía tenga: get_project los da en “glyphs”, y uno que sigue en una propuesta cuenta cuando se acepta. Para restore, elige una revisión cuyas funciones compilen.",
+    "note": "400. {where} = server.tool.features.where. The } of the tag is quoted for ICU. agent-facing: English only under the current rule. New wording, waiting for the owner."
+  },
+  "server:features.ts:c621b2eb": {
+    "id": "engine.check.features.compile.title",
+    "decision": "keep",
+    "en": "The OpenType features do not compile",
+    "es": "Las funciones OpenType no compilan",
+    "note": "A notice of run_checks, beside those of the engine; its detail is server.features.why. New wording, waiting for the owner."
+  },
+  "server:features.ts:205f82e4": {
+    "id": "engine.check.features.compile.fix",
+    "decision": "change",
+    "en": "Fix their code: until then there is no preview and no export.",
+    "es": "Corrige su código: mientras siga así no hay vista previa ni exportación.",
+    "note": "What to do about engine.check.features.compile.title. New wording, waiting for the owner."
+  },
+  "server:features.ts:3b970e43": {
+    "id": "engine.check.features.unchecked.title",
+    "decision": "keep",
+    "en": "The lab could not check whether the OpenType features compile",
+    "es": "No se pudo comprobar si las funciones OpenType compilan",
+    "note": "A notice of run_checks; its detail says why. New wording, waiting for the owner."
+  },
+  "server:store.ts:6084b703": {
+    "id": "server.internal.featuresUnasked",
+    "decision": "remove",
+    "en": "to be checked first",
+    "es": "to be checked first",
+    "note": "An internal signal that applyProposalPatch throws and catches itself: nobody reads it."
+  },
+  "server:store.ts:797f0255": {
+    "id": "proposals.accept.featuresMoving.error",
+    "decision": "keep",
+    "en": "The typeface keeps changing while its OpenType features are checked. Nothing was changed: try again in a moment.",
+    "es": "La tipografía no deja de cambiar mientras se comprueban sus funciones OpenType. No se cambió nada: vuelve a intentarlo en un momento.",
+    "note": "503 busy. Accepting a proposal, or a change of an agent in auto mode. New wording, waiting for the owner."
+  },
+  "server:tools.ts:9f137939": {
+    "id": "server.tool.runChecks.result.already.title",
+    "decision": "keep",
+    "en": "Already so without it",
+    "es": "Ya estaba así sin ella",
+    "note": "Heading over a list; the code adds a colon. “It” is the proposal. agent-facing: English only under the current rule. New wording, waiting for the owner."
   }
 }

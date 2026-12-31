@@ -270,7 +270,7 @@ export const TOOL_SPECS = {
     mutating: true,
   },
   set_features: {
-    description: 'Replace the extra OpenType feature code (AFDKO .fea syntax, appended after kern; include() is not allowed).',
+    description: 'Replace the extra OpenType feature code (AFDKO .fea syntax, appended after kern; include() is not allowed). Code that does not compile, or that names a glyph the font does not have, is refused with the line and the reason.',
     input: z.object({ extra: FeaCode, ...why }),
     mutating: true,
   },

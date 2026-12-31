@@ -83,12 +83,12 @@
     "es": "Weight",
     "note": "Name of the axis inside the font (STAT), always in English; the interface uses `engine.axis.weight.label`."
   },
-  "pipeline:pipeline/fontlab/compile.py:72f30f87": {
+  "pipeline:pipeline/fontlab/compile.py:62a8987c": {
     "id": "pipeline.features.compile.error",
     "decision": "change",
     "en": "The code of the OpenType features does not compile. Correct it and try again.",
     "es": "El código de las funciones OpenType no compila. Corrígelo e inténtalo de nuevo.",
-    "note": "L782. The worker returns code `pipeline.features.compile.error` with {detail} = today’s {0}, the message of fontTools in English with its line. It is shown apart, as a detail, and must always reach the agent: without it nobody can correct the code. No default “syntax error”. On the agent side: agent-facing: English only under the current rule."
+    "note": "L782. The worker returns code `pipeline.features.compile.error` with {detail} = today’s {said}, the message of fontTools in English with its line. It is shown apart, as a detail, and must always reach the agent: without it nobody can correct the code. No default “syntax error”. On the agent side: agent-facing: English only under the current rule."
   },
   "pipeline:pipeline/fontlab/compile.py:7a4a5b08": {
     "id": "pipeline.font.version",

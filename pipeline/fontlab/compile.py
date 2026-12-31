@@ -260,7 +260,12 @@ def _features(ir: dict, master: dict) -> str:
 
 
 class FeatureError(ValueError):
-    """Rejected or uncompilable feature code. The message is safe to show to clients (no paths, no file content)."""
+    """Rejected or uncompilable feature code. The message is safe to show to clients (no paths, no file content).
+    `below`: how many lines follow the faulty one. The code of the project goes last, so that tells which of its own lines it is."""
+
+    def __init__(self, message: str, detail: str, below: int | None = None):
+        super().__init__(message)
+        self.info = {"detail": detail, "below": below}
 
 
 def _includes(statements) -> bool:
@@ -272,10 +277,15 @@ def _add_features(font: TTFont, fea: str) -> None:
     try:
         doc = Parser(io.StringIO(fea), font.getReverseGlyphMap(), followIncludes=False).parse()
         if _includes(doc.statements):
-            raise FeatureError("OpenType features: include() is not allowed")
+            raise FeatureError("OpenType features: include() is not allowed", "include() is not allowed")
         addOpenTypeFeatures(font, doc)
     except FeatureLibError as e:
-        raise FeatureError(f"OpenType features do not compile: {e.args[0] if e.args else 'syntax error'}") from None
+        said = str(e.args[0]) if e.args else "syntax error"
+        # glyphs that are missing say where only in the text, one each
+        first = re.search(r"\(first found at [^)]*?:(\d+):\d+\)", said)
+        line = e.location.line if e.location else int(first[1]) if first else None
+        detail = " ".join(re.sub(r"\(first found at [^)]*\)", "", said).split())
+        raise FeatureError(f"OpenType features do not compile: {said}", detail, line and fea.count("\n") + 1 - line) from None
 
 
 def _to_bytes(font: TTFont, flavor: str | None = None) -> bytes:

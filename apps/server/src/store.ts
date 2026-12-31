@@ -24,13 +24,19 @@ const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 /** What a client says of the document it changes, when it may say nothing. */
 export const madeOn = (mark?: string | null): Exclude<Basis, { damaged: string }> => (mark === undefined ? { unsaid: true } : { mark })
 
+/**
+ * What a change that somebody proposes has to pass, asked with no document held: whoever draws goes on saving meanwhile. The designer's own saves and restores are not asked about.
+ * `basis`: all that the answer depends on, '' when the change cannot alter it; worked out inside a save, so cheap. `check` throws when it does not pass. `accepting`: the designer reads why.
+ */
+export type Vet = { basis: (from: Project, to: Project) => string; check: (from: Project, to: Project, accepting: boolean) => Promise<void> }
+
 const releasing = () => new HttpError(409, 'Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después.')
 
 /** A lab that cannot list its typefaces is not an empty one: nothing is listed and no id is given out. */
 const UNLISTED = 'The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.'
 
 /** `readOnly`: the public demo, which has no way of writing, and where reading a history writes nothing. `reader` is the same store for an app that is read-only over a lab that is not. */
-export const createStore = (root: string, bus?: Bus, readOnly = false) => {
+export const createStore = (root: string, bus?: Bus, readOnly = false, vet?: Vet) => {
   answerFor(root)
   // ---- what is under way, for whoever closes the lab -------------------------------------
   const work = new Map<Promise<unknown>, string>()
@@ -323,10 +329,17 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
       return out
     }))
 
+  /** What a patch makes of a project. The notices the designer wants as they are belong to no revision: an agent's restore leaves them. */
+  const outcomeOf = async (id: string, patch: ProposalPatch, purpose: Purpose) => {
+    const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore, purpose)).project
+    return (p: Project): Project => (back ? { ...back, accepted: p.accepted } : applyPatch(p, patch))
+  }
+
   const propose = async (id: string, input: { author: string; title: string; rationale: string; patch: ProposalPatch }) => {
     const p = await get(id)
     // what could not be accepted is refused now, with its reason
-    if (input.patch.restore === undefined) applyPatch(p, input.patch)
+    const next = (await outcomeOf(id, input.patch, { use: true }))(p)
+    if (vet?.basis(p, next)) await vet.check(p, next, false)
     const proposal: Proposal = { ...input, id: `${id}~${crypto.randomUUID().slice(0, 8)}`, projectId: id, status: 'open', baseRev: p.rev, createdAt: new Date().toISOString() }
     await mutateProposals(id, (all) => all.push(proposal))
     bus?.emit('proposal:created', proposal)
@@ -342,13 +355,22 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
 
   /** Apply a proposal patch onto the latest project as a new rev authored by the proposing agent. */
   const applyProposalPatch = async (id: string, patch: ProposalPatch, meta: SaveMeta, basedOn?: Basis, check?: (from: Project, to: Project) => void) => {
-    const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore, { use: true, changing: true, ...(meta.proposal && { proposal: true }) })).project
-    return update(id, (p) => {
-      // the notices the designer wants as they are belong to no revision: an agent's restore leaves them
-      const next = back ? { ...back, accepted: p.accepted } : applyPatch(p, patch)
-      check?.(p, next)
-      return next
-    }, meta, basedOn)
+    const outcome = await outcomeOf(id, patch, { use: true, changing: true, ...(meta.proposal && { proposal: true }) }), unasked = new Error('to be checked first')
+    let passed = ''
+    // somebody else has saved something the answer depends on each time it starts again
+    for (let tries = 0; tries < 6; tries++) {
+      let ask: [from: Project, to: Project] | undefined
+      const done = await update(id, (p) => {
+        const next = outcome(p)
+        check?.(p, next)
+        const basis = vet?.basis(p, next) ?? ''
+        if (basis && basis !== passed) throw (passed = basis, ask = [p, next], unasked)
+        return next
+      }, meta, basedOn).catch((e) => { if (e !== unasked) throw e })
+      if (done) return done
+      await vet!.check(...ask!, !!meta.proposal)
+    }
+    throw new HttpError(503, 'La tipografía no deja de cambiar mientras se comprueban sus funciones OpenType. No se cambió nada: vuelve a intentarlo en un momento.', 'busy')
   }
   /**
    * The same without the designer (auto mode). It says why, and writes nothing, when it would change what is `drawn`, told on the very project it applies to,

@@ -14,6 +14,12 @@ export class WorkerError extends Error {
 /** It died, or cannot be heard any more, before it answered: another takes its place. One that answers with an error does so again for the same work. */
 export class WorkerLost extends WorkerError {}
 
+/** The compiler does not take the feature code of the project. `below`: how many lines follow the faulty one, when it says which. */
+export class FeaturesError extends HttpError {
+  /** `message` is safe to show the client */
+  constructor(message: string, readonly detail: string, readonly below: number | null) { super(400, message) }
+}
+
 /** The work has no answer, and what was doing it is still there. */
 const unended = (name: string) => new HttpError(503, `No se pudo detener el proceso que hacía el trabajo (${name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo.`, 'still-running', { unended: true })
 
@@ -78,7 +84,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
   }
 
   const onLine = (line: string) => {
-    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string; user?: boolean; disk?: Failed }
+    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string; features?: { detail: string; below: number | null }; disk?: Failed }
     try {
       msg = JSON.parse(line)
     } catch {
@@ -88,8 +94,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     if (!job || msg.id !== job.id) return
     current = null
     clearTimeout(job.timer)
-    // `user`: the request's own input was rejected (e.g. feature code) with a message safe to show the client
-    settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(msg.user ? new HttpError(400, msg.error!) : new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace, msg.disk))))
+    settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(msg.features ? new FeaturesError(msg.error!, msg.features.detail, msg.features.below) : new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace, msg.disk))))
     pump()
   }
 

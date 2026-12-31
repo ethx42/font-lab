@@ -2,6 +2,7 @@ import { createAgents, type Agents } from './agent'
 import { createCalls, type Calls } from './calls'
 import { ALLOW_AUTO, PORT, PROJECTS_DIR, READONLY } from './config'
 import { createBus, type Bus } from './events'
+import { createFeatures, type Features } from './features'
 import { restDrawing } from './ir'
 import { createPreview, type Preview } from './preview'
 import { createReleaser, type Releaser } from './release'
@@ -9,7 +10,7 @@ import { createStore, type Store } from './store'
 import { createWorker, type Worker } from './worker'
 
 /** `reader` is the store as a read-only app sees it: the same one, and looking writes nothing. `allowAuto`: agents may change a document without the designer. */
-export type Lab = { bus: Bus; store: Store; reader: Store; fast: Worker; batch: Worker; preview: Preview; releaser: Releaser; calls: Calls; allowAuto: boolean; baseUrl: string; /** answers once what it started is gone and its locks are free */ stop: () => Promise<unknown> }
+export type Lab = { bus: Bus; store: Store; reader: Store; fast: Worker; batch: Worker; preview: Preview; features: Features; releaser: Releaser; calls: Calls; allowAuto: boolean; baseUrl: string; /** answers once what it started is gone and its locks are free */ stop: () => Promise<unknown> }
 
 /** The most that a lab which stops waits for the work under way, once it has told it to end (ms). */
 export const LEAVING = { ms: 5_000 }
@@ -20,8 +21,9 @@ export const LEAVING = { ms: 5_000 }
  */
 export const createLab = (opts: { root?: string; baseUrl?: string; readOnly?: boolean; allowAuto?: boolean } = {}): Lab & { agents: Agents } => {
   const bus = createBus()
-  const store = createStore(opts.root ?? PROJECTS_DIR, bus, opts.readOnly ?? READONLY)
   const fast = createWorker('preview')
+  const preview = createPreview(fast), features = createFeatures(preview)
+  const store = createStore(opts.root ?? PROJECTS_DIR, bus, opts.readOnly ?? READONLY, features.vet)
   const batch = createWorker('batch')
   const processes = () => Promise.all([fast.stop(), batch.stop(), restDrawing()])
   /** An agent and a release are told, and end by themselves; a save that began is finished, and so is a release that is taking its place. */
@@ -40,7 +42,8 @@ export const createLab = (opts: { root?: string; baseUrl?: string; readOnly?: bo
     reader: store.reader,
     fast,
     batch,
-    preview: createPreview(fast),
+    preview,
+    features,
     releaser: createReleaser(store, batch, bus),
     calls: createCalls(),
     allowAuto: opts.allowAuto ?? ALLOW_AUTO,

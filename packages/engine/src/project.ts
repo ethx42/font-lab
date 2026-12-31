@@ -425,13 +425,19 @@ const glyphOrder = (glyphs: Glyph[]) => {
 /** A style's name when it leans: Regular → Italic, Bold → Bold Italic. */
 export const styleName = (name: string, italic: boolean) => (!italic || /\bitalic$/i.test(name) ? name : name === 'Regular' ? 'Italic' : `${name} Italic`)
 
+/** The feature code of a font but its kerning. The project's own goes last: the compiler tells its lines from the end. */
+export const featureCode = (p: Project, defs = defsOf(p)): string => {
+  const names = new Set(defs.map((d) => d.name))
+  return [libraryOf(p.library)?.features?.(resolve(defaultMaster(p).params), (n) => names.has(n)) ?? '', figureFea(defs), p.extra?.length ? ownFea([...names]) : '', p.features.extra].filter(Boolean).join('\n')
+}
+
 /** Full production IR: every master, kerning per master over a shared pair set. `drawn`: the masters, when somebody already drew them. */
 export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
   // `at`: where it stands, with every axis said. Its order, its weight and the place the compiler gets are all read from here
   const built = p.masters.map((m, i) => ({ m, at: { ...m.location, ...placeAt(p.axes, m.location) }, glyphs: drawn?.[i] ?? buildMaster(p, m) }))
   const kerns = built.map(({ m, glyphs }) => kernFor(p, glyphs, m.params))
   const keys = new Set(sortPairs(kerns.flat()).map((k) => `${k.left} ${k.right}`))
-  const defs = defsOf(p), names = new Set(defs.map((d) => d.name)), has = (n: string) => names.has(n)
+  const defs = defsOf(p)
   const groupMembers = kernGroups(defs)
   const dm = defaultMaster(p), home = paramsOf(p, dm)
   const lib = libraryOf(p.library), leans = (q: Params) => !lib?.upright && q.slant > 0
@@ -451,7 +457,7 @@ export const projectToIR = (p: Project, drawn?: Glyph[][]): FontIR => {
     glyphOrder: glyphOrder(built[0].glyphs),
     cmap: cmapOf(built[0].glyphs),
     kernClasses: groupMembers,
-    features: [lib?.features?.(resolve(dm.params), has) ?? '', figureFea(defs), p.extra?.length ? ownFea([...names]) : '', p.features.extra].filter(Boolean).join('\n') || undefined,
+    features: featureCode(p, defs) || undefined,
     axes: isStatic(p) ? [] : p.axes,
     instances: p.instances.map((i) => ({ name: styleName(i.name, leans(knobsAt(p, i.location))), location: placeAt(p.axes, i.location) })),
     masters: sortedMasters.map(({ m, at, glyphs }) => {

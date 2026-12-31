@@ -148,7 +148,7 @@ def main():
         try:
             resp = {"id": req.get("id"), "ok": True, "result": handle(req)}
         except FeatureError as e:  # the client's own input: a safe message, no trace
-            resp = {"id": req.get("id"), "ok": False, "error": str(e), "user": True}
+            resp = {"id": req.get("id"), "ok": False, "error": str(e), "features": e.info}
         except Exception as e:  # report every failure back to the caller
             resp = {"id": req.get("id"), "ok": False, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-3000:], "disk": failed(e)}
         sys.stdout.write(json.dumps(resp) + "\n")
