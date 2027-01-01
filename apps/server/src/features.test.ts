@@ -2,8 +2,10 @@ import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { featureCode, isStatic, outlineOf, projectToIR, type Project } from '@lab/engine'
+import { defsOf, featureCode, isStatic, outlineOf, projectToIR, type Project } from '@lab/engine'
+import { startOf } from '@lab/lettering'
 import { createApp } from './app'
+import { PIPELINE_DIR } from './config'
 import { HttpError } from './errors'
 import { createFeatures } from './features'
 import { DRAW_LIMITS } from './ir'
@@ -210,6 +212,18 @@ describe('while an accept is being checked', () => {
 })
 
 const hangs = '@a = [a-z A-Z];\nfeature liga { sub @a @a @a @a by d; } liga;'
+/** The verdict of the lab's own compiler, however busy the computer is. */
+const decided = async (p: Project) => {
+  for (const end = performance.now() + 90_000; ; ) try { return await lab.features.problemOf(p) } catch (e) { if ((e as HttpError).what !== 'timed-out' || performance.now() > end) throw e }
+}
+/** Sound code that names every letter: alternates, ligatures and context. */
+const wordy = (p: Project): Project => {
+  const n = defsOf(p).map((d) => d.name).filter((g) => !/^(\.notdef|space|nbspace)$/.test(g)), half = n.length >> 1
+  return { ...p, features: { extra: `@all = [${n.join(' ')}];
+feature salt { ${n.slice(0, half).map((g, i) => `sub ${g} by ${n[half + i]};`).join(' ')} } salt;
+feature liga { ${n.slice(0, -2).map((g, i) => `sub ${g} ${n[i + 1]} by ${n[i + 2]};`).join(' ')} } liga;
+feature calt { lookup one { sub ${n[0]} by ${n[1]}; } one; sub @all @all ${n[0]}' lookup one @all; } calt;` } }
+}
 const took = async <T>(run: Promise<T>) => { const t0 = performance.now(), out = await run; return { out, ms: performance.now() - t0 } }
 
 describe('code that takes the compiler too much', () => {
@@ -225,6 +239,37 @@ describe('code that takes the compiler too much', () => {
     await between(() => async () => { throw new Error('nobody should ask') }, async () => expect(await accept(heavy)).toEqual(out))
     expect(await call('POST', `/api/projects/${id}/proposals`, use(hangs))).toMatchObject({ status: 400, body: { error: expect.stringMatching(/not proposed or applied\. .*too much memory.*classes/) } })
     expect([(await project(id)).features.extra, (await project(id)).rev, (await lab.store.proposalById(heavy)).status]).toEqual(['', 0, 'open'])
+  }, 120_000)
+
+  test('leaves the compiler able to check the next one, also one that names every letter of the largest alphabet', async () => {
+    const said = spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      // the second ends the memory while the rules are built and not while they are read
+      for (const extra of [hangs.replaceAll('liga', 'dlig'), `@a = [a-z A-Z];\n${Array.from({ length: 20 }, (_, i) => `feature ss${`${i + 1}`.padStart(2, '0')} { sub @a @a @a by d; } ss${`${i + 1}`.padStart(2, '0')};`).join('\n')}`])
+        expect(await decided({ ...(await project('fea')), features: { extra } })).toMatchObject({ over: true })
+      expect(await decided(wordy(startOf('espina')!.make('grande', 'Grande')))).toBeNull()
+    } finally { said.mockRestore() }
+  }, 120_000)
+
+  test('is over its limit too when the memory ends where the compiler does not say so, and its process is left', async () => {
+    // fontTools words anything that fails there as a fault of the code, with no reason
+    const script = join(root, 'spent.py'), said = spyOn(console, 'error').mockImplementation(() => {})
+    await writeFile(script, `import sys
+sys.path.insert(0, ${JSON.stringify(PIPELINE_DIR)})
+from fontTools.otlLib.builder import SingleSubstBuilder
+from fontlab.worker import main
+real = SingleSubstBuilder.build
+def build(self):
+    if "Z" in self.mapping:
+        raise MemoryError()
+    return real(self)
+SingleSubstBuilder.build = build
+main()`)
+    const worker = createWorker('spent', { cmd: ['uv', 'run', '--quiet', 'python', '-u', script], most: { memory: 2 ** 30 } }), { problemOf } = createFeatures(worker, async () => false), p = await project('fea')
+    try {
+      expect(await problemOf({ ...p, features: { extra: 'feature ss02 { sub Z by b; } ss02;' } })).toMatchObject({ over: true })
+      expect(await problemOf({ ...p, features: { extra: good } })).toBeNull()
+    } finally { said.mockRestore(); await worker.stop() }
   }, 120_000)
 
   test('nobody waits for it but whoever asked: not another accept, nor the preview, nor a save', async () => {

@@ -57,7 +57,7 @@ const TIMEOUTS: Record<string, number> = { ping: 30_000, compile_preview: 30_000
  * Persistent client for `python -m fontlab.worker` (JSON lines). One request in flight at a time;
  * the rest wait in a queue. A timeout or crash kills the process, rejects that request and restarts on demand.
  * `most`: what one job may take of memory (bytes) before its process is ended with `OverLimit`. It has to have said who it is, so ask for a `ping` first.
- * Windows does not tell without a cost: there it is a limit of its job. How long a job takes is of the computer, and no limit of the job.
+ * Windows does not tell without a cost: there it is a limit of its job, and Python says when it is reached. How long a job takes is of the computer, and no limit of the job.
  */
 export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[]; most?: { memory: number } } = {}) => {
   const cmd = opts.cmd ?? ['uv', 'run', '--quiet', 'python', '-u', '-m', 'fontlab.worker']
@@ -119,7 +119,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[];
   }
 
   const onLine = (line: string) => {
-    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string; features?: { detail: string; below: number | null }; disk?: Failed }
+    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string; features?: { detail: string; below: number | null }; disk?: Failed; memory?: true }
     try {
       msg = JSON.parse(line)
     } catch {
@@ -127,6 +127,8 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[];
     }
     const job = current
     if (!job || msg.id !== job.id) return
+    // it may be left without memory for the next one, whose fault it would seem
+    if (msg.memory && opts.most) return console.error(`[${name}] ${job.cmd} took all the memory it may: restarting`), cut(new OverLimit(job.cmd))
     current = null
     clearTimeout(job.timer)
     settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(msg.features ? new FeaturesError(msg.error!, msg.features.detail, msg.features.below) : new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace, msg.disk))))

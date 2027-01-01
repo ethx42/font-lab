@@ -142,6 +142,13 @@ def requests():
         yield lines.get()
 
 
+def _spent(e: BaseException | None) -> bool:
+    """The memory ran out, whatever it is called by now: fontTools says that of some code it does not compile, without the reason."""
+    while e and not isinstance(e, MemoryError):
+        e = e.__cause__ or e.__context__
+    return e is not None
+
+
 def main():
     introduce()
     sys.stdin.reconfigure(encoding="utf-8")  # requests are UTF-8; Windows decodes a pipe with the ANSI code page
@@ -150,12 +157,18 @@ def main():
         if not line:
             continue
         req = json.loads(line)
+        # made before: when it is needed there is no memory to make it
+        spent = (json.dumps({"id": req.get("id"), "ok": False, "error": "MemoryError: there is no more memory for it", "memory": True}) + "\n").encode()
         try:
             resp = {"id": req.get("id"), "ok": True, "result": handle(req)}
-        except FeatureError as e:  # the client's own input: a safe message, no trace
-            resp = {"id": req.get("id"), "ok": False, "error": str(e), "features": e.info}
         except Exception as e:  # report every failure back to the caller
-            resp = {"id": req.get("id"), "ok": False, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-3000:], "disk": failed(e)}
+            if _spent(e):
+                os.write(1, spent)
+                continue
+            if isinstance(e, FeatureError):  # the client's own input: a safe message, no trace
+                resp = {"id": req.get("id"), "ok": False, "error": str(e), "features": e.info}
+            else:
+                resp = {"id": req.get("id"), "ok": False, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-3000:], "disk": failed(e)}
         sys.stdout.write(json.dumps(resp) + "\n")
         sys.stdout.flush()
 
