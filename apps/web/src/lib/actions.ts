@@ -1,6 +1,7 @@
-import { ApiError, api, isReplaced, type AgentStatus } from './api'
+import { Unanswered, acceptOnce, sayNotAccepted } from './accepts'
+import { ApiError, api, isReplaced, newKey, type AgentStatus } from './api'
 import { acceptRefused, useStore, threeTries } from './store'
-import { expect, look, proposalsInOrder, sanitize, saveNow } from './persistence'
+import { expect, here, look, proposalsInOrder, sanitize, saveNow, work } from './persistence'
 import { normalizeProposal } from './proposals'
 import { inOrder } from './turns'
 import { askWork, jobOf, mark, NAMED, pageOf, seenOf, setPage, taken, unasked, type Work } from './work'
@@ -18,8 +19,7 @@ const run = async (k: Work) => {
   if (readOnlyBlocked(NAMED[k])) return
   const project = useStore.getState().project.id
   if (jobOf(k, project).status === 'running') return
-  // `randomUUID` is only there over https or on this computer
-  const key = crypto.getRandomValues(new Uint32Array(4)).join('-'), mine = { key, seen: seenOf(k, project) }
+  const key = newKey(), mine = { key, seen: seenOf(k, project) }
   const never = (how: 'error' | 'stopped', says: string) => mark(k, project, key, { how, says })
   setPage(k, project, { mine, stop: undefined })
   let sent = false
@@ -114,11 +114,13 @@ const acceptOn = async (project: string, id: string) => {
     let tried = false
     // a save that has just failed is not repeated at once
     await threeTries(() => useStore.getState().dirty && !(tried && useStore.getState().saveError), () => ((tried = true), saveNow()))
-    // with something to choose, or work not saved, nothing is accepted: it would go over that work. The band, the banner or the status bar says why
+    // with something to choose, or work not saved, nothing is accepted: it would go over that work. Of work not saved, the banner or the status bar says why
     const now = useStore.getState()
-    if (now.project.id === project && (now.conflict || now.dirty)) return null
+    if (now.project.id === project && now.conflict) return acceptRefused('typeface', 'choose', id), null
+    if (now.project.id === project && now.dirty) return null
+    const still = here()
     try {
-      return await api.accept(id, useStore.getState().serverMark)
+      return { res: await acceptOnce(id, (key) => api.accept(id, now.serverMark, key), async () => (await api.proposals(project)).find((p) => p.id === id)?.status), on: now.gestureStart ?? now.project, still }
     } catch (e) {
       if (!isReplaced(e)) throw e
       expect.accepting = false
@@ -132,20 +134,42 @@ const acceptOn = async (project: string, id: string) => {
   }
 }
 
+/** A second press while the lab answers the first is the same one. */
+const underway = new Set<string>()
 /** Accepting is one undo step: the server applies the patch on the latest rev and returns the project. */
 export const acceptProposal = async (id: string) => {
   const s = useStore.getState()
   const pr = s.proposals.find((p) => p.id === id)
-  if (readOnlyBlocked('aceptar propuestas')) return
+  if (readOnlyBlocked('aceptar propuestas') || underway.has(id)) return
+  underway.add(id)
   try {
-    const res = await acceptOn(s.project.id, id)
-    if (!res) return
+    const accepted = await acceptOn(s.project.id, id)
+    if (!accepted) return
+    const { res, on, still } = accepted
     resolveLocal(s.project.id, id, 'accepted')
     useStore.getState().settle(`proposal:${id}`)
-    if (res?.project && useStore.getState().project.id === s.project.id) useStore.getState().replaceProject(sanitize(res.project), `Aceptar: ${pr?.title ?? 'propuesta'}`, { serverRev: res.project.rev })
+    const now = useStore.getState()
+    if (now.project.id !== s.project.id) return
+    // the answer takes the place only of what it was made on. With work done meanwhile, or another document of the lab here by now, what the lab has is met: the designer chooses, or the answer was of before
+    const other = !still() || work(now.project) !== work(on)
+    // with the answer lost, what the lab has is read, and it is the designer's own doing
+    if (!res?.project) expect.quiet = true
+    else if (!other) {
+      now.replaceProject(sanitize(res.project), `Aceptar: ${pr?.title ?? 'propuesta'}`, { serverRev: res.project.rev })
+      if (!now.conflict) return
+      // that choice was between this document and one the lab had meanwhile, maybe a later one
+      useStore.setState({ conflict: null })
+    }
+    expect.accepting = false
+    await look(s.project.id, { reason: '409' })
   } catch (e) {
-    s.toast({ about: `proposal:${id}`, text: `No se pudo aceptar: ${(e as Error).message}`, tone: 'error' })
+    sayNotAccepted(id, pr?.title, e)
+    if (!(e instanceof Unanswered) || useStore.getState().project.id !== s.project.id) return
+    // what was told of a save while this waited was not heard
+    expect.accepting = false
+    await look(s.project.id, { reason: 'remote' })
   } finally {
+    underway.delete(id)
     expect.accepting = expect.quiet = false
   }
 }

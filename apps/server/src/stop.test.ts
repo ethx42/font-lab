@@ -11,7 +11,7 @@ import { checksOf } from './ir'
 import { createLab, LEAVING } from './lab'
 import { createReleaser } from './release'
 import { oneWeight } from './one-weight.fixture'
-import { createWorker } from './worker'
+import { WorkerError, createWorker } from './worker'
 
 /** A release or a QA is stopped by its name, ends with its process and its locks, and the answer says what really happened. */
 
@@ -232,6 +232,17 @@ describe('while it waits', () => {
       await stopped
       expect((await readdir(dir)).filter((f) => f.startsWith('build'))).toEqual(['build'])
     } finally { disk.rm = real; Object.defineProperty(process, 'platform', was) }
+  }, 30_000)
+
+  test('to know whether the features of the typeface are to blame for a failure: it is told at once too', async () => {
+    const { here, go, wait } = gate(), worker = { request: async () => { throw new WorkerError('build_release: x') } }
+    await lab.store.create('Culpa', 'culpa', oneWeight)
+    const r = createReleaser(lab.store, worker as never, undefined, async () => { await wait(); return null }), run = r.release('culpa', 'k').catch((e) => e)
+    await here
+    try {
+      expect(await within(2000, r.stop('release', 'culpa', 'k'))).toBeGreaterThanOrEqual(0)
+      expect((await run).extra).toMatchObject({ stopped: true })
+    } finally { go() }
   }, 30_000)
 
   test('to put right what is left of an old release: it is told at once too', async () => {

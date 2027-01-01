@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { isItalic, isStatic, italicOf, italicProblem, newProject, wholePlaces, type Project } from '@lab/engine'
 import type { Bus } from './events'
 import { mending, putAway } from './builds'
-import { HttpError, Unopenable, notFound, refusing, unnoted, unsaved, unlisted } from './errors'
+import { HttpError, Unopenable, abandoned, notFound, refusing, unnoted, unsaved, unlisted } from './errors'
 import { answerFor, aside, changed, listed, readBytes, readJson, setAside, writeJson, writeWhole } from './disk'
 import { checkProject } from './gate'
 import { Replaced, appliedIn, readHistory, replace, type Basis, type HistoryEntry } from './history'
@@ -24,13 +24,23 @@ const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 /** What a client says of the document it changes, when it may say nothing. */
 export const madeOn = (mark?: string | null): Exclude<Basis, { damaged: string }> => (mark === undefined ? { unsaid: true } : { mark })
 
+/**
+ * What a change that somebody proposes has to pass, asked with no document held: whoever draws goes on saving meanwhile. The designer's own saves and restores are not asked about.
+ * `basis`: all that the answer depends on, '' when the change cannot alter it; worked out inside a save, so cheap. `check` throws when it does not pass. `accepting`: the designer reads why.
+ */
+export type Vet = { basis: (from: Project, to: Project) => string; check: (from: Project, to: Project, accepting: boolean, until?: number) => Promise<void> }
+/** Whoever changes a document asks first about `to`, with no lock held: nobody waits for the answer but them. */
+class Unasked extends Error { constructor(readonly basis: string, readonly from: Project, readonly to: Project) { super('to be checked first') } }
+/** The longest that the page waits for the checks (ms): it gives up at 15 s, whatever it asked for. */
+const CHECKING = 11_000
+
 const releasing = () => new HttpError(409, 'Hay un release o una revisión de QA en marcha en este proyecto. Espera a que termine y bórralo después.')
 
 /** A lab that cannot list its typefaces is not an empty one: nothing is listed and no id is given out. */
 const UNLISTED = 'The projects folder cannot be read, so no typeface can be listed or created without risking one that is in it. Check that the server may read that folder, then try again.'
 
 /** `readOnly`: the public demo, which has no way of writing, and where reading a history writes nothing. `reader` is the same store for an app that is read-only over a lab that is not. */
-export const createStore = (root: string, bus?: Bus, readOnly = false) => {
+export const createStore = (root: string, bus?: Bus, readOnly = false, vet?: Vet) => {
   answerFor(root)
   // ---- what is under way, for whoever closes the lab -------------------------------------
   const work = new Map<Promise<unknown>, string>()
@@ -323,10 +333,19 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
       return out
     }))
 
-  const propose = async (id: string, input: { author: string; title: string; rationale: string; patch: ProposalPatch }) => {
+  /** What a patch makes of a project. The notices the designer wants as they are belong to no revision: an agent's restore leaves them. */
+  const outcomeOf = async (id: string, patch: ProposalPatch, purpose: Purpose) => {
+    const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore, purpose)).project
+    return (p: Project): Project => (back ? { ...back, accepted: p.accepted } : applyPatch(p, patch))
+  }
+
+  /** `asker`: the page that waits for it, as in `resolve`. */
+  const propose = async (id: string, input: { author: string; title: string; rationale: string; patch: ProposalPatch }, asker?: AbortSignal) => {
     const p = await get(id)
     // what could not be accepted is refused now, with its reason
-    if (input.patch.restore === undefined) applyPatch(p, input.patch)
+    const next = (await outcomeOf(id, input.patch, { use: true }))(p)
+    if (vet?.basis(p, next)) await vet.check(p, next, false, asker && performance.now() + CHECKING)
+    if (asker?.aborted) throw abandoned()
     const proposal: Proposal = { ...input, id: `${id}~${crypto.randomUUID().slice(0, 8)}`, projectId: id, status: 'open', baseRev: p.rev, createdAt: new Date().toISOString() }
     await mutateProposals(id, (all) => all.push(proposal))
     bus?.emit('proposal:created', proposal)
@@ -340,13 +359,31 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     return found
   }
 
-  /** Apply a proposal patch onto the latest project as a new rev authored by the proposing agent. */
-  const applyProposalPatch = async (id: string, patch: ProposalPatch, meta: SaveMeta, basedOn?: Basis, check?: (from: Project, to: Project) => void) => {
-    const back = patch.restore === undefined ? null : (await snapshot(id, patch.restore, { use: true, changing: true, ...(meta.proposal && { proposal: true }) })).project
+  /** Does it with what was checked, and checks what it says that was not, until both are the same. */
+  const asking = async <T>(accepting: boolean, run: (passed: string) => Promise<T>): Promise<T> => {
+    const until = performance.now() + CHECKING
+    let passed = ''
+    // somebody else has saved something the answer depends on each time it starts again
+    for (let tries = 0; tries < 7; tries++) {
+      try {
+        return await run(passed)
+      } catch (e) {
+        if (!(e instanceof Unasked)) throw e
+        if (tries === 6) break
+        await vet!.check(e.from, e.to, accepting, until)
+        passed = e.basis
+      }
+    }
+    throw new HttpError(503, 'La tipografía no deja de cambiar mientras se comprueban sus funciones OpenType. No se cambió nada: vuelve a intentarlo en un momento.', 'busy')
+  }
+  /** Apply a proposal patch onto the latest project as a new rev authored by the proposing agent. `passed`: what the check was made on. */
+  const applyProposalPatch = async (id: string, patch: ProposalPatch, meta: SaveMeta, passed: string, basedOn?: Basis, check?: (from: Project, to: Project) => void) => {
+    const outcome = await outcomeOf(id, patch, { use: true, changing: true, ...(meta.proposal && { proposal: true }) })
     return update(id, (p) => {
-      // the notices the designer wants as they are belong to no revision: an agent's restore leaves them
-      const next = back ? { ...back, accepted: p.accepted } : applyPatch(p, patch)
+      const next = outcome(p)
       check?.(p, next)
+      const basis = vet?.basis(p, next) ?? ''
+      if (basis && basis !== passed) throw new Unasked(basis, p, next)
       return next
     }, meta, basedOn)
   }
@@ -356,22 +393,24 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
    */
   const applyUndrawn = (id: string, patch: ProposalPatch, meta: SaveMeta): Promise<Project | 'drawn' | 'replaced'> => {
     const drawn = new Error('changes what is drawn')
-    return applyProposalPatch(id, patch, meta, undefined, (from, to) => { if (redraws(from, to)) throw drawn }).catch((e) => {
+    return asking(false, (passed) => applyProposalPatch(id, patch, meta, passed, undefined, (from, to) => { if (redraws(from, to)) throw drawn })).catch((e) => {
       if (e === drawn) return 'drawn'
       if (e instanceof Replaced) return 'replaced'
       throw e
     })
   }
 
-  /** `mark`: of the typeface as the designer has it in view. */
-  const resolve = async (pid: string, status: 'accepted' | 'rejected', mark?: string) => (await proposalById(pid)) && using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:resolve`, async () => {
+  /** `mark`: of the typeface as the designer has it in view. `asker`: whoever asked is gone, and was told that it was not done; so it is not, unless it was being written. */
+  const resolve = async (pid: string, status: 'accepted' | 'rejected', mark?: string, asker?: AbortSignal) => (await proposalById(pid)) && asking(true, (passed) => using(pid.split('~')[0], () => withLock(`${pid.split('~')[0]}:resolve`, async () => {
+    const stay = () => { if (asker?.aborted) throw abandoned() }
+    stay()
     const prop = await proposalById(pid)
     if (prop.status !== 'open') throw new HttpError(409, `proposal already ${prop.status}`)
     // accepted before, and the lab stopped before noting it: it is noted now, and never applied over what came after
     // one that cannot be read shows no save, which does not keep its proposal from being rejected
     const done = await history(prop.projectId).then((saves) => appliedIn(saves, pid), (e) => { if (status === 'accepted') throw e; return undefined })
     const project = done !== undefined ? await get(prop.projectId) : status === 'accepted'
-      ? await applyProposalPatch(prop.projectId, prop.patch, { author: prop.author, message: prop.title, proposal: pid }, madeOn(mark)).catch((e) => {
+      ? await applyProposalPatch(prop.projectId, prop.patch, { author: prop.author, message: prop.title, proposal: pid }, passed, madeOn(mark), stay).catch((e) => {
           if (e instanceof HttpError && e.status === 400) throw new HttpError(409, `La propuesta ya no encaja en el proyecto, que cambió desde entonces: ${e.message}`)
           throw e
         })
@@ -384,7 +423,7 @@ export const createStore = (root: string, bus?: Bus, readOnly = false) => {
     bus?.emit(`proposal:${resolved.status}`, { ...resolved, rev: project?.rev })
     if (resolved.status !== status) throw new HttpError(409, `proposal already ${resolved.status}`)
     return { proposal: resolved, project }
-  }))
+  })))
 
   const history = historyOf(readOnly)
   // `using` is a lock, and writes nothing itself

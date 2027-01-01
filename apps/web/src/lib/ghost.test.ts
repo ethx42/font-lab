@@ -345,10 +345,10 @@ test('no refusal of another document reaches the dashboard in the words meant fo
   before = (_, method) => (method === 'GET' ? undefined : answer({ error: CHANGED, rev: 9, mark: 'x' }, undefined, 409))
   const writes = [
     () => api.putProject(st().project, 'x', 'y'),
-    () => api.accept('a~P', 'y'),
+    () => api.accept('a~P', 'y', 'k'),
     () => api.restore('a', 1, 'y'),
     () => api.lettering.put('a', { ...newComposition('rotulo', 'x', {}), rev: 1 }, 'x', 1, 'y'),
-    () => api.lettering.accept('a~L', 1, 'y'),
+    () => api.lettering.accept('a~L', 1, 'y', 'k'),
   ]
   for (const write of writes) {
     const e = await write().then(() => null, (x: unknown) => x as ApiError)
@@ -1120,7 +1120,7 @@ test('nothing else puts a document of the lab, or its number and mark, in the pl
   ])
   // a conflict carries a document, and says what may take the place of the one here
   expect([...conflicts].sort()).toEqual([
-    'lib/lettering.ts: keepOnTable', 'lib/lettering.ts: meetRefused', 'lib/lettering.ts: putBack', 'lib/lettering.ts: saveLettering', 'lib/persistence.ts: compare',
+    'lib/lettering.ts: acceptLetteringProposal', 'lib/lettering.ts: keepOnTable', 'lib/lettering.ts: meetRefused', 'lib/lettering.ts: putBack', 'lib/lettering.ts: saveLettering', 'lib/persistence.ts: compare',
     'lib/persistence.ts: recoverSnapshot', 'lib/persistence.ts: saveNow', 'lib/repair.ts: bring',
   ])
   // one that ends a save also sends what waited behind it
@@ -1274,6 +1274,7 @@ for (const [how, mark] of [['unsaid', false], ['with its mark', true]] as const)
     await acceptProposal('a~P')
     await settled()
     expect([asked.filter((x) => x.path.startsWith('POST')).length, there.meta.designer, lsb(st().project), st().dirty, !!st().conflict]).toEqual([0, 'siete', 33, true, true])
+    expect(toasts()).toContain('La propuesta no se aceptó porque hay dos versiones de esta tipografía. Elige primero cuál conservar y acepta otra vez.')
   })
 
 test('«Aceptar» of a piece with the band in view: nothing is accepted, and the work stays on the table', async () => {
@@ -1286,6 +1287,7 @@ test('«Aceptar» of a piece with the band in view: nothing is accepted, and the
   asked = []
   await acceptPiece()
   expect([asked.filter((x) => x.path.startsWith('POST')).length, piece!.text, lt().comp?.text, lt().conflict?.text]).toEqual([0, 'seis', 'mía', 'seis'])
+  expect(toasts().filter((t) => t.startsWith('La propuesta'))).toEqual(['La propuesta no se aceptó porque hay dos versiones de esta pieza. Elige primero cuál conservar y acepta otra vez.'])
 })
 
 // ---- a refused save of a piece that is not on the table any more ----

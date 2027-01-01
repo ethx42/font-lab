@@ -271,7 +271,7 @@ describe('python worker', () => {
         const res = await req('/api/projects/demo/preview', { json: { location: 400, project: { ...p, features: { extra } } } })
         expect(res.status).toBe(400)
         const { error } = await res.json()
-        expect(error).toContain('OpenType features')
+        expect(error).toContain('las funciones OpenType no compilan')
         expect(error).not.toMatch(/etc|root:|\.py|Traceback/)
       }
       const ro = createApp(lab, { readOnly: true })
@@ -287,6 +287,9 @@ describe('python worker', () => {
     async () => {
       const p: Project = await (await req('/api/projects/demo')).json()
       const at = (wght: number) => req('/api/projects/demo/preview', { json: { location: { wght }, project: { ...p, meta: { ...p.meta, description: 'concurrency' } } } })
+      // its own copyright, which no project says yet: the one it has by default names the year, and a run may go across two
+      const signed = () => { const { fast } = lab, { request } = fast; fast.request = ((cmd: string, q: { ir: FontIR }, ...rest: []) => request(cmd, { ...q, ir: { ...q.ir, copyright: 'Copyright Lab Sans' } }, ...rest)) as typeof request }
+      signed()
       // hash with head timestamps/checksums zeroed (fontTools stamps the compile time)
       const bytes = async (r: Response) => {
         const v = new DataView(await r.arrayBuffer())
@@ -302,9 +305,11 @@ describe('python worker', () => {
       }
       const parallel = await Promise.all([320, 480, 640, 780].map(async (w) => bytes(await at(w))))
       expect(new Set(parallel).size).toBe(4)
+      expect(Buffer.from(await (await at(320)).arrayBuffer()).includes(Buffer.from('Copyright Lab Sans', 'utf16le').swap16())).toBe(true)
       await lab.stop() // fresh cache + worker: sequential compiles must match
       lab = createLab({ root })
       app = createApp(lab)
+      signed()
       for (const [i, w] of [320, 480, 640, 780].entries()) expect(await bytes(await at(w))).toBe(parallel[i])
     },
     60_000,

@@ -1,7 +1,9 @@
 import type { Subprocess } from 'bun'
 import { PIPELINE_DIR } from './config'
-import { endTree, type Who } from './ending'
-import { HttpError, inWriting } from './errors'
+import type { Project } from '@lab/engine'
+import type { Broken } from '@lab/lettering'
+import { endTree, memoryOf, type Who } from './ending'
+import { HttpError, abandoned, inWriting } from './errors'
 
 export type Failed = { op: 'writing' | 'reading'; code: string; path: string }
 export class WorkerError extends Error {
@@ -13,6 +15,27 @@ export class WorkerError extends Error {
 }
 /** It died, or cannot be heard any more, before it answered: another takes its place. One that answers with an error does so again for the same work. */
 export class WorkerLost extends WorkerError {}
+/** It was ended because the job took more memory than its process may. */
+export class OverLimit extends WorkerError { constructor(cmd: string) { super(`${cmd}: over its limit`) } }
+
+/** The compiler does not take the feature code of the project. `below`: how many lines follow the faulty one, when it says which. */
+export class FeaturesError extends HttpError {
+  /** `message` is safe to show the client */
+  constructor(message: string, readonly detail: string, readonly below: number | null) { super(400, message) }
+  /** What is wrong in the code of the project, which goes last in what was compiled. */
+  in(code: string): Broken {
+    const line = this.below === null ? 0 : code.split('\n').length - this.below, glyphs = /missing from the glyph set: (.+)/.exec(this.detail)?.[1].split(' ')
+    return { detail: this.detail, ...(line > 0 && { line }), ...(glyphs && { glyphs }) }
+  }
+}
+
+/**
+ * What is wrong with the feature code of the project when it is why the compiler did not make its font. Some code gets through the reading and breaks it later, and the compiler does not
+ * say that it was the code: `problemOf` tells, and is asked only then.
+ */
+export const brokenBy = async (e: unknown, cmd: string, p: Project, problemOf?: (p: Project) => Promise<Broken | null>) =>
+  e instanceof FeaturesError ? e.in(p.features.extra)
+  : e instanceof WorkerError && !(e instanceof WorkerLost) && !('code' in e) && e.message.startsWith(`${cmd}: `) ? ((await problemOf?.(p).catch(() => null)) ?? null) : null
 
 /** The work has no answer, and what was doing it is still there. */
 const unended = (name: string) => new HttpError(503, `No se pudo detener el proceso que hacía el trabajo (${name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo.`, 'still-running', { unended: true })
@@ -27,13 +50,16 @@ const introduced = (line: string): Who | undefined => {
   return Number.isSafeInteger(Number(pid)) && Number(pid) > 1 && Number(pid) !== process.pid ? { pid: Number(pid), job: JSON.parse(job) } : undefined
 }
 
-const TIMEOUTS: Record<string, number> = { ping: 30_000, compile_preview: 30_000, metrics: 30_000, build_release: 300_000, qa: 1_500_000 }
+const WINDOWS = process.platform === 'win32'
+const TIMEOUTS: Record<string, number> = { ping: 30_000, compile_preview: 30_000, check_features: 30_000, metrics: 30_000, build_release: 300_000, qa: 1_500_000 }
 
 /**
  * Persistent client for `python -m fontlab.worker` (JSON lines). One request in flight at a time;
  * the rest wait in a queue. A timeout or crash kills the process, rejects that request and restarts on demand.
+ * `most`: what one job may take of memory (bytes) before its process is ended with `OverLimit`. It has to have said who it is, so ask for a `ping` first.
+ * Windows does not tell without a cost: there it is a limit of its job. How long a job takes is of the computer, and no limit of the job.
  */
-export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] } = {}) => {
+export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[]; most?: { memory: number } } = {}) => {
   const cmd = opts.cmd ?? ['uv', 'run', '--quiet', 'python', '-u', '-m', 'fontlab.worker']
   let proc: Subprocess<'pipe', 'pipe', 'inherit'> | null = null
   /** Its output closed: Python is gone too, and not only the `uv` in between. */
@@ -77,8 +103,23 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     pump()
   }
 
+  /** It is looked at from outside: Python hears nothing while one long operation of its own lasts. Most jobs are over before the first look. */
+  const watch = async (id: number, { memory }: { memory: number }) => {
+    for (;;) {
+      await Bun.sleep(200)
+      const pid = who()?.pid
+      if (current?.id !== id) return
+      const used = pid && (await memoryOf(pid))
+      if (current?.id !== id) return
+      if (!used || used <= memory) continue
+      const { cmd } = current
+      console.error(`[${name}] ${cmd} took ${Math.round(used / 2 ** 20)} MB: restarting`)
+      return cut(new OverLimit(cmd))
+    }
+  }
+
   const onLine = (line: string) => {
-    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string; user?: boolean; disk?: Failed }
+    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string; features?: { detail: string; below: number | null }; disk?: Failed }
     try {
       msg = JSON.parse(line)
     } catch {
@@ -88,8 +129,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     if (!job || msg.id !== job.id) return
     current = null
     clearTimeout(job.timer)
-    // `user`: the request's own input was rejected (e.g. feature code) with a message safe to show the client
-    settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(msg.user ? new HttpError(400, msg.error!) : new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace, msg.disk))))
+    settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(msg.features ? new FeaturesError(msg.error!, msg.features.detail, msg.features.below) : new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace, msg.disk))))
     pump()
   }
 
@@ -105,7 +145,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
   }
 
   const start = () => {
-    const p = Bun.spawn(cmd, { cwd: opts.cwd ?? PIPELINE_DIR, stdin: 'pipe', stdout: 'pipe', stderr: 'inherit' })
+    const p = Bun.spawn(cmd, { cwd: opts.cwd ?? PIPELINE_DIR, stdin: 'pipe', stdout: 'pipe', stderr: 'inherit', ...(opts.most && { env: { ...process.env, FONTLAB_MEMORY: String(opts.most.memory) } }) })
     let said: Who | undefined
     proc = p
     who = () => said
@@ -160,6 +200,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
     try {
       proc!.stdin.write(JSON.stringify({ id, cmd: job.cmd, payload: job.payload }) + '\n')
       void proc!.stdin.flush()
+      if (opts.most && !WINDOWS) void watch(id, opts.most)
     } catch (e) {
       fail(new WorkerLost(`${name} worker write failed: ${e}`))
       void kill()
@@ -172,7 +213,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[] 
       if (stopped) return reject(new WorkerLost(`${name} worker stopped`))
       const job: Job = { ...request, waiters: [{ resolve, reject }] }, abandon = () => {
         const i = queue.indexOf(job)
-        if (i >= 0) return queue.splice(i, 1), reject(ends ? signal!.reason : new HttpError(503, 'Request abandoned', null))
+        if (i >= 0) return queue.splice(i, 1), reject(ends ? signal!.reason : abandoned())
         if (!ends || current?.waiters !== job.waiters) return
         cut(signal!.reason)
       }

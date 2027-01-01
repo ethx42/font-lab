@@ -90,6 +90,8 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
   })
 
   // a request with a key is done once, however many times it is sent (calls.ts). In the read-only demo there is nothing to do twice
+  /** Whoever gave up is not told what happened later. One with a key may ask for its answer again, so its work goes on. */
+  const askerOf = (c: Context) => (keyOf(c) ? undefined : c.req.raw.signal)
   const keyOf = (c: Context) => (readOnly || SAFE_METHODS.has(c.req.method) ? undefined : c.req.header('idempotency-key'))
   const small = bodyLimit({ maxSize: KEYED_BODY, onError: () => { throw badRequest('Request body too large') } })
   app.use('/api/*', (c, next) => (keyOf(c) ? small(c, next) : next()))
@@ -304,14 +306,14 @@ export const createApp = (given: Lab & { agents: Agents }, opts: { readOnly?: bo
     const id = c.req.param('id'), rev = parsed.data.patch?.restore
     // nobody could accept one of a save that cannot be used
     if (rev !== undefined) await store.snapshot(id, rev, { use: true })
-    return c.json(await store.propose(id, parsed.data as Parameters<typeof store.propose>[1]), 201)
+    return c.json(await store.propose(id, parsed.data as Parameters<typeof store.propose>[1], askerOf(c)), 201)
   })
 
   app.post('/api/proposals/:pid/accept', async (c) => {
-    const done = await withBasis(markIn((await body(c)).basedOn), (mark) => store.resolve(c.req.param('pid'), 'accepted', mark))
+    const done = await withBasis(markIn((await body(c)).basedOn), (mark) => store.resolve(c.req.param('pid'), 'accepted', mark, askerOf(c)))
     return withMark(c, done, done.project)
   })
-  app.post('/api/proposals/:pid/reject', async (c) => c.json(await store.resolve(c.req.param('pid'), 'rejected')))
+  app.post('/api/proposals/:pid/reject', async (c) => c.json(await store.resolve(c.req.param('pid'), 'rejected', undefined, askerOf(c))))
 
   // ---- lettering (one-off compositions: projects/<id>/lettering/) ---------------------------
   mountLettering(app, lab)

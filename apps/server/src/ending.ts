@@ -34,6 +34,11 @@ const processes = async (ms: number): Promise<Rows> => {
   const cmd = ['ps', '-A', '-o', 'pid=,ppid=,stat=,lstart=']
   return rowsOf((await run(cmd, ms)).said, /^\s*(\d+)\s+(\d+)\s+[^Z\s]\S*\s+(.+?)\s*$/)
 }
+/** What a process has of memory (bytes); 0 if the system does not say. */
+export const memoryOf = async (pid: number) => {
+  const cmd = ['ps', '-o', 'rss=', '-p', String(pid)]
+  return (Number((await run(cmd, GRACE.itself)).said) || 0) * 1024
+}
 /** Those and their descendants, each with its start. */
 const withChildren = (roots: Iterable<[number, string | undefined]>, all: Rows) => {
   const found = new Map(roots)

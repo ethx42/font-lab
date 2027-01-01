@@ -37,25 +37,20 @@ const score = (q: string, text: string) => {
   return i === n.length ? 30 - t.length * 0.01 : 0
 }
 
-export const CommandPalette = () => {
-  const open = useStore((s) => s.paletteOpen)
+/** Mounted anew each time it opens: it never shows, nor adds to, what was typed the last time. */
+export const CommandPalette = () => (useStore((s) => s.paletteOpen) ? <Palette /> : null)
+
+const Palette = () => {
   const [q, setQ] = useState('')
   const [sel, setSel] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const font = useFont('pal')
   const s = useStore(), types = useTypes(), pair = usePair(), undoes = useNextStep('undo'), redoes = useNextStep('redo')
-  useEffect(() => {
-    if (open) {
-      setQ('')
-      setSel(0)
-      setTimeout(() => inputRef.current?.focus(), 0)
-    }
-  }, [open])
-  useEffect(() => void (open && s.server === 'online' && loadBroken()), [open, s.server, s.projects])
+  useEffect(() => void setTimeout(() => inputRef.current?.focus(), 0), [])
+  useEffect(() => void (s.server === 'online' && loadBroken()), [s.server, s.projects])
 
   const cmds = useMemo<Cmd[]>(() => {
-    if (!open) return []
     const set = useStore.setState
     const st = useStore.getState
     // like ⌘Z and ⌘S, these act on the space in view
@@ -95,7 +90,7 @@ export const CommandPalette = () => {
       }),
     ]
     return s.readOnly ? out.filter((c) => !READ_ONLY_HIDDEN.has(c.id)) : out
-  }, [open, s.mode, s.readOnly, undoes, redoes, s.theme, s.leftOpen, s.agentOpen, s.project.masters, s.project.instances, s.project.skin, types, s.project.id, font.names, pair]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s.mode, s.readOnly, undoes, redoes, s.theme, s.leftOpen, s.agentOpen, s.project.masters, s.project.instances, s.project.skin, types, s.project.id, font.names, pair]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const results = useMemo(() => {
     const scored = cmds.map((c) => ({ c, sc: Math.max(score(q, c.label), score(q, c.sub ?? '') * 0.6, c.glyph && q.length === 1 && glyphDef(c.glyph, s.project)?.unicode === q.codePointAt(0) ? 200 : 0) })).filter((x) => x.sc > 0)
@@ -106,12 +101,10 @@ export const CommandPalette = () => {
     return list.slice(0, 80)
   }, [cmds, q])
 
-  useEffect(() => setSel(0), [q])
   useEffect(() => {
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
   }, [sel])
 
-  if (!open) return null
   const close = () => useStore.setState({ paletteOpen: false })
   const exec = (c?: Cmd) => {
     if (!c) return
@@ -129,7 +122,7 @@ export const CommandPalette = () => {
           autoFocus
           value={q}
           placeholder="Escribe un comando, un glifo o una petición para un agente…"
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => (setQ(e.target.value), setSel(0))}
           role="combobox"
           aria-expanded="true"
           aria-controls="palette-list"
