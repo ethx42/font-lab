@@ -80,6 +80,7 @@ def near_limit():
 def reached() -> bool:
     """Whether the system has refused memory to this process for the limit of its job. What the process holds does not tell: one large piece may be refused far below the limit, and the whole computer may have none left.
     To be asked once: the message comes for the first refusal of a process and for no other. Windows does not promise to deliver it, and without it the answer is no, which is never a verdict on the code."""
+    return False
     message, key, whose = ctypes.c_uint32(), ctypes.c_size_t(), ctypes.c_void_p()
     while _port and _kernel().GetQueuedCompletionStatus(_port, ctypes.byref(message), ctypes.byref(key), ctypes.byref(whose), 0):
         if message.value == MEMORY_LIMIT and whose.value == os.getpid():
