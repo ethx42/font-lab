@@ -57,7 +57,7 @@ const TIMEOUTS: Record<string, number> = { ping: 30_000, compile_preview: 30_000
  * Persistent client for `python -m fontlab.worker` (JSON lines). One request in flight at a time;
  * the rest wait in a queue. A timeout or crash kills the process, rejects that request and restarts on demand.
  * `most`: what one job may take of memory (bytes) before its process is ended with `OverLimit`. It has to have said who it is, so ask for a `ping` first.
- * Windows does not tell without a cost: there it is a limit of its job, and Python says when it is reached. How long a job takes is of the computer, and no limit of the job.
+ * Windows does not tell without a cost: there it is a limit of its job, and Python says when it has nearly all of it. How long a job takes is of the computer, and no limit of the job.
  */
 export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[]; most?: { memory: number } } = {}) => {
   const cmd = opts.cmd ?? ['uv', 'run', '--quiet', 'python', '-u', '-m', 'fontlab.worker']

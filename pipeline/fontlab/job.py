@@ -6,6 +6,7 @@ import ctypes
 import json
 import os
 import sys
+import threading
 import time
 from ctypes import wintypes
 
@@ -19,6 +20,10 @@ class _Limits(ctypes.Structure):
         ("processes", ctypes.c_uint32), ("affinity", ctypes.c_size_t), ("priority", ctypes.c_uint32), ("scheduling", ctypes.c_uint32),
         ("io", ctypes.c_uint64 * 6), ("memory", ctypes.c_size_t * 4),
     ]
+
+
+class _Used(ctypes.Structure):
+    _fields_ = [("size", ctypes.c_uint32), ("faults", ctypes.c_uint32), ("others", ctypes.c_size_t * 6), ("now", ctypes.c_size_t), ("peak", ctypes.c_size_t)]
 
 
 class _Ids(ctypes.Structure):
@@ -42,10 +47,24 @@ def _kernel():
         ("TerminateProcess", wintypes.BOOL, wintypes.HANDLE, wintypes.UINT),
         ("WaitForSingleObject", wintypes.DWORD, wintypes.HANDLE, wintypes.DWORD),
         ("CloseHandle", wintypes.BOOL, wintypes.HANDLE),
+        ("K32GetProcessMemoryInfo", wintypes.BOOL, wintypes.HANDLE, wintypes.LPVOID, wintypes.DWORD),
     ]:
         f = getattr(k, name)
         f.restype, f.argtypes = gives, takes
     return k
+
+
+def _most() -> int:
+    return int(os.environ.get("FONTLAB_MEMORY") or 0)
+
+
+def near_limit():
+    """Waits until this process has nearly all the memory that its job may give it; for ever where the job has no such limit. Once it is reached Python may say MemoryError, or go on for minutes with what small pieces it still gets."""
+    if _job is None or not _most():
+        threading.Event().wait()
+    k, used = _kernel(), _Used()
+    while not (k.K32GetProcessMemoryInfo(k.GetCurrentProcess(), ctypes.byref(used), ctypes.sizeof(used)) and used.now >= _most() * 31 // 32):
+        time.sleep(0.1)
 
 
 def tie():
@@ -56,7 +75,7 @@ def tie():
     try:
         k = _kernel()
         job, limits = k.CreateJobObjectW(None, None), _Limits(flags=KILL_ON_JOB_CLOSE)
-        if most := int(os.environ.get("FONTLAB_MEMORY") or 0):  # Python says MemoryError when it is reached
+        if most := _most():
             limits.flags |= PROCESS_MEMORY
             limits.memory[0] = most
         # the launcher of the venv has this process in a job already: this one goes inside

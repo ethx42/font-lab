@@ -4,7 +4,7 @@ permissions: { contents: read }
 jobs:
   probe:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v7
@@ -14,7 +14,7 @@ jobs:
         with: { version: 0.12.18, python-version: '3.12' }
       - run: bun install --frozen-lockfile && cd pipeline && uv sync --locked
       - name: The lab's worker, alone
-        run: N=5 ONLY=liga4,liga3x,liga3x9,liga3x12,liga3x15 timeout 900 bun scripts/probe.ts
+        run: N=5 ONLY=liga4,liga3x,liga3x9,liga3x12,liga3x15,liga3x6,liga2x,enum timeout 1100 bun scripts/probe.ts
       - name: The lab's worker, with every core busy
         if: always()
         run: N=8 LOAD=$NUMBER_OF_PROCESSORS ONLY=liga4,liga3x12 timeout 700 bun scripts/probe.ts

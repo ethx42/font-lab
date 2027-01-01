@@ -6,7 +6,7 @@ It lives as long as its stdin is open: whoever asks reads the answers before clo
 
 from __future__ import annotations
 
-from fontlab.job import introduce
+from fontlab.job import introduce, near_limit
 
 if __name__ == "__main__":
     introduce()  # before the rest is imported, which may take seconds
@@ -18,6 +18,7 @@ import queue
 import signal
 import sys
 import threading
+import time
 import traceback
 from pathlib import Path
 
@@ -151,13 +152,22 @@ def _spent(e: BaseException | None) -> bool:
 
 def main():
     introduce()
+    spent = None  # the answer of the job at hand if it has no memory, made before: then there is none to make it
+
+    def watch():
+        while True:
+            near_limit()
+            if line := spent:
+                os.write(1, line)
+            time.sleep(0.1)
+
+    threading.Thread(target=watch, daemon=True).start()
     sys.stdin.reconfigure(encoding="utf-8")  # requests are UTF-8; Windows decodes a pipe with the ANSI code page
     for line in requests():
         line = line.strip()
         if not line:
             continue
         req = json.loads(line)
-        # made before: when it is needed there is no memory to make it
         spent = (json.dumps({"id": req.get("id"), "ok": False, "error": "MemoryError: there is no more memory for it", "memory": True}) + "\n").encode()
         try:
             resp = {"id": req.get("id"), "ok": True, "result": handle(req)}
@@ -169,6 +179,7 @@ def main():
                 resp = {"id": req.get("id"), "ok": False, "error": str(e), "features": e.info}
             else:
                 resp = {"id": req.get("id"), "ok": False, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-3000:], "disk": failed(e)}
+        spent = None
         sys.stdout.write(json.dumps(resp) + "\n")
         sys.stdout.flush()
 

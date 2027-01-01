@@ -252,14 +252,22 @@ describe('code that takes the compiler too much', () => {
   }, 120_000)
 
   test('is over its limit too when the memory ends where the compiler does not say so, and its process is left', async () => {
-    // fontTools words anything that fails there as a fault of the code, with no reason
+    // Z: fontTools words anything that fails there as a fault of the code, with no reason. Y: Python goes on with the little it still gets
     const script = join(root, 'spent.py'), said = spyOn(console, 'error').mockImplementation(() => {})
-    await writeFile(script, `import sys
+    await writeFile(script, `import sys, time
 sys.path.insert(0, ${JSON.stringify(PIPELINE_DIR)})
 from fontTools.otlLib.builder import SingleSubstBuilder
 from fontlab.worker import main
 real = SingleSubstBuilder.build
 def build(self):
+    if "Y" in self.mapping:
+        held = []
+        try:
+            while len(held) < 1100:
+                held.append(b"x" * 2**20)
+        except MemoryError:
+            pass
+        time.sleep(1000)
     if "Z" in self.mapping:
         raise MemoryError()
     return real(self)
@@ -267,7 +275,7 @@ SingleSubstBuilder.build = build
 main()`)
     const worker = createWorker('spent', { cmd: ['uv', 'run', '--quiet', 'python', '-u', script], most: { memory: 2 ** 30 } }), { problemOf } = createFeatures(worker, async () => false), p = await project('fea')
     try {
-      expect(await problemOf({ ...p, features: { extra: 'feature ss02 { sub Z by b; } ss02;' } })).toMatchObject({ over: true })
+      for (const ends of ['Z', 'Y']) expect(await problemOf({ ...p, features: { extra: `feature ss02 { sub ${ends} by b; } ss02;` } })).toMatchObject({ over: true })
       expect(await problemOf({ ...p, features: { extra: good } })).toBeNull()
     } finally { said.mockRestore(); await worker.stop() }
   }, 120_000)
