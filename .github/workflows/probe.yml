@@ -1,0 +1,27 @@
+name: Probe
+on: pull_request
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { version: 0.12.18, python-version: '3.12' }
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version-file: package.json }
+      - run: bun install --frozen-lockfile && cd pipeline && uv sync --locked
+      - name: The message
+        working-directory: pipeline
+        run: |
+          export PYTHONPATH=.
+          for i in 1 2 3; do uv run --quiet python ../scripts/port.py 10000; done
+          for i in $(seq 200); do uv run --quiet python ../scripts/port.py 1; done | sort | uniq -c | sort -rn | head -50
+          for i in $(seq $NUMBER_OF_PROCESSORS); do python -c "while True: pass" & done
+          echo "port | with every core busy"
+          for i in 1 2 3; do uv run --quiet python ../scripts/port.py 10000; done
+          kill $(jobs -p)
+      - name: The test
+        run: bun test apps/server/src/features.test.ts -t "takes the compiler too much" --timeout 60000
