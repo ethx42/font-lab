@@ -188,7 +188,7 @@
     "es": "exit {returncode}",
     "note": "What is said of a tool that ended without a word: the number of its end, for the log and the agents. New wording, awaiting the owner's approval."
   },
-  "pipeline:pipeline/fontlab/worker.py:a505269e": {
+  "pipeline:pipeline/fontlab/worker.py:dc5fa983": {
     "id": "pipeline.log.exception",
     "decision": "remove",
     "en": "",
