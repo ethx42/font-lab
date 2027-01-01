@@ -183,7 +183,7 @@ export const CompileStatus = () => {
   const server = useStore((s) => s.server)
   const stale = useStore((s) => s.preview.key !== undefined && s.preview.key !== fontKey(s))
   if (server !== 'online') return <div className="compile" title="El motor renderiza en el navegador; la fuente real necesita el servidor."><span className="dot dim" /><span>Motor local</span></div>
-  if (pv.status === 'compiling') return <div className="compile" aria-live="polite"><span className="bar pulse-bar" /><span>Compilando</span></div>
+  if (pv.status === 'compiling') return <div className="compile" aria-live="polite"><span className="pulse-bar" /><span>Compilando</span></div>
   if (pv.status === 'error') return <button className="compile" title={pv.error} onClick={sayPreview}><span className="dot red" /><span>Error de compilación</span></button>
   if (pv.status === 'ready') return <div className="compile" title={`Fuente real cargada como FontFace (${pv.family})`}><span className={`dot ${stale ? 'yellow' : 'cyan'}`} /><span>{stale ? 'Desactualizada' : 'Fuente real'} · {fmtBytes(pv.bytes)} · {pv.ms} ms</span></div>
   return <div className="compile"><span className="dot dim" /><span>Sin compilar</span></div>

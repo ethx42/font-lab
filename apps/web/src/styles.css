@@ -204,7 +204,7 @@ select.field { padding-right: 4px; }
 .compile > :first-child { flex: none; }
 button.compile { border: 0; background: transparent; }
 button.compile:hover { background: var(--hover); }
-.compile .bar { width: 28px; height: 4px; border-radius: 2px; background: var(--skel-2); }
+.compile .pulse-bar { width: 28px; height: 4px; border-radius: 2px; background: var(--skel-2); }
 .palette-btn { display: flex; align-items: center; gap: var(--s2); height: 28px; width: 76px; max-width: 226px; overflow: hidden; padding: 0 6px 0 var(--s2); border-radius: 6px; border: 1px solid var(--line); background: var(--sunken); color: var(--text-3); }
 .palette-btn:hover { border-color: var(--line-2); color: var(--text-2); }
 .palette-btn .grow { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
