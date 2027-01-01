@@ -2,6 +2,7 @@ import { memo, useCallback, useMemo, useState } from 'react'
 import { INTENTS, PARAM_SPECS, NUMERIC_PARAMS, defaultMaster, paramApplies, libraryReads, paramInapplicable, type Intent, type ParamSpec, type Params, type Project, type NumericParam } from '@lab/engine'
 import { useStore, masterValue } from '../lib/store'
 import { useViewProject } from '../lib/hooks'
+import { useKeeper } from '../lib/keeper'
 import { glyphDef } from '../lib/engine'
 import { gradeOf, masterAt } from '../lib/letter'
 import { DrawingNotes } from './DrawingNotes'
@@ -318,7 +319,7 @@ export const Inspector = () => {
     return <>Ves {where}{atMaster ? ` (${atMaster.name})` : ' interpolado'}; editas el master <b>{tm?.name}</b>.</>
   }, [target, atMaster, tm, where, project])
   return (
-    <aside className="inspector" aria-label="Inspector de ADN">
+    <aside ref={useKeeper()} className="inspector" aria-label="Inspector de ADN">
       <div className="insp-head">
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <strong>ADN</strong>

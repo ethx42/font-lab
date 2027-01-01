@@ -219,7 +219,10 @@ button.compile:hover { background: var(--hover); }
 
 /* axis scrubber */
 /* as wide as with their shortest tracks, and up to the longest before the empty space of the bar has any */
-.topbar > .axes { display: flex; align-items: center; gap: var(--s2); width: min-content; max-width: max-content; min-width: 0; flex: 1000000 1 auto; overflow: auto hidden; scrollbar-width: thin; align-self: stretch; padding: 0 4px; margin: 0 -4px; }
+.topbar > .axes { display: flex; align-items: flex-start; gap: var(--s2); width: min-content; max-width: max-content; min-width: 0; flex: 1000000 1 auto; overflow: auto hidden; align-self: stretch; padding: 7.5px 4px 0; margin: 0 -4px; scroll-padding: 0 4px; }
+/* under the axes, which stay where they are when it comes */
+.axes::-webkit-scrollbar { height: 6px; }
+.axes::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
 .axis { display: grid; align-items: center; gap: var(--s2); grid-template-columns: auto minmax(var(--track-min, 64px), 260px) auto auto; }
 .axis[data-multi='true'] { grid-template-columns: auto auto minmax(var(--track-min, 64px), 120px) auto; }
 .axis-track { position: relative; height: 28px; cursor: ew-resize; touch-action: none; }
@@ -229,8 +232,10 @@ button.compile:hover { background: var(--hover); }
 .axis-track .master { position: absolute; top: 9px; width: 9px; height: 9px; transform: translate(-50%, 0) rotate(45deg); border: 1.5px solid var(--text-2); background: var(--app); }
 .axis-track .master[data-target='true'] { border-color: var(--cyan); background: var(--cyan-soft); }
 .axis-track .thumb { position: absolute; top: 6px; width: 4px; height: 16px; border-radius: 2px; background: var(--text); transform: translateX(-50%); box-shadow: 0 0 0 3px var(--app); }
-.axis-track:focus-visible { outline-offset: 2px; }
-.axes > select.field { flex: none; }
+/* inside: what scrolls cuts what is drawn around */
+.axes :focus-visible { outline-offset: -2px; }
+.agent-pane:focus-visible { outline-offset: -2px; }
+.axes > select.field { flex: none; margin-top: 2px; }
 .axis-tag { color: var(--text-3); font-size: 10px; }
 .ro-badge { flex: none; height: 22px; padding: 0 8px; border-radius: 11px; display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; white-space: nowrap; color: var(--yellow); background: var(--yellow-soft); }
 .axis-inst { display: flex; gap: 1px; }

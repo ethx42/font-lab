@@ -1,10 +1,11 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { isSkin, type Project } from '@lab/engine'
 import { useStore } from '../lib/store'
 import { proposedProject, diffProjects, fmtVal, type Proposal, type Change } from '../lib/proposals'
 import { runAgent, stopAgent, checkAgent, acceptProposal, rejectProposal, copyText, type AgentMode } from '../lib/actions'
 import type { AgentStatus } from '../lib/api'
 import { MOD, useHere } from '../lib/hooks'
+import { park } from '../lib/keeper'
 import { useComparison } from '../lib/judge'
 import { DrawnLetters } from './DrawnLetters'
 import { Effects } from './Judge'
@@ -155,9 +156,14 @@ export const AgentPanel = () => {
   // in braces: scrolling in recent Chrome returns a promise, which React would call as a cleanup
   useEffect(() => { logEnd.current?.scrollIntoView({ block: 'nearest' }) }, [log.length])
 
+  const cantRun = server !== 'online' || readOnly || available === false, box = useRef<HTMLTextAreaElement>(null), pane = useRef<HTMLElement>(null)
+  // a box that can no longer be typed in loses the keyboard without a word, and what is typed next would be shortcuts of the lab
+  useLayoutEffect(() => { if (cantRun && box.current && box.current.ownerDocument?.activeElement === box.current) park(true) }, [cantRun])
+  useLayoutEffect(() => { if (!open) pane.current?.removeAttribute('data-typing') }, [open])
+
   if (!open)
     return (
-      <aside className="agent-pane agent-strip" aria-label="Agentes">
+      <aside ref={pane} className="agent-pane agent-strip" aria-label="Agentes">
         <button onClick={() => useStore.setState({ agentOpen: true })} title={`Agentes y propuestas (${MOD}J)`}>
           <Ic.Agent /> Agentes
           {pending.length > 0 && <span className="badge sev" style={{ background: 'var(--magenta)', color: 'var(--app)' }}>{pending.length}</span>}
@@ -170,9 +176,8 @@ export const AgentPanel = () => {
     void runAgent(goal, mode, role)
     setGoal('')
   }
-  const cantRun = server !== 'online' || readOnly || available === false
   return (
-    <aside className="agent-pane" aria-label="Agentes">
+    <aside ref={pane} className="agent-pane" aria-label="Agentes">
       <div className="panel-h">
         <Ic.Agent />
         <span className="grow">Agentes</span>
@@ -185,6 +190,7 @@ export const AgentPanel = () => {
       <div className="scroll" style={{ flex: 1 }}>
         <div className="run-box">
           <textarea
+            ref={box}
             className="field"
             rows={2}
             value={goal}

@@ -84,10 +84,11 @@ const holds = (expression: string) => () => page.evaluate<boolean>(`!!(${express
 const seen = (sel: string, text = '') => `[...document.querySelectorAll(${q(sel)})].find((e) => e.getClientRects().length && !e.disabled && e.textContent.includes(${q(text)}))`
 const appears = (element: string, what: string) => until(holds(element), () => `never saw ${what}`)
 const goes = (sel: string, what: string) => until(holds(`!document.querySelector(${q(sel)})`), () => `${what} never went away`)
+const wide = (width: number) => page.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 0, mobile: false })
 /** What is out of its bar or over its neighbour, and the panels that are out of the window or leave the canvas less than its tools need. What the axes scroll away is in its place. */
 const SPILLS = `(() => {
   const box = (e) => e.getBoundingClientRect(), says = (e) => (e.ariaLabel || e.textContent || e.className).slice(0, 30), out = []
-  for (const bar of document.querySelectorAll('.topbar, .modebar')) {
+  for (const bar of document.querySelectorAll('.topbar, .modebar, .canvas > .subbar')) {
     const axes = bar.querySelector('.axes'), inside = (e, of) => box(e).left >= box(of).left - 0.5 && box(e).right <= box(of).right + 0.5
     const all = [...bar.querySelectorAll('button, select, input, .axis-track, .compile')].filter((e) => box(e).width && (!axes?.contains(e) || inside(e, axes)))
     for (const [i, a] of all.entries()) {
@@ -183,13 +184,13 @@ const turn = async (key: string) => {
   return shown()
 }
 
-const create = async (family: string) => {
+const create = async (family: string, start = 'Humanista') => {
   await mod('k')
   // WAITS-FOR-MEND (palette): for an instant it still holds what was typed in it before
   await appears(`document.activeElement?.matches('.palette input') && !document.activeElement.value && document.activeElement`, 'the command palette, empty')
   await page.type('Nueva tipografía')
   await page.press('Enter')
-  await click(seen('dialog.starts button.start', 'Humanista'), 'the card "Humanista"')
+  await click(seen('dialog.starts button.start', start), `the card "${start}"`)
   await click(seen('dialog.starts input[aria-label="Nombre de la familia"]'), 'the name field')
   await page.type(family)
   await click(seen('dialog.starts button.primary', `Crear «${family}»`), `the button "Crear «${family}»"`)
@@ -197,7 +198,7 @@ const create = async (family: string) => {
   await opened(family)
   const id = ((await (await fetch(`${lab.api}/api/projects`)).json()) as { id: string; family: string }[]).find((p) => p.family === family)?.id ?? ''
   // the one of the card that was chosen, as the gallery makes it
-  const made = STARTS.find((x) => x.label === 'Humanista')!.make(id, family), kept = await json(id, 'project.json')
+  const made = STARTS.find((x) => x.label === start)!.make(id, family), kept = await json(id, 'project.json')
   equal([kept?.meta.family, kept?.masters], [family, made.masters], `the file of "${id}"`)
   starts.set(id, kept)
   return id
@@ -549,27 +550,73 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     await stored(one, lost, 'after recovering the snapshot')
     await status('En vivo')
   }],
-  ['the bars and the panels hold in every width, with the agents and without, whatever the bar says', async () => {
-    const first = (sel: string) => `document.createTreeWalker(document.querySelector(${q(sel)}), NodeFilter.SHOW_TEXT).nextNode().data`, name = first('.proj-btn'), compile = first('.topbar .compile')
-    const says = (a: string, b: string) => page.evaluate(`void (${name} = ${q(a)}, ${compile} = ${q(b)})`), was = [await page.evaluate<string>(name), await page.evaluate<string>(compile)] as const
-    await appears(seen('.agent-strip button'), 'the agents, closed')
-    for (const agents of ['closed', 'open']) {
-      if (agents === 'open') await mod('j')
-      await until(holds(`!!document.querySelector('.agent-strip') === ${agents === 'closed'}`), () => `the agents are not ${agents}`)
-      // 900 is the narrowest window the walk of the copy audit looks at; 1195 and 1196 are the two sides of where the agents take the place of the inspector
-      for (const width of [900, 1024, 1195, 1196, 1200, 1440, 1920]) {
-        await page.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 0, mobile: false })
-        for (const said of [was, ['Una tipografía con un nombre muy largo', 'Desactualizada · 11.5 MB · 12345 ms']] as const) {
-          await says(said[0]!, said[1]!)
-          const at = `at ${width} px, agents ${agents}, "${said[0]}"`
-          equal(await page.evaluate(SPILLS), [], at)
-          for (const tab of ['Tester', 'Variaciones', 'Release', 'Componer']) await until(async () => !!(await page.evaluate(spot(seen('.modebar button', tab)))), () => `${at}: "${tab}" cannot be clicked`)
+  ['the bars and the panels hold in every width, with the agents and without, with one axis, two, or a piece', async () => {
+    const first = (sel: string) => `document.createTreeWalker(document.querySelector(${q(sel)}), NodeFilter.SHOW_TEXT).nextNode().data`, name = first('.proj-btn')
+    const holdUp = async (what: string, compile: string, tabs: string[]) => {
+      const says = (a: string, b: string) => page.evaluate(`void (${name} = ${q(a)}${compile && `, ${compile} = ${q(b)}`})`), was = [await page.evaluate<string>(name), compile && await page.evaluate<string>(compile)] as const
+      for (const agents of ['closed', 'open']) {
+        await until(holds(`!!document.querySelector('.agent-strip') === ${agents === 'closed'}`), () => `the agents are not ${agents}`)
+        // 900 is the narrowest window the walk of the copy audit looks at; 1195 and 1196 are the two sides of where the agents take the place of the inspector
+        for (const width of [900, 1024, 1195, 1196, 1200, 1440, 1920]) {
+          await wide(width)
+          for (const said of [was, ['Una tipografía con un nombre muy largo', 'Desactualizada · 11.5 MB · 12345 ms']] as const) {
+            await says(said[0], said[1])
+            const at = `${what} at ${width} px, agents ${agents}, "${said[0]}"`
+            equal(await page.evaluate(SPILLS), [], at)
+            for (const tab of tabs) await until(async () => !!(await page.evaluate(spot(seen('.modebar button', tab)))), () => `${at}: "${tab}" cannot be clicked`)
+          }
+          await says(was[0], was[1])
         }
-        await says(...was)
+        await mod('j')
       }
+      await wide(1440)
     }
-    await mod('j')
-    await page.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 0, mobile: false })
+    const status = first('.topbar .compile'), tabs = ['Tester', 'Variaciones', 'Release', 'Componer']
+    await holdUp('one axis', status, tabs)
+    await create('Dos ejes', 'Prisma')
+    await until(holds(`document.querySelectorAll('.axis').length === 2`), () => 'the second axis never came')
+    await holdUp('two axes', status, tabs)
+    await choose('Paseo')
+    await opened('Paseo')
+    await click(seen('.topbar button', 'Composición'), 'the button "Composición"')
+    await appears(field, 'the piece')
+    await holdUp('a piece', '', [])
+    await click(seen('.topbar button', 'Tipografía'), 'the button "Tipografía"')
+    await appears(seen('.modebar button', 'Tester'), 'the tabs')
+  }],
+  ['what is typed in the inspector is never a shortcut of the lab when the agents take its place, and the keyboard comes back', async () => {
+    const hidden = holds(`!document.querySelector('.inspector').getClientRects().length`), shownAgain = holds(`document.querySelector('.inspector').getClientRects().length`)
+    const tab = () => page.evaluate<string>(`document.querySelector('.modes [aria-current]').textContent`), had = await shown(), was = await tab()
+    const box = `document.querySelector('.inspector input[inputmode=decimal][aria-label="Peso (asta) valor"]')`
+    const half = async () => { await click(box, 'the number of the knob'); await page.press('1') }
+    await half()
+    await click(`document.querySelector('.foot')`, 'the bar at the foot')
+    await page.evaluate('document.activeElement.blur()')
+    const left = await shown()
+    const back = async () => { await leave(); await mod('z'); await shows(had, 'after undoing') }
+    await back()
+    const ways: [string, () => unknown, () => unknown, () => unknown][] = [
+      ['the agents open', () => wide(1100), () => mod('j'), () => mod('j')],
+      ['the window gets narrow', () => mod('j'), () => wide(1100), () => mod('j')],
+      ['the left column opens', async () => { await wide(1100); await mod('b'); await mod('j') }, () => mod('b'), () => mod('j')],
+    ]
+    for (const [how, before, hide, show] of ways) {
+      await before()
+      await until(shownAgain, () => `${how}: there is no inspector to begin with`)
+      await half()
+      await hide()
+      await until(hidden, () => `${how}: the inspector is still there`)
+      // the lab answers that there is no agent, and their box closes: what is typed goes on being nobody's shortcut
+      for (const key of ['2', '?', '6']) await page.press(key)
+      await appears(seen('.agent-pane .mcp'), 'that there is no agent')
+      for (const key of ['2', '?', '6']) await page.press(key)
+      equal([await tab(), await page.evaluate(`!!document.querySelector('.help')`), await page.evaluate(`!!document.activeElement.closest('.agent-pane')`), await shown()], [was, false, true, left], `${how}, and the person goes on typing`)
+      await show()
+      await until(shownAgain, () => `${how}: the inspector never came back`)
+      await until(holds(`document.activeElement === ${box}`), async () => `${how}: the keyboard did not come back to its number, but is on ${await page.evaluate(`document.activeElement.outerHTML.slice(0, 200)`)}`)
+      await back()
+      await wide(1440)
+    }
   }],
 ]
 
