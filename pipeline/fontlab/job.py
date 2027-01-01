@@ -9,8 +9,10 @@ import sys
 import threading
 import time
 from ctypes import wintypes
+from functools import cache
 
 PROCESS_MEMORY, KILL_ON_JOB_CLOSE, EXTENDED_LIMITS, PROCESS_IDS = 0x100, 0x2000, 9, 3
+TELLS, MEMORY_LIMIT = 7, 9  # the first is a kind of information of a job, the second a message of one
 TERMINATE, QUERY, SYNCHRONIZE = 0x0001, 0x1000, 0x100000
 
 
@@ -30,10 +32,16 @@ class _Ids(ctypes.Structure):
     _fields_ = [("assigned", ctypes.c_uint32), ("listed", ctypes.c_uint32), ("ids", ctypes.c_size_t * 1024)]
 
 
+class _Port(ctypes.Structure):
+    _fields_ = [("key", ctypes.c_void_p), ("port", wintypes.HANDLE)]
+
+
 _job = None
+_port = None
 _said = False
 
 
+@cache
 def _kernel():
     k = ctypes.WinDLL("kernel32", use_last_error=True)
     for name, gives, *takes in [
@@ -47,6 +55,8 @@ def _kernel():
         ("TerminateProcess", wintypes.BOOL, wintypes.HANDLE, wintypes.UINT),
         ("WaitForSingleObject", wintypes.DWORD, wintypes.HANDLE, wintypes.DWORD),
         ("CloseHandle", wintypes.BOOL, wintypes.HANDLE),
+        ("CreateIoCompletionPort", wintypes.HANDLE, wintypes.HANDLE, wintypes.HANDLE, ctypes.c_size_t, wintypes.DWORD),
+        ("GetQueuedCompletionStatus", wintypes.BOOL, wintypes.HANDLE, wintypes.LPVOID, wintypes.LPVOID, wintypes.LPVOID, wintypes.DWORD),
         ("K32GetProcessMemoryInfo", wintypes.BOOL, wintypes.HANDLE, wintypes.LPVOID, wintypes.DWORD),
     ]:
         f = getattr(k, name)
@@ -67,9 +77,18 @@ def near_limit():
         time.sleep(0.1)
 
 
+def reached() -> bool:
+    """Whether the system has refused memory to this process for the limit of its job. What the process holds does not tell: one large piece may be refused far below the limit, and the whole computer may have none left."""
+    message, key, whose = ctypes.c_uint32(), ctypes.c_size_t(), ctypes.c_void_p()
+    while _port and _kernel().GetQueuedCompletionStatus(_port, ctypes.byref(message), ctypes.byref(key), ctypes.byref(whose), 0):
+        if message.value == MEMORY_LIMIT:
+            return True
+    return False
+
+
 def tie():
     """Before anything is started. The only handle of the job is here and no child gets it, so the end of this process closes it."""
-    global _job
+    global _job, _port
     if sys.platform != "win32":
         return
     try:
@@ -78,6 +97,10 @@ def tie():
         if most := _most():
             limits.flags |= PROCESS_MEMORY
             limits.memory[0] = most
+            port = k.CreateIoCompletionPort(wintypes.HANDLE(-1), None, 0, 1)
+            if not (port and k.SetInformationJobObject(job, TELLS, ctypes.byref(_Port(None, port)), ctypes.sizeof(_Port))):
+                raise ctypes.WinError(ctypes.get_last_error())
+            _port = port
         # the launcher of the venv has this process in a job already: this one goes inside
         if not (job and k.SetInformationJobObject(job, EXTENDED_LIMITS, ctypes.byref(limits), ctypes.sizeof(limits)) and k.AssignProcessToJobObject(job, k.GetCurrentProcess())):
             raise ctypes.WinError(ctypes.get_last_error())

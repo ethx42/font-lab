@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 48826,
+    "literals": 48869,
     "text": 3957,
     "rows": 3912,
     "skipped": {
-      "comparison-operand": 1935,
+      "comparison-operand": 1936,
       "css-class": 1002,
       "css-value": 165,
       "dom-attribute": 242,
@@ -29,13 +29,13 @@
       "pdf-syntax": 40,
       "process-argument": 22,
       "protocol-field": 32,
-      "python-data": 614,
-      "python-docstring": 38,
+      "python-data": 620,
+      "python-docstring": 39,
       "seed-name": 46,
       "storage-key": 49,
       "string-operation": 105,
       "svg-path-data": 137,
-      "test-file": 26593,
+      "test-file": 26628,
       "type-position": 1137,
       "url/path": 220
     }
@@ -1978,11 +1978,11 @@
       }
     },
     "server": {
-      "literals": 12621,
+      "literals": 12657,
       "text": 649,
       "rows": 656,
       "skipped": {
-        "comparison-operand": 249,
+        "comparison-operand": 250,
         "css-value": 24,
         "dom-event-name": 41,
         "env-variable": 9,
@@ -2003,7 +2003,7 @@
         "storage-key": 10,
         "string-operation": 32,
         "svg-path-data": 4,
-        "test-file": 10251,
+        "test-file": 10286,
         "type-position": 119,
         "url/path": 155
       },
@@ -2275,11 +2275,11 @@
           "skipped": {}
         },
         "apps/server/src/features.test.ts": {
-          "literals": 398,
+          "literals": 433,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 398
+            "test-file": 433
           }
         },
         "apps/server/src/features.ts": {
@@ -2901,11 +2901,11 @@
           }
         },
         "apps/server/src/worker.ts": {
-          "literals": 53,
+          "literals": 54,
           "text": 18,
           "rows": 18,
           "skipped": {
-            "comparison-operand": 4,
+            "comparison-operand": 5,
             "dom-event-name": 1,
             "identifier": 3,
             "import-specifier": 6,
@@ -5361,12 +5361,12 @@
       }
     },
     "pipeline": {
-      "literals": 681,
+      "literals": 688,
       "text": 29,
       "rows": 29,
       "skipped": {
-        "python-data": 614,
-        "python-docstring": 38
+        "python-data": 620,
+        "python-docstring": 39
       },
       "files": {
         "pipeline/fontlab/__init__.py": {
@@ -5394,12 +5394,12 @@
           }
         },
         "pipeline/fontlab/job.py": {
-          "literals": 42,
+          "literals": 47,
           "text": 1,
           "rows": 1,
           "skipped": {
-            "python-data": 36,
-            "python-docstring": 5
+            "python-data": 40,
+            "python-docstring": 6
           }
         },
         "pipeline/fontlab/measure.py": {
@@ -5421,11 +5421,11 @@
           }
         },
         "pipeline/fontlab/worker.py": {
-          "literals": 135,
+          "literals": 137,
           "text": 2,
           "rows": 2,
           "skipped": {
-            "python-data": 129,
+            "python-data": 131,
             "python-docstring": 4
           }
         }
@@ -5466,7 +5466,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1935,
+      "count": 1936,
       "samples": [
         "http:",
         "https:",
@@ -5746,7 +5746,7 @@
     {
       "rule": "python-data",
       "reason": "a key, path, table tag, flag or format of the font compiler; what it raises, prints or writes in the name table is inventoried",
-      "count": 614,
+      "count": 620,
       "samples": [
         "Regular",
         "Italic",
@@ -5756,7 +5756,7 @@
     {
       "rule": "python-docstring",
       "reason": "documentation in the source of the pipeline",
-      "count": 38,
+      "count": 39,
       "samples": [
         "Compile Font Lab IR (JSON) into production TrueType fonts. IR contour encoding: ",
         "The door every IR goes through, whoever made it: what is packed, or computed wit",
@@ -5766,7 +5766,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 26593,
+      "count": 26628,
       "samples": [
         "node:fs",
         "{line}",

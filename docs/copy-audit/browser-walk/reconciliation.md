@@ -247,7 +247,7 @@ Data rules:
 | [font-lab] release: {e} | apps/server/src/builds.ts:105 |
 | [font-lab] release: {e} | apps/server/src/builds.ts:189 |
 | [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:203 |
-| [font-lab] OpenType features not checked: {0} | apps/server/src/features.ts:105 |
+| [font-lab] OpenType features not checked: {0} | apps/server/src/features.ts:106 |
 | [font-lab] history index: {0} | apps/server/src/history.ts:33 |
 | [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:160 |
 | [font-lab] no first typeface: {message} | apps/server/src/index.ts:17 |
@@ -261,12 +261,12 @@ Data rules:
 | [font-lab] release of {id}: {e} | apps/server/src/release.ts:481 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:254 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:375 |
-| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:93 |
-| [{name}] {cmd} took {Math} MB: restarting | apps/server/src/worker.ts:116 |
-| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:126 |
-| [{name}] {cmd} took all the memory it may: restarting | apps/server/src/worker.ts:131 |
-| [{name}] output ended | apps/server/src/worker.ts:143 |
-| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:198 |
+| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:94 |
+| [{name}] {cmd} took {Math} MB: restarting | apps/server/src/worker.ts:122 |
+| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:132 |
+| [{name}] {cmd} took all the memory it may: restarting | apps/server/src/worker.ts:136 |
+| [{name}] output ended | apps/server/src/worker.ts:149 |
+| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:204 |
 | FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:22 |
 | FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:23 |
 | font-lab MCP: {refused} | apps/mcp/src/index.ts:26 |
@@ -296,7 +296,7 @@ Data rules:
 | {name}: {contours} contours > {0} | packages/engine/src/styles/organic/organicity.ts:132 |
 | {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
 | removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:316 |
-| [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:86 |
+| [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:109 |
 
 #### needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again (75)
 
@@ -654,15 +654,15 @@ Data rules:
 | Renderer busy, retry shortly | apps/server/src/lettering/raster.ts:16 |
 | Render exceeded the {0} s budget: lower the canvas, width or growth | apps/server/src/lettering/raster.ts:48 |
 | Rasterizer failed (see the server log) | apps/server/src/lettering/raster.ts:51 |
-| {name} worker stopped | apps/server/src/worker.ts:144 |
-| {name} worker exited with code {code} | apps/server/src/worker.ts:176 |
-| {name} worker did not start: {e} | apps/server/src/worker.ts:187 |
-| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:188 |
-| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:199 |
-| {name} worker write failed: {e} | apps/server/src/worker.ts:207 |
-| {name} worker stopped | apps/server/src/worker.ts:215 |
-| {name} worker stopped | apps/server/src/worker.ts:230 |
-| {name} worker stopped | apps/server/src/worker.ts:231 |
+| {name} worker stopped | apps/server/src/worker.ts:150 |
+| {name} worker exited with code {code} | apps/server/src/worker.ts:182 |
+| {name} worker did not start: {e} | apps/server/src/worker.ts:193 |
+| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:194 |
+| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:205 |
+| {name} worker write failed: {e} | apps/server/src/worker.ts:213 |
+| {name} worker stopped | apps/server/src/worker.ts:221 |
+| {name} worker stopped | apps/server/src/worker.ts:236 |
+| {name} worker stopped | apps/server/src/worker.ts:237 |
 
 #### needs-external-failure: a render that carries forbidden SVG, which the lab never draws (13)
 
@@ -783,7 +783,7 @@ Data rules:
 | There was no time: the computer may be busy or the code very heavy. Call it again in a moment; if it happens again, use smaller classes or shorter rules. | apps/server/src/features.ts:53 |
 | Call it again in a moment. | apps/server/src/features.ts:53 |
 | Tell the user why, in the words of the lab: {why} | apps/server/src/features.ts:53 |
-| This change would leave the OpenType features of the font not compiling, so it was not proposed or applied. {where} Keep the glyphs that they name, or change th… | apps/server/src/features.ts:110 |
+| This change would leave the OpenType features of the font not compiling, so it was not proposed or applied. {where} Keep the glyphs that they name, or change th… | apps/server/src/features.ts:111 |
 
 #### needs-data: a typeface whose OpenType features do not compile; written after the walk, which has not been recorded again (8)
 
@@ -901,7 +901,7 @@ Data rules:
 | Text | Source |
 | --- | --- |
 | Check | apps/server/src/features.ts:31 |
-| no answer in time | apps/server/src/features.ts:96 |
+| no answer in time | apps/server/src/features.ts:97 |
 | {cmd}: over its limit | apps/server/src/worker.ts:19 |
 
 #### not-reached: fallback for a proposal that left the list while it is shown on the canvas (2)

@@ -2,12 +2,12 @@ import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { defsOf, featureCode, isStatic, outlineOf, projectToIR, type Project } from '@lab/engine'
+import { defsOf, featureCode, isStatic, newProject, outlineOf, projectToIR, type Project } from '@lab/engine'
 import { startOf } from '@lab/lettering'
 import { createApp } from './app'
 import { PIPELINE_DIR } from './config'
 import { HttpError } from './errors'
-import { createFeatures } from './features'
+import { createFeatures, hollowIR } from './features'
 import { DRAW_LIMITS } from './ir'
 import { createLab } from './lab'
 import { oneWeight } from './one-weight.fixture'
@@ -251,36 +251,111 @@ describe('code that takes the compiler too much', () => {
     } finally { said.mockRestore() }
   }, 120_000)
 
-  test('is over its limit too when the memory ends where the compiler does not say so, and its process is left', async () => {
-    // Z: fontTools words anything that fails there as a fault of the code, with no reason. Y: Python goes on with the little it still gets
-    const script = join(root, 'spent.py'), said = spyOn(console, 'error').mockImplementation(() => {})
+  /** The compiler, with `change` made to it before it hears anything. */
+  const changed = async <T>(change: string, run: (worker: ReturnType<typeof createWorker>) => Promise<T>, most: { memory: number } | null = { memory: 2 ** 30 }) => {
+    const script = join(root, `changed-${Bun.randomUUIDv7()}.py`), said = spyOn(console, 'error').mockImplementation(() => {})
     await writeFile(script, `import sys
 sys.path.insert(0, ${JSON.stringify(PIPELINE_DIR)})
-from fontTools.otlLib.builder import SingleSubstBuilder
-from fontlab.worker import main
+import os, time
+from fontlab import worker
+def take(mb):
+    held = []
+    try:
+        while len(held) < mb:
+            held.append(b"x" * 2**20)
+    except MemoryError:
+        pass
+    return held
+def look(held, until):  # memory that nobody looks at is not counted for long on a Mac
+    while time.monotonic() < until:
+        for block in held:
+            block.count(0)
+${change}
+worker.main()`)
+    const worker = createWorker('changed', { cmd: ['uv', 'run', '--quiet', 'python', '-u', script], ...(most && { most }) })
+    try { return await run(worker) } finally { said.mockRestore(); await worker.stop() }
+  }
+  /** What fontTools does with the rule for a letter, in the place where it words any failure as one of the code, with no reason. */
+  const building = (letter: string, does: string) => `from fontTools.otlLib.builder import SingleSubstBuilder
 real = SingleSubstBuilder.build
 def build(self):
-    if "Y" in self.mapping:
-        held = []
-        try:
-            while len(held) < 1100:
-                held.append(b"x" * 2**20)
-        except MemoryError:
-            pass
-        while True:  # memory that nobody looks at is not counted for long on a Mac
-            for block in held:
-                block.count(0)
-    if "Z" in self.mapping:
-        raise MemoryError()
+    if "${letter}" in self.mapping:
+        ${does}
     return real(self)
-SingleSubstBuilder.build = build
-main()`)
-    const worker = createWorker('spent', { cmd: ['uv', 'run', '--quiet', 'python', '-u', script], most: { memory: 2 ** 30 } }), { problemOf } = createFeatures(worker, async () => false), p = await project('fea')
-    try {
-      for (const ends of ['Z', 'Y']) expect(await problemOf({ ...p, features: { extra: `feature ss02 { sub ${ends} by b; } ss02;` } })).toMatchObject({ over: true })
-      expect(await problemOf({ ...p, features: { extra: good } })).toBeNull()
-    } finally { said.mockRestore(); await worker.stop() }
-  }, 120_000)
+SingleSubstBuilder.build = build`
+  const rule = (letter: string) => `feature ss02 { sub ${letter} by b; } ss02;`
+
+  test('is over its limit too when Python goes on with the little it still gets, and says nothing', () => changed(building('Y', 'look(take(1100), float("inf"))'), async (worker) => {
+    const { problemOf } = createFeatures(worker, async () => false), p = await project('fea')
+    expect(await problemOf({ ...p, features: { extra: rule('Y') } })).toMatchObject({ over: true })
+    expect(await problemOf({ ...p, features: { extra: good } })).toBeNull()
+  }), 120_000)
+
+  test('is said before the memory ends, and whoever looks at it goes on after a failure of its own', () => changed(`times = []
+def near():
+    times.append(1)
+    if len(times) < 3:
+        raise MemoryError()
+worker.near_limit = near
+worker.handle = lambda req: {} if req["cmd"] == "ping" else time.sleep(1000)`, async (worker) => {
+    await worker.request('ping')
+    await expect(worker.request('work', {}, 20_000)).rejects.toBeInstanceOf(OverLimit)
+  }), 60_000)
+
+  test('is not told from what another job left: each has a process that has done nothing else', () => changed(`left = []
+def handle(req):
+    if req["cmd"] == "ping":
+        return {"pid": os.getpid()}
+    held = take(req["payload"]["takes"])
+    if req["payload"]["leaves"]:
+        left.append(held)
+    look([block for some in [*left, held] for block in some], time.monotonic() + 1)
+    return {"pid": os.getpid()}
+worker.handle = handle`, async (worker) => {
+    const pids: number[] = [], work = async (takes: number) => { await worker.request('ping'); return worker.request<{ pid: number }>('work', { takes, leaves: true }) }
+    for (const takes of [220, 150]) pids.push((await work(takes)).pid)
+    pids.push((await worker.request<{ pid: number }>('ping')).pid)
+    await expect(work(600)).rejects.toBeInstanceOf(OverLimit)
+    for (const takes of [220, 150]) pids.push((await work(takes)).pid)
+    expect(new Set(pids).size).toBe(5)
+  }, { memory: 400 * 2 ** 20 }), 120_000)
+
+  test('is no verdict when the computer has no memory left: it says so, and is asked again', async () => {
+    let fails = true, asked = 0
+    await changed(building('Z', 'raise MemoryError()'), async (worker) => {
+      const request = ((cmd: string, payload: any) => { const checks = cmd !== 'ping'; if (checks) asked++; return worker.request(cmd, fails || !checks ? payload : { ir: { ...payload.ir, features: good } }) }) as typeof worker.request
+      const { problemOf, vet } = createFeatures({ request }, async () => false), p = await project('fea'), to = { ...p, features: { extra: rule('Z') } }
+      await expect(problemOf(to)).rejects.toThrow(/^check_features: MemoryError/)
+      const told = await vet.check(p, to, true).then(() => null, (e: HttpError) => e)
+      expect([told?.status, told?.what, told?.message]).toEqual([503, { code: 'work-failed', again: false }, 'No se pudo comprobar si las funciones OpenType de la propuesta compilan. El compilador falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.'])
+      fails = false
+      expect([await problemOf(to), asked]).toEqual([null, 3])
+    })
+  }, 60_000)
+
+  test('a process without a limit keeps what it knows of a lack of memory, and blames no code for it', () => changed(`${building('Z', 'raise MemoryError()')}
+from fontlab.disk import disk
+compile = worker.handle
+def full():
+    try:
+        raise MemoryError()
+    except MemoryError:
+        with disk("writing", "x.ttf"):
+            raise OSError(28, "No space left on device")
+def hidden():
+    try:
+        raise MemoryError()
+    except MemoryError:
+        raise worker.FeatureError("OpenType features do not compile: ", "")
+worker.handle = lambda req: full() if req["cmd"] == "disk" else hidden() if req["cmd"] == "hidden" else compile(req)`, async (worker) => {
+    const said = async (run: Promise<unknown>) => run.then(() => null, (e) => e), ir = (letter: string) => ({ ir: { ...hollowIR(newProject('z', 'Z'), false), features: rule(letter) } })
+    const spent = await said(worker.request('check_features', ir('Z')))
+    expect(spent).toBeInstanceOf(WorkerError)
+    expect(spent.trace).toContain('MemoryError')
+    expect((await said(worker.request('hidden'))).message).toMatch(/^hidden: MemoryError: /)
+    expect(await said(worker.request('disk'))).toMatchObject({ code: 'ENOSPC', writing: 'x.ttf', trace: expect.stringContaining('MemoryError') })
+    expect(await said(worker.request('check_features', ir('a')))).toBeNull()
+  }, null), 60_000)
 
   test('nobody waits for it but whoever asked: not another accept, nor the preview, nor a save', async () => {
     const id = 'espera', gate = Promise.withResolvers<void>(), asked = Promise.withResolvers<void>()

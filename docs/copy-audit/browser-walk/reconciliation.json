@@ -5562,7 +5562,7 @@
   {
    "key": "server:features.ts:9434be01",
    "text": "no answer in time",
-   "at": "apps/server/src/features.ts:96",
+   "at": "apps/server/src/features.ts:97",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -5571,7 +5571,7 @@
   {
    "key": "server:features.ts:8874ee04",
    "text": "[font-lab] OpenType features not checked: {0}",
-   "at": "apps/server/src/features.ts:105",
+   "at": "apps/server/src/features.ts:106",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -5580,7 +5580,7 @@
   {
    "key": "server:features.ts:24fefb41",
    "text": "This change would leave the OpenType features of the font not compiling, so it was not proposed or applied. {where} Keep the glyphs that they name, or change the features first with set_features and send this once the designer accepts it.",
-   "at": "apps/server/src/features.ts:110",
+   "at": "apps/server/src/features.ts:111",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -6651,7 +6651,7 @@
   {
    "key": "server:worker.ts:d3648c4b",
    "text": "[{name}] process {pid}, or what it started, could not be ended",
-   "at": "apps/server/src/worker.ts:93",
+   "at": "apps/server/src/worker.ts:94",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -6660,7 +6660,7 @@
   {
    "key": "server:worker.ts:b45f216a",
    "text": "[{name}] {cmd} took {Math} MB: restarting",
-   "at": "apps/server/src/worker.ts:116",
+   "at": "apps/server/src/worker.ts:122",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -6669,7 +6669,7 @@
   {
    "key": "server:worker.ts:5a21f08b",
    "text": "[{name}] non-JSON output: {line}",
-   "at": "apps/server/src/worker.ts:126",
+   "at": "apps/server/src/worker.ts:132",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -6678,7 +6678,7 @@
   {
    "key": "server:worker.ts:6ce1958e",
    "text": "[{name}] {cmd} took all the memory it may: restarting",
-   "at": "apps/server/src/worker.ts:131",
+   "at": "apps/server/src/worker.ts:136",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -6687,7 +6687,7 @@
   {
    "key": "server:worker.ts:07852ace",
    "text": "[{name}] output ended",
-   "at": "apps/server/src/worker.ts:143",
+   "at": "apps/server/src/worker.ts:149",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -6696,7 +6696,7 @@
   {
    "key": "server:worker.ts:beed361b",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:144",
+   "at": "apps/server/src/worker.ts:150",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -6705,7 +6705,7 @@
   {
    "key": "server:worker.ts:fda9942b",
    "text": "{name} worker exited with code {code}",
-   "at": "apps/server/src/worker.ts:176",
+   "at": "apps/server/src/worker.ts:182",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -6714,7 +6714,7 @@
   {
    "key": "server:worker.ts:3fba029c",
    "text": "{name} worker did not start: {e}",
-   "at": "apps/server/src/worker.ts:187",
+   "at": "apps/server/src/worker.ts:193",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -6723,7 +6723,7 @@
   {
    "key": "server:worker.ts:4442698b",
    "text": "Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el laboratorio.",
-   "at": "apps/server/src/worker.ts:188",
+   "at": "apps/server/src/worker.ts:194",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -6732,7 +6732,7 @@
   {
    "key": "server:worker.ts:913a237c",
    "text": "[{name}] {cmd} exceeded {timeout} ms: restarting",
-   "at": "apps/server/src/worker.ts:198",
+   "at": "apps/server/src/worker.ts:204",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "log",
@@ -6741,7 +6741,7 @@
   {
    "key": "server:worker.ts:9b0a6872",
    "text": "Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo.",
-   "at": "apps/server/src/worker.ts:199",
+   "at": "apps/server/src/worker.ts:205",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -6750,7 +6750,7 @@
   {
    "key": "server:worker.ts:282f31d5",
    "text": "{name} worker write failed: {e}",
-   "at": "apps/server/src/worker.ts:207",
+   "at": "apps/server/src/worker.ts:213",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -6759,7 +6759,7 @@
   {
    "key": "server:worker.ts:beed361b~1",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:215",
+   "at": "apps/server/src/worker.ts:221",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -6768,7 +6768,7 @@
   {
    "key": "server:worker.ts:beed361b~2",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:230",
+   "at": "apps/server/src/worker.ts:236",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -6777,7 +6777,7 @@
   {
    "key": "server:worker.ts:beed361b~3",
    "text": "{name} worker stopped",
-   "at": "apps/server/src/worker.ts:231",
+   "at": "apps/server/src/worker.ts:237",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "other",
@@ -9513,7 +9513,7 @@
   {
    "key": "pipeline:pipeline/fontlab/job.py:9405ca47",
    "text": "[fontlab] no job object, so what this process starts may outlive it: {e}",
-   "at": "pipeline/fontlab/job.py:86",
+   "at": "pipeline/fontlab/job.py:109",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "log",
@@ -34363,7 +34363,7 @@
   {
    "key": "server:features.ts:b9181359",
    "text": "The OpenType features would not compile, so this change was not proposed or applied. {where} Fix the code and send it whole again. It is AFDKO .fea syntax: every statement ends in \";\" (the line given is where the reading stopped, so the fault may be just before it) and every block with its own tag (\"} liga;\"). include() is not allowed. It can only name glyphs that the font has: get_project lists them under \"glyphs\", and one still in a proposal counts once it is accepted. For restore, choose a revision whose features compile.",
-   "at": "apps/server/src/features.ts:111",
+   "at": "apps/server/src/features.ts:112",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -35529,7 +35529,7 @@
   {
    "key": "server:worker.ts:9e8365bc",
    "text": "{cmd}: {error}",
-   "at": "apps/server/src/worker.ts:134",
+   "at": "apps/server/src/worker.ts:139",
    "package": "server",
    "surface": "Drawing processes",
    "kind": "error",
@@ -47516,9 +47516,9 @@
    ]
   },
   {
-   "key": "pipeline:pipeline/fontlab/worker.py:a505269e",
-   "text": "{__name__}: {e}",
-   "at": "pipeline/fontlab/worker.py:181",
+   "key": "pipeline:pipeline/fontlab/worker.py:dc5fa983",
+   "text": "{name}: {e}",
+   "at": "pipeline/fontlab/worker.py:188",
    "package": "pipeline",
    "surface": "Font compiler and QA",
    "kind": "error",

@@ -72,7 +72,8 @@ export const createFeatures = (worker: Pick<Worker, 'request'>, drawKerned: (p: 
       if (e instanceof FeaturesError) return e.in(q.features.extra)
       // some code gets through the reading and breaks the font later: it is to blame when the compiler takes the font without it
       const said = e instanceof WorkerError && !(e instanceof WorkerLost) && /^check_features: (.+)/s.exec(e.message)?.[1]
-      if (!said) throw e
+      // the computer has no memory left: that is not the code's either
+      if (!said || /^MemoryError/.test(said)) throw e
       if (!(await compile(featureCode({ ...q, features: { ...q.features, extra: '' } })).then(() => true, () => false))) throw e
       return { detail: said.split(/\s+/).join(' ').slice(0, 300), inside: true }
     }

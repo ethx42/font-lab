@@ -57,6 +57,7 @@ const TIMEOUTS: Record<string, number> = { ping: 30_000, compile_preview: 30_000
  * Persistent client for `python -m fontlab.worker` (JSON lines). One request in flight at a time;
  * the rest wait in a queue. A timeout or crash kills the process, rejects that request and restarts on demand.
  * `most`: what one job may take of memory (bytes) before its process is ended with `OverLimit`. It has to have said who it is, so ask for a `ping` first.
+ * Each job has then a process of its own, which has done no other: what one leaves behind would count against the next. Another is started at once, so that the next one seldom waits for it.
  * Windows does not tell without a cost: there it is a limit of its job, and Python says when it has nearly all of it. How long a job takes is of the computer, and no limit of the job.
  */
 export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[]; most?: { memory: number } } = {}) => {
@@ -93,6 +94,11 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[];
     if (!gone) console.error(`[${name}] process ${p.pid}, or what it started, could not be ended`)
     return gone
   }
+  /** For the next job, when each has its own. */
+  const renew = () => {
+    void kill()
+    if (!stopped) try { start() } catch {} // whoever asks next is told
+  }
   /** Ends the work at hand with its process; whoever waits is told once it is gone, or that it could not be. */
   const cut = (why: Error) => {
     const job = current
@@ -127,11 +133,11 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[];
     }
     const job = current
     if (!job || msg.id !== job.id) return
-    // it may be left without memory for the next one, whose fault it would seem
     if (msg.memory && opts.most) return console.error(`[${name}] ${job.cmd} took all the memory it may: restarting`), cut(new OverLimit(job.cmd))
     current = null
     clearTimeout(job.timer)
     settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(msg.features ? new FeaturesError(msg.error!, msg.features.detail, msg.features.below) : new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace, msg.disk))))
+    if (opts.most && job.cmd !== 'ping') renew()
     pump()
   }
 
