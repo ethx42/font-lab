@@ -84,6 +84,21 @@ const holds = (expression: string) => () => page.evaluate<boolean>(`!!(${express
 const seen = (sel: string, text = '') => `[...document.querySelectorAll(${q(sel)})].find((e) => e.getClientRects().length && !e.disabled && e.textContent.includes(${q(text)}))`
 const appears = (element: string, what: string) => until(holds(element), () => `never saw ${what}`)
 const goes = (sel: string, what: string) => until(holds(`!document.querySelector(${q(sel)})`), () => `${what} never went away`)
+/** What is out of its bar or over its neighbour, and the panels that are out of the window or leave the canvas less than its tools need. What the axes scroll away is in its place. */
+const SPILLS = `(() => {
+  const box = (e) => e.getBoundingClientRect(), says = (e) => (e.ariaLabel || e.textContent || e.className).slice(0, 30), out = []
+  for (const bar of document.querySelectorAll('.topbar, .modebar')) {
+    const axes = bar.querySelector('.axes'), inside = (e, of) => box(e).left >= box(of).left - 0.5 && box(e).right <= box(of).right + 0.5
+    const all = [...bar.querySelectorAll('button, select, input, .axis-track, .compile')].filter((e) => box(e).width && (!axes?.contains(e) || inside(e, axes)))
+    for (const [i, a] of all.entries()) {
+      if (!inside(a, bar) || box(a).bottom > box(bar).bottom) out.push(says(a) + ' is out of its bar')
+      for (const b of all.slice(i + 1)) if (Math.min(box(a).right, box(b).right) - Math.max(box(a).left, box(b).left) > 1 && Math.min(box(a).bottom, box(b).bottom) - Math.max(box(a).top, box(b).top) > 1) out.push(says(a) + ' is over ' + says(b))
+    }
+  }
+  if (box(document.querySelector('.agent-pane')).right > innerWidth + 0.5) out.push('the agents are out of the window')
+  if (box(document.querySelector('.canvas')).width < 348) out.push('the canvas is ' + box(document.querySelector('.canvas')).width + ' px wide')
+  return out
+})()`
 /** Where a click lands on it: once it stands still and nothing covers it. */
 const spot = (element: string) => `(async () => {
   const e = ${element}, frame = () => new Promise((r) => requestAnimationFrame(r))
@@ -533,6 +548,28 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     await shows(lost, 'after recovering the snapshot')
     await stored(one, lost, 'after recovering the snapshot')
     await status('En vivo')
+  }],
+  ['the bars and the panels hold in every width, with the agents and without, whatever the bar says', async () => {
+    const first = (sel: string) => `document.createTreeWalker(document.querySelector(${q(sel)}), NodeFilter.SHOW_TEXT).nextNode().data`, name = first('.proj-btn'), compile = first('.topbar .compile')
+    const says = (a: string, b: string) => page.evaluate(`void (${name} = ${q(a)}, ${compile} = ${q(b)})`), was = [await page.evaluate<string>(name), await page.evaluate<string>(compile)] as const
+    await appears(seen('.agent-strip button'), 'the agents, closed')
+    for (const agents of ['closed', 'open']) {
+      if (agents === 'open') await mod('j')
+      await until(holds(`!!document.querySelector('.agent-strip') === ${agents === 'closed'}`), () => `the agents are not ${agents}`)
+      // 900 is the narrowest window the walk of the copy audit looks at; 1195 and 1196 are the two sides of where the agents take the place of the inspector
+      for (const width of [900, 1024, 1195, 1196, 1200, 1440, 1920]) {
+        await page.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 0, mobile: false })
+        for (const said of [was, ['Una tipografía con un nombre muy largo', 'Desactualizada · 11.5 MB · 12345 ms']] as const) {
+          await says(said[0]!, said[1]!)
+          const at = `at ${width} px, agents ${agents}, "${said[0]}"`
+          equal(await page.evaluate(SPILLS), [], at)
+          for (const tab of ['Tester', 'Variaciones', 'Release', 'Componer']) await until(async () => !!(await page.evaluate(spot(seen('.modebar button', tab)))), () => `${at}: "${tab}" cannot be clicked`)
+        }
+        await says(...was)
+      }
+    }
+    await mod('j')
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 0, mobile: false })
   }],
 ]
 

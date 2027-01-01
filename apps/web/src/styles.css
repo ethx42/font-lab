@@ -99,6 +99,9 @@ button { cursor: pointer; }
 }
 .shell[data-left='false'] { --rail-w: 0px; }
 .shell[data-agent='true'] { --agent-w: var(--agent); }
+/* the canvas is never narrower than its tools (348px: 1196 less the three panels). With less, the agents take the place of the inspector while they are open */
+@media (max-width: 1195px) { .shell[data-left='true'][data-agent='true'] { --inspector: 0px; } .shell[data-left='true'][data-agent='true'] > .inspector { display: none; } }
+@media (max-width: 979px) { .shell[data-agent='true'] { --inspector: 0px; } .shell[data-agent='true'] > .inspector { display: none; } }
 .topbar { grid-area: top; display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s2); border-bottom: 1px solid var(--line); background: var(--app); min-width: 0; }
 .banner-slot { grid-area: banner; }
 .rail { grid-area: rail; border-right: 1px solid var(--line); background: var(--panel); min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -192,24 +195,34 @@ select.field { padding-right: 4px; }
 /* ---------- top bar ---------- */
 .brand { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s1); }
 .brand-mark { width: 20px; height: 20px; border-radius: 5px; background: var(--raised); display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--line-2); }
-.proj-btn { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 var(--s2); border-radius: var(--r-ctl); border: 0; background: transparent; font-weight: 600; max-width: 200px; }
+.proj-btn { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 var(--s2); border-radius: var(--r-ctl); border: 0; background: transparent; font-weight: 600; max-width: clamp(100px, 50vw - 400px, 200px); }
 .proj-btn:hover { background: var(--hover); }
 .proj-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sep { width: 1px; height: 20px; background: var(--line); flex: none; }
 .compile { display: flex; align-items: center; gap: 6px; color: var(--text-2); height: 24px; padding: 0 var(--s2); border-radius: var(--r-ctl); white-space: nowrap; }
+.compile > :last-child { overflow: hidden; text-overflow: ellipsis; }
+.compile > :first-child { flex: none; }
 button.compile { border: 0; background: transparent; }
 button.compile:hover { background: var(--hover); }
 .compile .bar { width: 28px; height: 4px; border-radius: 2px; background: var(--skel-2); }
-.palette-btn { display: flex; align-items: center; gap: var(--s2); height: 28px; min-width: 76px; width: 226px; flex: 0 8 auto; overflow: hidden; padding: 0 6px 0 var(--s2); border-radius: 6px; border: 1px solid var(--line); background: var(--sunken); color: var(--text-3); }
+.palette-btn { display: flex; align-items: center; gap: var(--s2); height: 28px; width: 76px; max-width: 226px; overflow: hidden; padding: 0 6px 0 var(--s2); border-radius: 6px; border: 1px solid var(--line); background: var(--sunken); color: var(--text-3); }
 .palette-btn:hover { border-color: var(--line-2); color: var(--text-2); }
 .palette-btn .grow { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 1480px) { .topbar .brand-mark, .topbar .sep, .topbar .palette-btn .grow { display: none; } .topbar .axis-track, .axis[data-multi='true'] .axis-track { min-width: 48px; } .topbar > .palette-btn { min-width: 0; width: auto; flex: none; } }
-.topbar > .seg, .topbar > .btn, .topbar > .compile, .topbar > .brand { flex: none; }
+/* one line whatever it says. Less room takes the width of the palette button, then that of the tracks, then the words of the status down to their dot; at the end the axes scroll */
+.topbar > * { flex: none; }
+.topbar > .palette-btn { flex: 1000 0 auto; }
+.topbar > .spring { flex: 1 0 0; }
+.topbar > .compile { flex: 0 1000000 auto; min-width: 24px; }
+@media (max-width: 1480px) { .topbar .brand-mark, .topbar .sep, .topbar .palette-btn .grow { display: none; } .axes { --track-min: 48px; } .topbar > .palette-btn { min-width: 0; width: auto; flex: none; } }
+@media (max-width: 1023px) { .topbar .palette-btn .kbd { display: none; } }
 .badge { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font-size: 10px; font-weight: 700; display: inline-grid; place-items: center; background: var(--magenta); color: #fff; }
 
 /* axis scrubber */
-.axis { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
-.axis-track { position: relative; width: 260px; min-width: 64px; height: 28px; cursor: ew-resize; touch-action: none; flex: 0 1 auto; }
+/* as wide as with their shortest tracks, and up to the longest before the empty space of the bar has any */
+.topbar > .axes { display: flex; align-items: center; gap: var(--s2); width: min-content; max-width: max-content; min-width: 0; flex: 1000000 1 auto; overflow: auto hidden; scrollbar-width: thin; padding: 4px; margin: 0 -4px; }
+.axis { display: grid; align-items: center; gap: var(--s2); grid-template-columns: auto minmax(var(--track-min, 64px), 260px) auto auto; }
+.axis[data-multi='true'] { grid-template-columns: auto auto minmax(var(--track-min, 64px), 120px) auto; }
+.axis-track { position: relative; height: 28px; cursor: ew-resize; touch-action: none; }
 .axis-track .rule { position: absolute; left: 0; right: 0; top: 13px; height: 2px; border-radius: 1px; background: var(--line-2); }
 .axis-track .fill { position: absolute; left: 0; top: 13px; height: 2px; background: var(--text-3); border-radius: 1px; }
 .axis-track .tick { position: absolute; top: 9px; width: 1px; height: 10px; background: var(--text-3); transform: translateX(-0.5px); }
@@ -217,8 +230,7 @@ button.compile:hover { background: var(--hover); }
 .axis-track .master[data-target='true'] { border-color: var(--cyan); background: var(--cyan-soft); }
 .axis-track .thumb { position: absolute; top: 6px; width: 4px; height: 16px; border-radius: 2px; background: var(--text); transform: translateX(-50%); box-shadow: 0 0 0 3px var(--app); }
 .axis-track:focus-visible { outline-offset: 2px; }
-.axis[data-multi='true'] .axis-track { width: 120px; }
-.axis > .field, .topbar > select.field { flex: none; }
+.axes > select.field { flex: none; }
 .axis-tag { color: var(--text-3); font-size: 10px; }
 .ro-badge { flex: none; height: 22px; padding: 0 8px; border-radius: 11px; display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; white-space: nowrap; color: var(--yellow); background: var(--yellow-soft); }
 .axis-inst { display: flex; gap: 1px; }
@@ -245,8 +257,10 @@ button.compile:hover { background: var(--hover); }
 .ggrid .cell-skel { background: var(--stage); aspect-ratio: 1 / 1.2; }
 
 /* ---------- canvas ---------- */
-.modebar { height: var(--toolbar); display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s2); border-bottom: 1px solid var(--line); background: var(--app); flex: none; min-width: 0; }
-.modes { display: flex; gap: 1px; }
+/* a narrow canvas takes what does not fit to the next line, tab by tab */
+.modebar { min-height: var(--toolbar); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 1px; padding: 4px var(--s2); border-bottom: 1px solid var(--line); background: var(--app); flex: none; min-width: 0; }
+.modebar > .btn { margin-left: auto; }
+.modes { display: contents; }
 .modes button { position: relative; height: 26px; padding: 0 10px 0 var(--s2); border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
 .modes button:hover { background: var(--hover); color: var(--text); }
 .modes button[aria-current='page'] { color: var(--text); background: var(--active); }
