@@ -99,7 +99,7 @@ button { cursor: pointer; }
 }
 .shell[data-left='false'] { --rail-w: 0px; }
 .shell[data-agent='true'] { --agent-w: var(--agent); }
-/* the canvas is never narrower than its tools (348px: 1196 less the three panels). With less, the agents take the place of the inspector while they are open */
+/* the canvas keeps the 348px that the tools over it need (1196 less the three panels). With less, the agents take the place of the inspector while they are open */
 @media (max-width: 1195px) { .shell[data-left='true'][data-agent='true'] { --inspector: 0px; } .shell[data-left='true'][data-agent='true'] > .inspector { display: none; } }
 @media (max-width: 979px) { .shell[data-agent='true'] { --inspector: 0px; } .shell[data-agent='true'] > .inspector { display: none; } }
 .topbar { grid-area: top; display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s2); border-bottom: 1px solid var(--line); background: var(--app); min-width: 0; }
@@ -219,7 +219,7 @@ button.compile:hover { background: var(--hover); }
 
 /* axis scrubber */
 /* as wide as with their shortest tracks, and up to the longest before the empty space of the bar has any */
-.topbar > .axes { display: flex; align-items: center; gap: var(--s2); width: min-content; max-width: max-content; min-width: 0; flex: 1000000 1 auto; overflow: auto hidden; scrollbar-width: thin; padding: 4px; margin: 0 -4px; }
+.topbar > .axes { display: flex; align-items: center; gap: var(--s2); width: min-content; max-width: max-content; min-width: 0; flex: 1000000 1 auto; overflow: auto hidden; scrollbar-width: thin; align-self: stretch; padding: 0 4px; margin: 0 -4px; }
 .axis { display: grid; align-items: center; gap: var(--s2); grid-template-columns: auto minmax(var(--track-min, 64px), 260px) auto auto; }
 .axis[data-multi='true'] { grid-template-columns: auto auto minmax(var(--track-min, 64px), 120px) auto; }
 .axis-track { position: relative; height: 28px; cursor: ew-resize; touch-action: none; }
