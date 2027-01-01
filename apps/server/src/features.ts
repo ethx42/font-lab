@@ -4,7 +4,7 @@ import { HttpError, badRequest } from './errors'
 import { previewKey } from './preview'
 import { releasable } from './release'
 import type { Vet } from './store'
-import { FeaturesError, OverLimit, WorkerError, WorkerLost, type Worker } from './worker'
+import { FeaturesError, NoMemory, OverLimit, WorkerError, WorkerLost, type Worker } from './worker'
 
 const codeOf = (p: Project) => p.features?.extra?.trim() ?? ''
 
@@ -48,7 +48,7 @@ const unknownWhy = (e: unknown) => isLate(e) ? 'No hubo tiempo de comprobarlo: e
 /** The compiler gave no answer, which is no verdict on the code: how long it takes is of the computer. */
 const unanswered = (e: unknown, accepting: boolean) => {
   if (!(e instanceof HttpError || e instanceof Late)) console.error(e)
-  const why = unknownWhy(e), late = isLate(e), again = late || e instanceof WorkerLost
+  const why = unknownWhy(e), late = isLate(e), again = late || e instanceof WorkerLost || e instanceof NoMemory
   const said = accepting ? `No se pudo comprobar si las funciones OpenType de la propuesta compilan. ${why}`
     : `The lab could not check whether the OpenType features compile, so this change was not proposed or applied. ${late ? 'There was no time: the computer may be busy or the code very heavy. Call it again in a moment; if it happens again, use smaller classes or shorter rules.' : again ? 'Call it again in a moment.' : `Tell the user why, in the words of the lab: ${why}`}`
   return late ? new HttpError(503, said, 'busy') : e instanceof HttpError ? e.saying(said) : new HttpError(503, said, { code: 'work-failed', again })
@@ -72,8 +72,7 @@ export const createFeatures = (worker: Pick<Worker, 'request'>, drawKerned: (p: 
       if (e instanceof FeaturesError) return e.in(q.features.extra)
       // some code gets through the reading and breaks the font later: it is to blame when the compiler takes the font without it
       const said = e instanceof WorkerError && !(e instanceof WorkerLost) && /^check_features: (.+)/s.exec(e.message)?.[1]
-      // the computer has no memory left: that is not the code's either
-      if (!said || /^MemoryError/.test(said)) throw e
+      if (!said || e instanceof NoMemory) throw e
       if (!(await compile(featureCode({ ...q, features: { ...q.features, extra: '' } })).then(() => true, () => false))) throw e
       return { detail: said.split(/\s+/).join(' ').slice(0, 300), inside: true }
     }

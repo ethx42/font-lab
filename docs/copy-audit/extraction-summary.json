@@ -1,9 +1,9 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 48869,
-    "text": 3957,
-    "rows": 3912,
+    "literals": 48878,
+    "text": 3958,
+    "rows": 3913,
     "skipped": {
       "comparison-operand": 1936,
       "css-class": 1002,
@@ -35,19 +35,19 @@
       "storage-key": 49,
       "string-operation": 105,
       "svg-path-data": 137,
-      "test-file": 26628,
+      "test-file": 26636,
       "type-position": 1137,
       "url/path": 220
     }
   },
   "inventory": {
-    "rows": 3912,
+    "rows": 3913,
     "byPackage": {
       "engine": 715,
       "lettering": 443,
       "mcp": 59,
       "pipeline": 29,
-      "server": 656,
+      "server": 657,
       "web": 2010
     },
     "byKind": {
@@ -68,7 +68,7 @@
       "history-message": 216,
       "judge-sentence": 84,
       "label": 875,
-      "log": 90,
+      "log": 91,
       "option": 34,
       "other": 57,
       "placeholder": 14,
@@ -82,10 +82,10 @@
     "byAudience": {
       "agent": 343,
       "both": 1450,
-      "person": 2119
+      "person": 2120
     },
     "byLanguage": {
-      "en": 870,
+      "en": 871,
       "es": 2725,
       "mixed": 8,
       "neutral": 309
@@ -94,7 +94,7 @@
     "logicReads": 245,
     "plural": 105,
     "fragment": 556,
-    "withVariables": 1152
+    "withVariables": 1153
   },
   "packages": {
     "web": {
@@ -1978,9 +1978,9 @@
       }
     },
     "server": {
-      "literals": 12657,
-      "text": 649,
-      "rows": 656,
+      "literals": 12666,
+      "text": 650,
+      "rows": 657,
       "skipped": {
         "comparison-operand": 250,
         "css-value": 24,
@@ -2003,7 +2003,7 @@
         "storage-key": 10,
         "string-operation": 32,
         "svg-path-data": 4,
-        "test-file": 10286,
+        "test-file": 10294,
         "type-position": 119,
         "url/path": 155
       },
@@ -2275,11 +2275,11 @@
           "skipped": {}
         },
         "apps/server/src/features.test.ts": {
-          "literals": 433,
+          "literals": 441,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 433
+            "test-file": 441
           }
         },
         "apps/server/src/features.ts": {
@@ -2901,9 +2901,9 @@
           }
         },
         "apps/server/src/worker.ts": {
-          "literals": 54,
-          "text": 18,
-          "rows": 18,
+          "literals": 55,
+          "text": 19,
+          "rows": 19,
           "skipped": {
             "comparison-operand": 5,
             "dom-event-name": 1,
@@ -5766,7 +5766,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 26628,
+      "count": 26636,
       "samples": [
         "node:fs",
         "{line}",

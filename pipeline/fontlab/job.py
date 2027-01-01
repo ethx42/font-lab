@@ -12,7 +12,7 @@ from ctypes import wintypes
 from functools import cache
 
 PROCESS_MEMORY, KILL_ON_JOB_CLOSE, EXTENDED_LIMITS, PROCESS_IDS = 0x100, 0x2000, 9, 3
-TELLS, MEMORY_LIMIT = 7, 9  # the first is a kind of information of a job, the second a message of one
+TELLS, MEMORY_LIMIT = 7, 9  # JobObjectAssociateCompletionPortInformation and JOB_OBJECT_MSG_PROCESS_MEMORY_LIMIT of winnt.h
 TERMINATE, QUERY, SYNCHRONIZE = 0x0001, 0x1000, 0x100000
 
 
@@ -78,10 +78,11 @@ def near_limit():
 
 
 def reached() -> bool:
-    """Whether the system has refused memory to this process for the limit of its job. What the process holds does not tell: one large piece may be refused far below the limit, and the whole computer may have none left."""
+    """Whether the system has refused memory to this process for the limit of its job. What the process holds does not tell: one large piece may be refused far below the limit, and the whole computer may have none left.
+    Windows does not promise to deliver the message: without it the answer is no, which is never a verdict on the code."""
     message, key, whose = ctypes.c_uint32(), ctypes.c_size_t(), ctypes.c_void_p()
     while _port and _kernel().GetQueuedCompletionStatus(_port, ctypes.byref(message), ctypes.byref(key), ctypes.byref(whose), 0):
-        if message.value == MEMORY_LIMIT:
+        if message.value == MEMORY_LIMIT and whose.value == os.getpid():
             return True
     return False
 

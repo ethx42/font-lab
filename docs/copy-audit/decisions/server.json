@@ -4614,5 +4614,12 @@
     "en": "[{name}] {job} took all the memory it may: restarting",
     "es": "[{name}] {job} took all the memory it may: restarting",
     "note": "Console log of the server for developers: stays in the code, in English."
+  },
+  "server:worker.ts:fd3a0868": {
+    "id": "server.log.worker.noMemory",
+    "decision": "remove",
+    "en": "{cmd}: MemoryError",
+    "es": "{cmd}: MemoryError",
+    "note": "Inside the server: nobody reads it in the dashboard. Stays in the code, in English."
   }
 }

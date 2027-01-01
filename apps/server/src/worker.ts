@@ -15,6 +15,8 @@ export class WorkerError extends Error {
 }
 /** It died, or cannot be heard any more, before it answered: another takes its place. One that answers with an error does so again for the same work. */
 export class WorkerLost extends WorkerError {}
+/** There was no memory for it in the computer, which passes: no limit of its own was reached. */
+export class NoMemory extends WorkerError { constructor(cmd: string) { super(`${cmd}: MemoryError`) } }
 /** It was ended because the job took more memory than its process may. */
 export class OverLimit extends WorkerError { constructor(cmd: string) { super(`${cmd}: over its limit`) } }
 
@@ -125,7 +127,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[];
   }
 
   const onLine = (line: string) => {
-    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string; features?: { detail: string; below: number | null }; disk?: Failed; memory?: true }
+    let msg: { id: number; ok: boolean; result?: unknown; error?: string; trace?: string; features?: { detail: string; below: number | null }; disk?: Failed; memory?: boolean }
     try {
       msg = JSON.parse(line)
     } catch {
@@ -136,7 +138,7 @@ export const createWorker = (name: string, opts: { cwd?: string; cmd?: string[];
     if (msg.memory && opts.most) return console.error(`[${name}] ${job.cmd} took all the memory it may: restarting`), cut(new OverLimit(job.cmd))
     current = null
     clearTimeout(job.timer)
-    settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(msg.features ? new FeaturesError(msg.error!, msg.features.detail, msg.features.below) : new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace, msg.disk))))
+    settle(job, (w) => (msg.ok ? w.resolve(msg.result) : w.reject(msg.features ? new FeaturesError(msg.error!, msg.features.detail, msg.features.below) : msg.memory === false ? new NoMemory(job.cmd) : new WorkerError(`${job.cmd}: ${msg.error}`, msg.trace, msg.disk))))
     if (opts.most && job.cmd !== 'ping') renew()
     pump()
   }

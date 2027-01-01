@@ -320,6 +320,13 @@ worker.handle = handle`, async (worker) => {
     expect(new Set(pids).size).toBe(5)
   }, { memory: 400 * 2 ** 20 }), 120_000)
 
+  // one piece larger than the limit is refused with little held, so only the message of the job object tells whose limit it was
+  test.skipIf(process.platform !== 'win32')('is told by the system when one piece alone is over the limit', () => changed('worker.handle = lambda req: {} if req["cmd"] == "ping" else {"never": len(bytearray(2**30))}', async (worker) => {
+    const told: string[] = []
+    for (let i = 0; i < 25; i++) { await worker.request('ping'); told.push(await worker.request('work').then(() => 'made', (e) => e.constructor.name)) }
+    expect(told).toEqual(Array(25).fill('OverLimit'))
+  }), 120_000)
+
   test('is no verdict when the computer has no memory left: it says so, and is asked again', async () => {
     let fails = true, asked = 0
     await changed(building('Z', 'raise MemoryError()'), async (worker) => {
@@ -327,9 +334,10 @@ worker.handle = handle`, async (worker) => {
       const { problemOf, vet } = createFeatures({ request }, async () => false), p = await project('fea'), to = { ...p, features: { extra: rule('Z') } }
       await expect(problemOf(to)).rejects.toThrow(/^check_features: MemoryError/)
       const told = await vet.check(p, to, true).then(() => null, (e: HttpError) => e)
-      expect([told?.status, told?.what, told?.message]).toEqual([503, { code: 'work-failed', again: false }, 'No se pudo comprobar si las funciones OpenType de la propuesta compilan. El compilador falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.'])
+      expect([told?.status, told?.what, told?.message]).toEqual([503, { code: 'work-failed', again: true }, 'No se pudo comprobar si las funciones OpenType de la propuesta compilan. El compilador falló. Vuelve a intentarlo; si se repite, el motivo está en el registro del servidor.'])
+      expect(await vet.check(p, to, false).catch((e) => e.message)).toBe('The lab could not check whether the OpenType features compile, so this change was not proposed or applied. Call it again in a moment.')
       fails = false
-      expect([await problemOf(to), asked]).toEqual([null, 3])
+      expect([await problemOf(to), asked]).toEqual([null, 4])
     })
   }, 60_000)
 
