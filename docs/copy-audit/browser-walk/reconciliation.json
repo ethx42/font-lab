@@ -38,8 +38,8 @@
    "data:signature": 1
   },
   "unexplained": 6,
-  "rows": 3569,
-  "seen": 2835,
+  "rows": 3568,
+  "seen": 2834,
   "unseenBy": {
    "agent-only-path": 183,
    "needs-external-failure": 176,
@@ -3384,7 +3384,7 @@
   {
    "key": "web:lib/accepts.ts:492a6f56",
    "text": "El laboratorio tarda en aceptar la propuesta. Se le vuelve a preguntar cómo quedó.",
-   "at": "apps/web/src/lib/accepts.ts:22",
+   "at": "apps/web/src/lib/accepts.ts:26",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "toast",
@@ -3393,7 +3393,7 @@
   {
    "key": "web:lib/accepts.ts:458a7899",
    "text": "No se sabe si la propuesta se aceptó: el laboratorio no contestó a tiempo. Cuando conteste, la lista de propuestas dirá cómo quedó.",
-   "at": "apps/web/src/lib/accepts.ts:27",
+   "at": "apps/web/src/lib/accepts.ts:34",
    "package": "web",
    "surface": "Dashboard logic",
    "kind": "label",
@@ -22619,6 +22619,33 @@
    ]
   },
   {
+   "key": "web:lib/accepts.ts:d95edb3d",
+   "text": "No se pudo aceptar «{title}»: {0}",
+   "at": "apps/web/src/lib/accepts.ts:41",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "toast",
+   "seen": [
+    "last-corners",
+    "proposals"
+   ]
+  },
+  {
+   "key": "web:lib/accepts.ts:02e770e5",
+   "text": "propuesta",
+   "at": "apps/web/src/lib/accepts.ts:41",
+   "package": "web",
+   "surface": "Dashboard logic",
+   "kind": "toast",
+   "seen": [
+    "criadero-font",
+    "criadero-lettering",
+    "criadero-stale",
+    "last-corners",
+    "lettering-offline"
+   ]
+  },
+  {
    "key": "web:lib/actions.ts:31e70db1",
    "text": "Solo lectura — demo pública: {what} no está disponible.",
    "at": "apps/web/src/lib/actions.ts:13",
@@ -22732,36 +22759,9 @@
    ]
   },
   {
-   "key": "web:lib/actions.ts:dbefc36b",
-   "text": "No se pudo aceptar «{title}»: {message}",
-   "at": "apps/web/src/lib/actions.ts:167",
-   "package": "web",
-   "surface": "Release and QA jobs",
-   "kind": "toast",
-   "seen": [
-    "last-corners",
-    "proposals"
-   ]
-  },
-  {
-   "key": "web:lib/actions.ts:02e770e5~1",
-   "text": "propuesta",
-   "at": "apps/web/src/lib/actions.ts:167",
-   "package": "web",
-   "surface": "Release and QA jobs",
-   "kind": "toast",
-   "seen": [
-    "criadero-font",
-    "criadero-lettering",
-    "criadero-stale",
-    "last-corners",
-    "lettering-offline"
-   ]
-  },
-  {
    "key": "web:lib/actions.ts:a2c2a654",
    "text": "rechazar propuestas",
-   "at": "apps/web/src/lib/actions.ts:179",
+   "at": "apps/web/src/lib/actions.ts:178",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -22772,7 +22772,7 @@
   {
    "key": "web:lib/actions.ts:62fbb321",
    "text": "No se pudo rechazar: {message}",
-   "at": "apps/web/src/lib/actions.ts:186",
+   "at": "apps/web/src/lib/actions.ts:185",
    "package": "web",
    "surface": "Release and QA jobs",
    "kind": "toast",
@@ -24882,17 +24882,6 @@
   },
   {
    "key": "web:lib/lettering.ts:11f9578d~4",
-   "text": "error",
-   "at": "apps/web/src/lib/lettering.ts:964",
-   "package": "web",
-   "surface": "Lettering mode, saving",
-   "kind": "other",
-   "seen": [
-    "release-results"
-   ]
-  },
-  {
-   "key": "web:lib/lettering.ts:11f9578d~5",
    "text": "error",
    "at": "apps/web/src/lib/lettering.ts:1003",
    "package": "web",

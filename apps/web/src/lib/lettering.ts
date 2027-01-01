@@ -10,7 +10,7 @@ import { later } from './later'
 import { type Basis, asking, markOf, marked } from './mark'
 import { isGone, openProject, settle } from './persistence'
 import { type inOrder, inOrderOf } from './turns'
-import { acceptOnce } from './accepts'
+import { acceptOnce, sayNotAccepted } from './accepts'
 import { acceptRefused, goToType, failedProposals, useStore, threeTries } from './store'
 import { wayBack } from './way-back'
 import { always, type About } from './messages'
@@ -961,7 +961,7 @@ export const acceptLetteringProposal = async (pid: string) => {
   } catch (e) {
     // another piece in the place of the one seen, told by its mark or by its number
     refused = isReplaced(e) || (e instanceof ApiError && e.status === 409 && e.message === ACCEPT_OUTDATED)
-    if (!refused) toast(errText(e), 'error', `proposal:${pid}`)
+    if (!refused) sayNotAccepted(pid, prop.title, e)
   } finally {
     accepting = false
     // from the answer: that is when the proposal's row leaves the list

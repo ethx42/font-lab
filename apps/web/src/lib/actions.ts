@@ -1,4 +1,4 @@
-import { Unanswered, acceptOnce } from './accepts'
+import { Unanswered, acceptOnce, sayNotAccepted } from './accepts'
 import { ApiError, api, isReplaced, newKey, type AgentStatus } from './api'
 import { acceptRefused, useStore, threeTries } from './store'
 import { expect, here, look, proposalsInOrder, sanitize, saveNow, work } from './persistence'
@@ -163,9 +163,8 @@ export const acceptProposal = async (id: string) => {
     expect.accepting = false
     await look(s.project.id, { reason: '409' })
   } catch (e) {
-    const lost = e instanceof Unanswered
-    s.toast({ about: `proposal:${id}`, text: lost ? e.message : `No se pudo aceptar «${pr?.title ?? 'propuesta'}»: ${(e as Error).message}`, tone: 'error' })
-    if (!lost || useStore.getState().project.id !== s.project.id) return
+    sayNotAccepted(id, pr?.title, e)
+    if (!(e instanceof Unanswered) || useStore.getState().project.id !== s.project.id) return
     // what was told of a save while this waited was not heard
     expect.accepting = false
     await look(s.project.id, { reason: 'remote' })

@@ -86,7 +86,7 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3569 rows: 2835 seen, 734 not seen, 0 of them without a reason.
+3568 rows: 2834 seen, 734 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
@@ -104,7 +104,7 @@ Data rules:
 
 | Package | Rows | Seen | Not seen | No reason |
 | --- | --- | --- | --- | --- |
-| web | 2010 | 1804 | 206 | 0 |
+| web | 2009 | 1803 | 206 | 0 |
 | engine | 715 | 526 | 189 | 0 |
 | lettering | 443 | 337 | 106 | 0 |
 | server | 369 | 147 | 222 | 0 |
@@ -137,9 +137,9 @@ Data rules:
 | Trash dialog | 61 | 55 | 6 | 0 |
 | Top bar and project menu | 58 | 58 | 0 | 0 |
 | HTTP API | 56 | 19 | 37 | 0 |
-| Lettering mode, saving | 54 | 27 | 27 | 0 |
+| Lettering mode, saving | 53 | 26 | 27 | 0 |
 | Release review list | 53 | 51 | 2 | 0 |
-| Dashboard logic | 49 | 25 | 24 | 0 |
+| Dashboard logic | 51 | 27 | 24 | 0 |
 | Saving and opening | 49 | 38 | 11 | 0 |
 | Spacing proposal | 48 | 41 | 7 | 0 |
 | Piece-to-typeface report | 46 | 35 | 11 | 0 |
@@ -177,10 +177,10 @@ Data rules:
 | Rhythm mode | 19 | 15 | 4 | 0 |
 | Breeding room proposal, typefaces | 17 | 17 | 0 | 0 |
 | Letter fields | 16 | 15 | 1 | 0 |
-| Release and QA jobs | 16 | 13 | 3 | 0 |
 | Breeding room proposal, liquid lettering | 15 | 11 | 4 | 0 |
 | Lettering finishes | 15 | 15 | 0 | 0 |
 | New typeface dialog | 15 | 15 | 0 | 0 |
+| Release and QA jobs | 14 | 11 | 3 | 0 |
 | Osario library | 13 | 4 | 9 | 0 |
 | SVG safety check | 13 | 0 | 13 | 0 |
 | Lettering species | 12 | 11 | 1 | 0 |
@@ -921,8 +921,8 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| El laboratorio tarda en aceptar la propuesta. Se le vuelve a preguntar cómo quedó. | apps/web/src/lib/accepts.ts:22 |
-| No se sabe si la propuesta se aceptó: el laboratorio no contestó a tiempo. Cuando conteste, la lista de propuestas dirá cómo quedó. | apps/web/src/lib/accepts.ts:27 |
+| El laboratorio tarda en aceptar la propuesta. Se le vuelve a preguntar cómo quedó. | apps/web/src/lib/accepts.ts:26 |
+| No se sabe si la propuesta se aceptó: el laboratorio no contestó a tiempo. Cuando conteste, la lista de propuestas dirá cómo quedó. | apps/web/src/lib/accepts.ts:34 |
 
 #### needs-data: another document with the same id in the place of the open typeface (a branch, a backup, another folder) while nothing is unsaved here (2)
 

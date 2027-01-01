@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import type { Project } from '@lab/engine'
 import { createApp } from '../../../server/src/app'
 import { createLab } from '../../../server/src/lab'
+import { PAUSE } from './accepts'
 import { acceptProposal } from './actions'
 import { ApiError, TimeoutError, api } from './api'
 import { disk, windowId } from './copies'
@@ -159,11 +160,13 @@ test('a new piece the lab wrote and never answered for, edited, and the lab star
 })
 
 describe('an accept that is not answered in time', () => {
+  const pause = PAUSE.ms
   const late = () => new TimeoutError('El servidor no respondió en 15 s'), pid = () => st().proposals.find((p) => p.status === 'pending')!.id
   const said = () => st().toasts.map((t) => t.text), SLOW = 'El laboratorio tarda en aceptar la propuesta. Se le vuelve a preguntar cómo quedó.'
   const LOST = 'No se sabe si la propuesta se aceptó: el laboratorio no contestó a tiempo. Cuando conteste, la lista de propuestas dirá cómo quedó.'
   const kern = () => st().project.kerning.manual['n o']
-  beforeEach(() => S.setState({ toasts: [] }))
+  beforeEach(() => { PAUSE.ms = 0; S.setState({ toasts: [] }) })
+  afterEach(() => { PAUSE.ms = pause })
 
   test('is asked again by its name: the lab does it once, and its first answer is what is shown', async () => {
     const keys: string[] = [], id = pid()
@@ -213,6 +216,62 @@ describe('an accept that is not answered in time', () => {
     api.accept = async (...to) => { n++; await Bun.sleep(20); return realAccept(...to) }
     await Promise.all([acceptProposal(pid()), acceptProposal(pid())])
     expect([n, said()]).toEqual([1, []])
+  })
+
+  // what the page hears when there is no lab behind the proxy, or nothing at all
+  const silent = { 'the network failed': () => new TypeError('Failed to fetch'), ...Object.fromEntries([502, 503, 504].map((status) => [`the proxy said ${status}`, () => new ApiError(status, 'Bad Gateway', `${status} Bad Gateway`)])), 'the proxy said 502 in its own JSON': () => new ApiError(502, { error: 'upstream' }, 'upstream') }
+  for (const [what, gone] of Object.entries(silent))
+    test(`nor answered by the lab, ${what}: the same`, async () => {
+      const id = pid(), keys: string[] = []
+      api.accept = async (...to) => { keys.push(to[2]); const res = await realAccept(...to); if (keys.length < 2) throw gone(); return res }
+      await acceptProposal(id)
+      expect([keys.length, new Set(keys).size, kern(), st().serverRev, said()]).toEqual([2, 1, -5, 1, []])
+    })
+
+  test('a refusal of the lab is one at once, also a failure of its own with its code', async () => {
+    for (const [status, body] of [[409, { error: 'No.' }], [503, { error: 'No.', code: 'busy', again: true }], [500, { error: 'No.' }], [500, null]] as const) {
+      let n = 0
+      api.accept = async () => { n++; throw new ApiError(status, body, 'No.') }
+      await acceptProposal(pid())
+      expect([n, said()]).toEqual([1, ['No se pudo aceptar «k»: No.']])
+    }
+  })
+
+  test('nothing is known of it, and it was applied: what the lab has is on screen with no other event', async () => {
+    const id = pid(), list = api.proposals
+    api.accept = async (...to) => { await realAccept(...to).catch(() => {}); throw late() }
+    api.proposals = async () => { throw late() }
+    try { await acceptProposal(id) } finally { api.proposals = list }
+    expect([kern(), st().serverRev, said()[0]]).toEqual([-5, 1, LOST])
+  })
+
+  test('of a piece that was not there yet: with its answer lost it is opened, and both askings carry the same key', async () => {
+    const L = useLettering, fetched = globalThis.fetch, keys: (string | null)[] = []
+    await loadLettering('sx')
+    await call('POST', '/api/tools/compose_lettering', { projectId: 'sx', mode: 'propose', author: 'agent:t', input: { name: 'nueva', patch: { text: 'uno' }, title: 'Nueva', rationale: 'x' } })
+    await refreshProposals('sx')
+    ACCEPT_HOLD.at = 0
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      const r = await fetched(url, init)
+      if (!/accept$/.test(url)) return r
+      keys.push(new Headers(init.headers).get('idempotency-key'))
+      return new Response('Bad Gateway', { status: 502 })
+    }) as never
+    try { await acceptLetteringProposal(L.getState().proposals[0]!.id) } finally { globalThis.fetch = fetched }
+    expect([keys.length, new Set(keys).size, typeof keys[0], L.getState().comp?.text, said()]).toEqual([4, 1, 'string', 'uno', ['Propuesta de lettering aceptada.']])
+    reset(L, {})
+  })
+
+  test('of a piece, refused: the message names the proposal, as for a typeface', async () => {
+    const accept = api.lettering.accept, L = useLettering
+    await loadLettering('sx')
+    await call('POST', '/api/tools/compose_lettering', { projectId: 'sx', mode: 'propose', author: 'agent:t', input: { name: 'nueva', patch: { text: 'uno' }, title: 'Nueva', rationale: 'x' } })
+    await refreshProposals('sx')
+    ACCEPT_HOLD.at = 0
+    api.lettering.accept = async () => { throw new ApiError(409, { error: 'No encaja.' }, 'No encaja.') }
+    try { await acceptLetteringProposal(L.getState().proposals[0]!.id) } finally { api.lettering.accept = accept }
+    expect(said()).toEqual(['No se pudo aceptar «Nueva»: No encaja.'])
+    reset(L, {})
   })
 
   test('of a piece, the same: once, and on the table', async () => {

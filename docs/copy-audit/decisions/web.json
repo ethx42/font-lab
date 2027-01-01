@@ -13559,14 +13559,6 @@
     "note": "Not a message: the tone of a toast (error), read by the code. Override: the inventory took it for a message.",
     "kind": "other"
   },
-  "web:lib/lettering.ts:11f9578d~5": {
-    "id": "app.toast.tone",
-    "decision": "remove",
-    "en": "",
-    "es": "",
-    "note": "Not a message: the tone of a toast (error), read by the code. Override: the inventory took it for a message.",
-    "kind": "other"
-  },
   "web:components/Chrome.tsx:9b515510~1": {
     "id": "lettering.piece.saveState.label",
     "decision": "change",
@@ -14182,7 +14174,7 @@
     "decision": "keep",
     "en": "The lab is taking long to accept the proposal. It is being asked again how it stands.",
     "es": "El laboratorio tarda en aceptar la propuesta. Se le vuelve a preguntar cómo quedó.",
-    "note": "Row of messages, 15 s after Accept, for typefaces and pieces; the answer takes its place. New wording, waiting for the owner."
+    "note": "Row of messages, 15 s after Accept, or at once when there is no answer at all, for typefaces and pieces; the answer takes its place. New wording, waiting for the owner."
   },
   "web:lib/accepts.ts:458a7899": {
     "id": "proposals.accept.unknown.toast",
@@ -14191,25 +14183,25 @@
     "es": "No se sabe si la propuesta se aceptó: el laboratorio no contestó a tiempo. Cuando conteste, la lista de propuestas dirá cómo quedó.",
     "note": "Row of messages, when it was asked again and still did not answer. It goes once the proposal is known to be over. New wording, waiting for the owner."
   },
-  "web:lib/actions.ts:dbefc36b": {
-    "id": "proposals.acceptFailed.toast",
-    "decision": "change",
-    "en": "Couldn’t accept “{title}”. {reason}",
-    "es": "No se pudo aceptar «{title}». {reason}",
-    "note": "L554, with the reason as its own sentence. Placeholders: {reason} = whole sentence from the catalog, chosen by the error code (L303: already resolved, no longer fits); replaces e.message (B023). {title}: text of whoever proposed it, so that a failure of another proposal is not taken for this one. New wording, waiting for the owner."
-  },
-  "web:lib/actions.ts:02e770e5~1": {
-    "id": "proposals.acceptFailed.toast",
-    "decision": "change",
-    "en": "Couldn’t accept “{title}”. {reason}",
-    "es": "No se pudo aceptar «{title}». {reason}",
-    "note": "L554, with the reason as its own sentence. Placeholders: {reason} = whole sentence from the catalog, chosen by the error code (L303: already resolved, no longer fits); replaces e.message (B023). {title}: text of whoever proposed it, so that a failure of another proposal is not taken for this one. New wording, waiting for the owner."
-  },
   "web:lib/preview.ts:1aa787fe": {
     "id": "web.internal.preview.about",
     "decision": "remove",
     "en": "preview",
     "es": "preview",
     "note": "Which thing a message is about: only compared, never shown. Stays in the code."
+  },
+  "web:lib/accepts.ts:d95edb3d": {
+    "id": "proposals.acceptFailed.toast",
+    "decision": "change",
+    "en": "Couldn’t accept “{title}”. {reason}",
+    "es": "No se pudo aceptar «{title}». {reason}",
+    "note": "L554, with the reason as its own sentence. Placeholders: {reason} = whole sentence from the catalog, chosen by the error code (L303: already resolved, no longer fits); replaces e.message (B023). {title}: text of whoever proposed it, so that a failure of another proposal is not taken for this one. Also of a piece, which said only the reason. New wording, waiting for the owner."
+  },
+  "web:lib/accepts.ts:02e770e5": {
+    "id": "proposals.acceptFailed.toast",
+    "decision": "change",
+    "en": "Couldn’t accept “{title}”. {reason}",
+    "es": "No se pudo aceptar «{title}». {reason}",
+    "note": "L554, with the reason as its own sentence. Placeholders: {reason} = whole sentence from the catalog, chosen by the error code (L303: already resolved, no longer fits); replaces e.message (B023). {title}: text of whoever proposed it, so that a failure of another proposal is not taken for this one. Also of a piece, which said only the reason. New wording, waiting for the owner."
   }
 }

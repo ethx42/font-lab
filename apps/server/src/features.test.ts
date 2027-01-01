@@ -375,6 +375,14 @@ describe('code that the compiler reads and breaks the font', () => {
     expect(await call('POST', '/api/projects/cursor/release', {})).toEqual({ status: 409, body: { error: `Release bloqueado: ${why}`, ...inside } })
   }, 180_000)
 
+  test('is not blamed, nor asked about, for a compiler that was lost', async () => {
+    const said = spyOn(console, 'error').mockImplementation(() => {}), real = lab.batch.request
+    lab.batch.request = (async () => { throw new WorkerLost('build_release: gone') }) as never
+    try {
+      expect(await call('POST', '/api/projects/dentro/release', {})).toMatchObject({ status: 500, body: { error: expect.stringContaining('no se terminó') } })
+    } finally { lab.batch.request = real; said.mockRestore() }
+  }, 60_000)
+
   test('is not blamed for a compiler that fails by itself', async () => {
     const said = spyOn(console, 'error').mockImplementation(() => {}), real = lab.batch.request
     lab.batch.request = (async () => { throw new WorkerError('build_release: KeyError: x') }) as never

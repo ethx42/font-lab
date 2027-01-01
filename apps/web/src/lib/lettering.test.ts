@@ -344,7 +344,7 @@ test('refused because someone saved meanwhile: the newer piece is shown and noth
   api.lettering.get = (async () => ({ ...piece, text: 'de otra ventana', rev: 9 })) as never
   seed(useStore, { toasts: [] })
   await acceptLetteringProposal('espina~L1')
-  expect([useLettering.getState().comp?.text, useLettering.getState().serverRev, useStore.getState().toasts.map((t) => t.text)]).toEqual(['de otra ventana', 9, [refused, 'Un agente actualizó la pieza (rev 9).']])
+  expect([useLettering.getState().comp?.text, useLettering.getState().serverRev, useStore.getState().toasts.map((t) => t.text)]).toEqual(['de otra ventana', 9, [`No se pudo aceptar «Más aire»: ${refused}`, 'Un agente actualizó la pieza (rev 9).']])
   seed(useLettering, { past: [], future: [] })
 })
 
