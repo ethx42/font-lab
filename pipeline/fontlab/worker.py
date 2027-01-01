@@ -168,7 +168,7 @@ def main():
         if not line:
             continue
         req = json.loads(line)
-        spent = (json.dumps({"id": req.get("id"), "ok": False, "error": "MemoryError: there is no more memory for it", "memory": True}) + "\n").encode()
+        spent = (json.dumps({"id": req.get("id"), "ok": False, "error": "MemoryError: out of memory", "memory": True}) + "\n").encode()
         try:
             resp = {"id": req.get("id"), "ok": True, "result": handle(req)}
         except Exception as e:  # report every failure back to the caller

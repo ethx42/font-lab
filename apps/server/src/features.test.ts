@@ -254,7 +254,7 @@ describe('code that takes the compiler too much', () => {
   test('is over its limit too when the memory ends where the compiler does not say so, and its process is left', async () => {
     // Z: fontTools words anything that fails there as a fault of the code, with no reason. Y: Python goes on with the little it still gets
     const script = join(root, 'spent.py'), said = spyOn(console, 'error').mockImplementation(() => {})
-    await writeFile(script, `import sys, time
+    await writeFile(script, `import sys
 sys.path.insert(0, ${JSON.stringify(PIPELINE_DIR)})
 from fontTools.otlLib.builder import SingleSubstBuilder
 from fontlab.worker import main
@@ -267,7 +267,9 @@ def build(self):
                 held.append(b"x" * 2**20)
         except MemoryError:
             pass
-        time.sleep(1000)
+        while True:  # memory that nobody looks at is not counted for long on a Mac
+            for block in held:
+                block.count(0)
     if "Z" in self.mapping:
         raise MemoryError()
     return real(self)

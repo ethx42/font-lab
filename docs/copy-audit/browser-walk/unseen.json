@@ -447,5 +447,6 @@
   "server:worker.ts:b45f216a": "log-only",
   "lettering:blocked.ts:79d6a631": "needs-data: a typeface whose OpenType features do not compile; written after the walk, which has not been recorded again",
   "web:lib/accepts.ts:492a6f56": "needs-external-failure: a lab that takes longer than 15 s to answer an accept; written after the walk, which has not been recorded again",
-  "web:lib/accepts.ts:458a7899": "needs-external-failure: a lab that takes longer than 15 s to answer an accept; written after the walk, which has not been recorded again"
+  "web:lib/accepts.ts:458a7899": "needs-external-failure: a lab that takes longer than 15 s to answer an accept; written after the walk, which has not been recorded again",
+  "server:worker.ts:6ce1958e": "log-only"
 }

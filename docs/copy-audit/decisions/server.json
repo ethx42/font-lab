@@ -4607,5 +4607,12 @@
     "en": "[{name}] {cmd} took {Math} MB: restarting",
     "es": "[{name}] {cmd} took {Math} MB: restarting",
     "note": "Console log of the server for developers: stays in the code, in English."
+  },
+  "server:worker.ts:6ce1958e": {
+    "id": "server.log.worker.overLimit",
+    "decision": "remove",
+    "en": "[{name}] {job} took all the memory it may: restarting",
+    "es": "[{name}] {job} took all the memory it may: restarting",
+    "note": "Console log of the server for developers: stays in the code, in English."
   }
 }
