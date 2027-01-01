@@ -168,13 +168,13 @@ const Axes = () => {
   const instances = useStore((s) => s.project.instances)
   const loc = useStore((s) => s.location)
   if (!axes.length) return null
-  if (axes.length === 1) return <AxisScrubber axis={axes[0]} multi={false} />
+  if (axes.length === 1) return <div className="axes"><AxisScrubber axis={axes[0]} multi={false} /></div>
   const named = instances.find((i) => sameAt(axes, i.location, loc))
   return (
-    <>
+    <div className="axes">
       {axes.map((a) => <AxisScrubber key={a.tag} axis={a} multi />)}
       <InstancePicker named={named?.name} label="Interpolada" />
-    </>
+    </div>
   )
 }
 
@@ -182,11 +182,11 @@ export const CompileStatus = () => {
   const pv = useStore((s) => s.preview)
   const server = useStore((s) => s.server)
   const stale = useStore((s) => s.preview.key !== undefined && s.preview.key !== fontKey(s))
-  if (server !== 'online') return <div className="compile" title="El motor renderiza en el navegador; la fuente real necesita el servidor."><span className="dot dim" />Motor local</div>
-  if (pv.status === 'compiling') return <div className="compile" aria-live="polite"><span className="bar pulse-bar" />Compilando</div>
-  if (pv.status === 'error') return <button className="compile" title={pv.error} onClick={sayPreview}><span className="dot red" />Error de compilación</button>
-  if (pv.status === 'ready') return <div className="compile" title={`Fuente real cargada como FontFace (${pv.family})`}><span className={`dot ${stale ? 'yellow' : 'cyan'}`} />{stale ? 'Desactualizada' : 'Fuente real'} · {fmtBytes(pv.bytes)} · {pv.ms} ms</div>
-  return <div className="compile"><span className="dot dim" />Sin compilar</div>
+  if (server !== 'online') return <div className="compile" title="El motor renderiza en el navegador; la fuente real necesita el servidor."><span className="dot dim" /><span>Motor local</span></div>
+  if (pv.status === 'compiling') return <div className="compile" aria-live="polite"><span className="pulse-bar" /><span>Compilando</span></div>
+  if (pv.status === 'error') return <button className="compile" title={pv.error} onClick={sayPreview}><span className="dot red" /><span>Error de compilación</span></button>
+  if (pv.status === 'ready') return <div className="compile" title={`Fuente real cargada como FontFace (${pv.family})`}><span className={`dot ${stale ? 'yellow' : 'cyan'}`} /><span>{stale ? 'Desactualizada' : 'Fuente real'} · {fmtBytes(pv.bytes)} · {pv.ms} ms</span></div>
+  return <div className="compile"><span className="dot dim" /><span>Sin compilar</span></div>
 }
 
 export const TopBar = () => {
@@ -217,7 +217,7 @@ export const TopBar = () => {
         </>
       )}
       {s.readOnly && <span className="ro-badge" title="Servidor en modo solo lectura: puedes experimentar, pero nada se guarda ni se ejecuta en el servidor.">Solo lectura</span>}
-      <div style={{ flex: 1 }} />
+      <div className="spring" />
       <button className="palette-btn" onClick={() => s.set({ paletteOpen: true })} aria-label="Abrir paleta de comandos">
         <Ic.Search />
         <span className="grow">Comandos, glifos, modos…</span>

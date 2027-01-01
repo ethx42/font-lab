@@ -84,6 +84,22 @@ const holds = (expression: string) => () => page.evaluate<boolean>(`!!(${express
 const seen = (sel: string, text = '') => `[...document.querySelectorAll(${q(sel)})].find((e) => e.getClientRects().length && !e.disabled && e.textContent.includes(${q(text)}))`
 const appears = (element: string, what: string) => until(holds(element), () => `never saw ${what}`)
 const goes = (sel: string, what: string) => until(holds(`!document.querySelector(${q(sel)})`), () => `${what} never went away`)
+const wide = (width: number) => page.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 0, mobile: false })
+/** What is out of its bar or over its neighbour, and the panels that are out of the window or leave the canvas less than its tools need. What the axes scroll away is in its place. */
+const SPILLS = `(() => {
+  const box = (e) => e.getBoundingClientRect(), says = (e) => (e.ariaLabel || e.textContent || e.className).slice(0, 30), out = []
+  for (const bar of document.querySelectorAll('.topbar, .modebar, .canvas > .subbar')) {
+    const axes = bar.querySelector('.axes'), inside = (e, of) => box(e).left >= box(of).left - 0.5 && box(e).right <= box(of).right + 0.5
+    const all = [...bar.querySelectorAll('button, select, input, .axis-track, .compile')].filter((e) => box(e).width && (!axes?.contains(e) || inside(e, axes)))
+    for (const [i, a] of all.entries()) {
+      if (!inside(a, bar) || box(a).bottom > box(bar).bottom) out.push(says(a) + ' is out of its bar')
+      for (const b of all.slice(i + 1)) if (Math.min(box(a).right, box(b).right) - Math.max(box(a).left, box(b).left) > 1 && Math.min(box(a).bottom, box(b).bottom) - Math.max(box(a).top, box(b).top) > 1) out.push(says(a) + ' is over ' + says(b))
+    }
+  }
+  if (box(document.querySelector('.agent-pane')).right > innerWidth + 0.5) out.push('the agents are out of the window')
+  if (box(document.querySelector('.canvas')).width < 348) out.push('the canvas is ' + box(document.querySelector('.canvas')).width + ' px wide')
+  return out
+})()`
 /** Where a click lands on it: once it stands still and nothing covers it. */
 const spot = (element: string) => `(async () => {
   const e = ${element}, frame = () => new Promise((r) => requestAnimationFrame(r))
@@ -168,13 +184,13 @@ const turn = async (key: string) => {
   return shown()
 }
 
-const create = async (family: string) => {
+const create = async (family: string, start = 'Humanista') => {
   await mod('k')
   // WAITS-FOR-MEND (palette): for an instant it still holds what was typed in it before
   await appears(`document.activeElement?.matches('.palette input') && !document.activeElement.value && document.activeElement`, 'the command palette, empty')
   await page.type('Nueva tipografía')
   await page.press('Enter')
-  await click(seen('dialog.starts button.start', 'Humanista'), 'the card "Humanista"')
+  await click(seen('dialog.starts button.start', start), `the card "${start}"`)
   await click(seen('dialog.starts input[aria-label="Nombre de la familia"]'), 'the name field')
   await page.type(family)
   await click(seen('dialog.starts button.primary', `Crear «${family}»`), `the button "Crear «${family}»"`)
@@ -182,7 +198,7 @@ const create = async (family: string) => {
   await opened(family)
   const id = ((await (await fetch(`${lab.api}/api/projects`)).json()) as { id: string; family: string }[]).find((p) => p.family === family)?.id ?? ''
   // the one of the card that was chosen, as the gallery makes it
-  const made = STARTS.find((x) => x.label === 'Humanista')!.make(id, family), kept = await json(id, 'project.json')
+  const made = STARTS.find((x) => x.label === start)!.make(id, family), kept = await json(id, 'project.json')
   equal([kept?.meta.family, kept?.masters], [family, made.masters], `the file of "${id}"`)
   starts.set(id, kept)
   return id
@@ -276,14 +292,17 @@ type Told = { running: unknown[]; last?: { how: string } }
 const release = async (id: string) => ((await (await fetch(`${lab.api}/api/projects/${id}/work`)).json()) as { release: Told }).release
 
 /** How it goes wrong: the lab's own words, a lab that breaks, or one that is back and that the page has not heard yet. */
+/** The lab has an agent, as far as the page is told. */
+let agent = false
 let trouble: 'refuse' | 'break' | 'unheard' | null = null
 await page.send('Fetch.enable', { patterns: [{ urlPattern: '*/api/*' }] })
 page.on('Fetch.requestPaused', ({ requestId, request }) => {
   const save = request.method === 'PUT' && /\/api\/projects\//.test(request.url)
-  const answer = (responseCode: number, error: string) => ['Fetch.fulfillRequest', { responseCode, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(q({ error })).toString('base64') }] as const
+  const gives = (responseCode: number, body: object) => ['Fetch.fulfillRequest', { responseCode, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(q(body)).toString('base64') }] as const, answer = (code: number, error: string) => gives(code, { error })
   const [method, params] = trouble === 'unheard' && request.url.endsWith('/api/health') ? ['Fetch.failRequest', { errorReason: 'ConnectionRefused' }] as const
     : trouble === 'refuse' && save ? answer(400, 'invalid project: masters.1.params.weight')
     : trouble === 'break' && save ? answer(500, 'ENOSPC: no space left on device')
+    : agent && request.url.endsWith('/api/agent/status') ? gives(200, { available: true })
     : ['Fetch.continueRequest', {}] as const
   void page.send(method, { requestId, ...params }).catch(() => {})
 })
@@ -534,6 +553,165 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     await stored(one, lost, 'after recovering the snapshot')
     await status('En vivo')
   }],
+  ['the bars and the panels hold in every width, with the agents and without, with one axis, two, or a piece', async () => {
+    const first = (sel: string) => `document.createTreeWalker(document.querySelector(${q(sel)}), NodeFilter.SHOW_TEXT).nextNode().data`, name = first('.proj-btn')
+    const holdUp = async (what: string, compile: string, tabs: string[]) => {
+      const says = (a: string, b: string) => page.evaluate(`void (${name} = ${q(a)}${compile && `, ${compile} = ${q(b)}`})`), was = [await page.evaluate<string>(name), compile && await page.evaluate<string>(compile)] as const
+      for (const agents of ['closed', 'open']) {
+        await until(holds(`!!document.querySelector('.agent-strip') === ${agents === 'closed'}`), () => `the agents are not ${agents}`)
+        // 900 is the narrowest window the walk of the copy audit looks at; 1195 and 1196 are the two sides of where the agents take the place of the inspector
+        for (const width of [900, 1024, 1195, 1196, 1200, 1440, 1920]) {
+          await wide(width)
+          for (const said of [was, ['Una tipografía con un nombre muy largo', 'Desactualizada · 11.5 MB · 12345 ms']] as const) {
+            await says(said[0], said[1])
+            const at = `${what} at ${width} px, agents ${agents}, "${said[0]}"`
+            equal(await page.evaluate(SPILLS), [], at)
+            for (const tab of tabs) await until(async () => !!(await page.evaluate(spot(seen('.modebar button', tab)))), () => `${at}: "${tab}" cannot be clicked`)
+          }
+          await says(was[0], was[1])
+        }
+        await mod('j')
+      }
+      await wide(1440)
+    }
+    const status = first('.topbar .compile'), tabs = ['Tester', 'Variaciones', 'Release', 'Componer']
+    await holdUp('one axis', status, tabs)
+    await create('Dos ejes', 'Prisma')
+    await until(holds(`document.querySelectorAll('.axis').length === 2`), () => 'the second axis never came')
+    await holdUp('two axes', status, tabs)
+    await choose('Paseo')
+    await opened('Paseo')
+    await click(seen('.topbar button', 'Composición'), 'the button "Composición"')
+    await appears(field, 'the piece')
+    await holdUp('a piece', '', [])
+    await click(seen('.topbar button', 'Tipografía'), 'the button "Tipografía"')
+    await appears(seen('.modebar button', 'Tester'), 'the tabs')
+  }],
+  ['what is typed in the inspector is never a shortcut of the lab when the agents take its place, and the keyboard comes back', async () => {
+    const hidden = holds(`!document.querySelector('.inspector').getClientRects().length`), shownAgain = holds(`document.querySelector('.inspector').getClientRects().length`)
+    const tab = () => page.evaluate<string>(`document.querySelector('.modes [aria-current]').textContent`), had = await shown(), was = await tab()
+    const box = `document.querySelector('.inspector input[inputmode=decimal][aria-label="Peso (asta) valor"]')`
+    const half = async () => { await click(box, 'the number of the knob'); await page.press('1') }
+    await half()
+    await click(`document.querySelector('.foot')`, 'the bar at the foot')
+    await page.evaluate('document.activeElement.blur()')
+    const left = await shown()
+    const back = async () => { await leave(); await mod('z'); await shows(had, 'after undoing') }
+    await back()
+    const ways: [string, () => unknown, () => unknown, () => unknown][] = [
+      ['the agents open', () => wide(1100), () => mod('j'), () => mod('j')],
+      ['the window gets narrow', () => mod('j'), () => wide(1100), () => mod('j')],
+      ['the left column opens', async () => { await wide(1100); await mod('b'); await mod('j') }, () => mod('b'), () => mod('j')],
+    ]
+    for (const [how, before, hide, show] of ways) {
+      await before()
+      await until(shownAgain, () => `${how}: there is no inspector to begin with`)
+      await half()
+      await hide()
+      await until(hidden, () => `${how}: the inspector is still there`)
+      // the lab answers that there is no agent, and their box closes: what is typed goes on being nobody's shortcut
+      for (const key of ['2', '?', '6']) await page.press(key)
+      await appears(seen('.agent-pane .mcp'), 'that there is no agent')
+      await page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))')
+      for (const key of ['2', '?', '6']) await page.press(key)
+      equal([await tab(), await page.evaluate(`!!document.querySelector('.help')`), await page.evaluate(`!!document.activeElement.closest('.agent-pane')`), await shown()], [was, false, true, left], `${how}, and the person goes on typing`)
+      await show()
+      await until(shownAgain, () => `${how}: the inspector never came back`)
+      await until(holds(`document.activeElement === ${box}`), async () => `${how}: the keyboard did not come back to its number, but is on ${await page.evaluate(`document.activeElement.outerHTML.slice(0, 200)`)}`)
+      await back()
+      await wide(1440)
+    }
+    const on = (element: string, what: string) => until(holds(`document.activeElement === ${element}`), async () => `the keyboard is not on ${what}, but on ${await page.evaluate(`document.activeElement.outerHTML.slice(0, 120)`)}`)
+    // who went on elsewhere keeps the keyboard there, whether with a press or with Escape and a shortcut
+    await wide(1100)
+    for (const [how, leaves] of [['a press', () => click(`document.querySelector('.foot')`, 'the bar at the foot')], ['Escape', () => page.press('Escape')]] as const) {
+      await half()
+      await mod('j')
+      await until(hidden, () => 'the inspector is still there')
+      // there is no agent: once the lab says so, its box closes and the panel itself has the keyboard
+      await on(`document.querySelector('.agent-pane[data-typing]')`, 'the panel of the agents')
+      await leaves()
+      await page.press('4')
+      await until(async () => (await tab()).startsWith('Ritmo'), () => `after ${how}, the shortcuts of the lab are not back`)
+      await mod('j')
+      await until(shownAgain, () => 'the inspector never came back')
+      await page.press('2')
+      await until(async () => (await tab()).startsWith('Glifos'), () => `after ${how} and the inspector back, a shortcut is typed in its field`)
+      await page.press('1')
+      await back()
+    }
+    // with an agent, what is typed is for it; and the keyboard comes back also when the panel does beside the agents
+    agent = true
+    const goal = `document.querySelector('.agent-pane textarea:enabled')`
+    await mod('j')
+    await appears(goal, 'the box of the agents')
+    await wide(1440)
+    await half()
+    await wide(1100)
+    await on(goal, 'the box of the agents')
+    await wide(1440)
+    await on(box, 'the number, beside the agents')
+    await wide(1100)
+    await on(goal, 'the box of the agents again')
+    await page.type('2?6')
+    equal([await tab(), await page.evaluate(`${goal}.value`)], [was, '2?6'], 'what is typed for the agents')
+    await mod('j')
+    await on(box, 'the number, once the agents close')
+    await back()
+    // pressed by the person, the box of the agents is where they write, and not a loan that the panel takes back
+    await wide(1440)
+    await mod('j')
+    await half()
+    await wide(1100)
+    await on(goal, 'the box of the agents')
+    await click(goal, 'the box of the agents')
+    await wide(1440)
+    await until(shownAgain, () => 'the inspector never came back')
+    await page.type('9')
+    equal(await page.evaluate(`${goal}.value.includes('9')`), true, 'what is written for the agents, once the inspector is back')
+    await mod('j')
+    await back()
+    // nor when their box closes under what was typed in it: the lab finds out that there is no agent
+    await wide(1440)
+    await mod('j')
+    await half()
+    await wide(1100)
+    await on(goal, 'the box of the agents')
+    await page.type('hola')
+    agent = false
+    await page.press('Enter', { meta: true })
+    await on(`document.querySelector('.agent-pane[data-typing]')`, 'the panel of the agents, without an agent')
+    await wide(1440)
+    await until(shownAgain, () => 'the inspector never came back')
+    await page.type('12')
+    equal([await tab(), await shown(), await page.evaluate(`document.activeElement.matches('.agent-pane')`)], [was, left, true], 'what is typed for an agent that is no longer there')
+    await mod('j')
+    await back()
+    // their button to close, with the keyboard
+    await wide(1100)
+    await half()
+    await mod('j')
+    await on(`document.querySelector('.agent-pane[data-typing]')`, 'the panel of the agents')
+    equal(await page.evaluate(`document.querySelector('.agent-pane textarea').value.includes('1')`), false, 'typed for the inspector, it is in the box of the agents')
+    await page.press('Tab')
+    await page.press('Enter')
+    await on(box, 'the number, once the agents close with their button')
+    await back()
+    // the inspector of a piece does the same
+    await click(seen('.topbar button', 'Composición'), 'the button "Composición"')
+    const text = `document.querySelector('.inspector input.num:enabled')`
+    await appears(text, 'a number of the piece')
+    await click(text, 'a number of the piece')
+    await mod('j')
+    await until(hidden, () => 'the inspector of the piece is still there')
+    await page.press('2')
+    equal(await page.evaluate(`!!document.querySelector('.modes')`), false, 'typed in a piece, it opens the letters')
+    await mod('j')
+    await on(text, 'the number of the piece')
+    await leave()
+    await click(seen('.topbar button', 'Tipografía'), 'the button "Tipografía"')
+    await wide(1440)
+  }, /503 \(Service Unavailable\) \(\S+\/api\/agent\/run\)|POST \/api\/agent\/run status=503/],
 ]
 
 let failed = false

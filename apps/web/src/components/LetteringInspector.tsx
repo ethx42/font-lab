@@ -6,6 +6,7 @@ import { typing, unsent, useLettering, useSeat } from '../lib/lettering'
 import { AcceptNote, setLetter, useViewComposition } from '../modes/Lettering'
 import { acceptLetteringProposal, acceptNoteId, rejectLetteringProposal } from '../lib/lettering'
 import { useCriadero } from '../lib/criadero'
+import { useKeeper } from '../lib/keeper'
 import { DraftField, taking } from './DraftField'
 import { Group } from './Inspector'
 import { ParamRow } from './ParamRow'
@@ -33,7 +34,7 @@ export const LetteringInspector = () => {
   const preview = useLettering((s) => !!s.previewProposal)
   const criadero = useCriadero((s) => s.open === 'lettering') && !preview
   return (
-    <aside className="inspector" aria-label="Inspector de lettering">
+    <aside ref={useKeeper()} className="inspector" aria-label="Inspector de lettering">
       <div className="insp-head">
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <strong>Lettering</strong>

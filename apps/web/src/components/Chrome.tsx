@@ -252,7 +252,6 @@ export const ModeBar = ({ right }: { right?: React.ReactNode }) => {
           </button>
         ))}
       </nav>
-      <div style={{ flex: 1 }} />
       {right}
       <button className="btn sm" onClick={composeWithFont} title="Empezar una pieza de lettering con las letras de esta fuente">Componer con esta fuente</button>
     </div>
