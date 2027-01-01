@@ -158,7 +158,10 @@ export const AgentPanel = () => {
 
   const cantRun = server !== 'online' || readOnly || available === false, box = useRef<HTMLTextAreaElement>(null), pane = useRef<HTMLElement>(null)
   // a box that can no longer be typed in loses the keyboard without a word, and what is typed next would be shortcuts of the lab
-  useLayoutEffect(() => { if (cantRun && box.current && box.current.ownerDocument?.activeElement === box.current) park(true) }, [cantRun])
+  useLayoutEffect(() => {
+    if (!cantRun && pane.current?.hasAttribute('data-typing')) box.current?.focus()
+    else if (cantRun && box.current && box.current.ownerDocument?.activeElement === box.current) park(true)
+  }, [cantRun])
   useLayoutEffect(() => { if (!open) pane.current?.removeAttribute('data-typing') }, [open])
 
   if (!open)

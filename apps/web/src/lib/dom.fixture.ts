@@ -30,6 +30,7 @@ export class Fake {
   removeAttribute(name: string) { delete this.attributes[name] }
   hasAttribute(name: string) { return name in this.attributes }
   getBoundingClientRect() { return { left: 0, top: 0, width: 800, height: 600 } }
+  getClientRects() { return [this.getBoundingClientRect()] }
   /** What the element itself listens to. */
   readonly hears: Record<string, ((e: object) => void)[]> = {}
   addEventListener(type: string, on: (e: object) => void) { (this.hears[type] ??= []).push(on) }

@@ -292,14 +292,17 @@ type Told = { running: unknown[]; last?: { how: string } }
 const release = async (id: string) => ((await (await fetch(`${lab.api}/api/projects/${id}/work`)).json()) as { release: Told }).release
 
 /** How it goes wrong: the lab's own words, a lab that breaks, or one that is back and that the page has not heard yet. */
+/** The lab has an agent, as far as the page is told. */
+let agent = false
 let trouble: 'refuse' | 'break' | 'unheard' | null = null
 await page.send('Fetch.enable', { patterns: [{ urlPattern: '*/api/*' }] })
 page.on('Fetch.requestPaused', ({ requestId, request }) => {
   const save = request.method === 'PUT' && /\/api\/projects\//.test(request.url)
-  const answer = (responseCode: number, error: string) => ['Fetch.fulfillRequest', { responseCode, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(q({ error })).toString('base64') }] as const
+  const gives = (responseCode: number, body: object) => ['Fetch.fulfillRequest', { responseCode, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(q(body)).toString('base64') }] as const, answer = (code: number, error: string) => gives(code, { error })
   const [method, params] = trouble === 'unheard' && request.url.endsWith('/api/health') ? ['Fetch.failRequest', { errorReason: 'ConnectionRefused' }] as const
     : trouble === 'refuse' && save ? answer(400, 'invalid project: masters.1.params.weight')
     : trouble === 'break' && save ? answer(500, 'ENOSPC: no space left on device')
+    : agent && request.url.endsWith('/api/agent/status') ? gives(200, { available: true })
     : ['Fetch.continueRequest', {}] as const
   void page.send(method, { requestId, ...params }).catch(() => {})
 })
@@ -618,6 +621,52 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
       await back()
       await wide(1440)
     }
+    const on = (element: string, what: string) => until(holds(`document.activeElement === ${element}`), async () => `the keyboard is not on ${what}, but on ${await page.evaluate(`document.activeElement.outerHTML.slice(0, 120)`)}`)
+    // who went on elsewhere keeps the keyboard there
+    await wide(1100)
+    await half()
+    await mod('j')
+    await until(hidden, () => 'the inspector is still there')
+    await click(`document.querySelector('.foot')`, 'the bar at the foot')
+    await mod('j')
+    await until(shownAgain, () => 'the inspector never came back')
+    await page.press('2')
+    await until(async () => (await tab()).startsWith('Glifos'), () => 'the shortcuts of the lab are not back')
+    await page.press('1')
+    await back()
+    // with an agent, what is typed is for it; and the keyboard comes back also when the panel does beside the agents
+    agent = true
+    const goal = `document.querySelector('.agent-pane textarea:enabled')`
+    await mod('j')
+    await appears(goal, 'the box of the agents')
+    await wide(1440)
+    await half()
+    await wide(1100)
+    await on(goal, 'the box of the agents')
+    await wide(1440)
+    await on(box, 'the number, beside the agents')
+    await wide(1100)
+    await on(goal, 'the box of the agents again')
+    await page.type('2?6')
+    equal([await tab(), await page.evaluate(`${goal}.value`)], [was, '2?6'], 'what is typed for the agents')
+    await mod('j')
+    await on(box, 'the number, once the agents close')
+    agent = false
+    await back()
+    // the inspector of a piece does the same
+    await click(seen('.topbar button', 'Composición'), 'the button "Composición"')
+    const text = `document.querySelector('.inspector input.num:enabled')`
+    await appears(text, 'a number of the piece')
+    await click(text, 'a number of the piece')
+    await mod('j')
+    await until(hidden, () => 'the inspector of the piece is still there')
+    await page.press('2')
+    equal(await page.evaluate(`!!document.querySelector('.modes')`), false, 'typed in a piece, it opens the letters')
+    await mod('j')
+    await on(text, 'the number of the piece')
+    await leave()
+    await click(seen('.topbar button', 'Tipografía'), 'the button "Tipografía"')
+    await wide(1440)
   }],
 ]
 

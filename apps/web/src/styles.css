@@ -222,6 +222,7 @@ button.compile:hover { background: var(--hover); }
 .topbar > .axes { display: flex; align-items: flex-start; gap: var(--s2); width: min-content; max-width: max-content; min-width: 0; flex: 1000000 1 auto; overflow: auto hidden; align-self: stretch; padding: 7.5px 4px 0; margin: 0 -4px; scroll-padding: 0 4px; }
 /* under the axes, which stay where they are when it comes */
 .axes::-webkit-scrollbar { height: 6px; }
+@supports not selector(::-webkit-scrollbar) { .axes { scrollbar-width: thin; } }
 .axes::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
 .axis { display: grid; align-items: center; gap: var(--s2); grid-template-columns: auto minmax(var(--track-min, 64px), 260px) auto auto; }
 .axis[data-multi='true'] { grid-template-columns: auto auto minmax(var(--track-min, 64px), 120px) auto; }
