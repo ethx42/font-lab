@@ -21,7 +21,7 @@ import { disk, windowId } from './copies'
 import { aboutOf, askRepair, brokenPieces, brokenType, loadBroken, useBroken, type Broken } from './damaged'
 import { fieldOf, onScreen, type Fake } from './dom.fixture'
 import { listenWith } from './events.fixture'
-import { catchUpLettering, lackSays, loadLettering, resolveLetteringConflict, saveByHand, startLetteringAutosave, useLettering } from './lettering'
+import { catchUpLettering, lackSays, loadLettering, resolveLetteringConflict, saveByHand, startLetteringAutosave, switchProject, useLettering } from './lettering'
 import { startPage } from './page'
 import { AGAIN, boot, catchUp, forget, keep, resolveConflict, saveNow, startEvents, stopListening } from './persistence'
 import { lookAgain, repair, startBroken } from './repair'
@@ -310,6 +310,14 @@ test('the menu and the palette mark them, and choosing one asks instead of openi
     expect(screen.textContent).toContain('Rota (no se puede abrir)')
   })
   reset(S, { paletteOpen: false })
+})
+
+test('one that broke since the list was read says why, and the open one stays', async () => {
+  await call('POST', '/api/projects', { family: 'Otra', id: 'otra' })
+  await loadBroken()
+  await half(at('otra', 'project.json'))
+  expect([await switchProject('otra'), st().project.id]).toEqual([false, 'sx'])
+  expect(says()).toEqual([expect.stringContaining('el archivo de la tipografía «Otra» está dañado y no se puede abrir')])
 })
 
 test('one brought back from the trash that cannot be opened is not opened: its reason is offered', async () => {
