@@ -31,13 +31,21 @@ export const useKeeper = () => {
     /** `lent`: what the box of the agents said when the keyboard went to them */
     let had: HTMLElement | null = null, lent: string | null = null
     // a box that was typed in is another element once it is left: the same field is the one of its name
-    const again = (e: HTMLElement | null) => (e?.ariaLabel && [...panel.querySelectorAll<HTMLElement>(e.tagName)].find((x) => x.ariaLabel === e.ariaLabel)) || null
+    const again = (e: HTMLElement | null) => (e && (e.id || e.ariaLabel) && [...panel.querySelectorAll<HTMLElement>(e.tagName)].find((x) => x.id === e.id && x.ariaLabel === e.ariaLabel)) || null
     const goal = () => agents()?.querySelector('textarea') ?? null
     const shown = () => panel.getClientRects().length > 0
     const come = (e: FocusEvent) => void (had = e.target as HTMLElement)
     // the browser also takes the keyboard from what is no longer shown: that is not the person leaving
     const go = () => { if (shown() && document.activeElement !== had) had = null }
-    const elsewhere = (e: Event) => { if (lent !== null && !(e.target as Element).closest?.('.agent-pane')) had = lent = null }
+    const end = () => void (had = lent = null)
+    const moved = (e: FocusEvent) => { if (lent !== null && !(e.target as Element).closest?.('.agent-pane')) end() }
+    const pressed = (e: PointerEvent) => { if (lent !== null && !(e.target as Element).closest?.('.agent-pane :is(button, a, input, select, textarea, summary)')) end() }
+    // a key that the lab takes for its own, or that lets go of the agents: the person is no longer in the field
+    const key = (e: KeyboardEvent) => {
+      look()
+      if (lent === null || e.metaKey || e.ctrlKey || /^(Meta|Control|Alt|Shift|Tab)$/.test(e.key)) return
+      if (!inField(document.activeElement) || (e.key === 'Escape' && document.activeElement === agents())) end()
+    }
     const look = () => {
       const now = document.activeElement as HTMLElement | null
       if (!shown()) {
@@ -60,8 +68,9 @@ export const useKeeper = () => {
     }
     const size = new ResizeObserver(look), ends = new AbortController(), { signal } = ends
     // a key may come before the next frame, which is when the size is told
-    window.addEventListener('keydown', look, { capture: true, signal })
-    for (const type of ['focusin', 'pointerdown']) window.addEventListener(type, elsewhere, { capture: true, signal })
+    window.addEventListener('keydown', key, { capture: true, signal })
+    window.addEventListener('focusin', moved, { capture: true, signal })
+    window.addEventListener('pointerdown', pressed, { capture: true, signal })
     panel.addEventListener('focusin', come, { signal })
     panel.addEventListener('focusout', go, { signal })
     size.observe(panel)

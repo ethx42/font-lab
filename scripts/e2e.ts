@@ -622,18 +622,24 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
       await wide(1440)
     }
     const on = (element: string, what: string) => until(holds(`document.activeElement === ${element}`), async () => `the keyboard is not on ${what}, but on ${await page.evaluate(`document.activeElement.outerHTML.slice(0, 120)`)}`)
-    // who went on elsewhere keeps the keyboard there
+    // who went on elsewhere keeps the keyboard there, whether with a press or with Escape and a shortcut
     await wide(1100)
-    await half()
-    await mod('j')
-    await until(hidden, () => 'the inspector is still there')
-    await click(`document.querySelector('.foot')`, 'the bar at the foot')
-    await mod('j')
-    await until(shownAgain, () => 'the inspector never came back')
-    await page.press('2')
-    await until(async () => (await tab()).startsWith('Glifos'), () => 'the shortcuts of the lab are not back')
-    await page.press('1')
-    await back()
+    for (const [how, leaves] of [['a press', () => click(`document.querySelector('.foot')`, 'the bar at the foot')], ['Escape', () => page.press('Escape')]] as const) {
+      await half()
+      await mod('j')
+      await until(hidden, () => 'the inspector is still there')
+      // there is no agent: once the lab says so, its box closes and the panel itself has the keyboard
+      await on(`document.querySelector('.agent-pane[data-typing]')`, 'the panel of the agents')
+      await leaves()
+      await page.press('4')
+      await until(async () => (await tab()).startsWith('Ritmo'), () => `after ${how}, the shortcuts of the lab are not back`)
+      await mod('j')
+      await until(shownAgain, () => 'the inspector never came back')
+      await page.press('2')
+      await until(async () => (await tab()).startsWith('Glifos'), () => `after ${how} and the inspector back, a shortcut is typed in its field`)
+      await page.press('1')
+      await back()
+    }
     // with an agent, what is typed is for it; and the keyboard comes back also when the panel does beside the agents
     agent = true
     const goal = `document.querySelector('.agent-pane textarea:enabled')`
