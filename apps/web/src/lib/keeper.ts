@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { inField } from './nav'
+import { useStore } from './store'
 
 const agents = () => document.querySelector<HTMLElement>('.agent-pane')
 /** The agents have the keyboard, and no control of theirs does: nothing typed there reaches anybody. `typing`: nor the lab, whose shortcuts would take it for theirs, until Escape or a press. */
@@ -28,8 +29,8 @@ export const useKeeper = () => {
   useEffect(() => {
     const panel = ref.current
     if (!panel) return
-    /** `lent`: what the box of the agents said when the keyboard went to them */
-    let had: HTMLElement | null = null, lent: string | null = null
+    /** `lent`: the agents have the keyboard. `chosen`: and the person took their box for what it is, with a press or by typing in it */
+    let had: HTMLElement | null = null, lent = false, chosen = false
     // a box that was typed in is another element once it is left: the same field is the one of its name
     const again = (e: HTMLElement | null) => (e && (e.id || e.ariaLabel) && [...panel.querySelectorAll<HTMLElement>(e.tagName)].find((x) => x.id === e.id && x.ariaLabel === e.ariaLabel)) || null
     const goal = () => agents()?.querySelector('textarea') ?? null
@@ -37,29 +38,33 @@ export const useKeeper = () => {
     const come = (e: FocusEvent) => void (had = e.target as HTMLElement)
     // the browser also takes the keyboard from what is no longer shown: that is not the person leaving
     const go = () => { if (shown() && document.activeElement !== had) had = null }
-    const end = () => void (had = lent = null)
-    const moved = (e: FocusEvent) => { if (lent !== null && !(e.target as Element).closest?.('.agent-pane')) end() }
-    const pressed = (e: PointerEvent) => { if (lent !== null && !(e.target as Element).closest?.('.agent-pane :is(button, a, input, select, textarea, summary)')) end() }
+    const end = () => { had = null; lent = chosen = false }
+    const moved = (e: FocusEvent) => { if (lent && !(e.target as Element).closest?.('.agent-pane')) end() }
+    const choose = (e: Event) => { if (lent && e.target === goal()) chosen = true }
+    const pressed = (e: PointerEvent) => { if (lent && !(e.target as Element).closest?.('.agent-pane :is(button, a, input, select, textarea, summary)')) end(); else choose(e) }
     // a key that the lab takes for its own, or that lets go of the agents: the person is no longer in the field
     const key = (e: KeyboardEvent) => {
       look()
-      if (lent === null || e.metaKey || e.ctrlKey || /^(Meta|Control|Alt|Shift|Tab)$/.test(e.key)) return
+      if (!lent || e.metaKey || e.ctrlKey || /^(Meta|Control|Alt|Shift|Tab)$/.test(e.key)) return
+      // a button of the agents, pressed with the keyboard: one of them closes the panel
+      if (/^(Enter| )$/.test(e.key) && document.activeElement?.matches('.agent-pane button')) return
       if (!inField(document.activeElement) || (e.key === 'Escape' && document.activeElement === agents())) end()
     }
     const look = () => {
       const now = document.activeElement as HTMLElement | null
       if (!shown()) {
-        if (!had?.isConnected || lent !== null || ![had, document.body].includes(now!)) return
+        if (!had?.isConnected || lent || ![had, document.body].includes(now!)) return
         const typing = inField(had), box = goal()
-        lent = box?.value ?? ''
+        lent = true
         // told again even if the panel is back before the next frame
         size.unobserve(panel)
         size.observe(panel)
-        if (typing && box && !box.disabled) box.focus({ preventScroll: true })
+        // until the lab says whether there is an agent, the box may close with what is typed in it
+        if (typing && box && !box.disabled && useStore.getState().agentAvailable) box.focus({ preventScroll: true })
         else park(typing)
-      } else if (lent !== null) {
-        const back = had?.isConnected ? had : again(had), idle = !now || now === document.body || now === agents() || (now === goal() && goal()!.value === lent)
-        had = lent = null
+      } else if (lent) {
+        const back = had?.isConnected ? had : again(had), idle = !now || now === document.body || now === agents() || (now === goal() && !chosen)
+        end()
         if (!idle) return
         agents()?.removeAttribute('data-typing')
         if (back) back.focus()
@@ -69,6 +74,7 @@ export const useKeeper = () => {
     const size = new ResizeObserver(look), ends = new AbortController(), { signal } = ends
     // a key may come before the next frame, which is when the size is told
     window.addEventListener('keydown', key, { capture: true, signal })
+    window.addEventListener('input', choose, { capture: true, signal })
     window.addEventListener('focusin', moved, { capture: true, signal })
     window.addEventListener('pointerdown', pressed, { capture: true, signal })
     panel.addEventListener('focusin', come, { signal })
@@ -77,7 +83,7 @@ export const useKeeper = () => {
     return () => {
       size.disconnect()
       ends.abort()
-      if (lent !== null) agents()?.removeAttribute('data-typing')
+      if (lent) agents()?.removeAttribute('data-typing')
     }
   }, [])
   return ref
