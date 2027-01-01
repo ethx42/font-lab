@@ -609,6 +609,7 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
       // the lab answers that there is no agent, and their box closes: what is typed goes on being nobody's shortcut
       for (const key of ['2', '?', '6']) await page.press(key)
       await appears(seen('.agent-pane .mcp'), 'that there is no agent')
+      await page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))')
       for (const key of ['2', '?', '6']) await page.press(key)
       equal([await tab(), await page.evaluate(`!!document.querySelector('.help')`), await page.evaluate(`!!document.activeElement.closest('.agent-pane')`), await shown()], [was, false, true, left], `${how}, and the person goes on typing`)
       await show()
