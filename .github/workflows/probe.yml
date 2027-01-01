@@ -17,11 +17,12 @@ jobs:
         working-directory: pipeline
         run: |
           export PYTHONPATH=.
-          for i in 1 2 3; do uv run --quiet python ../scripts/port.py 10000; done
-          for i in $(seq 200); do uv run --quiet python ../scripts/port.py 1; done | sort | uniq -c | sort -rn | head -50
-          for i in $(seq $NUMBER_OF_PROCESSORS); do python -c "while True: pass" & done
-          echo "port | with every core busy"
-          for i in 1 2 3; do uv run --quiet python ../scripts/port.py 10000; done
+          for h in piece steps large; do uv run --quiet python ../scripts/port.py $h 8; done
+          P=$(uv run --quiet python -c "import sys; print(sys.executable)" | tr '\\' / | tr -d '\r')
+          many() { for h in piece large steps; do for i in $(seq $1); do "$P" ../scripts/port.py $h 1; done; done | tr -d '\r' | sort | uniq -c; }
+          echo "port | a process for each, quiet"; many 300
+          for i in $(seq $((NUMBER_OF_PROCESSORS * 2))); do "$P" -c "while True: pass" & done
+          echo "port | a process for each, every core busy"; many 300
           kill $(jobs -p)
       - name: The test
         run: bun test apps/server/src/features.test.ts -t "takes the compiler too much" --timeout 60000

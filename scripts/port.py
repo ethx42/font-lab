@@ -3,21 +3,22 @@ import os, sys, time
 os.environ["FONTLAB_MEMORY"] = str(2**30)
 from fontlab import job
 job.tie()
-n, misses, waits, extra = int(sys.argv[1]), 0, [], 0
-for i in range(n):
+how, n, seen = sys.argv[1], int(sys.argv[2]), []
+def refuse():
     try:
-        bytearray(2**30)
-        print("made?")
+        if how == "piece":
+            bytearray(2**30)
+        else:
+            held = []
+            while True:
+                held.append(bytearray(2**22 if how == "steps" else 2**28))
     except MemoryError:
         pass
-    t = time.perf_counter()
-    here = job.reached()
-    if not here:
-        misses += 1
-        while not here and time.perf_counter() - t < 5:
-            here = job.reached()
-    waits.append(time.perf_counter() - t if here else None)
-    while job.reached():
-        extra += 1
-late = [w for w in waits if w is not None]
-print(f"port | {n} refusals, {misses} without the message at the first look, {waits.count(None)} never in 5 s, {extra} more messages, the slowest look {max(late, default=0) * 1000:.3f} ms")
+for i in range(n):
+    refuse()
+    t, here = time.perf_counter(), job.reached()
+    first = here
+    while not here and time.perf_counter() - t < 0.5:
+        here = job.reached()
+    seen.append("first look" if first else "late" if here else "never")
+print(f"port | {how}:", " ".join(f"{i + 1}={s}" for i, s in enumerate(seen)) if n < 20 else {s: seen.count(s) for s in set(seen)}, flush=True)
