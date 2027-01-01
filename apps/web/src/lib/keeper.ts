@@ -29,7 +29,7 @@ export const useKeeper = () => {
   useEffect(() => {
     const panel = ref.current
     if (!panel) return
-    /** `lent`: the agents have the keyboard. `chosen`: and the person took their box for what it is, with a press or by typing in it */
+    /** `lent`: the agents have the keyboard. `chosen`: and the person took it as theirs, with a press on a control or by typing in their box: while they are open, it stays there */
     let had: HTMLElement | null = null, lent = false, chosen = false
     // a box that was typed in is another element once it is left: the same field is the one of its name
     const again = (e: HTMLElement | null) => (e && (e.id || e.ariaLabel) && [...panel.querySelectorAll<HTMLElement>(e.tagName)].find((x) => x.id === e.id && x.ariaLabel === e.ariaLabel)) || null
@@ -41,14 +41,14 @@ export const useKeeper = () => {
     const end = () => { had = null; lent = chosen = false }
     const moved = (e: FocusEvent) => { if (lent && !(e.target as Element).closest?.('.agent-pane')) end() }
     const choose = (e: Event) => { if (lent && e.target === goal()) chosen = true }
-    const pressed = (e: PointerEvent) => { if (lent && !(e.target as Element).closest?.('.agent-pane :is(button, a, input, select, textarea, summary)')) end(); else choose(e) }
+    const pressed = (e: PointerEvent) => { if (lent) (e.target as Element).closest?.('.agent-pane :is(button, a, input, select, textarea, summary)') ? void (chosen = true) : end() }
     // a key that the lab takes for its own, or that lets go of the agents: the person is no longer in the field
     const key = (e: KeyboardEvent) => {
       look()
       if (!lent || e.metaKey || e.ctrlKey || /^(Meta|Control|Alt|Shift|Tab)$/.test(e.key)) return
       // a button of the agents, pressed with the keyboard: one of them closes the panel
-      if (/^(Enter| )$/.test(e.key) && document.activeElement?.matches('.agent-pane button')) return
-      if (!inField(document.activeElement) || (e.key === 'Escape' && document.activeElement === agents())) end()
+      if (/^(Enter| )$/.test(e.key) && document.activeElement?.matches('.agent-pane button')) return void (chosen = true)
+      if (!inField(document.activeElement) || (e.key === 'Escape' && [agents(), goal()].includes(document.activeElement as HTMLElement))) end()
     }
     const look = () => {
       const now = document.activeElement as HTMLElement | null
@@ -63,7 +63,7 @@ export const useKeeper = () => {
         if (typing && box && !box.disabled && useStore.getState().agentAvailable) box.focus({ preventScroll: true })
         else park(typing)
       } else if (lent) {
-        const back = had?.isConnected ? had : again(had), idle = !now || now === document.body || now === agents() || (now === goal() && !chosen)
+        const back = had?.isConnected ? had : again(had), idle = [null, document.body, agents(), goal()].includes(now) && !(chosen && goal())
         end()
         if (!idle) return
         agents()?.removeAttribute('data-typing')

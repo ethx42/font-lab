@@ -669,7 +669,22 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     await until(shownAgain, () => 'the inspector never came back')
     await page.type('9')
     equal(await page.evaluate(`${goal}.value.includes('9')`), true, 'what is written for the agents, once the inspector is back')
+    await mod('j')
+    await back()
+    // nor when their box closes under what was typed in it: the lab finds out that there is no agent
+    await wide(1440)
+    await mod('j')
+    await half()
+    await wide(1100)
+    await on(goal, 'the box of the agents')
+    await page.type('hola')
     agent = false
+    await page.press('Enter', { meta: true })
+    await on(`document.querySelector('.agent-pane[data-typing]')`, 'the panel of the agents, without an agent')
+    await wide(1440)
+    await until(shownAgain, () => 'the inspector never came back')
+    await page.type('12')
+    equal([await tab(), await shown(), await page.evaluate(`document.activeElement.matches('.agent-pane')`)], [was, left, true], 'what is typed for an agent that is no longer there')
     await mod('j')
     await back()
     // their button to close, with the keyboard
@@ -696,7 +711,7 @@ const steps: [name: string, run: () => Promise<void>, allowed?: RegExp][] = [
     await leave()
     await click(seen('.topbar button', 'Tipografía'), 'the button "Tipografía"')
     await wide(1440)
-  }],
+  }, /503 \(Service Unavailable\) \(\S+\/api\/agent\/run\)|POST \/api\/agent\/run status=503/],
 ]
 
 let failed = false
