@@ -6,7 +6,7 @@ It lives as long as its stdin is open: whoever asks reads the answers before clo
 
 from __future__ import annotations
 
-from fontlab.job import introduce
+from fontlab.job import introduce, near_limit, reached
 
 if __name__ == "__main__":
     introduce()  # before the rest is imported, which may take seconds
@@ -18,6 +18,7 @@ import queue
 import signal
 import sys
 import threading
+import time
 import traceback
 from pathlib import Path
 
@@ -142,20 +143,53 @@ def requests():
         yield lines.get()
 
 
+def _spent(e: BaseException | None) -> bool:
+    """The memory ran out, whatever it is called by now: fontTools says of some code that it does not compile, without the reason."""
+    while e and not isinstance(e, MemoryError):
+        e = e.__cause__ or e.__context__
+    return e is not None
+
+
 def main():
     introduce()
+    limited = bool(os.environ.get("FONTLAB_MEMORY"))
+    over = None  # the answer of the job at hand if it takes more memory than it may, made before: then there is none to make it
+
+    def watch():
+        while True:
+            try:
+                near_limit()
+                if line := over:
+                    os.write(1, line)
+            except Exception:  # most likely the same lack of memory
+                pass
+            time.sleep(0.1)
+
+    if limited:
+        threading.Thread(target=watch, daemon=True).start()
     sys.stdin.reconfigure(encoding="utf-8")  # requests are UTF-8; Windows decodes a pipe with the ANSI code page
     for line in requests():
         line = line.strip()
         if not line:
             continue
         req = json.loads(line)
+        over, lacking = ((json.dumps({"id": req.get("id"), "ok": False, "error": "MemoryError: out of memory", "memory": ours}) + "\n").encode() for ours in (True, False))
+        resp = None
         try:
             resp = {"id": req.get("id"), "ok": True, "result": handle(req)}
-        except FeatureError as e:  # the client's own input: a safe message, no trace
-            resp = {"id": req.get("id"), "ok": False, "error": str(e), "features": e.info}
         except Exception as e:  # report every failure back to the caller
-            resp = {"id": req.get("id"), "ok": False, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-3000:], "disk": failed(e)}
+            spent = _spent(e)
+            if limited and spent:
+                pass
+            elif isinstance(e, FeatureError) and not spent:  # the client's own input: a safe message, no trace
+                resp = {"id": req.get("id"), "ok": False, "error": str(e), "features": e.info}
+            else:
+                name = "MemoryError" if isinstance(e, FeatureError) else type(e).__name__
+                resp = {"id": req.get("id"), "ok": False, "error": f"{name}: {e}", "trace": traceback.format_exc()[-3000:], "disk": failed(e)}
+        if not resp:  # once the error is gone, and with it what it held
+            os.write(1, over if reached() else lacking)
+            continue
+        over = None
         sys.stdout.write(json.dumps(resp) + "\n")
         sys.stdout.flush()
 

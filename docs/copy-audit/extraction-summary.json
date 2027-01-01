@@ -1,11 +1,11 @@
 {
   "note": "`text` counts literals; several pieces of one JSX sentence share a row, and one literal of markup can hold several texts, so `rows` differs.",
   "totals": {
-    "literals": 48730,
-    "text": 3956,
-    "rows": 3911,
+    "literals": 48878,
+    "text": 3958,
+    "rows": 3913,
     "skipped": {
-      "comparison-operand": 1935,
+      "comparison-operand": 1936,
       "css-class": 1002,
       "css-value": 165,
       "dom-attribute": 242,
@@ -29,25 +29,25 @@
       "pdf-syntax": 40,
       "process-argument": 22,
       "protocol-field": 32,
-      "python-data": 601,
-      "python-docstring": 36,
+      "python-data": 620,
+      "python-docstring": 39,
       "seed-name": 46,
       "storage-key": 49,
       "string-operation": 105,
       "svg-path-data": 137,
-      "test-file": 26513,
+      "test-file": 26636,
       "type-position": 1137,
       "url/path": 220
     }
   },
   "inventory": {
-    "rows": 3911,
+    "rows": 3913,
     "byPackage": {
       "engine": 715,
       "lettering": 443,
       "mcp": 59,
       "pipeline": 29,
-      "server": 655,
+      "server": 657,
       "web": 2010
     },
     "byKind": {
@@ -68,7 +68,7 @@
       "history-message": 216,
       "judge-sentence": 84,
       "label": 875,
-      "log": 89,
+      "log": 91,
       "option": 34,
       "other": 57,
       "placeholder": 14,
@@ -82,10 +82,10 @@
     "byAudience": {
       "agent": 343,
       "both": 1450,
-      "person": 2118
+      "person": 2120
     },
     "byLanguage": {
-      "en": 869,
+      "en": 871,
       "es": 2725,
       "mixed": 8,
       "neutral": 309
@@ -94,11 +94,11 @@
     "logicReads": 245,
     "plural": 105,
     "fragment": 556,
-    "withVariables": 1151
+    "withVariables": 1153
   },
   "packages": {
     "web": {
-      "literals": 20335,
+      "literals": 20377,
       "text": 2062,
       "rows": 2010,
       "skipped": {
@@ -122,7 +122,7 @@
         "storage-key": 39,
         "string-operation": 21,
         "svg-path-data": 108,
-        "test-file": 11760,
+        "test-file": 11802,
         "type-position": 367,
         "url/path": 53
       },
@@ -255,6 +255,14 @@
             "literal-union": 12,
             "no-letters": 16,
             "string-operation": 1
+          }
+        },
+        "apps/web/src/components/CompileStatus.test.tsx": {
+          "literals": 31,
+          "text": 0,
+          "rows": 0,
+          "skipped": {
+            "test-file": 31
           }
         },
         "apps/web/src/components/Complete.tsx": {
@@ -617,11 +625,11 @@
           }
         },
         "apps/web/src/components/TopBar.test.tsx": {
-          "literals": 31,
+          "literals": 32,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 31
+            "test-file": 32
           }
         },
         "apps/web/src/components/TopBar.tsx": {
@@ -1366,11 +1374,11 @@
           }
         },
         "apps/web/src/lib/repair.test.ts": {
-          "literals": 880,
+          "literals": 890,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 880
+            "test-file": 890
           }
         },
         "apps/web/src/lib/repair.ts": {
@@ -1970,11 +1978,11 @@
       }
     },
     "server": {
-      "literals": 12582,
-      "text": 648,
-      "rows": 655,
+      "literals": 12666,
+      "text": 650,
+      "rows": 657,
       "skipped": {
-        "comparison-operand": 249,
+        "comparison-operand": 250,
         "css-value": 24,
         "dom-event-name": 41,
         "env-variable": 9,
@@ -1995,7 +2003,7 @@
         "storage-key": 10,
         "string-operation": 32,
         "svg-path-data": 4,
-        "test-file": 10213,
+        "test-file": 10294,
         "type-position": 119,
         "url/path": 155
       },
@@ -2267,11 +2275,11 @@
           "skipped": {}
         },
         "apps/server/src/features.test.ts": {
-          "literals": 360,
+          "literals": 441,
           "text": 0,
           "rows": 0,
           "skipped": {
-            "test-file": 360
+            "test-file": 441
           }
         },
         "apps/server/src/features.ts": {
@@ -2893,11 +2901,11 @@
           }
         },
         "apps/server/src/worker.ts": {
-          "literals": 52,
-          "text": 17,
-          "rows": 17,
+          "literals": 55,
+          "text": 19,
+          "rows": 19,
           "skipped": {
-            "comparison-operand": 4,
+            "comparison-operand": 5,
             "dom-event-name": 1,
             "identifier": 3,
             "import-specifier": 6,
@@ -5353,12 +5361,12 @@
       }
     },
     "pipeline": {
-      "literals": 666,
+      "literals": 688,
       "text": 29,
       "rows": 29,
       "skipped": {
-        "python-data": 601,
-        "python-docstring": 36
+        "python-data": 620,
+        "python-docstring": 39
       },
       "files": {
         "pipeline/fontlab/__init__.py": {
@@ -5386,12 +5394,12 @@
           }
         },
         "pipeline/fontlab/job.py": {
-          "literals": 35,
+          "literals": 47,
           "text": 1,
           "rows": 1,
           "skipped": {
-            "python-data": 30,
-            "python-docstring": 4
+            "python-data": 40,
+            "python-docstring": 6
           }
         },
         "pipeline/fontlab/measure.py": {
@@ -5413,12 +5421,12 @@
           }
         },
         "pipeline/fontlab/worker.py": {
-          "literals": 127,
+          "literals": 137,
           "text": 2,
           "rows": 2,
           "skipped": {
-            "python-data": 122,
-            "python-docstring": 3
+            "python-data": 131,
+            "python-docstring": 4
           }
         }
       }
@@ -5458,7 +5466,7 @@
     {
       "rule": "comparison-operand",
       "reason": "only compared with; one that reads a sentence is listed in `logicReaders` and linked to the rows it reads",
-      "count": 1935,
+      "count": 1936,
       "samples": [
         "http:",
         "https:",
@@ -5738,7 +5746,7 @@
     {
       "rule": "python-data",
       "reason": "a key, path, table tag, flag or format of the font compiler; what it raises, prints or writes in the name table is inventoried",
-      "count": 601,
+      "count": 620,
       "samples": [
         "Regular",
         "Italic",
@@ -5748,7 +5756,7 @@
     {
       "rule": "python-docstring",
       "reason": "documentation in the source of the pipeline",
-      "count": 36,
+      "count": 39,
       "samples": [
         "Compile Font Lab IR (JSON) into production TrueType fonts. IR contour encoding: ",
         "The door every IR goes through, whoever made it: what is packed, or computed wit",
@@ -5758,7 +5766,7 @@
     {
       "rule": "test-file",
       "reason": "test, fixture or sample data for tests; nothing in it ships",
-      "count": 26513,
+      "count": 26636,
       "samples": [
         "node:fs",
         "{line}",

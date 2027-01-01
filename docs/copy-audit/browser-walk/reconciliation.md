@@ -86,15 +86,15 @@ Data rules:
 
 ## Inventory rows a person can meet
 
-3568 rows: 2834 seen, 734 not seen, 0 of them without a reason.
+3570 rows: 2834 seen, 736 not seen, 0 of them without a reason.
 
 | Not seen because | Rows |
 | --- | --- |
-| agent-only-path | 183 |
+| agent-only-path | 184 |
 | needs-external-failure | 176 |
 | needs-data | 135 |
 | not-reached | 89 |
-| log-only | 82 |
+| log-only | 83 |
 | export-only | 26 |
 | needs-provider-key | 25 |
 | unreachable | 17 |
@@ -107,7 +107,7 @@ Data rules:
 | web | 2009 | 1803 | 206 | 0 |
 | engine | 715 | 526 | 189 | 0 |
 | lettering | 443 | 337 | 106 | 0 |
-| server | 369 | 147 | 222 | 0 |
+| server | 371 | 147 | 224 | 0 |
 | pipeline | 29 | 21 | 8 | 0 |
 | mcp | 3 | 0 | 3 | 0 |
 
@@ -122,8 +122,8 @@ Data rules:
 | Tester mode | 117 | 116 | 1 | 0 |
 | Banners, status bar and shortcuts help | 113 | 110 | 3 | 0 |
 | Glyph mode | 112 | 107 | 5 | 0 |
+| Drawing processes | 110 | 19 | 91 | 0 |
 | Inspector | 109 | 107 | 2 | 0 |
-| Drawing processes | 108 | 19 | 89 | 0 |
 | Lettering inspector | 105 | 104 | 1 | 0 |
 | Agent panel | 99 | 95 | 4 | 0 |
 | Glyph mode, drawing tools | 95 | 93 | 2 | 0 |
@@ -210,7 +210,7 @@ Data rules:
 
 ### Rows not seen, by reason
 
-#### log-only (82)
+#### log-only (83)
 
 | Text | Source |
 | --- | --- |
@@ -247,7 +247,7 @@ Data rules:
 | [font-lab] release: {e} | apps/server/src/builds.ts:105 |
 | [font-lab] release: {e} | apps/server/src/builds.ts:189 |
 | [font-lab] {path} is written, but its folder could not be flushed to the disk, and a power cut now may lose it: {0} | apps/server/src/disk.ts:203 |
-| [font-lab] OpenType features not checked: {0} | apps/server/src/features.ts:106 |
+| [font-lab] OpenType features not checked: {0} | apps/server/src/features.ts:105 |
 | [font-lab] history index: {0} | apps/server/src/history.ts:33 |
 | [font-lab] history: {path} cannot be read, and neither can its line: that revision is not in the list | apps/server/src/history.ts:160 |
 | [font-lab] no first typeface: {message} | apps/server/src/index.ts:17 |
@@ -261,11 +261,12 @@ Data rules:
 | [font-lab] release of {id}: {e} | apps/server/src/release.ts:481 |
 | [font-lab] {folder}: {e} | apps/server/src/repair.ts:254 |
 | [font-lab] {to}: {x} | apps/server/src/repair.ts:375 |
-| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:93 |
-| [{name}] {cmd} took {Math} MB: restarting | apps/server/src/worker.ts:116 |
-| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:126 |
-| [{name}] output ended | apps/server/src/worker.ts:141 |
-| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:196 |
+| [{name}] process {pid}, or what it started, could not be ended | apps/server/src/worker.ts:96 |
+| [{name}] {cmd} took {Math} MB: restarting | apps/server/src/worker.ts:124 |
+| [{name}] non-JSON output: {line} | apps/server/src/worker.ts:134 |
+| [{name}] {cmd} took all the memory it may: restarting | apps/server/src/worker.ts:138 |
+| [{name}] output ended | apps/server/src/worker.ts:151 |
+| [{name}] {cmd} exceeded {timeout} ms: restarting | apps/server/src/worker.ts:206 |
 | FONTLAB_URL must be an http(s) URL, got "{BASE}". | apps/mcp/src/index.ts:22 |
 | FONTLAB_URL {origin} is not a loopback host. The lab API has no auth; set FONTLAB_ALLOW_REMOTE=1 in the harness config to use a remote lab. | apps/mcp/src/index.ts:23 |
 | font-lab MCP: {refused} | apps/mcp/src/index.ts:26 |
@@ -295,7 +296,7 @@ Data rules:
 | {name}: {contours} contours > {0} | packages/engine/src/styles/organic/organicity.ts:132 |
 | {name}: {segments} segments > {0} | packages/engine/src/styles/organic/organicity.ts:133 |
 | removeOverlaps gave up on {kept}: kept their overlaps (OVERLAP_SIMPLE) | pipeline/fontlab/compile.py:316 |
-| [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:67 |
+| [fontlab] no job object, so what this process starts may outlive it: {e} | pipeline/fontlab/job.py:110 |
 
 #### needs-external-failure: a file that is damaged, lost, of a newer lab or not readable; written after the walk, which has not been recorded again (75)
 
@@ -643,7 +644,7 @@ Data rules:
 | OpenType features do not compile: {said} | pipeline/fontlab/compile.py:288 |
 | no master at the default location | pipeline/fontlab/compile.py:436 |
 | exit {returncode} | pipeline/fontlab/qa.py:164 |
-| unknown cmd {cmd} | pipeline/fontlab/worker.py:113 |
+| unknown cmd {cmd} | pipeline/fontlab/worker.py:114 |
 
 #### needs-external-failure: a compile or drawing process that dies, hangs or is abandoned (13)
 
@@ -653,15 +654,15 @@ Data rules:
 | Renderer busy, retry shortly | apps/server/src/lettering/raster.ts:16 |
 | Render exceeded the {0} s budget: lower the canvas, width or growth | apps/server/src/lettering/raster.ts:48 |
 | Rasterizer failed (see the server log) | apps/server/src/lettering/raster.ts:51 |
-| {name} worker stopped | apps/server/src/worker.ts:142 |
-| {name} worker exited with code {code} | apps/server/src/worker.ts:174 |
-| {name} worker did not start: {e} | apps/server/src/worker.ts:185 |
-| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:186 |
-| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:197 |
-| {name} worker write failed: {e} | apps/server/src/worker.ts:205 |
-| {name} worker stopped | apps/server/src/worker.ts:213 |
-| {name} worker stopped | apps/server/src/worker.ts:228 |
-| {name} worker stopped | apps/server/src/worker.ts:229 |
+| {name} worker stopped | apps/server/src/worker.ts:152 |
+| {name} worker exited with code {code} | apps/server/src/worker.ts:184 |
+| {name} worker did not start: {e} | apps/server/src/worker.ts:195 |
+| Falta uv, el programa que pone en marcha el compilador de fuentes. Instálalo (https://docs.astral.sh/uv/), ejecuta «bun run setup» y vuelve a arrancar el labora… | apps/server/src/worker.ts:196 |
+| Tardó más de {0} s y se detuvo ({name}); el laboratorio sigue en marcha. Si se repite, deshaz el último cambio de parámetros o de glifo. | apps/server/src/worker.ts:207 |
+| {name} worker write failed: {e} | apps/server/src/worker.ts:215 |
+| {name} worker stopped | apps/server/src/worker.ts:223 |
+| {name} worker stopped | apps/server/src/worker.ts:238 |
+| {name} worker stopped | apps/server/src/worker.ts:239 |
 
 #### needs-external-failure: a render that carries forbidden SVG, which the lab never draws (13)
 
@@ -782,7 +783,7 @@ Data rules:
 | There was no time: the computer may be busy or the code very heavy. Call it again in a moment; if it happens again, use smaller classes or shorter rules. | apps/server/src/features.ts:53 |
 | Call it again in a moment. | apps/server/src/features.ts:53 |
 | Tell the user why, in the words of the lab: {why} | apps/server/src/features.ts:53 |
-| This change would leave the OpenType features of the font not compiling, so it was not proposed or applied. {where} Keep the glyphs that they name, or change th… | apps/server/src/features.ts:111 |
+| This change would leave the OpenType features of the font not compiling, so it was not proposed or applied. {where} Keep the glyphs that they name, or change th… | apps/server/src/features.ts:110 |
 
 #### needs-data: a typeface whose OpenType features do not compile; written after the walk, which has not been recorded again (8)
 
@@ -878,6 +879,15 @@ Data rules:
 | {name}: restablecer nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
 | nodos | apps/web/src/modes/glyph/Tools.tsx:118 |
 
+#### agent-only-path: kept inside the server (4)
+
+| Text | Source |
+| --- | --- |
+| Check | apps/server/src/features.ts:31 |
+| no answer in time | apps/server/src/features.ts:96 |
+| {cmd}: MemoryError | apps/server/src/worker.ts:19 |
+| {cmd}: over its limit | apps/server/src/worker.ts:21 |
+
 #### needs-data: a litter of a brush piece with children turned down for this reason (4)
 
 | Text | Source |
@@ -894,14 +904,6 @@ Data rules:
 | letra conservada | apps/web/src/lib/proposals.ts:184 |
 | letras conservadas | apps/web/src/lib/proposals.ts:184 |
 | alfabeto completo | apps/web/src/lib/proposals.ts:184 |
-
-#### agent-only-path: kept inside the server (3)
-
-| Text | Source |
-| --- | --- |
-| Check | apps/server/src/features.ts:31 |
-| no answer in time | apps/server/src/features.ts:97 |
-| {cmd}: over its limit | apps/server/src/worker.ts:19 |
 
 #### not-reached: fallback for a proposal that left the list while it is shown on the canvas (2)
 
@@ -1755,7 +1757,7 @@ Data rules:
 
 | Text | Source |
 | --- | --- |
-| No se pudo detener el proceso que hacía el trabajo ({name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo. | apps/server/src/worker.ts:41 |
+| No se pudo detener el proceso que hacía el trabajo ({name}), y puede seguir en marcha. Si el ordenador va lento, reinícialo antes de repetirlo. | apps/server/src/worker.ts:43 |
 
 #### not-reached: a guard for the caller; the Criadero keeps its button away with no parent and takes two at most (1)
 
